@@ -10,6 +10,8 @@ import { RoadmapPage } from './components/RoadmapPage';
 import { ChatPanel } from './components/ChatPanel';
 import { LeaderboardPage } from './components/LeaderboardPage';
 import { AdminPage } from './components/AdminPage';
+import { TopWagersPage } from './components/TopWagersPage';
+import { QuickAmounts } from './components/QuickAmounts';
 import { recordWallet, setPresenceWallet } from './chat';
 import { JackpotPage } from './components/JackpotPage';
 import { Welcome, shouldShowWelcome } from './components/Welcome';
@@ -63,7 +65,7 @@ function useToast() {
 // ------------------------------------------------------------ app
 
 export default function App() {
-  type View = 'coinflip' | 'roadmap' | 'leaderboard' | 'jackpot' | 'admin';
+  type View = 'coinflip' | 'roadmap' | 'leaderboard' | 'jackpot' | 'wagers' | 'admin';
   const viewFromHash = (): View =>
     window.location.hash === '#roadmap'
       ? 'roadmap'
@@ -73,10 +75,12 @@ export default function App() {
           ? 'jackpot'
           : window.location.hash === '#admin'
             ? 'admin'
-            : 'coinflip';
+            : window.location.hash === '#wagers'
+              ? 'wagers'
+              : 'coinflip';
   const [view, setViewState] = useState<View>(viewFromHash);
   useEffect(() => {
-    const names: Record<View, string> = { coinflip: 'Coinflip', jackpot: 'Jackpot', leaderboard: '$WILD Leaderboard', roadmap: 'Roadmap', admin: 'Admin' };
+    const names: Record<View, string> = { coinflip: 'Coinflip', jackpot: 'Jackpot', leaderboard: '$WILD Leaderboard', roadmap: 'Roadmap', wagers: 'Top Wagers', admin: 'Admin' };
     document.title = `DegenWild — ${names[view]}`;
   }, [view]);
   // #roadmap and #leaderboard are shareable links; the coinflip page has no hash.
@@ -568,6 +572,9 @@ export default function App() {
             <span className="nav-icon">♜</span>Jackpot
             <span className="new-tag">NEW</span>
           </button>
+          <button className={`nav-link ${view === 'wagers' ? 'active' : ''}`} onClick={() => setView('wagers')}>
+            <span className="nav-icon">▲</span>Top Wagers
+          </button>
           <div className="nav-link soon" tabIndex={0} aria-disabled="true" aria-describedby="rewards-tip">
             <span className="nav-icon">★</span>Rewards
             <span className="soon-tag">SOON</span>
@@ -608,6 +615,10 @@ export default function App() {
               <>
                 DEGENWILD <span>/</span> ADMIN
               </>
+            ) : view === 'wagers' ? (
+              <>
+                DEGENWILD <span>/</span> TOP WAGERS
+              </>
             ) : view === 'roadmap' ? (
               <>
                 DEGENWILD <span>/</span> ROADMAP
@@ -645,6 +656,9 @@ export default function App() {
           </button>
           <button className={view === 'jackpot' ? 'active' : ''} onClick={() => setView('jackpot')}>
             ♜ Jackpot
+          </button>
+          <button className={view === 'wagers' ? 'active' : ''} onClick={() => setView('wagers')}>
+            ▲ Top Wagers
           </button>
           <button
             className={`soon ${soonTip === 'rewards' ? 'open' : ''}`}
@@ -761,13 +775,7 @@ export default function App() {
                     />
                     <span className="sol-unit">SOL</span>
                   </div>
-                  <div className="quick-amounts">
-                    {['0.05', '0.1', '0.5', '1', '5'].map((a) => (
-                      <button key={a} type="button" onClick={() => setStakeInput(a)}>
-                        {a}
-                      </button>
-                    ))}
-                  </div>
+                  <QuickAmounts value={stakeInput} onChange={setStakeInput} />
                 </div>
                 <button className="primary-btn create-btn" onClick={onCreate} disabled={busy !== null || !!stakeError}>
                   {busy === 'create' ? (demo ? 'Creating…' : 'Confirm in wallet…') : me ? 'Create coinflip' : 'Connect to create'}{' '}
@@ -944,6 +952,10 @@ export default function App() {
             </div>
             <ChatPanel me={me} signer={signer} names={names} onConnect={() => setWalletOpen(true)} />
             </div>
+          </section>
+        ) : view === 'wagers' ? (
+          <section className="view active">
+            <TopWagersPage names={names} me={me} />
           </section>
         ) : view === 'leaderboard' ? (
           <section className="view active">

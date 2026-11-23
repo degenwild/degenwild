@@ -9,6 +9,7 @@ import { fetchJackpotEntries } from '../jackpotReplay';
 import { JackpotReplay } from './JackpotReplay';
 import type { JackpotResult } from '../history';
 import { Avatar, avatarName } from './Avatar';
+import { QuickAmounts } from './QuickAmounts';
 import { WheelBezel, WheelDefs, WheelHub, WheelPointer, WheelShading, WheelSheen, VaultLiquid, VaultGlass } from './WheelFrame';
 import { fmtUsd, useSolPrice } from '../price';
 import { crossedMilestone, jackpotTier } from '../visualTiers';
@@ -626,13 +627,7 @@ export function JackpotPage(props: {
               />
               <span className="sol-unit">SOL</span>
             </div>
-            <div className="quick-amounts">
-              {['0.05', '0.1', '0.5', '1'].map((v) => (
-                <button key={v} onClick={() => setStakeInput(v)} disabled={entriesClosed}>
-                  {v}
-                </button>
-              ))}
-            </div>
+            <QuickAmounts value={stakeInput} onChange={setStakeInput} disabled={entriesClosed} max={MAX_ENTRY} />
             <button
               className="primary-btn jp-enter-btn"
               disabled={entriesClosed || !!stakeError || props.busy !== null}

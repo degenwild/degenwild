@@ -1,10 +1,11 @@
-import { type Address, type Signature, createSolanaRpc, isAddress } from '@solana/kit';
+import { type Address, createSolanaRpc, isAddress } from '@solana/kit';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { client } from '../client';
-import { CLUSTER, HOUSE_NAME, HOUSE_WALLET, PLATFORM_ADMIN, explorerTx } from '../config';
+import { HOUSE_NAME, HOUSE_WALLET, PLATFORM_ADMIN, explorerTx } from '../config';
 import { fetchAllBattles, fetchJackpot, fetchTreasury } from '../chain';
-import { BattleStatus, DEGENWILD_PROGRAM_ADDRESS } from '../generated';
-import { type GameResult, type JackpotResult, parseEvents } from '../history';
+import { BattleStatus } from '../generated';
+import { type GameResult, type JackpotResult } from '../history';
+import { useFullHistory } from '../fullHistory';
 import { fmtSol, short, timeAgo, type Names } from '../format';
 import { fmtUsd, useSolPrice } from '../price';
 import { type WalletStats, fetchWalletStats, useOnlineBreakdown } from '../chat';
@@ -23,10 +24,8 @@ const SOL = 1_000_000_000n;
 /** api.mainnet-beta answers 403 to browser requests; PublicNode allows them. Tried in order. */
 const MAINNET_RPCS = ['https://solana-rpc.publicnode.com', 'https://api.mainnet-beta.solana.com'];
 const WALLETS_KEY = 'dw-admin-wallets';
-const CACHE_KEY = 'dw-admin-history-v1';
 const BALANCE_MS = 30_000;
 const LIVE_MS = 15_000;
-const HISTORY_MS = 60_000;
 
 const mainnetRpcs = MAINNET_RPCS.map((u) => createSolanaRpc(u));
 const devnetRpc = client.rpc;
@@ -49,135 +48,6 @@ function saveCustom(list: Tracked[]) {
   } catch {
     /* storage blocked: list lives for this visit only */
   }
-}
-
-type Cache = { cluster: string; newest?: Signature; oldest?: Signature; done: boolean; scanned: number; games: GameResult[]; jackpots: JackpotResult[] };
-const emptyCache = (): Cache => ({ cluster: CLUSTER, done: false, scanned: 0, games: [], jackpots: [] });
-const replacer = (_: string, v: unknown) => (typeof v === 'bigint' ? { $b: v.toString() } : v);
-const reviver = (_: string, v: unknown) => (v && typeof v === 'object' && '$b' in v ? BigInt((v as { $b: string }).$b) : v);
-function loadCache(): Cache {
-  try {
-    const c = JSON.parse(localStorage.getItem(CACHE_KEY) ?? 'null', reviver) as Cache | null;
-    return c && c.cluster === CLUSTER ? c : emptyCache();
-  } catch {
-    return emptyCache();
-  }
-}
-function saveCache(c: Cache) {
-  try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify(c, replacer));
-  } catch {
-    /* too big or blocked: rescans next visit */
-  }
-}
-
-// ---------------------------------------------------------------- history scan
-
-type SigInfo = { signature: Signature; err: unknown; blockTime: bigint | number | null };
-
-async function readTxs(sigs: readonly SigInfo[]) {
-  const ok = sigs.filter((s) => s.err === null);
-  const games: GameResult[] = [];
-  const jackpots: JackpotResult[] = [];
-  for (let i = 0; i < ok.length; i += 6) {
-    const batch = await Promise.all(
-      ok.slice(i, i + 6).map(async (s) => {
-        try {
-          const tx = await devnetRpc
-            .getTransaction(s.signature, { maxSupportedTransactionVersion: 1, encoding: 'json', commitment: 'confirmed' })
-            .send();
-          return parseEvents(tx?.meta?.logMessages ?? [], s.signature, s.blockTime === null ? null : Number(s.blockTime));
-        } catch {
-          return { games: [], jackpots: [] };
-        }
-      }),
-    );
-    for (const b of batch) {
-      games.push(...b.games);
-      jackpots.push(...b.jackpots);
-    }
-  }
-  return { games, jackpots };
-}
-
-const page = (opts: { limit: number; until?: Signature; before?: Signature }) =>
-  devnetRpc.getSignaturesForAddress(DEGENWILD_PROGRAM_ADDRESS, { ...opts, commitment: 'confirmed' }).send();
-
-/** Reads the program's whole history once (cached in this browser), then only new transactions. */
-function useHistory() {
-  const [cache, setCache] = useState<Cache>(loadCache);
-  const [scanning, setScanning] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const busy = useRef(false);
-  const cur = useRef(cache);
-
-  const commit = (c: Cache) => {
-    cur.current = c;
-    setCache(c);
-    saveCache(c);
-  };
-
-  const scan = useCallback(async () => {
-    if (busy.current) return;
-    busy.current = true;
-    setScanning(true);
-    setError(null);
-    try {
-      // Newer than what we have.
-      if (cur.current.newest) {
-        const fresh: SigInfo[] = [];
-        let before: Signature | undefined;
-        for (;;) {
-          const sigs = await page({ limit: 100, until: cur.current.newest, before });
-          fresh.push(...sigs);
-          if (sigs.length < 100) break;
-          before = sigs[sigs.length - 1].signature;
-        }
-        if (fresh.length) {
-          const got = await readTxs(fresh);
-          const c = cur.current;
-          commit({ ...c, newest: fresh[0].signature, scanned: c.scanned + fresh.length, games: [...got.games, ...c.games], jackpots: [...got.jackpots, ...c.jackpots] });
-        }
-      }
-      // Older, until the start of the program's history.
-      while (!cur.current.done) {
-        const c = cur.current;
-        const sigs = await page({ limit: 100, before: c.oldest });
-        if (!sigs.length) {
-          commit({ ...c, done: true });
-          break;
-        }
-        const got = await readTxs(sigs);
-        commit({
-          ...c,
-          newest: c.newest ?? sigs[0].signature,
-          oldest: sigs[sigs.length - 1].signature,
-          done: sigs.length < 100,
-          scanned: c.scanned + sigs.length,
-          games: [...c.games, ...got.games],
-          jackpots: [...c.jackpots, ...got.jackpots],
-        });
-      }
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not read history.');
-    } finally {
-      busy.current = false;
-      setScanning(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void scan();
-    const id = window.setInterval(() => void scan(), HISTORY_MS);
-    return () => window.clearInterval(id);
-  }, [scan]);
-
-  const rescan = () => {
-    if (busy.current) return;
-    commit(emptyCache());
-    void scan();
-  };
-  return { cache, scanning, error, refresh: scan, rescan };
 }
 
 // ---------------------------------------------------------------- balances + live state
@@ -559,7 +429,7 @@ export function AdminPage({ names }: { names: Names }) {
   const { bal, at, reload } = useBalances(wallets);
   const online = useOnlineBreakdown();
   const ws = useWalletStats();
-  const { cache, scanning, error, refresh, rescan } = useHistory();
+  const { data: cache, scanning, error, refresh, rescan } = useFullHistory();
   const s = useStats(cache.games, cache.jackpots);
   const name = (a: string) => (a === HOUSE_WALLET ? HOUSE_NAME : names.get(a as Address) ?? short(a));
 

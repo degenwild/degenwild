@@ -1,0 +1,246 @@
+// The program's whole transaction history, read once per browser and cached in localStorage,
+// then topped up with only the new transactions. Shared by the admin dashboard and Top Wagers.
+//
+// Besides the result events (history.ts parseEvents) it keeps every enter_jackpot / leave_jackpot,
+// because a jackpot round account is closed after payout: who staked how much only survives in its transactions.
+import { type Address, type Signature, getBase58Encoder, getU64Decoder } from '@solana/kit';
+import { useEffect, useSyncExternalStore } from 'react';
+import { client } from './client';
+import { CLUSTER, HOUSE_WALLET } from './config';
+import { DEGENWILD_PROGRAM_ADDRESS, ENTER_JACKPOT_DISCRIMINATOR, LEAVE_JACKPOT_DISCRIMINATOR } from './generated';
+import { type GameResult, type JackpotResult, parseEvents } from './history';
+
+const rpc = client.rpc;
+const CACHE_KEY = 'dw-history-v2';
+const OLD_KEYS = ['dw-admin-history-v1'];
+const POLL_MS = 60_000;
+
+/** One enter (amount set) or leave (amount undefined) in a jackpot round, ordered by slot then position. */
+export type JackpotOp = { slot: number; i: number; round: Address; player: Address; amount?: bigint };
+
+export type FullHistory = {
+  cluster: string;
+  newest?: Signature;
+  oldest?: Signature;
+  done: boolean;
+  scanned: number;
+  games: GameResult[];
+  jackpots: JackpotResult[];
+  jpOps: JackpotOp[];
+};
+
+const empty = (): FullHistory => ({ cluster: CLUSTER, done: false, scanned: 0, games: [], jackpots: [], jpOps: [] });
+const replacer = (_: string, v: unknown) => (typeof v === 'bigint' ? { $b: v.toString() } : v);
+const reviver = (_: string, v: unknown) => (v && typeof v === 'object' && '$b' in v ? BigInt((v as { $b: string }).$b) : v);
+
+function load(): FullHistory {
+  try {
+    for (const k of OLD_KEYS) localStorage.removeItem(k);
+    const c = JSON.parse(localStorage.getItem(CACHE_KEY) ?? 'null', reviver) as FullHistory | null;
+    return c && c.cluster === CLUSTER && Array.isArray(c.jpOps) ? c : empty();
+  } catch {
+    return empty();
+  }
+}
+function save(c: FullHistory) {
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify(c, replacer));
+  } catch {
+    /* too big or blocked: rescans next visit */
+  }
+}
+
+// ---------------------------------------------------------------- reading transactions
+
+type SigInfo = { signature: Signature; err: unknown; blockTime: bigint | number | null; slot: bigint | number };
+const b58 = getBase58Encoder();
+const u64 = getU64Decoder();
+const starts = (a: Uint8Array, d: ArrayLike<number>) => d.length <= a.length && Array.from(d).every((x, i) => a[i] === x);
+
+async function readTxs(sigs: readonly SigInfo[]) {
+  const ok = sigs.filter((s) => s.err === null);
+  const out = { games: [] as GameResult[], jackpots: [] as JackpotResult[], jpOps: [] as JackpotOp[] };
+  // A few at a time so the RPC doesn't rate-limit us.
+  for (let i = 0; i < ok.length; i += 6) {
+    await Promise.all(
+      ok.slice(i, i + 6).map(async (s) => {
+        try {
+          const tx = await rpc
+            .getTransaction(s.signature, { maxSupportedTransactionVersion: 1, encoding: 'json', commitment: 'confirmed' })
+            .send();
+          if (!tx) return;
+          const ev = parseEvents(tx.meta?.logMessages ?? [], s.signature, s.blockTime === null ? null : Number(s.blockTime));
+          out.games.push(...ev.games);
+          out.jackpots.push(...ev.jackpots);
+          const msg = tx.transaction.message;
+          const keys: string[] = [...msg.accountKeys, ...(tx.meta?.loadedAddresses?.writable ?? []), ...(tx.meta?.loadedAddresses?.readonly ?? [])];
+          msg.instructions.forEach((ix, n) => {
+            if (keys[ix.programIdIndex] !== DEGENWILD_PROGRAM_ADDRESS) return;
+            const data = new Uint8Array(b58.encode(ix.data));
+            const base = { slot: Number(s.slot), i: n, player: keys[ix.accounts[0]] as Address, round: keys[ix.accounts[2]] as Address };
+            if (starts(data, ENTER_JACKPOT_DISCRIMINATOR)) out.jpOps.push({ ...base, amount: u64.decode(data, 8) });
+            else if (starts(data, LEAVE_JACKPOT_DISCRIMINATOR)) out.jpOps.push(base);
+          });
+        } catch {
+          /* skip this one */
+        }
+      }),
+    );
+  }
+  return out;
+}
+
+const page = (opts: { limit: number; until?: Signature; before?: Signature }) =>
+  rpc.getSignaturesForAddress(DEGENWILD_PROGRAM_ADDRESS, { ...opts, commitment: 'confirmed' }).send();
+
+const byTimeDesc = <T extends { blockTime: number | null }>(a: T, b: T) => (b.blockTime ?? 0) - (a.blockTime ?? 0);
+
+// ---------------------------------------------------------------- shared store
+
+type State = { data: FullHistory; scanning: boolean; error: string | null };
+let state: State | null = null;
+const listeners = new Set<() => void>();
+const get = () => (state ??= { data: load(), scanning: false, error: null });
+const set = (patch: Partial<State>) => {
+  state = { ...get(), ...patch };
+  if (patch.data) save(patch.data);
+  listeners.forEach((l) => l());
+};
+const merge = (c: FullHistory, got: Awaited<ReturnType<typeof readTxs>>): FullHistory => ({
+  ...c,
+  games: [...c.games, ...got.games].sort(byTimeDesc),
+  jackpots: [...c.jackpots, ...got.jackpots].sort(byTimeDesc),
+  jpOps: [...c.jpOps, ...got.jpOps],
+});
+
+let busy = false;
+export async function refreshHistory() {
+  if (busy) return;
+  busy = true;
+  set({ scanning: true, error: null });
+  try {
+    // Newer than what we have.
+    if (get().data.newest) {
+      const fresh: SigInfo[] = [];
+      let before: Signature | undefined;
+      for (;;) {
+        const sigs = await page({ limit: 100, until: get().data.newest, before });
+        fresh.push(...sigs);
+        if (sigs.length < 100) break;
+        before = sigs[sigs.length - 1].signature;
+      }
+      if (fresh.length) {
+        const c = get().data;
+        set({ data: { ...merge(c, await readTxs(fresh)), newest: fresh[0].signature, scanned: c.scanned + fresh.length } });
+      }
+    }
+    // Older, back to the start of the program's history.
+    while (!get().data.done) {
+      const c = get().data;
+      const sigs = await page({ limit: 100, before: c.oldest });
+      if (!sigs.length) {
+        set({ data: { ...c, done: true } });
+        break;
+      }
+      const got = await readTxs(sigs);
+      const now = get().data;
+      set({
+        data: {
+          ...merge(now, got),
+          newest: now.newest ?? sigs[0].signature,
+          oldest: sigs[sigs.length - 1].signature,
+          done: sigs.length < 100,
+          scanned: now.scanned + sigs.length,
+        },
+      });
+    }
+  } catch (e) {
+    set({ error: e instanceof Error ? e.message : 'Could not read history.' });
+  } finally {
+    busy = false;
+    set({ scanning: false });
+  }
+}
+
+export function rescanHistory() {
+  if (busy) return;
+  set({ data: empty() });
+  void refreshHistory();
+}
+
+let timer = 0;
+/** Full history; starts reading on first use and keeps polling while any page uses it. */
+export function useFullHistory() {
+  const s = useSyncExternalStore(
+    (cb) => {
+      listeners.add(cb);
+      return () => listeners.delete(cb);
+    },
+    get,
+  );
+  useEffect(() => {
+    void refreshHistory();
+    if (!timer) timer = window.setInterval(() => void refreshHistory(), POLL_MS);
+    return () => {
+      // Stop polling once nobody is looking (the store's own listener set is empty after unmount).
+      window.setTimeout(() => {
+        if (listeners.size === 0 && timer) {
+          window.clearInterval(timer);
+          timer = 0;
+        }
+      }, 0);
+    };
+  }, []);
+  return { ...s, refresh: refreshHistory, rescan: rescanHistory };
+}
+
+// ---------------------------------------------------------------- wagers
+
+export type Game = 'flip' | 'jackpot';
+/** One player's stake in one finished game. */
+export type Wager = { player: Address; game: Game; amount: bigint; t: number | null; won: boolean; prize: bigint };
+
+/** Every stake in a settled coinflip or a settled jackpot round (refunded games and left rounds don't count). */
+export function wagersOf(h: FullHistory): Wager[] {
+  const out: Wager[] = [];
+  for (const g of h.games) {
+    if (g.kind !== 'settled') continue;
+    const stake = (g.payout + g.fee) / 2n;
+    for (const p of [g.creator, g.opponent]) out.push({ player: p, game: 'flip', amount: stake, t: g.blockTime, won: g.winner === p, prize: g.winner === p ? g.payout : 0n });
+  }
+  const rounds = new Map<string, Map<Address, bigint>>();
+  for (const op of [...h.jpOps].sort((a, b) => a.slot - b.slot || a.i - b.i)) {
+    const r = rounds.get(op.round) ?? new Map<Address, bigint>();
+    rounds.set(op.round, r);
+    if (op.amount === undefined) r.delete(op.player);
+    else r.set(op.player, (r.get(op.player) ?? 0n) + op.amount);
+  }
+  for (const j of h.jackpots) {
+    for (const [p, amount] of rounds.get(j.round) ?? []) {
+      out.push({ player: p, game: 'jackpot', amount, t: j.blockTime, won: j.winner === p, prize: j.winner === p ? j.payout : 0n });
+    }
+  }
+  return out;
+}
+
+export type WagerTotals = { player: Address; total: bigint; flip: bigint; jackpot: bigint; games: number; wins: number; won: bigint };
+
+/** Per-player totals, biggest total first. The house (Degen Bot) is left out. */
+export function rankWagers(wagers: Wager[], filter: { game?: Game; since?: number } = {}): WagerTotals[] {
+  const by = new Map<Address, WagerTotals>();
+  for (const w of wagers) {
+    if (w.player === HOUSE_WALLET) continue;
+    if (filter.game && w.game !== filter.game) continue;
+    if (filter.since && (w.t ?? 0) < filter.since) continue;
+    const s = by.get(w.player) ?? { player: w.player, total: 0n, flip: 0n, jackpot: 0n, games: 0, wins: 0, won: 0n };
+    s.total += w.amount;
+    s[w.game] += w.amount;
+    s.games++;
+    if (w.won) {
+      s.wins++;
+      s.won += w.prize;
+    }
+    by.set(w.player, s);
+  }
+  return [...by.values()].sort((a, b) => (b.total > a.total ? 1 : b.total < a.total ? -1 : b.games - a.games));
+}

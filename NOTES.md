@@ -82,11 +82,17 @@ Brand is written **DegenWild** (one word), **DEGENWILD** in all-caps spots.
 
 ## Admin dashboard (2026-11-23)
 - `#admin` (components/AdminPage.tsx), rendered only when `PLATFORM_ADMIN` is the connected wallet; everyone else sees the lobby. Read-only.
-- Reads the program's full tx history once and caches it in localStorage (`dw-admin-history-v1`); "Rescan" clears it.
+- Full tx history lives in `src/fullHistory.ts` (shared with Top Wagers): read once, cached in localStorage (`dw-history-v2`), then only new txs; "Rescan" clears it.
 - Wallet health: house warns < 4 SOL (critical < 3, the faucet reserve); CLI/upgrade authority warns < 3 SOL (a program upgrade needs ~3 SOL).
   Extra wallets are added in the UI and stored only in localStorage. Mainnet balances via PublicNode (api.mainnet-beta returns 403 to browsers).
 - Online now: Supabase presence channel `online` carries only a flag `w: wallet|demo|none` (chat.ts `setPresenceWallet`).
 - Wallets connected: table `wallet_seen` (supabase/migrations/0002_wallet_seen.sql). Not readable by anon; the site calls
   `record_wallet()` on connect and the dashboard reads totals from `wallet_stats()`. Counts can be inflated with fake addresses (no signature).
 
-User preferences: push straight to live (no previews); no emojis; DegenWild sticker/esports look, gold accents; test changes live with real rounds.
+## Top Wagers (#wagers, public)
+- `components/TopWagersPage.tsx`: players ranked by SOL staked in finished games, coinflip vs jackpot split, filters (game, all/7d/24h). House excluded.
+- Jackpot stakes per player come from `enter_jackpot` / `leave_jackpot` instructions (round accounts are closed after payout); see `wagersOf()` in fullHistory.ts.
+- Each visitor's browser scans the history once through `/api/rpc` (Helius credits grow with tx count; move to a server cache if it gets big).
+- Stake presets (`components/QuickAmounts.tsx`): 0.1 / 0.25 / 0.5 / 1 / 2 / 5 SOL plus "+0.1", used by coinflip and jackpot.
+
+User preferences: commit + push to master automatically when done (no need to ask); push straight to live (no previews); no emojis; DegenWild sticker/esports look, gold accents; test changes live with real rounds.
