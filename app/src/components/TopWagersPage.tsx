@@ -65,7 +65,6 @@ export function TopWagersPage({ names, me }: { names: Names; me?: Address }) {
 
   const name = (a: string) => (a === HOUSE_WALLET ? HOUSE_NAME : names.get(a as Address) ?? short(a));
   const total = rows.reduce((a, r) => a + r.total, 0n);
-  const totalWon = rows.reduce((a, r) => a + r.won, 0n);
   const max = rows[0]?.total ?? 1n;
   const myRank = me ? rows.findIndex((r) => r.player === me) : -1;
   const loading = scanning && !data.done && rows.length === 0;
@@ -83,10 +82,6 @@ export function TopWagersPage({ names, me }: { names: Names; me?: Address }) {
           <div>
             <b>◎ {sol(total)}</b>
             <span>wagered</span>
-          </div>
-          <div>
-            <b>◎ {sol(totalWon)}</b>
-            <span>won</span>
           </div>
           <div>
             <b>{rows.length}</b>
