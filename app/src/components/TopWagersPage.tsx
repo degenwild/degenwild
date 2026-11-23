@@ -8,6 +8,11 @@ import { Avatar } from './Avatar';
 const COL_FLIP = '#ff3038';
 const COL_JP = '#e0a526';
 const LIMIT = 50;
+// Avatars stay in the site's palette (dark red), not the per-player colors used elsewhere.
+const AV_TINT = '#4a1519';
+const AV_TINT_ME = '#b01f28';
+const AV_RING = '#ff303840';
+const PODIUM_RING = ['#ffd166', '#cfd4dc', '#d08a52'];
 const DAY = 86_400;
 
 type GameFilter = 'all' | Game;
@@ -118,7 +123,7 @@ export function TopWagersPage({ names, me }: { names: Names; me?: Address }) {
             {podium.map((r, i) => (
               <article key={r.player} className={`tw-card panel place-${i + 1} ${r.player === me ? 'mine' : ''}`}>
                 <div className="tw-place">{i + 1}</div>
-                <Avatar address={r.player} size={i === 0 ? 72 : 60} />
+                <Avatar address={r.player} size={i === 0 ? 72 : 60} tint={r.player === me ? AV_TINT_ME : AV_TINT} ring={PODIUM_RING[i]} />
                 <div className="tw-card-name">
                   {name(r.player)}
                   {r.player === me && <span className="tw-you">YOU</span>}
@@ -157,7 +162,7 @@ export function TopWagersPage({ names, me }: { names: Names; me?: Address }) {
                 <div key={r.player} className={`tw-row ${r.player === me ? 'mine' : ''}`}>
                   <span className="tw-rank">{i + 4}</span>
                   <span className="tw-player">
-                    <Avatar address={r.player} size={30} />
+                    <Avatar address={r.player} size={30} tint={r.player === me ? AV_TINT_ME : AV_TINT} ring={AV_RING} />
                     <span className="tw-player-main">
                       <span className="tw-name">
                         {name(r.player)}
@@ -179,7 +184,7 @@ export function TopWagersPage({ names, me }: { names: Names; me?: Address }) {
             <div className="panel tw-row mine tw-myrow">
               <span className="tw-rank">{myRank + 1}</span>
               <span className="tw-player">
-                <Avatar address={me!} size={30} />
+                <Avatar address={me!} size={30} tint={AV_TINT_ME} ring={AV_RING} />
                 <span className="tw-name">
                   {name(me!)} <span className="tw-you">YOU</span>
                 </span>
