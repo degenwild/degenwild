@@ -82,7 +82,12 @@ Brand is written **DegenWild** (one word), **DEGENWILD** in all-caps spots.
 
 ## Admin dashboard (2026-11-23)
 - `#admin` (components/AdminPage.tsx), rendered only when `PLATFORM_ADMIN` is the connected wallet; everyone else sees the lobby. Read-only.
-- Full tx history lives in `src/fullHistory.ts` (shared with Top Wagers): read once, cached in localStorage (`dw-history-v2`), then only new txs; "Rescan" clears it.
+- Full tx history lives in `src/fullHistory.ts` (shared with Top Wagers and the sidebar card), cached in localStorage (`dw-history-v3`); "Rescan" clears it.
+- Server copy: Supabase edge function `history-sync` (supabase/functions/history-sync) copies the program's txs into `public.chain_tx`
+  (only "Program" invoke/success/data log lines + jackpot enter/leave instructions; migration 0003). Browsers POST to it (it throttles to
+  one run per 15s, one at a time, backfills 25 txs per page for up to 60s per run) and read new rows by slot from the REST API.
+  Until `chain_sync.done` is true, or if Supabase is down, browsers fall back to reading the chain themselves.
+  It uses the public devnet RPC; set the Supabase secret `HISTORY_RPC_URL` (e.g. the Helius URL) to make it faster.
 - Wallet health: house warns < 4 SOL (critical < 3, the faucet reserve); CLI/upgrade authority warns < 3 SOL (a program upgrade needs ~3 SOL).
   Extra wallets are added in the UI and stored only in localStorage. Mainnet balances via PublicNode (api.mainnet-beta returns 403 to browsers).
 - Online now: Supabase presence channel `online` carries only a flag `w: wallet|demo|none` (chat.ts `setPresenceWallet`).

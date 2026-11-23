@@ -1,5 +1,8 @@
-// The program's whole transaction history, read once per browser and cached in localStorage,
-// then topped up with only the new transactions. Shared by the admin dashboard and Top Wagers.
+// The program's whole transaction history, cached in localStorage and topped up with only the new
+// transactions. Shared by the admin dashboard, Top Wagers and the sidebar's luckiest win.
+//
+// Source: the server copy in Supabase (public.chain_tx, filled by the `history-sync` edge function)
+// once it reaches back to the start; otherwise, or if Supabase is down, the browser reads the chain itself.
 //
 // Besides the result events (history.ts parseEvents) it keeps every enter_jackpot / leave_jackpot,
 // because a jackpot round account is closed after payout: who staked how much only survives in its transactions.
@@ -9,10 +12,11 @@ import { client } from './client';
 import { CLUSTER, HOUSE_WALLET } from './config';
 import { DEGENWILD_PROGRAM_ADDRESS, ENTER_JACKPOT_DISCRIMINATOR, LEAVE_JACKPOT_DISCRIMINATOR } from './generated';
 import { type GameResult, type JackpotResult, parseEvents } from './history';
+import { SUPABASE_KEY, SUPABASE_URL } from './chat';
 
 const rpc = client.rpc;
-const CACHE_KEY = 'dw-history-v2';
-const OLD_KEYS = ['dw-admin-history-v1'];
+const CACHE_KEY = 'dw-history-v3';
+const OLD_KEYS = ['dw-admin-history-v1', 'dw-history-v2'];
 const POLL_MS = 60_000;
 
 /** One enter (amount set) or leave (amount undefined) in a jackpot round, ordered by slot then position. */
@@ -27,6 +31,11 @@ export type FullHistory = {
   games: GameResult[];
   jackpots: JackpotResult[];
   jpOps: JackpotOp[];
+  /** 'server' once filled from Supabase; then the browser never scans the chain itself. */
+  source?: 'server' | 'client';
+  /** Server mode: highest slot read so far, and the signatures already read at that slot. */
+  serverSlot?: number;
+  serverSigs?: string[];
 };
 
 const empty = (): FullHistory => ({ cluster: CLUSTER, done: false, scanned: 0, games: [], jackpots: [], jpOps: [] });
@@ -113,12 +122,85 @@ const merge = (c: FullHistory, got: Awaited<ReturnType<typeof readTxs>>): FullHi
   jpOps: [...c.jpOps, ...got.jpOps],
 });
 
+// ---------------------------------------------------------------- server copy (Supabase)
+
+type ChainRow = { signature: Signature; slot: number; block_time: number | null; logs: string[]; ixs: { d: string; a: [Address, Address] }[] };
+const rest = async <T,>(path: string): Promise<T> => {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { headers: { apikey: SUPABASE_KEY } });
+  if (!res.ok) throw new Error(`history ${res.status}`);
+  return res.json() as Promise<T>;
+};
+
+/** Reads new rows from the server copy. Returns false while the server copy isn't complete yet (or unreachable). */
+async function serverRefresh(): Promise<boolean> {
+  if (!SUPABASE_URL || !SUPABASE_KEY) return false;
+  // Nudge the server to fetch new transactions (it throttles itself); don't wait for it.
+  void fetch(`${SUPABASE_URL}/functions/v1/history-sync`, { method: 'POST', headers: { apikey: SUPABASE_KEY } }).catch(() => {});
+  const [st] = await rest<{ done: boolean }[]>('chain_sync?select=done');
+  if (!st?.done) return false;
+
+  // Switching from a browser-built cache: start over from the server copy.
+  const c = get().data.source === 'server' ? get().data : { ...empty(), source: 'server' as const, done: true };
+  const from = c.serverSlot ?? 0;
+  const seen = new Set(c.serverSigs ?? []);
+  const rows: ChainRow[] = [];
+  const PAGE = 1000;
+  for (let offset = 0; ; offset += PAGE) {
+    const page = await rest<ChainRow[]>(`chain_tx?select=signature,slot,block_time,logs,ixs&slot=gte.${from}&order=slot.asc,signature.asc&limit=${PAGE}&offset=${offset}`);
+    rows.push(...page);
+    if (page.length < PAGE) break;
+  }
+  const fresh = rows.filter((r) => !(r.slot === c.serverSlot && seen.has(r.signature)));
+  if (!fresh.length) {
+    if (get().data.source !== 'server') set({ data: c });
+    return true;
+  }
+  const got = { games: [] as GameResult[], jackpots: [] as JackpotResult[], jpOps: [] as JackpotOp[] };
+  for (const r of fresh) {
+    const ev = parseEvents(r.logs, r.signature, r.block_time);
+    got.games.push(...ev.games);
+    got.jackpots.push(...ev.jackpots);
+    r.ixs.forEach((ix, i) => {
+      const data = new Uint8Array(b58.encode(ix.d));
+      const base = { slot: r.slot, i, player: ix.a[0], round: ix.a[1] };
+      if (starts(data, ENTER_JACKPOT_DISCRIMINATOR)) got.jpOps.push({ ...base, amount: u64.decode(data, 8) });
+      else if (starts(data, LEAVE_JACKPOT_DISCRIMINATOR)) got.jpOps.push(base);
+    });
+  }
+  const top = rows[rows.length - 1].slot;
+  set({
+    data: {
+      ...merge(c, got),
+      source: 'server',
+      done: true,
+      scanned: c.scanned + fresh.length,
+      serverSlot: top,
+      serverSigs: rows.filter((r) => r.slot === top).map((r) => r.signature),
+    },
+  });
+  return true;
+}
+
 let busy = false;
 export async function refreshHistory() {
   if (busy) return;
   busy = true;
   set({ scanning: true, error: null });
   try {
+    const fromServer = await serverRefresh().catch(() => false);
+    // Once the cache came from the server, never fall back to a partial browser scan on a hiccup.
+    if (!fromServer && get().data.source !== 'server') await clientScan();
+  } catch (e) {
+    set({ error: e instanceof Error ? e.message : 'Could not read history.' });
+  } finally {
+    busy = false;
+    set({ scanning: false });
+  }
+}
+
+/** Fallback: read the chain from this browser (the server copy is incomplete or unreachable). */
+async function clientScan() {
+  {
     // Newer than what we have.
     if (get().data.newest) {
       const fresh: SigInfo[] = [];
@@ -154,11 +236,6 @@ export async function refreshHistory() {
         },
       });
     }
-  } catch (e) {
-    set({ error: e instanceof Error ? e.message : 'Could not read history.' });
-  } finally {
-    busy = false;
-    set({ scanning: false });
   }
 }
 
