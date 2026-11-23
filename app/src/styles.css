@@ -1365,3 +1365,4 @@ svg.neg .adm-pnl-line{stroke:var(--crit)}svg.neg .adm-pnl-fill,svg.neg .adm-pnl-
   .rm-step:nth-child(3n)::before{right:-14px}
   .rm-step:nth-child(2n)::before,.rm-step:last-child::before{right:0}
 }
+.page-loading{margin:22px 0;padding:40px;text-align:center;color:#8e8181;font:500 13px Inter,sans-serif}

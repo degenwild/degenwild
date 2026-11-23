@@ -43,6 +43,8 @@ export function WalletButton(props: { me?: Address; name?: string; demo?: boolea
 
 export function ProfileDialog(props: {
   first: boolean;
+  /** Asked again right after the player's first finished game. */
+  afterGame?: boolean;
   me: Address;
   current?: string;
   busy: string | null;
@@ -77,9 +79,11 @@ export function ProfileDialog(props: {
     : error ?? (unchanged ? 'This is your current name.' : taken === null ? 'Checking…' : taken ? 'Already taken.' : 'Available!');
 
   return (
-    <Modal title={props.first ? 'Pick your name' : 'Your account'} onClose={props.onClose}>
+    <Modal title={props.afterGame ? 'Nice game! Pick your name' : props.first ? 'Pick your name' : 'Your account'} onClose={props.onClose}>
       <p>
-        {props.first
+        {props.afterGame
+          ? 'Show up on Top Wagers, the jackpot wheel and the live feed with a name instead of your wallet address.'
+          : props.first
           ? 'Other players will see this instead of your wallet address.'
           : <>Wallet <code>{short(props.me)}</code></>}
       </p>

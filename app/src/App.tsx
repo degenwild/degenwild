@@ -1,18 +1,13 @@
 import { type Address, type Instruction, type KeyPairSigner } from '@solana/kit';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useConnectedWallet } from '@solana/kit-plugin-wallet/react';
 import { client, clientV0 } from './client';
 import { CLUSTER, HOUSE_NAME, HOUSE_WALLET, MAX_STAKE_LAMPORTS, MIN_STAKE_LAMPORTS, PLATFORM_ADMIN, POLL_MS, explorerTx } from './config';
 import { type BattleView, type Randomness, buildCancel, buildChangeUsername, buildCreate, buildCreateProfile, buildDeleteProfile, buildEnterJackpot, buildInitPlatform, buildJoin, buildLeaveJackpot, buildRefund, buildSettle, describeError, isExpiredError, fetchAllBattles, fetchAllUsernames, fetchRandomness, fetchTreasury, opponentOf, payoutFor, winnerOf } from './chain';
 import { BattleStatus } from './generated';
 import { MatchScreen } from './MatchScreen';
-import { RoadmapPage } from './components/RoadmapPage';
 import { ChatPanel } from './components/ChatPanel';
-import { LeaderboardPage } from './components/LeaderboardPage';
-import { AdminPage } from './components/AdminPage';
-import { TopWagersPage } from './components/TopWagersPage';
 import { QuickAmounts } from './components/QuickAmounts';
-import { LuckiestWin } from './components/LuckiestWin';
 import { recordWallet, setPresenceWallet } from './chat';
 import { JackpotPage } from './components/JackpotPage';
 import { Welcome, shouldShowWelcome } from './components/Welcome';
@@ -33,6 +28,14 @@ import { type BurnerClient, DEMO_ENABLED, burnerClient, callHouse, forgetBurner,
 /** Below this the demo wallet can't cover a minimum stake plus fees. */
 const DEMO_LOW = 60_000_000n;
 
+// Pages off the main path load on first visit, keeping the lobby's first download small.
+const RoadmapPage = lazy(() => import('./components/RoadmapPage').then((m) => ({ default: m.RoadmapPage })));
+const LeaderboardPage = lazy(() => import('./components/LeaderboardPage').then((m) => ({ default: m.LeaderboardPage })));
+const AdminPage = lazy(() => import('./components/AdminPage').then((m) => ({ default: m.AdminPage })));
+const TopWagersPage = lazy(() => import('./components/TopWagersPage').then((m) => ({ default: m.TopWagersPage })));
+const LuckiestWin = lazy(() => import('./components/LuckiestWin').then((m) => ({ default: m.LuckiestWin })));
+const pageFallback = <div className="page-loading panel">Loading…</div>;
+
 const skipKey = (a: string) => `dw-skip-username:${a}`;
 function skippedUsername(a: string): boolean {
   try {
@@ -44,6 +47,22 @@ function skippedUsername(a: string): boolean {
 function skipUsername(a: string) {
   try {
     sessionStorage.setItem(skipKey(a), '1');
+  } catch {
+    /* storage unavailable */
+  }
+}
+// After-game name prompt: shown at most once per wallet, ever.
+const nudgeKey = (a: string) => `dw-name-nudge:${a}`;
+function nudgedAfterGame(a: string): boolean {
+  try {
+    return localStorage.getItem(nudgeKey(a)) === '1';
+  } catch {
+    return true; // can't remember it: don't risk asking every game
+  }
+}
+function markNudged(a: string) {
+  try {
+    localStorage.setItem(nudgeKey(a), '1');
   } catch {
     /* storage unavailable */
   }
@@ -139,7 +158,7 @@ export default function App() {
   const [names, setNames] = useState<Names>(() => new Map(DEMO_ENABLED ? [[HOUSE_WALLET, HOUSE_NAME]] : []));
   const [treasury, setTreasury] = useState<Address | null | undefined>(undefined);
   const [namesLoaded, setNamesLoaded] = useState(false);
-  const [profileOpen, setProfileOpen] = useState<'first' | 'edit' | null>(null);
+  const [profileOpen, setProfileOpen] = useState<'first' | 'edit' | 'afterGame' | null>(null);
   const [match, setMatch] = useState<BattleView | null>(null);
   const [matchRnd, setMatchRnd] = useState<Randomness | undefined>(undefined);
   const [matchClaimed, setMatchClaimed] = useState(false);
@@ -372,6 +391,26 @@ export default function App() {
     if (!me) setProfileOpen(null);
   }, [me, namesLoaded, myName, welcomeOpen]);
 
+  // After my first finished game this visit (coinflip I was in, or a jackpot round I entered), ask once more for a name.
+  const loadedAt = useRef(Date.now() / 1000);
+  const enteredRounds = useRef(new Set<bigint>());
+  const [playedGame, setPlayedGame] = useState(false);
+  useEffect(() => {
+    if (!me || playedGame) return;
+    const flip = results.some((g) => g.kind === 'settled' && (g.blockTime ?? 0) >= loadedAt.current && (g.creator === me || g.opponent === me));
+    const jp = jackpotResults.some((j) => enteredRounds.current.has(j.roundId));
+    if (flip || jp) setPlayedGame(true);
+  }, [me, results, jackpotResults, playedGame]);
+  useEffect(() => {
+    if (!playedGame || !me || myName || !namesLoaded || match || profileOpen || nudgedAfterGame(me)) return;
+    // Let the result / wheel celebration finish first.
+    const id = window.setTimeout(() => {
+      markNudged(me);
+      setProfileOpen((p) => p ?? 'afterGame');
+    }, 6000);
+    return () => window.clearTimeout(id);
+  }, [playedGame, me, myName, namesLoaded, match, profileOpen]);
+
   // Match pop-up: open when a battle I'm in has just been joined. Skip ones that were joined
   // long before this page loaded (~60s), so reloading doesn't replay old matches.
   useEffect(() => {
@@ -592,7 +631,9 @@ export default function App() {
             <span className="nav-icon">➜</span>Roadmap
           </button>
         </nav>
-        <LuckiestWin names={names} me={me} />
+        <Suspense fallback={null}>
+          <LuckiestWin names={names} me={me} />
+        </Suspense>
         <div className="sidebar-bottom">
           <div className="sidebar-status">
             <i className={loadError ? 'down' : CLUSTER}></i>
@@ -695,7 +736,7 @@ export default function App() {
 
         {page === 'admin' ? (
           <section className="view active">
-            <AdminPage names={names} />
+            <Suspense fallback={pageFallback}><AdminPage names={names} /></Suspense>
           </section>
         ) : page === 'coinflip' ? (
           <section className="view active">
@@ -965,11 +1006,11 @@ export default function App() {
           </section>
         ) : view === 'wagers' ? (
           <section className="view active">
-            <TopWagersPage names={names} me={me} />
+            <Suspense fallback={pageFallback}><TopWagersPage names={names} me={me} /></Suspense>
           </section>
         ) : view === 'leaderboard' ? (
           <section className="view active">
-            <LeaderboardPage names={names} me={me} />
+            <Suspense fallback={pageFallback}><LeaderboardPage names={names} me={me} /></Suspense>
           </section>
         ) : view === 'jackpot' ? (
           <section className="view active">
@@ -998,9 +1039,11 @@ export default function App() {
               busy={busy}
               canPlay={!!signer}
               onConnect={() => setWalletOpen(true)}
-              onEnter={(amount, roundId) =>
-                send('jackpot', () => buildEnterJackpot(signer!, amount, roundId), `You're in the pot with ${fmtSol(amount)} SOL. Good luck!`)
-              }
+              onEnter={async (amount, roundId) => {
+                const ok = await send('jackpot', () => buildEnterJackpot(signer!, amount, roundId), `You're in the pot with ${fmtSol(amount)} SOL. Good luck!`);
+                if (ok) enteredRounds.current.add(roundId);
+                return ok;
+              }}
               onLeave={(roundId) => send('jackpot', () => buildLeaveJackpot(signer!, roundId), 'You left the pot: SOL refunded.')}
               recent={releasedJackpots}
               allRecent={jackpotResults}
@@ -1011,7 +1054,7 @@ export default function App() {
           </section>
         ) : (
           <section className="view active">
-            <RoadmapPage />
+            <Suspense fallback={pageFallback}><RoadmapPage /></Suspense>
           </section>
         )}
 
@@ -1105,7 +1148,8 @@ export default function App() {
       )}
       {profileOpen && me && signer && (
         <ProfileDialog
-          first={profileOpen === 'first'}
+          first={profileOpen !== 'edit'}
+          afterGame={profileOpen === 'afterGame'}
           me={me}
           current={myName}
           busy={busy}
