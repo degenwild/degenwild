@@ -1353,3 +1353,15 @@ svg.neg .adm-pnl-line{stroke:var(--crit)}svg.neg .adm-pnl-fill,svg.neg .adm-pnl-
 @media(max-width:760px){.help-btn{display:none}}
 /* replay: the sticker frame + claw pointer reach above the wheel box, keep them clear of the title */
 .jp-replay-wheel{margin-top:30px}
+/* roadmap milestones: wrap into rows instead of a sideways scroller; each step draws its own bit of the line */
+@media(min-width:761px){
+  .rm-timeline{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;padding-bottom:0;row-gap:20px}
+  .rm-timeline::before{display:none}
+  .rm-step::before{content:"";position:absolute;top:9px;left:0;right:-14px;height:2px;background:currentColor;opacity:.45}
+  .rm-step:nth-child(3n)::before,.rm-step:last-child::before{right:0}
+}
+@media(min-width:761px) and (max-width:1100px){
+  .rm-timeline{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rm-step:nth-child(3n)::before{right:-14px}
+  .rm-step:nth-child(2n)::before,.rm-step:last-child::before{right:0}
+}
