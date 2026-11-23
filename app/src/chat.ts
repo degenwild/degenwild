@@ -17,7 +17,13 @@ let sb: SupabaseClient | null = null;
 const supa = () => (sb ??= createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false } }));
 
 // ---------- online counter (Realtime presence, one shared channel per tab) ----------
+// Each tab shares only a flag for whether a wallet is connected ('wallet' | 'demo' | 'none'), never the address.
+type WalletFlag = 'wallet' | 'demo' | 'none';
+export type OnlineBreakdown = { visitors: number; wallets: number; demo: number };
 let online = 0;
+let breakdown: OnlineBreakdown = { visitors: 0, wallets: 0, demo: 0 };
+let myFlag: WalletFlag = 'none';
+let subscribed = false;
 let presence: RealtimeChannel | null = null;
 const listeners = new Set<() => void>();
 const visitorId = (() => {
@@ -34,12 +40,57 @@ function startPresence() {
   presence = supa().channel('online', { config: { presence: { key: visitorId } } });
   presence
     .on('presence', { event: 'sync' }, () => {
-      online = Object.keys(presence!.presenceState()).length;
+      const state = presence!.presenceState<{ w?: WalletFlag }>();
+      const flags = Object.values(state).map((metas) => metas[metas.length - 1]?.w ?? 'none');
+      online = flags.length;
+      breakdown = { visitors: flags.length, wallets: flags.filter((f) => f === 'wallet').length, demo: flags.filter((f) => f === 'demo').length };
       listeners.forEach((l) => l());
     })
     .subscribe((status) => {
-      if (status === 'SUBSCRIBED') void presence!.track({ at: Date.now() });
+      subscribed = status === 'SUBSCRIBED';
+      if (subscribed) void presence!.track({ at: Date.now(), w: myFlag });
     });
+}
+
+/** Tell the online counter whether this tab has a wallet connected (only the flag is shared). */
+export function setPresenceWallet(flag: WalletFlag) {
+  if (!CHAT_ENABLED) return;
+  startPresence();
+  if (flag === myFlag) return;
+  myFlag = flag;
+  if (subscribed) void presence!.track({ at: Date.now(), w: myFlag });
+}
+
+/** Visitors online right now, and how many of them have a (demo) wallet connected. */
+export function useOnlineBreakdown(): OnlineBreakdown {
+  return useSyncExternalStore(
+    (cb) => {
+      startPresence();
+      listeners.add(cb);
+      return () => listeners.delete(cb);
+    },
+    () => breakdown,
+  );
+}
+
+// ---------- connected wallets (admin stats; the table itself is not readable) ----------
+const recorded = new Set<string>();
+/** Note that this wallet connected (once per page load). Failures are ignored. */
+export function recordWallet(wallet: string, demo: boolean) {
+  if (!CHAT_ENABLED || recorded.has(wallet)) return;
+  recorded.add(wallet);
+  void supa()
+    .rpc('record_wallet', { w: wallet, is_demo: demo })
+    .then(({ error }) => {
+      if (error) recorded.delete(wallet);
+    });
+}
+
+export type WalletStats = { total: number; demo: number; new_24h: number; new_7d: number; active_24h: number; active_7d: number };
+export async function fetchWalletStats(): Promise<WalletStats | null> {
+  if (!CHAT_ENABLED) return null;
+  const { data, error } = await supa().rpc('wallet_stats');
+  return error ? null : (data as WalletStats);
 }
 
 /** Number of people with the site open right now (0 until connected). */

@@ -10,6 +10,7 @@ import { RoadmapPage } from './components/RoadmapPage';
 import { ChatPanel } from './components/ChatPanel';
 import { LeaderboardPage } from './components/LeaderboardPage';
 import { AdminPage } from './components/AdminPage';
+import { recordWallet, setPresenceWallet } from './chat';
 import { JackpotPage } from './components/JackpotPage';
 import { Welcome, shouldShowWelcome } from './components/Welcome';
 import { Coin } from './components/Coin';
@@ -149,6 +150,12 @@ export default function App() {
   const me = (connected?.account.address ?? demo?.kp.address) as Address | undefined;
   // #admin is a hidden owner-only page: anyone else (or before the wallet connects) sees the lobby.
   const page: View = view === 'admin' && me !== PLATFORM_ADMIN ? 'coinflip' : view;
+  // Admin stats: online counter learns only whether a wallet is connected; the connect itself is counted once.
+  const isDemo = !connected && !!demo;
+  useEffect(() => {
+    setPresenceWallet(me ? (isDemo ? 'demo' : 'wallet') : 'none');
+    if (me) recordWallet(me, isDemo);
+  }, [me, isDemo]);
   const signer = connected?.signer ?? demo?.kp ?? null;
 
   useEffect(() => {
