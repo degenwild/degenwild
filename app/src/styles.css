@@ -1346,3 +1346,10 @@ svg.neg .adm-pnl-line{stroke:var(--crit)}svg.neg .adm-pnl-fill,svg.neg .adm-pnl-
 .lw-meta{font:500 10.5px Inter,sans-serif;color:#7d7272;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .lw-meta b{color:#e8dcdc;font-weight:700}
 @media(max-height:720px){.lw-card{display:none}}
+/* topbar "How it works" (moved out of the sidebar); phones keep the round ? in the header */
+.help-btn{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 11px 0 5px;border-radius:15px;border:1px solid #3a292a;background:#120d0d;color:#a79b9b;font:700 11px Inter,sans-serif;cursor:pointer;transition:color .15s,border-color .15s}
+.help-btn span{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#2a1416;color:#ff7a80;font:800 11px Inter,sans-serif}
+.help-btn:hover{color:#fff;border-color:#ff303888}
+@media(max-width:760px){.help-btn{display:none}}
+/* replay: the sticker frame + claw pointer reach above the wheel box, keep them clear of the title */
+.jp-replay-wheel{margin-top:30px}

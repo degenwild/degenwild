@@ -589,11 +589,8 @@ export default function App() {
           <button className={`nav-link ${view === 'roadmap' ? 'active' : ''}`} onClick={() => setView('roadmap')}>
             <span className="nav-icon">➜</span>Roadmap
           </button>
-          <button className="nav-link" onClick={() => setHowOpen(true)}>
-            <span className="nav-icon">?</span>How it works
-          </button>
         </nav>
-        <LuckiestWin names={names} onOpen={() => setView('jackpot')} />
+        <LuckiestWin names={names} me={me} />
         <div className="sidebar-bottom">
           <div className="sidebar-status">
             <i className={loadError ? 'down' : CLUSTER}></i>
@@ -640,6 +637,9 @@ export default function App() {
             )}
           </div>
           <div className="top-actions">
+            <button className="help-btn" onClick={() => setHowOpen(true)}>
+              <span aria-hidden="true">?</span>How it works
+            </button>
             <SoundToggle />
             {me && balance !== null && <span className="balance">◎ <Amount lamports={balance} max={3} /></span>}
             {demo && balance !== null && balance < DEMO_LOW && (

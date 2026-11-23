@@ -233,7 +233,7 @@ export function jackpotStakes(h: FullHistory): Map<string, Map<Address, bigint>>
   return rounds;
 }
 
-export type LuckyWin = { roundId: bigint; winner: Address; stake: bigint; total: bigint; payout: bigint; chance: number; t: number | null; signature: string };
+export type LuckyWin = { roundId: bigint; winner: Address; stake: bigint; total: bigint; payout: bigint; chance: number; t: number | null; result: JackpotResult };
 
 /** The settled jackpot since `since` (unix s) whose winner had the smallest chance; ties go to the bigger pot. */
 export function luckiestWin(h: FullHistory, since: number): LuckyWin | null {
@@ -245,7 +245,7 @@ export function luckiestWin(h: FullHistory, since: number): LuckyWin | null {
     if (!stake) continue; // entries not read (yet)
     const chance = Number((stake * 1_000_000n) / j.total) / 10_000; // percent
     if (!best || chance < best.chance || (chance === best.chance && j.total > best.total)) {
-      best = { roundId: j.roundId, winner: j.winner, stake, total: j.total, payout: j.payout, chance, t: j.blockTime, signature: j.signature };
+      best = { roundId: j.roundId, winner: j.winner, stake, total: j.total, payout: j.payout, chance, t: j.blockTime, result: j };
     }
   }
   return best;
