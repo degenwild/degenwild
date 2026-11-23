@@ -17,10 +17,8 @@ const DAY = 86_400;
 
 type GameFilter = 'all' | Game;
 type Period = 'all' | '7d';
-type Rank = 'wagered' | 'won';
 const GAME_LABEL: Record<GameFilter, string> = { all: 'All games', flip: 'Coinflip', jackpot: 'Jackpot' };
 const PERIOD_LABEL: Record<Period, string> = { all: 'All time', '7d': '7 days' };
-const RANK_LABEL: Record<Rank, string> = { wagered: 'Most wagered', won: 'Most won' };
 
 const sol = (l: bigint, d = 2) => fmtSol(l, d);
 /** Signed SOL, e.g. +0.45 / -1.20. */
@@ -58,20 +56,17 @@ export function TopWagersPage({ names, me }: { names: Names; me?: Address }) {
   const { data, scanning, error } = useFullHistory();
   const [game, setGame] = useState<GameFilter>('all');
   const [period, setPeriod] = useState<Period>('all');
-  const [rank, setRank] = useState<Rank>('wagered');
 
   const wagers = useMemo(() => wagersOf(data), [data]);
   const rows = useMemo(() => {
     const since = period === 'all' ? undefined : Date.now() / 1000 - 7 * DAY;
-    const ranked = rankWagers(wagers, { game: game === 'all' ? undefined : game, since });
-    return rank === 'won' ? ranked.sort((a, b) => (b.won > a.won ? 1 : b.won < a.won ? -1 : b.total > a.total ? 1 : -1)) : ranked;
-  }, [wagers, game, period, rank]);
+    return rankWagers(wagers, { game: game === 'all' ? undefined : game, since });
+  }, [wagers, game, period]);
 
   const name = (a: string) => (a === HOUSE_WALLET ? HOUSE_NAME : names.get(a as Address) ?? short(a));
   const total = rows.reduce((a, r) => a + r.total, 0n);
   const totalWon = rows.reduce((a, r) => a + r.won, 0n);
-  const max = rows.reduce((m, r) => (r.total > m ? r.total : m), 1n);
-  const key = (r: WagerTotals) => (rank === 'won' ? r.won : r.total);
+  const max = rows[0]?.total ?? 1n;
   const myRank = me ? rows.findIndex((r) => r.player === me) : -1;
   const loading = scanning && !data.done && rows.length === 0;
   const podium = rows.slice(0, 3);
@@ -109,7 +104,6 @@ export function TopWagersPage({ names, me }: { names: Names; me?: Address }) {
       <div className="tw-filters">
         <Seg label="Game" value={game} options={['all', 'flip', 'jackpot']} labels={GAME_LABEL} onChange={setGame} />
         <Seg label="Period" value={period} options={['all', '7d']} labels={PERIOD_LABEL} onChange={setPeriod} />
-        <Seg label="Rank by" value={rank} options={['wagered', 'won']} labels={RANK_LABEL} onChange={setRank} />
         {game === 'all' && (
           <div className="tw-legend">
             <span>
@@ -142,8 +136,8 @@ export function TopWagersPage({ names, me }: { names: Names; me?: Address }) {
                   {name(r.player)}
                   {r.player === me && <span className="tw-you">YOU</span>}
                 </div>
-                <div className="tw-card-total">◎ {sol(key(r))}</div>
-                <div className="tw-card-label">{rank === 'won' ? 'won' : 'wagered'}</div>
+                <div className="tw-card-total">◎ {sol(r.total)}</div>
+                <div className="tw-card-label">wagered</div>
                 <div className="tw-card-split" role="img" aria-label={`Coinflip ${sol(r.flip)} SOL, Jackpot ${sol(r.jackpot)} SOL`}>
                   {r.flip > 0n && <i style={{ flexBasis: `${pct(r.flip, r.total)}%`, background: COL_FLIP }} />}
                   {r.jackpot > 0n && <i style={{ flexBasis: `${pct(r.jackpot, r.total)}%`, background: COL_JP }} />}
@@ -158,7 +152,7 @@ export function TopWagersPage({ names, me }: { names: Names; me?: Address }) {
                 </div>
                 <div className="tw-card-pl">
                   <span>
-                    {rank === 'won' ? 'Wagered' : 'Won'} <b>◎ {sol(rank === 'won' ? r.total : r.won)}</b>
+                    Won <b>◎ {sol(r.won)}</b>
                   </span>
                   <span>
                     Net <b className={tone(r.won - r.total)}>{signed(r.won - r.total)}</b>
@@ -196,9 +190,9 @@ export function TopWagersPage({ names, me }: { names: Names; me?: Address }) {
                   </span>
                   <span className="tw-num tw-hide-sm">{r.flip > 0n ? sol(r.flip) : '—'}</span>
                   <span className="tw-num tw-hide-sm">{r.jackpot > 0n ? sol(r.jackpot) : '—'}</span>
-                  <span className={`tw-num ${rank === 'wagered' ? 'tw-total' : ''}`}>◎ {sol(r.total)}</span>
+                  <span className="tw-num tw-total">◎ {sol(r.total)}</span>
                   <span className="tw-num tw-won">
-                    <span className={rank === 'won' ? 'tw-total' : ''}>◎ {sol(r.won)}</span>
+                    <span>◎ {sol(r.won)}</span>
                     <small className={tone(r.won - r.total)}>{signed(r.won - r.total)}</small>
                   </span>
                 </div>
@@ -215,7 +209,7 @@ export function TopWagersPage({ names, me }: { names: Names; me?: Address }) {
                   {name(me!)} <span className="tw-you">YOU</span>
                 </span>
               </span>
-              <span className="tw-num tw-total">◎ {sol(key(rows[myRank]))}</span>
+              <span className="tw-num tw-total">◎ {sol(rows[myRank].total)}</span>
             </div>
           )}
         </>
