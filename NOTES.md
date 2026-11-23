@@ -103,17 +103,16 @@ Brand is written **DegenWild** (one word), **DEGENWILD** in all-caps spots.
 
 User preferences: commit + push to master automatically when done (no need to ask); push straight to live (no previews); no emojis; DegenWild sticker/esports look, gold accents; test changes live with real rounds.
 
-## Discord server (2026-11-23, gate IN PROGRESS)
-Done: read-only info server. Channels: #rules, START HERE (#announcements, #welcome, #official-links, #verify), $WILD TOKEN (#wild-info),
-SUPPORT (#faq), private #moderator-only. Each has a header image (brand/discord/*.png, rendered in the browser; not in git) + text below it.
-New DegenWild server icon set. Invite splash / custom banner need boosts (locked).
-Permissions now: @everyone View Channels ON, posting/reactions/threads OFF; #announcements, #wild-info, #faq synced to their categories.
-Gate (user asked for it, NOT finished):
-- Created role "Degen" (red, View Channels + Read Message History; sits below carl-bot so Carl can assign it).
-- Created #verify (in START HERE) with header + "react with ✅ to get the Degen role" text.
-- Carl-bot did NOT respond to `!rr add <msg link> ✅ Degen` or `?rr add ...` (probably no send/react permission in #verify).
-  A leftover `?rr add ...` command message is still in #verify: delete it.
-Next steps: in #verify add overrides (@everyone: Add Reactions allow; carl-bot role: Send, Add Reactions, Embed Links allow) and retry,
-or set up the reaction role on the carl.gg dashboard (user logs in). Then: @everyone View Channels OFF; give @everyone a View override only on
-#rules, #welcome, #verify (remove START HERE's @everyone View allow); create #arena chat where Degen can Send Messages.
-Then preview with "View Server As Role" for @everyone and for Degen.
+## Discord server (2026-11-23, verify gate DONE)
+Channels: #rules, START HERE (#announcements, #welcome, #official-links, #verify), $WILD TOKEN (#wild-info),
+SUPPORT (#faq), COMMUNITY (#arena), private #moderator-only. Header images live in brand/discord/*.png (not in git).
+Invite splash / custom banner need boosts (locked).
+Verify gate:
+- @everyone: server-level View Channels OFF (posting/reactions/threads also OFF). Own View allow only on #rules, #welcome, #verify.
+- Role "Degen" (View Channels + Read History, below carl-bot). Carl-bot reaction role: ✅ on the #verify text message
+  (msg 1574257261792985261) gives Degen. Set up with the slash command `/reactionrole add`; prefix `!rr`/`?rr` get no reply.
+- #verify overrides: carl-bot role View/Send/Embed/Add Reactions/Read History. @everyone has no Add Reactions there on purpose:
+  they can still click Carl's existing ✅ but can't add spam reactions.
+- COMMUNITY category (synced #arena): Degen allow Send, Send in Threads, Embed, Attach, Add Reactions, Read History.
+- Checked with View Server As Role: @everyone sees only #rules/#welcome/#verify; Degen sees everything but #moderator-only and can type in #arena.
+- Known: the #official-links mention in #rules shows "No Access" to unverified users. Unused "Verified" role exists.
