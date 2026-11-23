@@ -6,22 +6,25 @@ import { fmtSol } from '../format';
 export function HowDialog({ game, onClose }: { game: 'coinflip' | 'jackpot'; onClose: () => void }) {
   if (game === 'jackpot')
     return (
-      <Modal title="How jackpot works" onClose={onClose}>
+      <Modal title="How the jackpot wheel works" onClose={onClose}>
         <p>
-          <b>1.</b> Put 0.05–10 SOL into the round's pot. Your stake sits in an on-chain account owned by the DegenWild
-          program, and your slice of the wheel is your share of the pot. You can add more before the spin.
+          <b>1. Get your slice.</b> Put 0.05–10 SOL into the pot. You get a slice of the wheel in your own color, and its size is
+          your share of the pot. Put in 1 SOL of a 4 SOL pot and you own a quarter of the wheel: a 25% chance to win. Add more any
+          time before the spin to grow your slice.
         </p>
         <p>
-          <b>2.</b> When a second player joins, a 2-minute countdown starts. More players can join until it hits zero (up to 30
-          per round).
+          <b>2. The countdown.</b> When a second player joins, a 2-minute timer starts and the ring around the center drains. Up to
+          30 players can jump in until it hits zero. The gold inside the wheel rises as the pot grows.
         </p>
         <p>
-          <b>3.</b> The wheel spins on a provably fair random number. The winner is paid the pot automatically, minus a 3.5%
-          platform fee. If no result arrives in time, everyone is refunded.
+          <b>3. The spin.</b> The wheel spins on a provably fair random number. Whoever's slice stops under the pointer at the top
+          takes the whole pot, paid automatically, minus a 3.5% platform fee. If no random number arrives in time, everyone is
+          refunded.
         </p>
         <p className="dialog-muted">
-          Provably fair: nobody, including DegenWild, can choose where the wheel stops. The randomness is signed by independent
-          nodes and checked on-chain before anyone is paid.
+          Your stake sits in an on-chain account owned by the DegenWild program until the round ends. Nobody, including DegenWild,
+          can choose where the wheel stops: the randomness is signed by independent nodes and checked on-chain before anyone is
+          paid. Every finished round has a replay.
         </p>
       </Modal>
     );

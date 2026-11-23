@@ -155,6 +155,8 @@ export default function App() {
   const me = (connected?.account.address ?? demo?.kp.address) as Address | undefined;
   // #admin is a hidden owner-only page: anyone else (or before the wallet connects) sees the lobby.
   const page: View = view === 'admin' && me !== PLATFORM_ADMIN ? 'coinflip' : view;
+  // "How it works" only exists for the two games.
+  const hasGuide = page === 'coinflip' || page === 'jackpot';
   // Admin stats: online counter learns only whether a wallet is connected; the connect itself is counted once.
   const isDemo = !connected && !!demo;
   useEffect(() => {
@@ -605,9 +607,11 @@ export default function App() {
         <header className="topbar">
           <div className="mobile-brand">
             <img className="brand-logo small" src={`${import.meta.env.BASE_URL}degenwild-logo-t.png`} alt="DegenWild" />
-            <button className="mobile-help" onClick={() => setHowOpen(true)} aria-label="How it works">
-              ?
-            </button>
+            {hasGuide && (
+              <button className="mobile-help" onClick={() => setHowOpen(true)} aria-label="How it works">
+                ?
+              </button>
+            )}
           </div>
           <div className="page-kicker">
             {page === 'admin' ? (
@@ -637,9 +641,11 @@ export default function App() {
             )}
           </div>
           <div className="top-actions">
-            <button className="help-btn" onClick={() => setHowOpen(true)}>
-              <span aria-hidden="true">?</span>How it works
-            </button>
+            {hasGuide && (
+              <button className="help-btn" onClick={() => setHowOpen(true)}>
+                <span aria-hidden="true">?</span>How it works
+              </button>
+            )}
             <SoundToggle />
             {me && balance !== null && <span className="balance">◎ <Amount lamports={balance} max={3} /></span>}
             {demo && balance !== null && balance < DEMO_LOW && (
@@ -675,9 +681,11 @@ export default function App() {
           <button className={view === 'roadmap' ? 'active' : ''} onClick={() => setView('roadmap')}>
             ➜ Roadmap
           </button>
-          <button className="help" onClick={() => setHowOpen(true)} aria-label="How it works">
-            ?
-          </button>
+          {hasGuide && (
+            <button className="help" onClick={() => setHowOpen(true)} aria-label="How it works">
+              ?
+            </button>
+          )}
         </nav>
         {soonTip && (
           <div className="mobile-tip" role="status" onClick={() => setSoonTip(null)}>
@@ -1119,7 +1127,7 @@ export default function App() {
           }}
         />
       )}
-      {howOpen && <HowDialog game={view === 'jackpot' ? 'jackpot' : 'coinflip'} onClose={() => setHowOpen(false)} />}
+      {howOpen && hasGuide && <HowDialog game={page === 'jackpot' ? 'jackpot' : 'coinflip'} onClose={() => setHowOpen(false)} />}
     </div>
   );
 }
