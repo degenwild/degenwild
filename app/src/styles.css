@@ -1333,17 +1333,16 @@ svg.neg .adm-pnl-line{stroke:var(--crit)}svg.neg .adm-pnl-fill,svg.neg .adm-pnl-
 .tw-won{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1}
 .tw-won small{font:700 11px Inter,sans-serif;color:#8e8181;margin-top:2px}
 .tw-page .pos{color:#3ddc84!important}.tw-page .neg{color:#ff5a60!important}
-/* sidebar: luckiest jackpot win of the week */
-.lw-card{margin-top:auto;display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:100%;text-align:left;padding:14px 14px 13px;border-radius:11px;border:1px solid #3a2e14;background:radial-gradient(ellipse at 100% 0%,#2a1e08 0%,transparent 70%),#120f0f;cursor:pointer;color:inherit;font:inherit;transition:border-color .15s,box-shadow .15s}
-.lw-card:hover{border-color:#6a521c;box-shadow:0 0 22px #f5c5421a}
-.lw-card+.sidebar-bottom{margin-top:16px}
-.lw-label{font:800 9.5px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#b89a5a}
-.lw-who{display:flex;align-items:center;gap:9px;min-width:0;max-width:100%;margin-top:2px}
+/* sidebar: luckiest jackpot win of the week (compact) */
+.lw-card{margin-top:auto;display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid #3a2e14;background:radial-gradient(ellipse at 100% 0%,#2a1e08 0%,transparent 70%),#120f0f;cursor:pointer;color:inherit;font:inherit;transition:border-color .15s,box-shadow .15s}
+.lw-card:hover{border-color:#6a521c;box-shadow:0 0 18px #f5c5421a}
+.lw-card+.sidebar-bottom{margin-top:12px}
+.lw-label{font:800 8.5px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#b89a5a}
+.lw-who{display:flex;align-items:center;gap:7px;min-width:0;max-width:100%}
 .lw-who .avatar-svg{flex:none}
-.lw-name{font:700 13px Inter,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lw-chance{font:900 38px/1 'Barlow Condensed',sans-serif;color:#ffd166;text-shadow:0 0 18px #f5c54240;margin-top:2px}
-.lw-chance small{font:800 12px Inter,sans-serif;color:#c9a95a;margin-left:4px;text-shadow:none}
-.lw-won{font:500 12px Inter,sans-serif;color:#a79b9b}
-.lw-won b{color:#fff;font-weight:800}
-.lw-meta{font:500 10.5px Inter,sans-serif;color:#7d7272}
-@media(max-height:780px){.lw-card{display:none}}
+.lw-name{font:700 12px Inter,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lw-chance{font:900 26px/1 'Barlow Condensed',sans-serif;color:#ffd166;text-shadow:0 0 14px #f5c54240}
+.lw-chance small{font:800 10.5px Inter,sans-serif;color:#c9a95a;margin-left:3px;text-shadow:none}
+.lw-meta{font:500 10.5px Inter,sans-serif;color:#7d7272;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.lw-meta b{color:#e8dcdc;font-weight:700}
+@media(max-height:720px){.lw-card{display:none}}

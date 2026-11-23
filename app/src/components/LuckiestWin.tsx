@@ -18,18 +18,15 @@ export function LuckiestWin({ names, onOpen }: { names: Names; onOpen: () => voi
     <button className="lw-card" onClick={onOpen} title={`Staked ${fmtSol(win.stake, 2)} SOL of a ${fmtSol(win.total, 2)} SOL pot`}>
       <span className="lw-label">Luckiest win · 7 days</span>
       <span className="lw-who">
-        <Avatar address={win.winner} size={30} tint="#4a1519" ring="#ffd166" />
+        <Avatar address={win.winner} size={22} tint="#4a1519" ring="#ffd166" />
         <span className="lw-name">{name}</span>
       </span>
       <span className="lw-chance">
         {chance}
         <small>% chance</small>
       </span>
-      <span className="lw-won">
-        won <b>◎ {fmtSol(win.payout, 2)}</b>
-      </span>
       <span className="lw-meta">
-        Jackpot #{win.roundId.toString()} · {timeAgo(win.t) || 'this week'}
+        won <b>◎ {fmtSol(win.payout, 2)}</b> · #{win.roundId.toString()} · {timeAgo(win.t) || 'this week'}
       </span>
     </button>
   );
