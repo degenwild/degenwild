@@ -93,6 +93,7 @@ Brand is written **DegenWild** (one word), **DEGENWILD** in all-caps spots.
 - `components/TopWagersPage.tsx`: players ranked by SOL staked, with SOL won (payouts incl. own stake back) and net = won - wagered; coinflip vs jackpot split; filters (game, all time / 7 days). House excluded.
 - Jackpot stakes per player come from `enter_jackpot` / `leave_jackpot` instructions (round accounts are closed after payout); see `wagersOf()` in fullHistory.ts.
 - Each visitor's browser scans the history once through `/api/rpc` (Helius credits grow with tx count; move to a server cache if it gets big).
+- Sidebar "Luckiest win · 7 days" (`components/LuckiestWin.tsx`): settled jackpot of the last 7 days whose winner had the lowest chance (`luckiestWin()` in fullHistory.ts). Hidden when there is none or the window is under 780px tall. It makes every visitor read the full history (starts 4s after load, cached in localStorage).
 - Stake presets (`components/QuickAmounts.tsx`): "-0.1", 0.05 / 0.1 / 0.5 / 1 / 5 SOL, "+0.1" (clamped to min/max stake), used by coinflip and jackpot.
 
 User preferences: commit + push to master automatically when done (no need to ask); push straight to live (no previews); no emojis; DegenWild sticker/esports look, gold accents; test changes live with real rounds.

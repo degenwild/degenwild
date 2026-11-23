@@ -170,7 +170,7 @@ export function rescanHistory() {
 
 let timer = 0;
 /** Full history; starts reading on first use and keeps polling while any page uses it. */
-export function useFullHistory() {
+export function useFullHistory(opts: { delayMs?: number } = {}) {
   const s = useSyncExternalStore(
     (cb) => {
       listeners.add(cb);
@@ -179,9 +179,13 @@ export function useFullHistory() {
     get,
   );
   useEffect(() => {
-    void refreshHistory();
-    if (!timer) timer = window.setInterval(() => void refreshHistory(), POLL_MS);
+    // Widgets on every page wait a moment so the lobby's own reads go first.
+    const start = window.setTimeout(() => {
+      void refreshHistory();
+      if (!timer) timer = window.setInterval(() => void refreshHistory(), POLL_MS);
+    }, opts.delayMs ?? 0);
     return () => {
+      window.clearTimeout(start);
       // Stop polling once nobody is looking (the store's own listener set is empty after unmount).
       window.setTimeout(() => {
         if (listeners.size === 0 && timer) {
@@ -190,7 +194,7 @@ export function useFullHistory() {
         }
       }, 0);
     };
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return { ...s, refresh: refreshHistory, rescan: rescanHistory };
 }
 
@@ -208,6 +212,17 @@ export function wagersOf(h: FullHistory): Wager[] {
     const stake = (g.payout + g.fee) / 2n;
     for (const p of [g.creator, g.opponent]) out.push({ player: p, game: 'flip', amount: stake, t: g.blockTime, won: g.winner === p, prize: g.winner === p ? g.payout : 0n });
   }
+  const rounds = jackpotStakes(h);
+  for (const j of h.jackpots) {
+    for (const [p, amount] of rounds.get(j.round) ?? []) {
+      out.push({ player: p, game: 'jackpot', amount, t: j.blockTime, won: j.winner === p, prize: j.winner === p ? j.payout : 0n });
+    }
+  }
+  return out;
+}
+
+/** Who staked how much in each jackpot round (by round address), from the enter/leave instructions. */
+export function jackpotStakes(h: FullHistory): Map<string, Map<Address, bigint>> {
   const rounds = new Map<string, Map<Address, bigint>>();
   for (const op of [...h.jpOps].sort((a, b) => a.slot - b.slot || a.i - b.i)) {
     const r = rounds.get(op.round) ?? new Map<Address, bigint>();
@@ -215,12 +230,25 @@ export function wagersOf(h: FullHistory): Wager[] {
     if (op.amount === undefined) r.delete(op.player);
     else r.set(op.player, (r.get(op.player) ?? 0n) + op.amount);
   }
+  return rounds;
+}
+
+export type LuckyWin = { roundId: bigint; winner: Address; stake: bigint; total: bigint; payout: bigint; chance: number; t: number | null; signature: string };
+
+/** The settled jackpot since `since` (unix s) whose winner had the smallest chance; ties go to the bigger pot. */
+export function luckiestWin(h: FullHistory, since: number): LuckyWin | null {
+  const rounds = jackpotStakes(h);
+  let best: LuckyWin | null = null;
   for (const j of h.jackpots) {
-    for (const [p, amount] of rounds.get(j.round) ?? []) {
-      out.push({ player: p, game: 'jackpot', amount, t: j.blockTime, won: j.winner === p, prize: j.winner === p ? j.payout : 0n });
+    if ((j.blockTime ?? 0) < since || j.players < 2 || j.total === 0n) continue;
+    const stake = rounds.get(j.round)?.get(j.winner);
+    if (!stake) continue; // entries not read (yet)
+    const chance = Number((stake * 1_000_000n) / j.total) / 10_000; // percent
+    if (!best || chance < best.chance || (chance === best.chance && j.total > best.total)) {
+      best = { roundId: j.roundId, winner: j.winner, stake, total: j.total, payout: j.payout, chance, t: j.blockTime, signature: j.signature };
     }
   }
-  return out;
+  return best;
 }
 
 export type WagerTotals = { player: Address; total: bigint; flip: bigint; jackpot: bigint; games: number; wins: number; won: bigint };

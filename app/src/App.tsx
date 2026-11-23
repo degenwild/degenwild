@@ -12,6 +12,7 @@ import { LeaderboardPage } from './components/LeaderboardPage';
 import { AdminPage } from './components/AdminPage';
 import { TopWagersPage } from './components/TopWagersPage';
 import { QuickAmounts } from './components/QuickAmounts';
+import { LuckiestWin } from './components/LuckiestWin';
 import { recordWallet, setPresenceWallet } from './chat';
 import { JackpotPage } from './components/JackpotPage';
 import { Welcome, shouldShowWelcome } from './components/Welcome';
@@ -592,6 +593,7 @@ export default function App() {
             <span className="nav-icon">?</span>How it works
           </button>
         </nav>
+        <LuckiestWin names={names} onOpen={() => setView('jackpot')} />
         <div className="sidebar-bottom">
           <div className="sidebar-status">
             <i className={loadError ? 'down' : CLUSTER}></i>
