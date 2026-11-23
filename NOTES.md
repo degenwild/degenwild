@@ -90,7 +90,7 @@ Brand is written **DegenWild** (one word), **DEGENWILD** in all-caps spots.
   `record_wallet()` on connect and the dashboard reads totals from `wallet_stats()`. Counts can be inflated with fake addresses (no signature).
 
 ## Top Wagers (#wagers, public)
-- `components/TopWagersPage.tsx`: players ranked by SOL staked in finished games, coinflip vs jackpot split, filters (game, all time / 7 days). House excluded.
+- `components/TopWagersPage.tsx`: players ranked by SOL staked or SOL won (payouts incl. own stake back; net = won - wagered), coinflip vs jackpot split, filters (game, all time / 7 days, rank by). House excluded.
 - Jackpot stakes per player come from `enter_jackpot` / `leave_jackpot` instructions (round accounts are closed after payout); see `wagersOf()` in fullHistory.ts.
 - Each visitor's browser scans the history once through `/api/rpc` (Helius credits grow with tx count; move to a server cache if it gets big).
 - Stake presets (`components/QuickAmounts.tsx`): "-0.1", 0.1 / 0.25 / 0.5 / 1 / 2 / 5 SOL, "+0.1" (clamped to min/max stake), used by coinflip and jackpot.
