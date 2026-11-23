@@ -1320,13 +1320,11 @@ svg.neg .adm-pnl-line{stroke:var(--crit)}svg.neg .adm-pnl-fill,svg.neg .adm-pnl-
 .tw-myrow{grid-template-columns:34px minmax(0,1fr) 100px}
 @media(max-width:760px){.tw-podium{grid-template-columns:1fr}.tw-card.place-1,.tw-card.place-2,.tw-card.place-3{order:0}.tw-row{grid-template-columns:28px minmax(0,1fr) 78px 78px}.tw-hide-sm{display:none}.tw-legend{margin-left:0}}
 /* stake presets: "-0.1", 6 amounts, "+0.1". All neutral; the picked amount just gets lighter. */
-.quick-amounts{display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
-.quick-amounts button{font-weight:700;font-size:11px;transition:border-color .12s,color .12s,background .12s}
+.quick-amounts{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.quick-amounts button{font-weight:700;font-size:10.5px;letter-spacing:-.01em;padding:6px 3px;white-space:nowrap;transition:border-color .12s,color .12s,background .12s}
 .quick-amounts button:disabled{opacity:.35;cursor:default}
 .quick-amounts button.on{border-color:#6a5858;background:#2a2222;color:#fff}
 .quick-amounts button.step{color:#d8caca;background:#120e0e}
-.quick-amounts button.step:first-child{margin-right:5px}
-.quick-amounts button.step:last-child{margin-left:5px}
 .quick-amounts button.step:hover:not(:disabled){border-color:#6a5858;color:#fff}
 /* Top Wagers: won + net */
 .tw-card-label{font:800 9.5px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#8f8585;margin-top:-4px}

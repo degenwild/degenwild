@@ -2,7 +2,7 @@ import { MAX_STAKE_LAMPORTS, MIN_STAKE_LAMPORTS } from '../config';
 import { fmtSol, parseSol } from '../format';
 
 /** One-click stakes used by coinflip and jackpot. */
-export const PRESETS = ['0.1', '0.25', '0.5', '1', '2', '5'];
+export const PRESETS = ['0.05', '0.1', '0.5', '1', '5'];
 const STEP = 100_000_000n; // +0.1 SOL
 
 const toInput = (l: bigint) => fmtSol(l, 9).replace(/\.?0+$/, '');
