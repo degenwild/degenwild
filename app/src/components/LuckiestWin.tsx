@@ -22,7 +22,7 @@ export function LuckiestWin({ names, me }: { names: Names; me?: Address }) {
     <button className="lw-card" onClick={() => setReplay(true)} title={`Staked ${fmtSol(win.stake, 2)} SOL of a ${fmtSol(win.total, 2)} SOL pot. Click to watch the replay.`}>
       <span className="lw-label">Luckiest win · 7 days</span>
       <span className="lw-who">
-        <Avatar address={win.winner} size={22} tint="#4a1519" ring="#ffd166" />
+        <Avatar address={win.winner} size={26} tint="#4a1519" ring="#ffd166" />
         <span className="lw-name">{name}</span>
       </span>
       <span className="lw-chance">
