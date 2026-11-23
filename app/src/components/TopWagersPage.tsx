@@ -11,9 +11,9 @@ const LIMIT = 50;
 const DAY = 86_400;
 
 type GameFilter = 'all' | Game;
-type Period = 'all' | '7d' | '24h';
+type Period = 'all' | '7d';
 const GAME_LABEL: Record<GameFilter, string> = { all: 'All games', flip: 'Coinflip', jackpot: 'Jackpot' };
-const PERIOD_LABEL: Record<Period, string> = { all: 'All time', '7d': '7 days', '24h': '24 hours' };
+const PERIOD_LABEL: Record<Period, string> = { all: 'All time', '7d': '7 days' };
 
 const sol = (l: bigint, d = 2) => fmtSol(l, d);
 const pct = (part: bigint, whole: bigint) => (whole > 0n ? Number((part * 10000n) / whole) / 100 : 0);
@@ -51,7 +51,7 @@ export function TopWagersPage({ names, me }: { names: Names; me?: Address }) {
 
   const wagers = useMemo(() => wagersOf(data), [data]);
   const rows = useMemo(() => {
-    const since = period === 'all' ? undefined : Date.now() / 1000 - (period === '7d' ? 7 : 1) * DAY;
+    const since = period === 'all' ? undefined : Date.now() / 1000 - 7 * DAY;
     return rankWagers(wagers, { game: game === 'all' ? undefined : game, since });
   }, [wagers, game, period]);
 
@@ -90,7 +90,7 @@ export function TopWagersPage({ names, me }: { names: Names; me?: Address }) {
 
       <div className="tw-filters">
         <Seg label="Game" value={game} options={['all', 'flip', 'jackpot']} labels={GAME_LABEL} onChange={setGame} />
-        <Seg label="Period" value={period} options={['all', '7d', '24h']} labels={PERIOD_LABEL} onChange={setPeriod} />
+        <Seg label="Period" value={period} options={['all', '7d']} labels={PERIOD_LABEL} onChange={setPeriod} />
         {game === 'all' && (
           <div className="tw-legend">
             <span>

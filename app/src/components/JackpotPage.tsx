@@ -627,7 +627,7 @@ export function JackpotPage(props: {
               />
               <span className="sol-unit">SOL</span>
             </div>
-            <QuickAmounts value={stakeInput} onChange={setStakeInput} disabled={entriesClosed} max={MAX_ENTRY} />
+            <QuickAmounts value={stakeInput} onChange={setStakeInput} disabled={entriesClosed} min={MIN_ENTRY} max={MAX_ENTRY} />
             <button
               className="primary-btn jp-enter-btn"
               disabled={entriesClosed || !!stakeError || props.busy !== null}
