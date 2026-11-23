@@ -9,6 +9,7 @@ import { MatchScreen } from './MatchScreen';
 import { RoadmapPage } from './components/RoadmapPage';
 import { ChatPanel } from './components/ChatPanel';
 import { LeaderboardPage } from './components/LeaderboardPage';
+import { AdminPage } from './components/AdminPage';
 import { JackpotPage } from './components/JackpotPage';
 import { Welcome, shouldShowWelcome } from './components/Welcome';
 import { Coin } from './components/Coin';
@@ -61,7 +62,7 @@ function useToast() {
 // ------------------------------------------------------------ app
 
 export default function App() {
-  type View = 'coinflip' | 'roadmap' | 'leaderboard' | 'jackpot';
+  type View = 'coinflip' | 'roadmap' | 'leaderboard' | 'jackpot' | 'admin';
   const viewFromHash = (): View =>
     window.location.hash === '#roadmap'
       ? 'roadmap'
@@ -69,10 +70,12 @@ export default function App() {
         ? 'leaderboard'
         : window.location.hash === '#jackpot'
           ? 'jackpot'
-          : 'coinflip';
+          : window.location.hash === '#admin'
+            ? 'admin'
+            : 'coinflip';
   const [view, setViewState] = useState<View>(viewFromHash);
   useEffect(() => {
-    const names: Record<View, string> = { coinflip: 'Coinflip', jackpot: 'Jackpot', leaderboard: '$WILD Leaderboard', roadmap: 'Roadmap' };
+    const names: Record<View, string> = { coinflip: 'Coinflip', jackpot: 'Jackpot', leaderboard: '$WILD Leaderboard', roadmap: 'Roadmap', admin: 'Admin' };
     document.title = `DegenWild — ${names[view]}`;
   }, [view]);
   // #roadmap and #leaderboard are shareable links; the coinflip page has no hash.
@@ -144,6 +147,8 @@ export default function App() {
   const [funding, setFunding] = useState(false);
   const demo = !connected ? burner : null;
   const me = (connected?.account.address ?? demo?.kp.address) as Address | undefined;
+  // #admin is a hidden owner-only page: anyone else (or before the wallet connects) sees the lobby.
+  const page: View = view === 'admin' && me !== PLATFORM_ADMIN ? 'coinflip' : view;
   const signer = connected?.signer ?? demo?.kp ?? null;
 
   useEffect(() => {
@@ -592,7 +597,11 @@ export default function App() {
             </button>
           </div>
           <div className="page-kicker">
-            {view === 'roadmap' ? (
+            {page === 'admin' ? (
+              <>
+                DEGENWILD <span>/</span> ADMIN
+              </>
+            ) : view === 'roadmap' ? (
               <>
                 DEGENWILD <span>/</span> ROADMAP
               </>
@@ -653,7 +662,11 @@ export default function App() {
           </div>
         )}
 
-        {view === 'coinflip' ? (
+        {page === 'admin' ? (
+          <section className="view active">
+            <AdminPage names={names} />
+          </section>
+        ) : page === 'coinflip' ? (
           <section className="view active">
             <section className="hero slim">
               <h1>
