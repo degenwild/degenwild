@@ -18,6 +18,9 @@ import { play } from '../sound';
 /** Keep in sync with programs/degenwild/src/constants.rs. */
 const MIN_ENTRY = 50_000_000n; // 0.05 SOL
 const MAX_ENTRY = 10_000_000_000n; // 10 SOL
+/** SOL kept back for fees: opening a new round also pays its account deposit (~0.0075 SOL). */
+const OPEN_ROUND_RESERVE = 8_000_000n;
+const JOIN_RESERVE = 100_000n;
 const COUNTDOWN_SECS = 120;
 const POLL_MS = 2_000;
 const KEEPER_URL: string = import.meta.env?.VITE_JACKPOT_URL ?? '/api/jackpot';
@@ -72,6 +75,8 @@ export function JackpotPage(props: {
   busy: string | null;
   canPlay: boolean;
   onConnect: () => void;
+  /** Connected wallet's SOL balance (null while unknown): stakes it can't cover are blocked before sending. */
+  balance?: bigint | null;
   onEnter: (amount: bigint, roundId: bigint) => Promise<boolean>;
   onLeave: (roundId: bigint) => Promise<boolean>;
   recent: JackpotResult[];
@@ -257,8 +262,19 @@ export function JackpotPage(props: {
 
   const myEntry = shown?.entries.find((e) => e.player === me);
   const stake = parseSol(stakeInput);
+  // The first player of a round also pays the round account's deposit (~0.0075 SOL, back when it closes).
+  const reserve = round && round.entries.length > 0 ? JOIN_RESERVE : OPEN_ROUND_RESERVE;
+  const bal = props.balance ?? null;
   const stakeError =
-    stake === null ? 'Enter an amount' : stake < MIN_ENTRY ? 'Minimum is 0.05 SOL' : stake > MAX_ENTRY ? 'Maximum is 10 SOL' : null;
+    stake === null
+      ? 'Enter an amount'
+      : stake < MIN_ENTRY
+        ? 'Minimum is 0.05 SOL'
+        : stake > MAX_ENTRY
+          ? 'Maximum is 10 SOL'
+          : bal !== null && me && stake + reserve > bal
+            ? `Not enough SOL: you have ${fmtSol(bal, 3)}, max entry ${fmtSol(bal > reserve ? bal - reserve : 0n, 3)} (keeps ${fmtSol(reserve, 3)} for fees)`
+            : null;
   const total = round?.total ?? 0n;
   const price = useSolPrice();
   const solUsd = price?.usd;

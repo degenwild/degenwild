@@ -27,6 +27,8 @@ import { type BurnerClient, DEMO_ENABLED, burnerClient, callHouse, forgetBurner,
 
 /** Below this the demo wallet can't cover a minimum stake plus fees. */
 const DEMO_LOW = 60_000_000n;
+/** SOL kept back when creating a coinflip: the battle account deposit (~0.0023 SOL, returned at settle) + fees. */
+const CREATE_RESERVE = 3_000_000n;
 
 // Pages off the main path load on first visit, keeping the lobby's first download small.
 const RoadmapPage = lazy(() => import('./components/RoadmapPage').then((m) => ({ default: m.RoadmapPage })));
@@ -518,7 +520,9 @@ export default function App() {
         ? `Minimum stake is ${fmtSol(MIN_STAKE_LAMPORTS)} SOL.`
         : stake > MAX_STAKE_LAMPORTS
           ? `Maximum stake is ${fmtSol(MAX_STAKE_LAMPORTS)} SOL.`
-          : null;
+          : me && balance !== null && stake + CREATE_RESERVE > balance
+            ? `Not enough SOL: you have ${fmtSol(balance, 3)}, max stake ${fmtSol(balance > CREATE_RESERVE ? balance - CREATE_RESERVE : 0n, 3)} (keeps ${fmtSol(CREATE_RESERVE, 3)} for fees).`
+            : null;
 
   const onCreate = () => {
     if (stakeError || stake === null) return toast.show(stakeError ?? 'Invalid stake.');
@@ -1036,6 +1040,7 @@ export default function App() {
             <JackpotPage
               me={me}
               names={names}
+              balance={balance}
               busy={busy}
               canPlay={!!signer}
               onConnect={() => setWalletOpen(true)}
