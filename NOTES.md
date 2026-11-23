@@ -102,3 +102,18 @@ Brand is written **DegenWild** (one word), **DEGENWILD** in all-caps spots.
 - Stake presets (`components/QuickAmounts.tsx`): "-0.1", 0.05 / 0.1 / 0.5 / 1 / 5 SOL, "+0.1" (clamped to min/max stake), used by coinflip and jackpot.
 
 User preferences: commit + push to master automatically when done (no need to ask); push straight to live (no previews); no emojis; DegenWild sticker/esports look, gold accents; test changes live with real rounds.
+
+## Discord server (2026-11-23, gate IN PROGRESS)
+Done: read-only info server. Channels: #rules, START HERE (#announcements, #welcome, #official-links, #verify), $WILD TOKEN (#wild-info),
+SUPPORT (#faq), private #moderator-only. Each has a header image (brand/discord/*.png, rendered in the browser; not in git) + text below it.
+New DegenWild server icon set. Invite splash / custom banner need boosts (locked).
+Permissions now: @everyone View Channels ON, posting/reactions/threads OFF; #announcements, #wild-info, #faq synced to their categories.
+Gate (user asked for it, NOT finished):
+- Created role "Degen" (red, View Channels + Read Message History; sits below carl-bot so Carl can assign it).
+- Created #verify (in START HERE) with header + "react with ✅ to get the Degen role" text.
+- Carl-bot did NOT respond to `!rr add <msg link> ✅ Degen` or `?rr add ...` (probably no send/react permission in #verify).
+  A leftover `?rr add ...` command message is still in #verify: delete it.
+Next steps: in #verify add overrides (@everyone: Add Reactions allow; carl-bot role: Send, Add Reactions, Embed Links allow) and retry,
+or set up the reaction role on the carl.gg dashboard (user logs in). Then: @everyone View Channels OFF; give @everyone a View override only on
+#rules, #welcome, #verify (remove START HERE's @everyone View allow); create #arena chat where Degen can Send Messages.
+Then preview with "View Server As Role" for @everyone and for Degen.
