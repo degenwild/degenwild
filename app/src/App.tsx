@@ -673,15 +673,15 @@ export default function App() {
               </>
             ) : view === 'leaderboard' ? (
               <>
-                $WILD <span>/</span> LEADERBOARD
+                DEGENWILD <span>/</span> $WILD LEADERBOARD
               </>
             ) : view === 'jackpot' ? (
               <>
-                PVP ARENA <span>/</span> JACKPOT
+                DEGENWILD <span>/</span> JACKPOT
               </>
             ) : (
               <>
-                PVP ARENA <span>/</span> COINFLIP
+                DEGENWILD <span>/</span> COINFLIP
               </>
             )}
           </div>
@@ -851,7 +851,7 @@ export default function App() {
                   <div>
                     <div className="eyebrow">YOUR MATCHES</div>
                     <h2>
-                      Active <span className="count-pill">{String(myActive.length).padStart(2, '0')}</span>
+                      Active <span className="count-pill">{myActive.length}</span>
                     </h2>
                   </div>
                 </div>
@@ -889,7 +889,7 @@ export default function App() {
                   <div>
                     <div className="eyebrow">PAST MATCHES</div>
                     <h2>
-                      History <span className="count-pill">{String(myHistory.length).padStart(2, '0')}</span>
+                      History <span className="count-pill">{myHistory.length}</span>
                       <span className="history-toggle" aria-hidden="true">▾</span>
                     </h2>
                   </div>
@@ -930,7 +930,7 @@ export default function App() {
                   <div>
                     <div className="eyebrow">FIND YOUR OPPONENT</div>
                     <h2>
-                      Open battles <span className="count-pill">{String(othersOpen.length).padStart(2, '0')}</span>
+                      Open battles <span className="count-pill">{othersOpen.length}</span>
                     </h2>
                   </div>
                   <button

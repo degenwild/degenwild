@@ -73,9 +73,9 @@ export function TopWagersPage({ names, me }: { names: Names; me?: Address }) {
 
   return (
     <div className="tw-page">
-      <section className="lb-hero panel tw-hero">
+      <section className="hero slim tw-hero">
         <h1>
-          TOP <span>WAGERS</span>
+          TOP <span>WAGERS.</span>
         </h1>
         <p className="lb-intro">Who put the most SOL on the line, and who took the most home. Counts every finished coinflip and jackpot round.</p>
         <div className="tw-summary">
@@ -139,10 +139,10 @@ export function TopWagersPage({ names, me }: { names: Names; me?: Address }) {
                 </div>
                 <div className="tw-card-facts">
                   <span>
-                    Coinflip <b>{sol(r.flip)}</b>
+                    Coinflip <b>{r.flip > 0n ? sol(r.flip) : '—'}</b>
                   </span>
                   <span>
-                    Jackpot <b>{sol(r.jackpot)}</b>
+                    Jackpot <b>{r.jackpot > 0n ? sol(r.jackpot) : '—'}</b>
                   </span>
                 </div>
                 <div className="tw-card-pl">

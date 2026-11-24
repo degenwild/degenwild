@@ -686,7 +686,7 @@ export function JackpotPage(props: {
           <section className="panel jp-players">
             <div className="jp-players-head">
               <h2>
-                Players <span className="count-pill">{String(shown?.entries.length ?? 0).padStart(2, '0')}</span>
+                Players <span className="count-pill">{shown?.entries.length ?? 0}</span>
               </h2>
               {myEntry && shown && <span className="jp-mychance">You: {pct(myEntry.amount, shown.total)}%</span>}
             </div>
@@ -721,7 +721,7 @@ export function JackpotPage(props: {
           <div>
             <div className="eyebrow">LIVE FEED</div>
             <h2>
-              Recent jackpots <span className="count-pill">{String(Math.min(10, props.recent.length)).padStart(2, '0')}</span>
+              Recent jackpots <span className="count-pill">{Math.min(10, props.recent.length)}</span>
             </h2>
           </div>
         </div>

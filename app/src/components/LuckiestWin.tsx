@@ -8,12 +8,12 @@ import { JackpotReplay } from './JackpotReplay';
 
 const WEEK = 7 * 86_400;
 
-/** Sidebar highlight: this week's jackpot won with the smallest chance. Click to replay that round. Hidden until there is one. */
+/** Sidebar highlight: this week's jackpot won with the smallest chance (under 50%). Click to replay that round. Hidden until there is one. */
 export function LuckiestWin({ names, me }: { names: Names; me?: Address }) {
   const { data } = useFullHistory({ delayMs: 4000 });
   const win = useMemo(() => luckiestWin(data, Date.now() / 1000 - WEEK), [data]);
   const [replay, setReplay] = useState(false);
-  if (!win) return null;
+  if (!win || win.chance >= 50) return null; // a 50%+ win isn't lucky: show nothing rather than a dull card
   const nameOf = (a: Address) => (a === HOUSE_WALLET ? HOUSE_NAME : names.get(a) ?? short(a));
   const name = nameOf(win.winner);
   const chance = win.chance < 1 ? win.chance.toFixed(2) : win.chance.toFixed(1);

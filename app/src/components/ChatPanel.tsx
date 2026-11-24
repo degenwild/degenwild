@@ -4,7 +4,12 @@ import { CHAT_ENABLED, MAX_CHAT_LEN, chatLogin, forgetToken, savedToken, sendCha
 import { short, type Names } from '../format';
 import { Avatar } from './Avatar';
 
-const timeOf = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+/** Today: 11:20 PM. Older: Nov 21, 11:20 PM, so days-old messages don't look fresh. */
+const timeOf = (iso: string) => {
+  const d = new Date(iso);
+  const time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return d.toDateString() === new Date().toDateString() ? time : `${d.toLocaleDateString([], { month: 'short', day: 'numeric' })}, ${time}`;
+};
 
 export function ChatPanel(props: {
   me?: Address;
