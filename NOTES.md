@@ -117,7 +117,13 @@ Verify gate:
 - Checked with View Server As Role: @everyone sees only #rules/#welcome/#verify; Degen sees everything but #moderator-only and can type in #arena.
 - Known: the #official-links mention in #rules shows "No Access" to unverified users. Unused "Verified" role exists.
 
-## $WILD holder fee ON-CHAIN (2026-11-24, built + tested locally, NOT deployed yet)
+## $WILD holder fee ON-CHAIN (2026-11-24, DEPLOYED on devnet, not switched on yet)
+- Devnet upgrade 2026-11-24, slot 525629130 (program account extended +40,000 to 454,792 bytes; 1 devnet SOL moved
+  house -> CLI wallet to pay for it). On-chain bytes match `target/deploy/degenwild.so` (standard `anchor build --no-idl`).
+  Smoke test after upgrade: CLI wallet vs Degen Bot 0.05 SOL battle settled, treasury got 0.0035 (3.5%, fee off).
+- Devnet TEST mint (stand-in for $WILD): `3ztZPwMTpq5gmkR3f3XBYvcV7Vgj51C9oBftqv3pfPXN` (6 decimals, mint authority = CLI
+  wallet). 10,000,000 each in Degen Bot's and the admin Phantom's ATAs. Holder config NOT initialized yet: the admin sets it
+  up on the Admin page card. Swap the mint for the real $WILD at the mainnet launch.
 - Program: new PDA `HolderConfig` [b"holder_config"] (wild_mint, min_amount raw units, fee_bps <= 350, keeper, enabled).
   Instructions: `init_holder_config` / `update_holder_config` (platform admin), `set_holder_min` (keeper or admin).
 - settle_battle + settle_jackpot read OPTIONAL extra accounts: the holder config + token accounts. If one is a $WILD
