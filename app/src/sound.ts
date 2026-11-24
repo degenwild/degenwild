@@ -3,6 +3,8 @@ import { useSyncExternalStore } from 'react';
 export type SoundName =
   | 'flipCreated'
   | 'flipJoined'
+  | 'countBeat'
+  | 'countLast'
   | 'coinSpin'
   | 'coinLand'
   | 'flipWin'
@@ -373,11 +375,12 @@ function woodTick(s: Synth, t: number, amp: number, pitch = 1): void {
 
 /** Wheel pointer flap smacking a peg: plastic/wood clack, louder and with a flap-back when slow. */
 function pegClack(s: Synth, t: number, amp: number, slow: number): void {
+  // Stiff plastic flapper snapping off a metal peg: bright, short, almost no low end.
   const p = rnd(0.95, 1.05);
-  s.hit(t, amp, 0.009, [['hp', 700, 0.7], ['bp', 2500 * p, 2]]);
-  s.mode(t, 1380 * p, amp * 0.3, 0.025);
-  s.mode(t, 610 * p, amp * 0.2, 0.04 + 0.03 * slow);
-  if (slow > 0.55) s.hit(t + rnd(0.028, 0.04), amp * 0.22 * slow, 0.006, [['bp', 2100 * p, 2]]);
+  s.hit(t, amp, 0.006, [['hp', 1800, 0.7], ['bp', 3800 * p, 1.8]]);
+  s.mode(t, 3100 * p, amp * 0.32, 0.018);
+  s.mode(t, 1750 * p, amp * 0.14, 0.028 + 0.02 * slow);
+  if (slow > 0.55) s.hit(t + rnd(0.025, 0.035), amp * 0.25 * slow, 0.004, [['bp', 3400 * p, 2]]);
 }
 
 /** Win punch: deep pitch-dropping hit + low body noise. */
@@ -442,56 +445,66 @@ const DEFS: Record<SoundName, Def> = {
       });
     },
   },
-  // Thumb flick: one short metallic "ting" that dies out within a second, then the coin tumbling
-  // through the air: soft swishes, one per turn, slowing down. Lasts as long as the flip animation
-  // (MatchScreen FLIP_MS 3.4 s + the 0.2 s before the result), so it hands straight over to coinLand.
+  // 3-2-1 before a flip / replay spin: a tight low hit like an arena countdown drum, with a dry snap on top.
+  countBeat: {
+    dur: 0.45,
+    peak: 0.55,
+    render(s) {
+      s.thump(0, 140, 58, 0.38, 0.22, 0.03);
+      s.mode(0, 330, 0.6, 0.16); // tom body: what laptop speakers actually play
+      s.mode(0, 520, 0.16, 0.09);
+      s.hit(0, 0.75, 0.012, [['bp', 1900, 1.1]]); // rim click
+    },
+  },
+  // The last count ("1"): same drum, pitched up, with a short bright metallic accent so it reads as "go".
+  countLast: {
+    dur: 0.7,
+    peak: 0.62,
+    render(s) {
+      s.thump(0, 200, 72, 0.4, 0.26, 0.03);
+      s.mode(0, 495, 0.65, 0.2);
+      s.mode(0, 780, 0.18, 0.12);
+      s.hit(0, 0.8, 0.014, [['bp', 2600, 1.1]]);
+      s.metal(0.004, rnd(1350, 1450), 0.3, 0.4);
+    },
+  },
+  // Coin flip, synced to the animation (MatchScreen: 5 turns in FLIP_MS 3.4 s, CSS cubic-bezier(.15,.7,.2,1)).
+  // Thumb flick ting, then a short bright "shing" every time the coin turns face-on (twice per turn),
+  // fast at first and spacing out as it slows, so you hear each flip you see.
   coinSpin: {
     dur: 3.55,
-    peak: 0.34,
+    peak: 0.4,
     render(s) {
-      const { sr, n, L, R } = s;
-      s.hit(0, 0.5, 0.005, [['bp', 3400, 1.2]]); // thumbnail on the coin edge
+      s.hit(0, 0.45, 0.005, [['bp', 3400, 1.2]]); // thumbnail on the coin edge
       s.mode(0, 240, 0.1, 0.035); // thumb knock
-      const f0 = rnd(1700, 2100);
-      const parts = COIN.map((ra, i) => ({
-        w: (TAU * jit(f0 * ra, 0.01)) / sr,
-        a: [1, 0.45, 0.22, 0.08][i] * rnd(0.85, 1.15),
-        r: Math.exp(-LN1000 / ([0.9, 0.55, 0.32, 0.18][i] * rnd(0.85, 1.15) * sr)),
-        ph: Math.random() * TAU,
-        e: 1,
-      }));
-      const r0 = rnd(7, 8.5); // turns per second right after the flick
-      const r1 = rnd(2.2, 3); // just before it lands
-      const bp = new Biquad(sr, 'bp', 900, 0.8);
-      const lo = new Biquad(sr, 'lp', 380, 0.7);
-      let rot = Math.PI; // start between swishes so the ting is heard on its own
-      const ringEnd = Math.floor(1.0 * sr);
-      for (let k = 0; k < n; k++) {
-        const x = k / n;
-        // ring: only right after the flick, with a slight wobble as the coin starts turning
-        let ring = 0;
-        if (k < ringEnd) {
-          const wob = 0.85 + 0.15 * Math.cos(rot * 2);
-          for (const p of parts) {
-            p.ph += p.w;
-            ring += Math.sin(p.ph) * p.a * p.e;
-            p.e *= p.r;
-          }
-          ring *= wob * Math.min(1, k / 24);
+      s.metal(0.002, rnd(1900, 2200), 0.55, 0.7); // the flick ring
+      const bez = (a: number, b: number, t: number) => 3 * (1 - t) * (1 - t) * t * a + 3 * (1 - t) * t * t * b + t * t * t;
+      const progress = (x: number) => {
+        // solve x(t) = x for the CSS curve, then return y(t)
+        let lo = 0;
+        let hi = 1;
+        for (let i = 0; i < 30; i++) {
+          const m = (lo + hi) / 2;
+          if (bez(0.15, 0.2, m) < x) lo = m;
+          else hi = m;
         }
-        // air: one "fwip" per turn, getting lower and slower, fading in after the ting and out at the end
-        const rate = r1 + (r0 - r1) * Math.pow(1 - x, 1.4);
-        rot += (TAU * rate) / sr;
-        if ((k & 63) === 0) bp.set(520 + 520 * ((rate - r1) / (r0 - r1)), 0.8);
-        const cw = 0.5 + 0.5 * Math.cos(rot);
-        const swish = cw * cw * cw * cw * cw * cw;
-        const airEnv = Math.min(1, Math.max(0, (x - 0.06) / 0.12)) * (x < 0.85 ? 1 : Math.max(0, (1 - x) / 0.15));
-        const nz = Math.random() * 2 - 1;
-        const air = (bp.run(nz) * 0.42 + lo.run(nz) * 0.08) * swish * airEnv;
-        const v = ring * 0.4 + air;
-        const pan = 0.1 * Math.sin(rot * 0.5);
-        L[k] += v * (1 - pan);
-        R[k] += v * (1 + pan);
+        return bez(0.7, 1, (lo + hi) / 2);
+      };
+      const FLIP = 3.4;
+      const TURNS = 5;
+      let next = 0.5; // half turns
+      let prevT = 0;
+      for (let t = 0.04; t < FLIP; t += 0.001) {
+        const halfTurns = progress(t / FLIP) * TURNS * 2;
+        if (halfTurns >= next) {
+          const speed = 0.5 / Math.max(0.001, t - prevT); // half turns per second
+          prevT = t;
+          const fast = Math.min(1, speed / 6);
+          const amp = (0.16 + 0.2 * fast) * rnd(0.85, 1.1);
+          s.metal(t, rnd(3300, 3900), amp, 0.05 + 0.05 * (1 - fast), (next % 1 === 0 ? 0.15 : -0.15));
+          s.hit(t, amp * 0.5, 0.01 + 0.02 * (1 - fast), [['bp', rnd(2400, 3000), 1.3]]); // air flick
+          next += 1;
+        }
       }
     },
   },

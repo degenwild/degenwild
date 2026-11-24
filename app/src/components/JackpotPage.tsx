@@ -770,7 +770,7 @@ export function JackpotPage(props: {
           )}
         </div>
       </section>
-      {replaying && <JackpotReplay result={replaying} me={me} nameOf={nameOf} onClose={() => setReplaying(null)} />}
+      {replaying && <JackpotReplay result={replaying} me={me} nameOf={(a) => names.get(a) ?? short(a)} onClose={() => setReplaying(null)} />}
     </div>
   );
 }

@@ -88,12 +88,12 @@ export function JackpotReplay(props: { result: JackpotResult; me?: Address; name
   const done = phase === 'result';
   // Same sounds as the live wheel: ticks on the 3-2-1, pointer clacks while it spins, the win at the end.
   useEffect(() => {
-    if (phase === 'countdown') play('jpTick');
+    if (phase === 'countdown') play('countBeat');
     if (phase === 'spinning') play('jpReplaySpin');
     if (phase === 'result') play('jpWin');
   }, [phase]);
   useEffect(() => {
-    if (phase === 'countdown' && count < 3) play('jpTick');
+    if (phase === 'countdown' && count < 3 && count > 0) play(count === 1 ? 'countLast' : 'countBeat');
   }, [count]); // eslint-disable-line react-hooks/exhaustive-deps
   const label = (a: Address) => (a === props.me ? 'You' : props.nameOf(a));
 

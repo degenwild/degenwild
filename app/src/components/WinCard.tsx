@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { fmtSol } from '../format';
+import { fmtUsd, useSolPrice } from '../price';
 
 export type WinCardData = {
   game: 'coinflip' | 'jackpot';
@@ -12,6 +13,8 @@ export type WinCardData = {
   round?: bigint;
   /** Coinflip: the side the coin landed on. */
   landed?: 'HEADS' | 'TAILS';
+  /** SOL price in USD, for the "≈ $…" line under the amount. */
+  solUsd?: number;
 };
 
 const W = 1200;
@@ -88,75 +91,6 @@ export async function renderWinCard(d: WinCardData): Promise<Blob> {
 
   const L = 70;
 
-  // right side, jackpot only: an odds gauge (ring with the winner's slice lit red around a gold coin).
-  // Coinflip is always 50/50, so its card stays clean with nothing here.
-  if (d.game === 'jackpot') {
-    const cx = 935;
-    const cy = 370;
-    const r = 165;
-    const frac = Math.max(0.01, Math.min(1, d.chance / 100));
-    const a0 = -Math.PI / 2;
-    g.save();
-    g.shadowColor = '#ff303855';
-    g.shadowBlur = 60;
-    g.beginPath();
-    g.arc(cx, cy, r + 26, 0, Math.PI * 2);
-    g.fillStyle = '#120b0b';
-    g.fill();
-    g.restore();
-    g.lineCap = 'butt';
-    g.lineWidth = 30;
-    g.strokeStyle = '#2a1416';
-    g.beginPath();
-    g.arc(cx, cy, r, 0, Math.PI * 2);
-    g.stroke();
-    // tick marks around the track
-    g.strokeStyle = '#ffffff10';
-    g.lineWidth = 2;
-    for (let i = 0; i < 60; i++) {
-      const a = (i / 60) * Math.PI * 2;
-      g.beginPath();
-      g.moveTo(cx + Math.cos(a) * (r - 15), cy + Math.sin(a) * (r - 15));
-      g.lineTo(cx + Math.cos(a) * (r + 15), cy + Math.sin(a) * (r + 15));
-      g.stroke();
-    }
-    g.save();
-    g.shadowColor = RED;
-    g.shadowBlur = 24;
-    g.strokeStyle = RED;
-    g.lineWidth = 30;
-    g.lineCap = 'round';
-    g.beginPath();
-    g.arc(cx, cy, r, a0, a0 + frac * Math.PI * 2);
-    g.stroke();
-    g.restore();
-    // gold coin
-    const cg = g.createRadialGradient(cx - 40, cy - 50, 10, cx, cy, 120);
-    cg.addColorStop(0, '#ffe7a6');
-    cg.addColorStop(0.55, '#e9a92e');
-    cg.addColorStop(1, '#8a5a12');
-    g.save();
-    g.shadowColor = '#f5c54266';
-    g.shadowBlur = 40;
-    g.beginPath();
-    g.arc(cx, cy, 118, 0, Math.PI * 2);
-    g.fillStyle = cg;
-    g.fill();
-    g.restore();
-    g.lineWidth = 5;
-    g.strokeStyle = '#fff1c466';
-    g.beginPath();
-    g.arc(cx, cy, 102, 0, Math.PI * 2);
-    g.stroke();
-    g.fillStyle = '#3a2405';
-    g.textAlign = 'center';
-    g.font = "900 78px 'Barlow Condensed'";
-    g.fillText(`${chanceText(d.chance)}%`, cx, cy + 22);
-    g.font = "800 18px Inter";
-    g.fillText('ODDS', cx, cy + 52);
-    g.textAlign = 'left';
-  }
-
   // logo top-left
   if (logo) {
     const lh = 104;
@@ -208,6 +142,13 @@ export async function renderWinCard(d: WinCardData): Promise<Blob> {
   g.font = "800 64px 'Barlow Condensed'";
   g.fillStyle = '#c9a95a';
   g.fillText('SOL', L + aw + 14, 460);
+  const sw = g.measureText('SOL').width;
+  if (d.solUsd) {
+    const usd = fmtUsd((Number(d.amount) / 1e9) * d.solUsd);
+    g.font = "700 34px Inter";
+    g.fillStyle = '#8e8181';
+    g.fillText(`≈ ${usd}`, L + aw + 14 + sw + 22, 460);
+  }
 
   // chance pill (jackpot) or landed side (coinflip)
   const ch = d.game === 'coinflip' ? `LANDED ${d.landed ?? 'HEADS'}` : `${chanceText(d.chance)}% CHANCE`;
@@ -265,7 +206,9 @@ export function ShareWin({ data, className = '' }: { data: WinCardData; classNam
   );
 }
 
-function ShareDialog({ data, onClose }: { data: WinCardData; onClose: () => void }) {
+function ShareDialog({ data: raw, onClose }: { data: WinCardData; onClose: () => void }) {
+  const price = useSolPrice();
+  const data: WinCardData = { ...raw, solUsd: raw.solUsd ?? price?.usd };
   const dialog = useRef<HTMLDialogElement>(null);
   const [blob, setBlob] = useState<Blob | null>(null);
   const [url, setUrl] = useState('');
@@ -275,17 +218,21 @@ function ShareDialog({ data, onClose }: { data: WinCardData; onClose: () => void
     const d = dialog.current;
     if (d && !d.open) d.showModal();
     let u = '';
+    let alive = true;
     renderWinCard(data)
       .then((b) => {
+        if (!alive) return;
         u = URL.createObjectURL(b);
         setBlob(b);
         setUrl(u);
       })
       .catch(() => setNote('Could not draw the card in this browser.'));
     return () => {
+      alive = false;
       if (u) URL.revokeObjectURL(u);
     };
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    // redraw once the SOL price comes in, so the USD value shows up
+  }, [data.solUsd]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const file = () => `degenwild-win-${data.game}${data.round !== undefined ? `-${data.round}` : ''}.png`;
   const download = () => {

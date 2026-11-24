@@ -67,6 +67,7 @@ export function MatchScreen(props: {
 
   useEffect(() => {
     if (phase !== 'countdown') return;
+    if (count > 0) play(count === 1 ? 'countLast' : 'countBeat');
     if (count === 0) {
       setPhase('flip');
       return;
