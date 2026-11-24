@@ -67,7 +67,6 @@ export const HOLDER_PERKS = {
   raceSplit: [50, 30, 20],
 };
 
-export const SITE_URL = 'https://degenwild.vercel.app';
 
 /** How often the lobby re-reads chain state. */
 export const POLL_MS = 5_000;

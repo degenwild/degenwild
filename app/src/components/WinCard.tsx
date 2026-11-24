@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { SITE_URL } from '../config';
 import { fmtSol } from '../format';
 
 export type WinCardData = {
@@ -227,7 +226,7 @@ export async function renderWinCard(d: WinCardData): Promise<Blob> {
   g.fillRect(L, 600, W - L - 60, 2);
   g.font = "800 20px Inter";
   g.fillStyle = '#fff';
-  g.fillText(SITE_URL.replace(/^https?:\/\//, '').toUpperCase(), L, 640);
+  g.fillText('DEGENWILD', L, 640);
   g.font = "700 18px Inter";
   g.fillStyle = '#8e8181';
   const right = 'PROVABLY FAIR  ·  ON SOLANA';
@@ -249,8 +248,8 @@ function roundRect(g: CanvasRenderingContext2D, x: number, y: number, w: number,
 function postText(d: WinCardData) {
   const amt = amountText(d.amount);
   return d.game === 'jackpot'
-    ? `hit the DegenWild jackpot for ${amt} SOL on a ${chanceText(d.chance)}% chance\n\n${SITE_URL}`
-    : `won ${amt} SOL on a coinflip at DegenWild\n\n${SITE_URL}`;
+    ? `hit the DegenWild jackpot for ${amt} SOL on a ${chanceText(d.chance)}% chance`
+    : `won ${amt} SOL on a coinflip at DegenWild`;
 }
 
 /** "Share win" button that opens the card preview with Post on X / Copy / Download. */
