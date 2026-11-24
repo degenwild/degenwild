@@ -118,7 +118,7 @@ Verify gate:
 - Known: the #official-links mention in #rules shows "No Access" to unverified users. Unused "Verified" role exists.
 
 ## $WILD holder perks + share cards (2026-11-24, announced, NOT active)
-- `HOLDER_PERKS` in app/src/config.ts: 2.5% holder fee on wins (vs 3.5%), min $WILD for fee / race, race pool SOL, split. `null` shows "announced at launch". Nothing on-chain uses these yet: the lower fee needs a program change.
+- `HOLDER_PERKS` in app/src/config.ts: 2.5% holder fee on wins (vs 3.5%) for holders of $150+ worth of $WILD (`feeMinUsd`, live price), min $WILD for the race, race pool SOL, split. `null` shows "announced at launch". Nothing on-chain uses these yet: the lower fee needs a program change.
 - Gold holder-perks strip on Coinflip + Jackpot; weekly wager race board on Top Wagers (`WagerRace` in components/HolderPerks.tsx): live standings Mon 00:00 UTC to Mon, house bot excluded, preview only, payouts not automated.
 - Win cards (components/WinCard.tsx): canvas 1200x675 PNG, no domain on the card or in the post text (domain is changing). Clean layout for both: name, amount in SOL + ≈ USD (live SOL price), and a "X% CHANCE" (jackpot) or "LANDED HEADS/TAILS" (coinflip) pill. No wheel or coin art on purpose. "Share win" shows on your own wins (match result, jackpot result, jackpot replay). Desktop: copies image + opens X intent; phones: native share sheet.
 - "What's new" popup (components/News.tsx): once per `NEWS_ID`, returning visitors only; `?news=1` forces it. Bump NEWS_ID for the next batch of news.

@@ -43,7 +43,7 @@ export function HolderPerksStrip({ onRace }: { onRace: () => void }) {
         <b className="hp-fee">
           <s>{pctOf(COINFLIP_FEE_BPS)}</s> {pctOf(HOLDER_PERKS.feeBps)}
         </b>{' '}
-        fee when you win
+        fee when you win, if you hold <b>${HOLDER_PERKS.feeMinUsd}+</b> of $WILD
       </span>
       <span className="hp-sep" aria-hidden="true" />
       <span className="hp-item">
