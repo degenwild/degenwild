@@ -36,7 +36,7 @@ export function LuckiestWin({ names, me }: { names: Names; me?: Address }) {
         <small>% chance</small>
       </span>
       <span className="lw-meta">
-        won <b>◎ {fmtSol(win.payout, 2)}</b> · #{win.roundId.toString()} · {timeAgo(win.t) || 'this week'}
+        won <b>◎ {fmtSol(win.total, 2)}</b> · #{win.roundId.toString()} · {timeAgo(win.t) || 'this week'}
       </span>
     </button>
     {replay && <JackpotReplay result={win.result} me={me} nameOf={nameOf} onClose={() => setReplay(false)} />}

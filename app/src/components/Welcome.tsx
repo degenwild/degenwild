@@ -108,7 +108,7 @@ export function Welcome({ onClose }: { onClose: () => void }) {
             <h2>
               One pot. <em>One winner.</em>
             </h2>
-            <p>Everyone throws SOL into one pot. The bigger your stake, the bigger your slice of the wheel. It spins, and the winner takes the whole pot.</p>
+            <p>Everyone throws SOL into one pot. The bigger your stake, the bigger your slice of the wheel. It spins, and the winner takes the pot, minus a 3.5% platform fee.</p>
           </>
         )}
 

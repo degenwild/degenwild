@@ -508,6 +508,7 @@ dialog>*:not(.embers){position:relative;z-index:1}
 .launch-colon{margin:0 4px 10px;font:800 18px 'Barlow Condensed',sans-serif;color:#ff454d;animation:launch-blink 1s steps(1) infinite}
 .launch-live-tag{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border:1px solid #3ddc84;border-radius:5px;color:#3ddc84;font-size:10px;font-weight:800;letter-spacing:.1em}
 .launch-live-tag i{width:7px;height:7px;border-radius:50%;background:#3ddc84;box-shadow:0 0 8px #3ddc84;animation:launch-blink 1.2s steps(1) infinite}
+.launch-live-tag.soon{border-color:#ffd166;color:#ffd166;background:#ffd16614}
 .launch-banner.is-live{border-color:#3ddc8466;background:radial-gradient(120% 160% at 0% 0%,#0d2a1a 0%,#0c140f 55%,#0a0d0b 100%)}
 .launch-cta{padding:7px 12px;border-radius:6px;background:linear-gradient(105deg,#3ddc84,#1f9e59);color:#06140c;font-weight:800;font-size:12px;text-decoration:none}
 .launch-cta:hover{filter:brightness(1.1)}

@@ -1031,7 +1031,7 @@ export default function App() {
                   <b>✓ Provably fair</b> — on-chain randomness spins the wheel
                 </span>
                 <span>
-                  <b>⚡ Auto payouts</b> — the winner takes the whole pot
+                  <b>⚡ Auto payouts</b> — the winner takes the pot, minus a 3.5% fee
                 </span>
               </div>
             </section>
