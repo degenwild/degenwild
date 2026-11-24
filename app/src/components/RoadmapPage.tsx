@@ -14,8 +14,10 @@ const svg = (d: ReactNode) => (
     {d}
   </svg>
 );
-/** Icons for the [UP NEXT] tiles, in order: badge, coin skin, founder, vote. */
+/** Icons for the [UP NEXT] tiles, in order: fee, race, badge, coin skin, founder, vote. */
 const PERK_ICONS = [
+  svg(<><path d="M5 19L19 5" /><circle cx="7" cy="7" r="2.5" /><circle cx="17" cy="17" r="2.5" /></>),
+  svg(<><path d="M7 4h10v4a5 5 0 01-10 0z" /><path d="M7 6H4v1a3 3 0 003 3M17 6h3v1a3 3 0 01-3 3" /><path d="M12 13v4M8 20h8" /></>),
   svg(<><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" /><path d="M9 12l2 2 4-4" /></>),
   svg(<><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /><path d="M12 7.5v9" /></>),
   svg(<><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z" /></>),

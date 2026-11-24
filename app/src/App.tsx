@@ -24,6 +24,8 @@ import { WalletWaitPill, WalletButton, ProfileDialog, WalletDialog } from './com
 import { HowDialog } from './components/Modal';
 import { LaunchBanner } from './components/LaunchBanner';
 import { type BurnerClient, DEMO_ENABLED, burnerClient, callHouse, forgetBurner, loadBurner, requestDemoSol, returnDemoSol } from './burner';
+import { HolderPerksStrip } from './components/HolderPerks';
+import { News, newsUnseen } from './components/News';
 
 /** Below this the demo wallet can't cover a minimum stake plus fees. */
 const DEMO_LOW = 60_000_000n;
@@ -111,6 +113,19 @@ export default function App() {
     window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#${v}`);
     window.scrollTo({ top: 0 });
   };
+  /** Top Wagers, scrolled to the weekly race (the page is lazy-loaded, so wait for it). */
+  const goRace = () => {
+    setView('wagers');
+    let tries = 0;
+    const id = window.setInterval(() => {
+      const el = document.getElementById('wager-race');
+      if (el || ++tries > 30) {
+        window.clearInterval(id);
+        el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 100);
+  };
+
   useEffect(() => {
     const onHash = () => setViewState(viewFromHash());
     window.addEventListener('hashchange', onHash);
@@ -157,6 +172,9 @@ export default function App() {
   const [walletOpen, setWalletOpen] = useState(false);
   const [howOpen, setHowOpen] = useState(false);
   const [welcomeOpen, setWelcomeOpen] = useState(shouldShowWelcome);
+  // Returning visitors get the "What's new" popup once per news batch; first-timers get the welcome intro instead.
+  const [newsOpen, setNewsOpen] = useState(() => !shouldShowWelcome() && newsUnseen());
+  const [newsDot, setNewsDot] = useState(newsUnseen);
   const [names, setNames] = useState<Names>(() => new Map(DEMO_ENABLED ? [[HOUSE_WALLET, HOUSE_NAME]] : []));
   const [treasury, setTreasury] = useState<Address | null | undefined>(undefined);
   const [namesLoaded, setNamesLoaded] = useState(false);
@@ -686,6 +704,10 @@ export default function App() {
             )}
           </div>
           <div className="top-actions">
+            <button className={`news-btn ${newsDot ? 'unseen' : ''}`} onClick={() => setNewsOpen(true)}>
+              <i aria-hidden="true" />
+              What's new
+            </button>
             {hasGuide && (
               <button className="help-btn" onClick={() => setHowOpen(true)}>
                 <span aria-hidden="true">?</span>How it works
@@ -761,6 +783,7 @@ export default function App() {
                 </span>
               </div>
             </section>
+            <HolderPerksStrip onRace={goRace} />
 
             {loadError && (
               <div className="banner">
@@ -1035,6 +1058,7 @@ export default function App() {
                 </span>
               </div>
             </section>
+            <HolderPerksStrip onRace={goRace} />
             <div className="lobby-split">
             <div className="lobby-main">
             <JackpotPage
@@ -1083,6 +1107,15 @@ export default function App() {
       </div>
 
       {welcomeOpen && <Welcome onClose={() => setWelcomeOpen(false)} />}
+      {newsOpen && (
+        <News
+          onClose={() => {
+            setNewsOpen(false);
+            setNewsDot(false);
+          }}
+          onGo={(t) => (t === 'race' ? goRace() : setView(t))}
+        />
+      )}
       {walletOpen && <WalletDialog onClose={() => setWalletOpen(false)} onDemo={DEMO_ENABLED ? () => void startDemo() : undefined} />}
       {match && (
         <MatchScreen

@@ -7,7 +7,7 @@
   Status tags at the start of a ### heading get colored automatically:
     [LIVE]  [BUILDING]  [NEXT]  [PLANNED]
   A ## heading starting with [UP NEXT] becomes the big highlighted block at the top of the page;
-  its bullet points become the feature tiles (first 4 get icons: badge, coin, founder, vote).
+  its bullet points become the feature tiles (icons in order: fee, race, badge, coin, founder, vote).
   Lines starting with "TODO" are placeholders — replace them before launch.
   Save the file and the site updates (republish for the live site).
 -->
@@ -20,6 +20,8 @@
 
 The next thing we ship. Holding $WILD will unlock:
 
+- **2.5% fee on your wins** instead of 3.5%
+- **Weekly SOL wager race**, open to holders only
 - **Holder badges and name colors** in the arena
 - **Exclusive coin skins** and **jackpot wheel patterns**
 - A **Founder badge** for early holders

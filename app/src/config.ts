@@ -50,6 +50,25 @@ export const MAX_STAKE_LAMPORTS = 10_000_000_000n; // 10 SOL
 export const COINFLIP_FEE_BPS = 350n; // 3.5%
 export const REFUND_TIMEOUT_SLOTS = 750n;
 
+/**
+ * $WILD holder perks, announced on the site but NOT active yet (the token hasn't launched).
+ * Fill in the amounts once they're decided; null shows "announced at launch".
+ */
+export const HOLDER_PERKS = {
+  /** Fee on a holder's winnings instead of COINFLIP_FEE_BPS. */
+  feeBps: 250n, // 2.5%
+  /** $WILD needed for the lower fee. */
+  feeMinWild: null as number | null,
+  /** $WILD needed to be eligible for the weekly SOL wager race. */
+  raceMinWild: null as number | null,
+  /** Weekly race prize pool in SOL. */
+  racePoolSol: null as number | null,
+  /** How the pool is split between 1st, 2nd, 3rd... (percent). */
+  raceSplit: [50, 30, 20],
+};
+
+export const SITE_URL = 'https://degenwild.vercel.app';
+
 /** How often the lobby re-reads chain state. */
 export const POLL_MS = 5_000;
 

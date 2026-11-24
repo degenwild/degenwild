@@ -84,161 +84,530 @@ export function setSoundEnabled(on: boolean): void {
   emit();
 }
 
-// ---------- synthesis helpers ----------
+// ---------- offline synthesis ----------
+//
+// Every sound is rendered sample-by-sample into a fresh stereo AudioBuffer on each play (a few ms
+// of CPU), then played through MASTER. Physical models instead of oscillator beeps:
+//  - metal: sums of exponentially decaying inharmonic partials (coin / thin disc modes),
+//  - impacts: very short filtered-noise transients + one or two damped body modes (clay, wood),
+//  - thumps: sines with a fast downward pitch sweep (table, heartbeat, punch).
+// Each play re-randomizes pitches, timings and levels so repeats never sound identical.
 
-type Out = AudioNode;
+const TAU = Math.PI * 2;
+const rnd = (a: number, b: number) => a + Math.random() * (b - a);
+const jit = (v: number, amt: number) => v * (1 + (Math.random() * 2 - 1) * amt);
 
-function env(c: AudioContext, out: Out, t: number, peak: number, attack: number, dur: number): GainNode {
-  const g = c.createGain();
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.linearRampToValueAtTime(peak, t + attack);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  g.connect(out);
-  return g;
-}
+type FType = 'lp' | 'hp' | 'bp';
 
-function tone(
-  c: AudioContext,
-  out: Out,
-  t: number,
-  freq: number,
-  dur: number,
-  peak: number,
-  type: OscillatorType = 'sine',
-  attack = 0.004,
-  freqEnd?: number,
-): void {
-  const o = c.createOscillator();
-  o.type = type;
-  o.frequency.setValueAtTime(freq, t);
-  if (freqEnd) o.frequency.exponentialRampToValueAtTime(freqEnd, t + dur);
-  o.connect(env(c, out, t, peak, attack, dur));
-  o.start(t);
-  o.stop(t + dur + 0.02);
-}
-
-let noiseBuf: AudioBuffer | null = null;
-function noise(c: AudioContext): AudioBuffer {
-  if (noiseBuf && noiseBuf.sampleRate === c.sampleRate) return noiseBuf;
-  const len = Math.floor(c.sampleRate * 1.5);
-  const b = c.createBuffer(1, len, c.sampleRate);
-  const d = b.getChannelData(0);
-  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-  noiseBuf = b;
-  return b;
-}
-
-function noiseBurst(
-  c: AudioContext,
-  out: Out,
-  t: number,
-  dur: number,
-  peak: number,
-  f0: number,
-  f1: number,
-  q: number,
-  attack = 0.005,
-  type: BiquadFilterType = 'bandpass',
-): void {
-  const s = c.createBufferSource();
-  s.buffer = noise(c);
-  const f = c.createBiquadFilter();
-  f.type = type;
-  f.Q.value = q;
-  f.frequency.setValueAtTime(f0, t);
-  f.frequency.exponentialRampToValueAtTime(f1, t + dur);
-  s.connect(f);
-  f.connect(env(c, out, t, peak, attack, dur));
-  s.start(t, Math.random() * 0.5);
-  s.stop(t + dur + 0.02);
-}
-
-// ---------- sound definitions: (ctx, out, t0) => duration seconds ----------
-
-const DEFS: Record<SoundName, (c: AudioContext, o: Out, t: number) => number> = {
-  flipCreated(c, o, t) {
-    tone(c, o, t, 2200, 0.16, 0.22);
-    tone(c, o, t + 0.035, 3300, 0.12, 0.14);
-    tone(c, o, t, 4400, 0.05, 0.05);
-    return 0.2;
-  },
-  flipJoined(c, o, t) {
-    tone(c, o, t, 523.25, 0.18, 0.22, 'triangle', 0.008);
-    tone(c, o, t + 0.09, 783.99, 0.28, 0.24, 'triangle', 0.008);
-    tone(c, o, t + 0.09, 1567.98, 0.2, 0.05);
-    return 0.4;
-  },
-  coinSpin(c, o, t) {
-    tone(c, o, t, 3000, 0.14, 0.2);
-    tone(c, o, t, 4500, 0.08, 0.08);
-    noiseBurst(c, o, t + 0.04, 0.8, 0.16, 1800, 7000, 3, 0.2);
-    tone(c, o, t + 0.1, 1400, 0.7, 0.025, 'sine', 0.25, 2600);
-    return 0.9;
-  },
-  coinLand(c, o, t) {
-    noiseBurst(c, o, t, 0.06, 0.4, 4000, 2500, 1.2, 0.002);
-    tone(c, o, t, 120, 0.22, 0.5, 'sine', 0.004, 70);
-    tone(c, o, t, 2650, 0.5, 0.1);
-    tone(c, o, t, 3980, 0.3, 0.05);
-    return 0.55;
-  },
-  flipWin(c, o, t) {
-    [523.25, 659.25, 783.99].forEach((f, i) => {
-      tone(c, o, t + i * 0.13, f, 0.3, 0.2, 'triangle', 0.01);
-      tone(c, o, t + i * 0.13, f * 2, 0.2, 0.05);
-    });
-    return 0.65;
-  },
-  jpJoin(c, o, t) {
-    tone(c, o, t, 880, 0.1, 0.18, 'sine', 0.006);
-    tone(c, o, t + 0.05, 1318.5, 0.14, 0.12, 'sine', 0.006);
-    return 0.2;
-  },
-  jpCountdown(c, o, t) {
-    tone(c, o, t, 220, 0.4, 0.14, 'triangle', 0.2, 440);
-    noiseBurst(c, o, t, 0.4, 0.08, 600, 3500, 1.5, 0.25);
-    tone(c, o, t + 0.28, 880, 0.14, 0.1);
-    return 0.45;
-  },
-  jpTick(c, o, t) {
-    tone(c, o, t, 1000, 0.03, 0.12, 'sine', 0.002, 700);
-    noiseBurst(c, o, t, 0.012, 0.05, 2500, 2000, 2, 0.001);
-    return 0.04;
-  },
-  jpSpin(c, o, t) {
-    const dur = 1.2;
-    const osc = c.createOscillator();
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(90, t);
-    osc.frequency.exponentialRampToValueAtTime(420, t + dur);
-    const f = c.createBiquadFilter();
-    f.type = 'lowpass';
-    f.Q.value = 2;
-    f.frequency.setValueAtTime(300, t);
-    f.frequency.exponentialRampToValueAtTime(2400, t + dur);
-    osc.connect(f);
-    f.connect(env(c, o, t, 0.1, 0.15, dur));
-    osc.start(t);
-    osc.stop(t + dur + 0.02);
-    // accelerating ratchet clicks
-    let at = 0;
-    let gap = 0.13;
-    while (at < dur - 0.05) {
-      noiseBurst(c, o, t + at, 0.015, 0.07, 3000, 2200, 2, 0.001);
-      at += gap;
-      gap = Math.max(0.035, gap * 0.88);
+/** RBJ biquad, direct form I. bp = constant 0 dB peak gain. */
+class Biquad {
+  private b0 = 1;
+  private b1 = 0;
+  private b2 = 0;
+  private a1 = 0;
+  private a2 = 0;
+  private x1 = 0;
+  private x2 = 0;
+  private y1 = 0;
+  private y2 = 0;
+  constructor(
+    private sr: number,
+    private type: FType,
+    f: number,
+    q: number,
+  ) {
+    this.set(f, q);
+  }
+  set(f: number, q: number): void {
+    const w = (TAU * Math.min(f, this.sr * 0.45)) / this.sr;
+    const cw = Math.cos(w);
+    const al = Math.sin(w) / (2 * q);
+    const a0 = 1 + al;
+    let b0: number, b1: number, b2: number;
+    if (this.type === 'lp') {
+      b0 = (1 - cw) / 2;
+      b1 = 1 - cw;
+      b2 = b0;
+    } else if (this.type === 'hp') {
+      b0 = (1 + cw) / 2;
+      b1 = -(1 + cw);
+      b2 = b0;
+    } else {
+      b0 = al;
+      b1 = 0;
+      b2 = -al;
     }
-    return dur + 0.05;
+    this.b0 = b0 / a0;
+    this.b1 = b1 / a0;
+    this.b2 = b2 / a0;
+    this.a1 = (-2 * cw) / a0;
+    this.a2 = (1 - al) / a0;
+  }
+  run(x: number): number {
+    const y = this.b0 * x + this.b1 * this.x1 + this.b2 * this.x2 - this.a1 * this.y1 - this.a2 * this.y2;
+    this.x2 = this.x1;
+    this.x1 = x;
+    this.y2 = this.y1;
+    this.y1 = y;
+    return y;
+  }
+}
+
+/** Coin / thin metal disc partial ratios (inharmonic). */
+const COIN = [1, 2.76, 5.4, 8.9];
+const LN1000 = Math.log(1000); // t60: time to decay by 60 dB
+
+class Synth {
+  readonly n: number;
+  readonly L: Float32Array;
+  readonly R: Float32Array;
+  constructor(
+    readonly sr: number,
+    readonly dur: number,
+  ) {
+    this.n = Math.ceil(sr * dur);
+    this.L = new Float32Array(this.n);
+    this.R = new Float32Array(this.n);
+  }
+
+  private gains(pan: number): [number, number] {
+    const a = ((Math.max(-1, Math.min(1, pan)) + 1) * Math.PI) / 4;
+    return [Math.cos(a), Math.sin(a)];
+  }
+
+  /** Exponentially decaying sinusoid (one vibrational mode), computed by complex rotation. */
+  mode(t: number, f: number, amp: number, t60: number, pan = 0, attack = 0.0006): void {
+    if (f >= this.sr * 0.45 || amp <= 0) return;
+    const i0 = Math.max(0, Math.floor(t * this.sr));
+    const len = Math.min(this.n - i0, Math.ceil(t60 * this.sr));
+    if (len <= 0) return;
+    const [gl, gr] = this.gains(pan);
+    const r = Math.exp(-LN1000 / (t60 * this.sr));
+    const w = (TAU * f) / this.sr;
+    const cr = r * Math.cos(w);
+    const ci = r * Math.sin(w);
+    let re = Math.cos(Math.random() * TAU);
+    let im = Math.sin(Math.random() * TAU);
+    const atk = Math.max(1, attack * this.sr);
+    for (let k = 0; k < len; k++) {
+      const v = im * amp * (k < atk ? k / atk : 1);
+      this.L[i0 + k] += v * gl;
+      this.R[i0 + k] += v * gr;
+      const nr = re * cr - im * ci;
+      im = re * ci + im * cr;
+      re = nr;
+    }
+  }
+
+  /** A struck metal disc: inharmonic partials, higher ones quieter and shorter. */
+  metal(t: number, f0: number, amp: number, t60: number, pan = 0, ratios = COIN): void {
+    ratios.forEach((ra, i) => {
+      const f = jit(f0 * ra, 0.012);
+      this.mode(t, f, amp * [1, 0.55, 0.32, 0.14][i] * rnd(0.75, 1.2), t60 * [1, 0.62, 0.36, 0.2][i] * rnd(0.85, 1.15), pan);
+    });
+  }
+
+  /** Filtered noise transient: linear attack, exponential decay. */
+  hit(
+    t: number,
+    amp: number,
+    t60: number,
+    filters: [FType, number, number][],
+    pan = 0,
+    attack = 0.0008,
+  ): void {
+    const i0 = Math.max(0, Math.floor(t * this.sr));
+    const len = Math.min(this.n - i0, Math.ceil((t60 + attack) * this.sr));
+    if (len <= 0) return;
+    const [gl, gr] = this.gains(pan);
+    const fs = filters.map(([ty, f, q]) => new Biquad(this.sr, ty, f, q));
+    const r = Math.exp(-LN1000 / (t60 * this.sr));
+    const atk = Math.max(1, attack * this.sr);
+    let e = 1;
+    for (let k = 0; k < len; k++) {
+      let x = Math.random() * 2 - 1;
+      for (const f of fs) x = f.run(x);
+      let g: number;
+      if (k < atk) g = k / atk;
+      else {
+        g = e;
+        e *= r;
+      }
+      const v = x * g * amp;
+      this.L[i0 + k] += v * gl;
+      this.R[i0 + k] += v * gr;
+    }
+  }
+
+  /** Sine with a fast exponential pitch drop: table thud, heartbeat, low punch. */
+  thump(t: number, fHi: number, fLo: number, amp: number, t60: number, sweep = 0.04, pan = 0): void {
+    const i0 = Math.max(0, Math.floor(t * this.sr));
+    const len = Math.min(this.n - i0, Math.ceil(t60 * this.sr));
+    if (len <= 0) return;
+    const [gl, gr] = this.gains(pan);
+    const r = Math.exp(-LN1000 / (t60 * this.sr));
+    const atk = 0.002 * this.sr;
+    let ph = 0;
+    let e = 1;
+    for (let k = 0; k < len; k++) {
+      const tt = k / this.sr;
+      const f = fLo + (fHi - fLo) * Math.exp(-tt / sweep);
+      ph += (TAU * f) / this.sr;
+      // soft saturation adds a touch of 2nd/3rd harmonic so it reads on small speakers
+      const s = Math.sin(ph);
+      const v = Math.tanh(1.6 * s) * 0.75 * amp * e * (k < atk ? k / atk : 1);
+      e *= r;
+      this.L[i0 + k] += v * gl;
+      this.R[i0 + k] += v * gr;
+    }
+  }
+
+  /** Brass-like swell: band-limited saw stack whose brightness follows its own envelope. */
+  brass(t: number, f: number, dur: number, amp: number, attack: number, pan = 0, detune = 0.004): void {
+    const i0 = Math.max(0, Math.floor(t * this.sr));
+    const len = Math.min(this.n - i0, Math.ceil(dur * this.sr));
+    if (len <= 0) return;
+    const [gl, gr] = this.gains(pan);
+    const H = Math.min(14, Math.floor((this.sr * 0.4) / f));
+    const fr = [f * (1 - detune), f * (1 + detune)];
+    const ph = [Math.random() * TAU, Math.random() * TAU];
+    for (let k = 0; k < len; k++) {
+      const tt = k / this.sr;
+      const x = tt / dur;
+      // swell up, hold, fall: smooth and slow-attack like a horn section
+      const env = tt < attack ? Math.pow(tt / attack, 1.5) : Math.pow(Math.max(0, 1 - (tt - attack) / (dur - attack)), 1.8);
+      const bright = 1.2 + 6 * env * (1 - 0.4 * x);
+      const q = Math.exp(-1 / bright); // harmonic h weighted by q^h / h
+      let v = 0;
+      for (let o = 0; o < 2; o++) {
+        ph[o] += (TAU * fr[o]) / this.sr;
+        const p = ph[o];
+        // sin(h·p) by recurrence: s_h = 2cos(p)·s_(h-1) − s_(h-2)
+        const c2 = 2 * Math.cos(p);
+        let s1 = Math.sin(p);
+        let s0 = 0;
+        let w = q;
+        for (let h = 1; h <= H; h++) {
+          v += (s1 / h) * w;
+          const s2 = c2 * s1 - s0;
+          s0 = s1;
+          s1 = s2;
+          w *= q;
+        }
+      }
+      v *= 0.5 * amp * env;
+      this.L[i0 + k] += v * gl;
+      this.R[i0 + k] += v * gr;
+    }
+  }
+
+  /** Tame top end, block DC, normalize to `peak`, de-click the tail; returns an AudioBuffer. */
+  finish(c: AudioContext, peak: number, lp = 10500): AudioBuffer {
+    let max = 1e-9;
+    for (const ch of [this.L, this.R]) {
+      const lo = new Biquad(this.sr, 'lp', lp, 0.707);
+      const hi = new Biquad(this.sr, 'hp', 30, 0.707);
+      for (let k = 0; k < this.n; k++) {
+        const v = hi.run(lo.run(ch[k]));
+        ch[k] = v;
+        const a = v < 0 ? -v : v;
+        if (a > max) max = a;
+      }
+    }
+    const g = (peak * rnd(0.9, 1.04)) / max;
+    const fade = Math.min(this.n, Math.floor(0.015 * this.sr));
+    const buf = c.createBuffer(2, this.n, this.sr);
+    const outs = [buf.getChannelData(0), buf.getChannelData(1)];
+    [this.L, this.R].forEach((ch, ci) => {
+      const o = outs[ci];
+      for (let k = 0; k < this.n; k++) {
+        const tail = this.n - k;
+        o[k] = ch[k] * g * (tail < fade ? tail / fade : 1);
+      }
+    });
+    return buf;
+  }
+}
+
+// ---------- building blocks ----------
+
+/** Clay/ceramic casino chip clack: sharp noise transient + two short body modes, often a micro double-hit. */
+function chip(s: Synth, t: number, amp: number, bright = 1, pan = 0): void {
+  const b = bright * rnd(0.92, 1.08);
+  s.hit(t, amp, 0.011 * rnd(0.8, 1.2), [['hp', 1100, 0.7], ['bp', 3300 * b, 2.2]], pan);
+  s.hit(t, amp * 0.35, 0.004, [['bp', 6200 * b, 1.2]], pan);
+  s.mode(t, 1250 * b, amp * 0.22, 0.03 * rnd(0.8, 1.2), pan);
+  s.mode(t, 2850 * b, amp * 0.14, 0.018, pan);
+  s.mode(t, 430 * rnd(0.9, 1.1), amp * 0.1, 0.025, pan);
+  if (Math.random() < 0.75) {
+    // chip edge settling against the chip below
+    s.hit(t + rnd(0.005, 0.012), amp * rnd(0.25, 0.45), 0.007, [['bp', 3800 * b, 2.5]], pan);
+  }
+}
+
+/** Wooden clock / ratchet tick. */
+function woodTick(s: Synth, t: number, amp: number, pitch = 1): void {
+  s.hit(t, amp, 0.008, [['bp', 2300 * pitch, 3]]);
+  s.mode(t, 920 * pitch, amp * 0.42, 0.035);
+  s.mode(t, 2140 * pitch, amp * 0.16, 0.018);
+  s.mode(t, 360 * pitch, amp * 0.14, 0.03);
+}
+
+/** Wheel pointer flap smacking a peg: plastic/wood clack, louder and with a flap-back when slow. */
+function pegClack(s: Synth, t: number, amp: number, slow: number): void {
+  const p = rnd(0.95, 1.05);
+  s.hit(t, amp, 0.009, [['hp', 700, 0.7], ['bp', 2500 * p, 2]]);
+  s.mode(t, 1380 * p, amp * 0.3, 0.025);
+  s.mode(t, 610 * p, amp * 0.2, 0.04 + 0.03 * slow);
+  if (slow > 0.55) s.hit(t + rnd(0.028, 0.04), amp * 0.22 * slow, 0.006, [['bp', 2100 * p, 2]]);
+}
+
+/** Win punch: deep pitch-dropping hit + low body noise. */
+function punch(s: Synth, t: number, amp: number): void {
+  s.thump(t, 150, 46, amp, 0.55, 0.035);
+  s.hit(t, amp * 0.35, 0.09, [['lp', 420, 0.8]]);
+  s.hit(t, amp * 0.12, 0.012, [['bp', 2600, 0.9]]); // the "snap" on top
+}
+
+/** Coins / chips raining down: many tiny metallic clinks, densest at the start. */
+function cascade(s: Synth, t: number, span: number, count: number, amp: number): void {
+  for (let i = 0; i < count; i++) {
+    const x = Math.pow(Math.random(), 1.7); // bias towards the beginning
+    const at = t + x * span;
+    const a = amp * rnd(0.35, 1) * (1 - 0.55 * x);
+    const pan = rnd(-0.7, 0.7);
+    if (Math.random() < 0.7) {
+      s.metal(at, rnd(1700, 3400), a, rnd(0.12, 0.32), pan);
+    } else {
+      chip(s, at, a * 0.9, rnd(0.95, 1.2), pan);
+    }
+  }
+}
+
+// ---------- sound definitions ----------
+
+type Def = { dur: number; peak: number; lp?: number; render: (s: Synth) => void };
+
+let tickCount = 0;
+
+/** Keep in sync with JackpotPage.tsx: free spin ramps 0→420°/s at 360°/s², then a 6 s easeOut
+ *  (quartic) landing over ~4–5 extra turns. The wait for the on-chain result is unknown, so the
+ *  cruise segment is a fixed guess. */
+const JP_ACC = 360;
+const JP_MAX = 420;
+const JP_CRUISE = 2.5;
+const JP_LAND = 6;
+const JP_ACC_T = JP_MAX / JP_ACC;
+const JP_TOTAL = JP_ACC_T + JP_CRUISE + JP_LAND;
+
+const DEFS: Record<SoundName, Def> = {
+  // Chip pushed out onto the felt and set down: soft slide, then two clacks.
+  flipCreated: {
+    dur: 0.32,
+    peak: 0.55,
+    render(s) {
+      s.hit(0.0, 0.1, 0.06, [['bp', 1900, 0.8]], 0, 0.035);
+      const t1 = rnd(0.055, 0.07);
+      chip(s, t1, 1, 1, -0.05);
+      chip(s, t1 + rnd(0.05, 0.07), 0.6, 1.05, 0.05);
+    },
   },
-  jpWin(c, o, t) {
-    [261.63, 329.63, 392, 523.25].forEach((f, i) => {
-      tone(c, o, t + i * 0.025, f, 1.2, 0.14, 'triangle', 0.02);
-      tone(c, o, t + i * 0.025, f * 2, 0.9, 0.04, 'sine', 0.02);
-    });
-    [1568, 2093, 2637, 3136, 2349].forEach((f, i) => {
-      tone(c, o, t + 0.25 + i * 0.1, f, 0.35, 0.05);
-    });
-    return 1.45;
+  // Opponent matches the bet: a short stack of chips landing, three quick clacks.
+  flipJoined: {
+    dur: 0.34,
+    peak: 0.6,
+    render(s) {
+      let t = 0.005;
+      [1, 0.8, 0.62].forEach((a, i) => {
+        chip(s, t, a, 1 - i * 0.04, rnd(-0.15, 0.15));
+        t += rnd(0.038, 0.062);
+      });
+    },
+  },
+  // Thumb flick (ping) then a ringing coin tumbling through the air: the ring pulses twice per
+  // revolution and an air whoosh flutters with it, both slowing down over ~3 s.
+  coinSpin: {
+    dur: 3.0,
+    peak: 0.42,
+    render(s) {
+      const { sr, n, L, R } = s;
+      s.hit(0, 0.55, 0.006, [['bp', 3600, 1.2]]); // thumbnail on the coin edge
+      s.mode(0, 260, 0.12, 0.04); // thumb knock
+      const f0 = rnd(1500, 1900);
+      const r0 = rnd(13, 16); // revolutions per second at release
+      const r1 = rnd(4, 5.5); // at the end
+      const parts = COIN.map((ra, i) => ({
+        w: (TAU * jit(f0 * ra, 0.01)) / sr,
+        a: [1, 0.5, 0.28, 0.1][i] * rnd(0.8, 1.2),
+        r: Math.exp(-LN1000 / ([2.4, 1.3, 0.7, 0.35][i] * rnd(0.85, 1.15) * sr)),
+        ph: Math.random() * TAU,
+        e: 1,
+      }));
+      const bp = new Biquad(sr, 'bp', 1200, 0.9);
+      const lo = new Biquad(sr, 'lp', 500, 0.7);
+      let rot = Math.random() * TAU;
+      const fadeIn = 0.05 * sr;
+      for (let k = 0; k < n; k++) {
+        const x = k / n;
+        const rate = r1 + (r0 - r1) * Math.pow(1 - x, 1.6);
+        rot += (TAU * rate) / sr;
+        const c = Math.cos(rot);
+        // the ringing disc radiates most when face-on: two bright pulses per turn
+        const trem = 0.3 + 0.7 * c * c;
+        const doppler = 1 + 0.0018 * Math.sin(rot);
+        let ring = 0;
+        for (const p of parts) {
+          p.ph += p.w * doppler;
+          ring += Math.sin(p.ph) * p.a * p.e;
+          p.e *= p.r;
+        }
+        ring *= trem * Math.min(1, k / 24);
+        // air: a whoosh per half turn, pitch following the spin speed
+        if ((k & 63) === 0) bp.set(650 + 900 * ((rate - r1) / (r0 - r1)), 0.9);
+        const sn = Math.sin(rot);
+        const puff = sn * sn * sn * sn;
+        const airEnv = Math.min(1, k / fadeIn) * (x < 0.8 ? 1 : Math.max(0, (1 - x) / 0.2)) * (0.6 + 0.4 * (1 - x));
+        const nz = Math.random() * 2 - 1;
+        const air = (bp.run(nz) * 0.34 + lo.run(nz) * 0.05) * puff * airEnv;
+        const v = ring * 0.42 + air;
+        const pan = 0.12 * Math.sin(rot * 0.5);
+        L[k] += v * (1 - pan);
+        R[k] += v * (1 + pan);
+      }
+    },
+  },
+  // Coin slaps the table: dull thud + short damped clink + a few shrinking bounces and a chatter.
+  coinLand: {
+    dur: 0.8,
+    peak: 0.75,
+    render(s) {
+      const f0 = rnd(1900, 2500);
+      s.thump(0, 190, 62, 0.9, 0.17, 0.02);
+      s.hit(0, 0.55, 0.045, [['lp', 520, 0.7]]);
+      s.hit(0, 0.35, 0.005, [['bp', 4800, 1]]);
+      s.metal(0.002, f0, 0.42, 0.42);
+      let t = 0.002;
+      let gap = rnd(0.06, 0.08);
+      let a = 0.3;
+      for (let i = 0; i < 5; i++) {
+        t += gap;
+        s.metal(t, jit(f0, 0.01), a, 0.16 - i * 0.02);
+        s.hit(t, a * 0.6, 0.004, [['bp', 4200, 1.2]]);
+        s.thump(t, 160, 70, a * 0.5, 0.05, 0.01);
+        gap *= rnd(0.62, 0.74);
+        a *= rnd(0.55, 0.68);
+      }
+      // final edge chatter as it settles flat
+      for (let i = 0; i < 6; i++) {
+        t += rnd(0.007, 0.014);
+        s.hit(t, a * 0.5 * (1 - i / 7), 0.003, [['bp', jit(3600, 0.15), 1.5]]);
+      }
+    },
+  },
+  // Win: deep punch, a short low brass swell (root + fifth, no jingle) and a coin/chip shower.
+  flipWin: {
+    dur: 1.25,
+    peak: 0.82,
+    render(s) {
+      punch(s, 0, 1);
+      const root = rnd(108, 114);
+      s.brass(0.01, root, 0.75, 0.16, 0.1, -0.15);
+      s.brass(0.01, root * 1.5, 0.7, 0.1, 0.12, 0.15);
+      cascade(s, 0.04, 0.75, 22, 0.26);
+    },
+  },
+  // Chip tossed onto the pot: one bright clack and the chips underneath rattling.
+  jpJoin: {
+    dur: 0.26,
+    peak: 0.5,
+    render(s) {
+      chip(s, 0.004, 1, 1.08, rnd(-0.1, 0.1));
+      chip(s, rnd(0.04, 0.05), 0.42, 1.15, rnd(-0.3, 0.3));
+      chip(s, rnd(0.07, 0.09), 0.25, 1.2, rnd(-0.3, 0.3));
+    },
+  },
+  // Countdown armed: low muffled heartbeat (lub-dub).
+  jpCountdown: {
+    dur: 0.7,
+    peak: 0.6,
+    lp: 4000,
+    render(s) {
+      s.thump(0, 100, 46, 1, 0.24, 0.03);
+      s.hit(0, 0.32, 0.06, [['lp', 340, 0.8]]);
+      s.hit(0, 0.08, 0.02, [['bp', 900, 1]]);
+      const t = rnd(0.22, 0.26);
+      s.thump(t, 118, 52, 0.72, 0.2, 0.025);
+      s.hit(t, 0.24, 0.05, [['lp', 380, 0.8]]);
+      s.hit(t, 0.06, 0.02, [['bp', 1000, 1]]);
+    },
+  },
+  // Last seconds: woody clock tick, alternating tick / tock.
+  jpTick: {
+    dur: 0.09,
+    peak: 0.32,
+    render(s) {
+      const tock = tickCount++ % 2 === 1;
+      woodTick(s, 0.002, 1, (tock ? 0.84 : 1) * rnd(0.98, 1.02));
+    },
+  },
+  // Prize wheel: pointer clacking over 12 pegs per turn, following the wheel's own motion
+  // (spin-up, cruise, then the 6 s quartic easeOut to a stop), plus a faint bearing rumble.
+  jpSpin: {
+    dur: JP_TOTAL + 0.25,
+    peak: 0.4,
+    render(s) {
+      const landDeg = rnd(4.2, 4.8) * 360;
+      const angle = (t: number): number => {
+        if (t < JP_ACC_T) return 0.5 * JP_ACC * t * t;
+        const a1 = 0.5 * JP_ACC * JP_ACC_T * JP_ACC_T;
+        if (t < JP_ACC_T + JP_CRUISE) return a1 + JP_MAX * (t - JP_ACC_T);
+        const a2 = a1 + JP_MAX * JP_CRUISE;
+        const k = Math.min(1, (t - JP_ACC_T - JP_CRUISE) / JP_LAND);
+        return a2 + landDeg * (1 - Math.pow(1 - k, 4));
+      };
+      const PEG = 30;
+      const step = 0.0005;
+      const vMax = (4 * landDeg) / JP_LAND; // fastest point: start of the landing
+      let next = PEG * rnd(0.3, 1);
+      let prev = 0;
+      for (let t = 0; t < JP_TOTAL; t += step) {
+        const a = angle(t);
+        if (a >= next) {
+          const v = (a - prev) / step;
+          const slow = 1 - Math.min(1, v / 500);
+          pegClack(s, t, rnd(0.85, 1) * (0.7 + 0.3 * slow), slow);
+          next += PEG;
+        }
+        prev = a;
+      }
+      // bearing rumble, proportional to speed
+      const { sr, n, L, R } = s;
+      const lo = new Biquad(sr, 'lp', 180, 0.8);
+      let pa = 0;
+      for (let k = 0; k < n; k++) {
+        const t = k / sr;
+        const a = angle(t);
+        const v = k === 0 ? 0 : (a - pa) * sr;
+        pa = a;
+        const r = lo.run(Math.random() * 2 - 1) * 0.12 * Math.min(1, v / vMax);
+        L[k] += r;
+        R[k] += r;
+      }
+    },
+  },
+  // Jackpot win: bigger punch, wide low brass swell and a long coin/chip shower.
+  jpWin: {
+    dur: 2.1,
+    peak: 0.88,
+    render(s) {
+      punch(s, 0, 1);
+      punch(s, 0.012, 0.35);
+      const root = rnd(96, 102);
+      s.brass(0.02, root, 1.5, 0.15, 0.28, -0.3);
+      s.brass(0.02, root * 1.5, 1.45, 0.1, 0.32, 0.3);
+      s.brass(0.03, root * 2, 1.4, 0.06, 0.36, 0);
+      cascade(s, 0.03, 1.7, 55, 0.24);
+    },
   },
 };
 
@@ -277,11 +646,18 @@ export function play(name: SoundName, eventId?: string): void {
     }
     lastAt.set(name, now);
 
+    const def = DEFS[name];
+    const s = new Synth(c.sampleRate, def.dur);
+    def.render(s);
+    const src = c.createBufferSource();
+    src.buffer = s.finish(c, def.peak, def.lp);
+    src.connect(master);
+    src.start(c.currentTime + 0.005);
+
     voices++;
-    const dur = DEFS[name](c, master, c.currentTime + 0.01);
     window.setTimeout(() => {
       voices = Math.max(0, voices - 1);
-    }, Math.ceil(dur * 1000) + 40);
+    }, Math.ceil(def.dur * 1000) + 40);
   } catch {
     /* never throw */
   }

@@ -1378,7 +1378,7 @@ svg.neg .adm-pnl-line{stroke:var(--crit)}svg.neg .adm-pnl-fill,svg.neg .adm-pnl-
 .rm-next-eyebrow{font:800 10.5px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#ff8a90}
 .rm-next h2{font:900 clamp(30px,3.6vw,44px)/1.02 'Barlow Condensed',sans-serif;text-transform:uppercase;color:#fff;margin:14px 0 6px;text-shadow:0 0 22px #ff303855}
 .rm-next-intro{color:#e6d5d5;font-size:15px;line-height:1.55}.rm-next-intro p{margin:0}
-.rm-next-grid{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px}
+.rm-next-grid{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:12px}
 .rm-next-item{display:flex;align-items:center;gap:12px;padding:14px;border-radius:10px;border:1px solid #4a2226;background:#1a0f10cc;color:#e6d5d5;font-size:14px;line-height:1.4}
 .rm-next-item strong{color:#fff}
 .rm-next-icon{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:10px;background:#2b1114;border:1px solid #a82a33;color:#ff5a61;box-shadow:0 0 12px #ff303833}
@@ -1390,3 +1390,105 @@ svg.neg .adm-pnl-line{stroke:var(--crit)}svg.neg .adm-pnl-fill,svg.neg .adm-pnl-
 .quick-amounts button.step:hover:not(:disabled){border-color:#a82a33;color:#fff}
 /* empty Players panel: center the hint instead of leaving it stuck at the top of a tall box */
 .jp-players .jp-empty-text{flex:1;display:grid;place-items:center;text-align:center;margin:0;padding:0 18px;border:1px dashed #302222;border-radius:9px;margin-top:10px}
+/* ---------- $WILD holder perks strip (game pages) ---------- */
+.hp-strip{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:-4px 0 18px;padding:11px 16px;border-radius:11px;border:1px solid #6a521c;background:linear-gradient(90deg,#2a1e08 0%,#16110a 55%,#110d0c 100%);box-shadow:0 0 22px #f5c5420f;color:#d9c9a8;font:500 13px Inter,sans-serif}
+.hp-tag{padding:4px 9px;border-radius:6px;background:#ffd166;color:#1a1204;font:900 10.5px Inter,sans-serif;letter-spacing:.14em}
+.hp-item b{color:#fff;font-weight:800}
+.hp-fee s{color:#8e7f6a;font-weight:700;margin-right:3px}
+.hp-fee{color:#ffd166!important}
+.hp-sep{width:4px;height:4px;border-radius:50%;background:#6a521c}
+.hp-link{margin-left:auto;padding:6px 12px;border-radius:8px;border:1px solid #ffd16666;background:#ffd16612;color:#ffd166;font:800 12px Inter,sans-serif;cursor:pointer;transition:background .15s,border-color .15s}
+.hp-link:hover{background:#ffd16626;border-color:#ffd166}
+.hp-soon{flex-basis:100%;font:600 11px Inter,sans-serif;color:#8e7f6a;margin-top:-4px}
+@media(max-width:760px){.hp-link{margin-left:0}.hp-sep{display:none}}
+
+/* ---------- weekly wager race (Top Wagers) ---------- */
+.race{position:relative;margin:18px 0;padding:22px 24px 16px;border-radius:14px;border:1px solid #6a521c;background:radial-gradient(ellipse at 100% 0%,#3a2a0a 0%,transparent 55%),radial-gradient(ellipse at 0% 100%,#2a0c0f 0%,transparent 55%),#110d0c;box-shadow:0 0 34px #f5c54214;scroll-margin-top:20px}
+.race-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:flex-start}
+.race-eyebrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font:800 10.5px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#c9a95a}
+.race-live{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:6px;background:#ffd166;color:#1a1204;letter-spacing:.14em}
+.race-live i{width:6px;height:6px;border-radius:50%;background:#1a1204;animation:pulse .9s ease-in-out infinite alternate}
+.race h2{font:900 clamp(32px,4vw,46px)/1 'Barlow Condensed',sans-serif;text-transform:uppercase;color:#fff;margin:12px 0 6px}
+.race h2 em{font-style:normal;color:#ffd166;text-shadow:0 0 18px #f5c54255}
+.race-intro{max-width:560px;margin:0;color:#d9c9a8;font-size:13.5px;line-height:1.55}.race-intro b{color:#fff}
+.race-clock{display:flex;flex-direction:column;align-items:flex-end;text-align:right;gap:2px;padding:12px 16px;border-radius:11px;border:1px solid #4a3a16;background:#0c0a08cc}
+.race-clock span{font:800 10px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8e7f6a}
+.race-clock b{font:900 34px/1 'Barlow Condensed',sans-serif;color:#fff;font-variant-numeric:tabular-nums}
+.race-clock small{font:600 11px Inter,sans-serif;color:#8e7f6a}
+.race-body{display:grid;grid-template-columns:minmax(220px,.8fr) 1.6fr;gap:16px;margin-top:18px}
+.race-prizes{display:flex;flex-direction:column;gap:10px}
+.race-pool{padding:14px 16px;border-radius:11px;border:1px solid #6a521c;background:#1a1408}
+.race-pool span{display:block;font:800 10px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#c9a95a}
+.race-pool b{display:block;font:900 40px/1.05 'Barlow Condensed',sans-serif;color:#ffd166;margin-top:4px;text-shadow:0 0 16px #f5c54240}
+.race-pool small{font:600 11.5px Inter,sans-serif;color:#8e7f6a}
+.race-prizes ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.race-prizes li{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 6px;border-radius:9px;border:1px solid #302222;background:#120d0d}
+.race-prizes li span{font:800 10px Inter,sans-serif;letter-spacing:.12em;color:#8e8181}
+.race-prizes li b{font:900 20px 'Barlow Condensed',sans-serif;color:#fff}
+.race-prizes li:first-child{border-color:#6a521c}.race-prizes li:first-child b{color:#ffd166}
+.race-board{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.race-board li{display:grid;grid-template-columns:26px 28px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 12px;border-radius:9px;border:1px solid #241b1c;background:#0f0b0bcc}
+.race-board li.paid{border-color:#3a2e14}
+.race-board li:first-child{border-color:#6a521c;background:linear-gradient(90deg,#2a1e08,#0f0b0b 70%)}
+.race-board li.mine{box-shadow:inset 3px 0 0 var(--red)}
+.race-rank{font:900 20px 'Barlow Condensed',sans-serif;color:#8e8181;text-align:center}
+.race-board li:first-child .race-rank{color:#ffd166}
+.race-name{font:700 13.5px Inter,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.race-amt{font:800 14px Inter,sans-serif;color:#ffd166;font-variant-numeric:tabular-nums}
+.race-empty{display:block!important;text-align:center;color:#8e8181;font-size:13px;padding:22px!important}
+.race-foot{margin:12px 0 0;font:500 11.5px Inter,sans-serif;color:#7d7272}
+@media(max-width:860px){.race-body{grid-template-columns:1fr}.race-clock{align-items:flex-start;text-align:left}}
+@media(max-width:760px){.race{padding:18px 14px 14px}}
+
+/* ---------- share win (X card) ---------- */
+.share-win-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;margin-top:12px;padding:9px 16px;border-radius:9px;border:1px solid #ffffff2a;background:#000;color:#fff;font:800 12.5px Inter,sans-serif;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.share-win-btn:hover{border-color:#ffd166;box-shadow:0 0 16px #f5c54233}
+.jp-status .share-win-btn.jp-share{margin:0 0 0 10px;padding:6px 12px;font-size:11.5px}
+.share-dialog{width:min(640px,calc(100vw - 24px));max-width:none;padding:22px 22px 16px;background:radial-gradient(ellipse at 50% 0%,#3a1216 0%,#141010 55%,#0d0b0b 100%);border:1px solid #8f2a32;border-radius:14px;color:#fff;box-shadow:0 0 80px #ff202b2e,0 30px 90px #000d}
+.share-dialog::backdrop{background:#000c;backdrop-filter:blur(3px)}
+.share-kicker{font:800 10.5px Inter,sans-serif;letter-spacing:.2em;color:#ff5a61;margin-bottom:12px}
+.share-preview{aspect-ratio:1200/675;border-radius:10px;overflow:hidden;border:1px solid #302222;background:#0a0808;display:grid;place-items:center}
+.share-preview img{width:100%;height:100%;display:block}
+.share-loading{color:#8e8181;font-size:13px}
+.share-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.share-actions .primary-btn{display:inline-flex;align-items:center;gap:8px;flex:1 1 180px;justify-content:center}
+.share-actions .ghost-btn{flex:0 1 auto;padding:10px 16px;border-radius:9px;border:1px solid #3a292a;background:#120d0d;color:#d8caca;font:700 12.5px Inter,sans-serif;cursor:pointer}
+.share-actions .ghost-btn:hover:not(:disabled){border-color:#ff303888;color:#fff}
+.share-actions button:disabled{opacity:.45;cursor:default}
+.share-note{min-height:16px;margin:10px 0 0;font:500 12px Inter,sans-serif;color:#c9a95a}
+
+/* ---------- what's new ---------- */
+.news-btn{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:15px;border:1px solid #3a292a;background:#120d0d;color:#a79b9b;font:700 11px Inter,sans-serif;cursor:pointer;transition:color .15s,border-color .15s}
+.news-btn i{width:7px;height:7px;border-radius:50%;background:#4a3a3a}
+.news-btn.unseen{color:#fff;border-color:#ff303888}
+.news-btn.unseen i{background:var(--red);box-shadow:0 0 8px var(--red);animation:pulse .9s ease-in-out infinite alternate}
+.news-btn:hover{color:#fff;border-color:#ff303888}
+@media(max-width:760px){.news-btn{display:none}}
+.news-fee{display:flex;align-items:center;gap:18px;font:900 76px/1 'Barlow Condensed',sans-serif}
+.news-fee s{color:#6f6464;text-decoration-color:var(--red);text-decoration-thickness:6px}
+.news-fee-arrow{font-size:40px;color:#ff5a61}
+.news-fee b{color:#ffd166;text-shadow:0 0 26px #f5c54266;animation:coinPulse 1.2s ease-in-out infinite alternate}
+.news-podium{display:flex;align-items:flex-end;gap:10px;height:150px}
+.news-podium div{width:74px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:10px;border-radius:9px 9px 3px 3px;border:1px solid #6a521c;background:linear-gradient(180deg,#3a2a0a,#140f08);transform-origin:bottom;animation:podiumUp .7s cubic-bezier(.2,.9,.3,1.2) both}
+.news-podium span{font:900 30px 'Barlow Condensed',sans-serif;color:#c9a95a}
+.news-podium .p1{height:140px;border-color:#ffd166;box-shadow:0 0 26px #f5c54233;animation-delay:.15s}
+.news-podium .p1 span{color:#ffd166}
+.news-podium .p1 i{font-style:normal;font-size:30px;color:#ffd166;margin-bottom:auto;margin-top:12px;text-shadow:0 0 14px #f5c54288}
+.news-podium .p2{height:100px}.news-podium .p3{height:76px;animation-delay:.3s}
+@keyframes podiumUp{from{transform:scaleY(0);opacity:0}to{transform:scaleY(1);opacity:1}}
+.news-card{width:300px;aspect-ratio:1200/675;padding:14px 16px;border-radius:10px;border:1px solid #ff303855;background:radial-gradient(ellipse at 95% 10%,#5a0f16 0%,#21090c 45%,#0a0808 80%);box-shadow:inset 4px 0 0 var(--red),0 14px 40px #000a;text-align:left;display:flex;flex-direction:column;animation:welcomeIn .5s ease-out both;transform:rotate(-2deg)}
+.news-card-top{display:flex;justify-content:space-between;align-items:center}
+.news-card-logo{font:900 italic 15px 'Barlow Condensed',sans-serif;color:#fff}.news-card-logo b{color:var(--red)}
+.news-card-tag{font:800 8px Inter,sans-serif;letter-spacing:.1em;color:#ff8a90;padding:2px 6px;border:1px solid #ff303877;border-radius:4px}
+.news-card-name{margin-top:auto;font:800 13px 'Barlow Condensed',sans-serif;color:#fff}.news-card-name em{font-style:normal;color:var(--red)}
+.news-card-amt{font:900 46px/1 'Barlow Condensed',sans-serif;color:#ffd166;text-shadow:0 0 14px #f5c54255}
+.news-card-amt small{font-size:16px;color:#c9a95a;margin-left:4px}
+.news-card-pill{align-self:flex-start;margin-top:6px;padding:3px 8px;border-radius:5px;background:var(--red);font:800 8.5px Inter,sans-serif;color:#fff;letter-spacing:.06em}
+.news-links-art{display:grid!important;grid-template-columns:repeat(3,1fr);gap:10px;align-items:stretch;place-items:stretch!important}
+.news-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 8px;border-radius:11px;border:1px solid #4a2226;background:#1a0f10cc;color:#fff;cursor:pointer;transition:border-color .15s,transform .15s}
+.news-tile:hover{border-color:var(--red);transform:translateY(-2px)}
+.news-tile-ic{display:grid;place-items:center;width:42px;height:42px;border-radius:10px;border:1px solid #a82a33;background:#2b1114;color:#ff5a61;font-size:18px}
+.news-tile b{font:800 15px 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.news-tile small{font:500 11px Inter,sans-serif;color:#a79b9b}
+.news-link{margin-top:10px;background:none;border:0;color:#ffd166;font:800 13px Inter,sans-serif;cursor:pointer}
+.news-link:hover{text-decoration:underline}

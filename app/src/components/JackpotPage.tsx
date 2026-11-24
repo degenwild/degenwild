@@ -14,6 +14,7 @@ import { WheelBezel, WheelDefs, WheelHub, WheelPointer, WheelShading, WheelSheen
 import { fmtUsd, useSolPrice } from '../price';
 import { crossedMilestone, jackpotTier } from '../visualTiers';
 import { play } from '../sound';
+import { ShareWin } from './WinCard';
 
 /** Keep in sync with programs/degenwild/src/constants.rs. */
 const MIN_ENTRY = 50_000_000n; // 0.05 SOL
@@ -612,6 +613,12 @@ export function JackpotPage(props: {
             )}
             <div className="jp-status">
               {status}
+              {phase === 'result' && result && me && result.winner === me && (
+                <ShareWin
+                  className="jp-share"
+                  data={{ game: 'jackpot', name: names.get(me) ?? short(me), amount: result.total, chance: winnerChance, round: result.roundId }}
+                />
+              )}
               {phase === 'result' && result && (
                 <span className="jp-status-tx">
                   {payoutTx ? (

@@ -4,6 +4,7 @@ import { HOUSE_NAME, HOUSE_WALLET } from '../config';
 import { type Game, type WagerTotals, rankWagers, useFullHistory, wagersOf } from '../fullHistory';
 import { fmtSol, short, type Names } from '../format';
 import { Avatar } from './Avatar';
+import { WagerRace } from './HolderPerks';
 
 const COL_FLIP = '#ff3038';
 const COL_JP = '#e0a526';
@@ -95,6 +96,7 @@ export function TopWagersPage({ names, me }: { names: Names; me?: Address }) {
           )}
         </div>
       </section>
+      <WagerRace names={names} me={me} />
 
       <div className="tw-filters">
         <Seg label="Game" value={game} options={['all', 'flip', 'jackpot']} labels={GAME_LABEL} onChange={setGame} />
