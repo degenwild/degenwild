@@ -16,9 +16,10 @@ const KEY = 'dw-sound';
 const MASTER = 0.35;
 const MAX_VOICES = 3;
 
-let enabled = false;
+// On by default; only an explicit "off" from the toggle is remembered as off.
+let enabled = true;
 try {
-  enabled = localStorage.getItem(KEY) === '1';
+  enabled = localStorage.getItem(KEY) !== '0';
 } catch {
   /* storage unavailable */
 }
@@ -64,6 +65,22 @@ function getCtx(): AudioContext | null {
   } catch {
     return null;
   }
+}
+
+// Browsers keep audio locked until the visitor interacts with the page: unlock it on the first click/tap/key.
+if (typeof window !== 'undefined') {
+  const unlock = () => {
+    window.removeEventListener('pointerdown', unlock, true);
+    window.removeEventListener('keydown', unlock, true);
+    if (!enabled) return;
+    try {
+      void getCtx()?.resume().catch(() => {});
+    } catch {
+      /* ignore */
+    }
+  };
+  window.addEventListener('pointerdown', unlock, true);
+  window.addEventListener('keydown', unlock, true);
 }
 
 export function setSoundEnabled(on: boolean): void {
