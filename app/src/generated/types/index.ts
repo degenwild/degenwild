@@ -8,6 +8,7 @@
 
 export * from "./battleStatus";
 export * from "./fulfilledRequest";
+export * from "./holderSettings";
 export * from "./jackpotEntry";
 export * from "./jackpotStatus";
 export * from "./networkConfiguration";

@@ -37,6 +37,7 @@ import {
 } from "@solana/program-client-core";
 import {
   getBattleCodec,
+  getHolderConfigCodec,
   getJackpotRoundCodec,
   getJackpotStateCodec,
   getPlatformConfigCodec,
@@ -44,6 +45,8 @@ import {
   getUsernameClaimCodec,
   type Battle,
   type BattleArgs,
+  type HolderConfig,
+  type HolderConfigArgs,
   type JackpotRound,
   type JackpotRoundArgs,
   type JackpotState,
@@ -64,14 +67,17 @@ import {
   getDeleteProfileInstructionAsync,
   getDrawJackpotInstructionAsync,
   getEnterJackpotInstructionAsync,
+  getInitHolderConfigInstructionAsync,
   getInitializePlatformConfigInstructionAsync,
   getInitJackpotInstructionAsync,
   getJoinBattleInstructionAsync,
   getLeaveJackpotInstructionAsync,
   getRefundExpiredBattleInstruction,
   getRefundJackpotInstructionAsync,
+  getSetHolderMinInstructionAsync,
   getSettleBattleInstructionAsync,
   getSettleJackpotInstructionAsync,
+  getUpdateHolderConfigInstructionAsync,
   getUpdateTreasuryInstructionAsync,
   parseAdminRemoveUsernameInstruction,
   parseCancelBattleInstruction,
@@ -81,14 +87,17 @@ import {
   parseDeleteProfileInstruction,
   parseDrawJackpotInstruction,
   parseEnterJackpotInstruction,
+  parseInitHolderConfigInstruction,
   parseInitializePlatformConfigInstruction,
   parseInitJackpotInstruction,
   parseJoinBattleInstruction,
   parseLeaveJackpotInstruction,
   parseRefundExpiredBattleInstruction,
   parseRefundJackpotInstruction,
+  parseSetHolderMinInstruction,
   parseSettleBattleInstruction,
   parseSettleJackpotInstruction,
+  parseUpdateHolderConfigInstruction,
   parseUpdateTreasuryInstruction,
   type AdminRemoveUsernameInput,
   type CancelBattleInput,
@@ -98,6 +107,7 @@ import {
   type DeleteProfileAsyncInput,
   type DrawJackpotAsyncInput,
   type EnterJackpotAsyncInput,
+  type InitHolderConfigAsyncInput,
   type InitializePlatformConfigAsyncInput,
   type InitJackpotAsyncInput,
   type JoinBattleAsyncInput,
@@ -110,23 +120,29 @@ import {
   type ParsedDeleteProfileInstruction,
   type ParsedDrawJackpotInstruction,
   type ParsedEnterJackpotInstruction,
+  type ParsedInitHolderConfigInstruction,
   type ParsedInitializePlatformConfigInstruction,
   type ParsedInitJackpotInstruction,
   type ParsedJoinBattleInstruction,
   type ParsedLeaveJackpotInstruction,
   type ParsedRefundExpiredBattleInstruction,
   type ParsedRefundJackpotInstruction,
+  type ParsedSetHolderMinInstruction,
   type ParsedSettleBattleInstruction,
   type ParsedSettleJackpotInstruction,
+  type ParsedUpdateHolderConfigInstruction,
   type ParsedUpdateTreasuryInstruction,
   type RefundExpiredBattleInput,
   type RefundJackpotAsyncInput,
+  type SetHolderMinAsyncInput,
   type SettleBattleAsyncInput,
   type SettleJackpotAsyncInput,
+  type UpdateHolderConfigAsyncInput,
   type UpdateTreasuryAsyncInput,
 } from "../instructions";
 import {
   findBattlePda,
+  findHolderConfigPda,
   findJackpotStatePda,
   findNewClaimPda,
   findPlatformConfigPda,
@@ -139,6 +155,7 @@ export const DEGENWILD_PROGRAM_ADDRESS =
 
 export enum DegenwildAccount {
   Battle,
+  HolderConfig,
   JackpotRound,
   JackpotState,
   PlatformConfig,
@@ -160,6 +177,17 @@ export function identifyDegenwildAccount(
     )
   ) {
     return DegenwildAccount.Battle;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([121, 105, 42, 56, 94, 205, 153, 48]),
+      ),
+      0,
+    )
+  ) {
+    return DegenwildAccount.HolderConfig;
   }
   if (
     containsBytes(
@@ -291,14 +319,17 @@ export enum DegenwildInstruction {
   DeleteProfile,
   DrawJackpot,
   EnterJackpot,
+  InitHolderConfig,
   InitJackpot,
   InitializePlatformConfig,
   JoinBattle,
   LeaveJackpot,
   RefundExpiredBattle,
   RefundJackpot,
+  SetHolderMin,
   SettleBattle,
   SettleJackpot,
+  UpdateHolderConfig,
   UpdateTreasury,
 }
 
@@ -398,6 +429,17 @@ export function identifyDegenwildInstruction(
     containsBytes(
       data,
       fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([208, 186, 193, 218, 54, 228, 234, 43]),
+      ),
+      0,
+    )
+  ) {
+    return DegenwildInstruction.InitHolderConfig;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
         new Uint8Array([157, 13, 202, 41, 170, 219, 207, 179]),
       ),
       0,
@@ -464,6 +506,17 @@ export function identifyDegenwildInstruction(
     containsBytes(
       data,
       fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([119, 131, 10, 187, 212, 245, 89, 67]),
+      ),
+      0,
+    )
+  ) {
+    return DegenwildInstruction.SetHolderMin;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
         new Uint8Array([4, 146, 32, 157, 82, 216, 214, 28]),
       ),
       0,
@@ -481,6 +534,17 @@ export function identifyDegenwildInstruction(
     )
   ) {
     return DegenwildInstruction.SettleJackpot;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([137, 174, 11, 45, 157, 0, 40, 104]),
+      ),
+      0,
+    )
+  ) {
+    return DegenwildInstruction.UpdateHolderConfig;
   }
   if (
     containsBytes(
@@ -527,6 +591,9 @@ export type ParsedDegenwildInstruction<
       instructionType: DegenwildInstruction.EnterJackpot;
     } & ParsedEnterJackpotInstruction<TProgram>)
   | ({
+      instructionType: DegenwildInstruction.InitHolderConfig;
+    } & ParsedInitHolderConfigInstruction<TProgram>)
+  | ({
       instructionType: DegenwildInstruction.InitJackpot;
     } & ParsedInitJackpotInstruction<TProgram>)
   | ({
@@ -545,11 +612,17 @@ export type ParsedDegenwildInstruction<
       instructionType: DegenwildInstruction.RefundJackpot;
     } & ParsedRefundJackpotInstruction<TProgram>)
   | ({
+      instructionType: DegenwildInstruction.SetHolderMin;
+    } & ParsedSetHolderMinInstruction<TProgram>)
+  | ({
       instructionType: DegenwildInstruction.SettleBattle;
     } & ParsedSettleBattleInstruction<TProgram>)
   | ({
       instructionType: DegenwildInstruction.SettleJackpot;
     } & ParsedSettleJackpotInstruction<TProgram>)
+  | ({
+      instructionType: DegenwildInstruction.UpdateHolderConfig;
+    } & ParsedUpdateHolderConfigInstruction<TProgram>)
   | ({
       instructionType: DegenwildInstruction.UpdateTreasury;
     } & ParsedUpdateTreasuryInstruction<TProgram>);
@@ -615,6 +688,13 @@ export function parseDegenwildInstruction<TProgram extends string>(
         ...parseEnterJackpotInstruction(instruction),
       };
     }
+    case DegenwildInstruction.InitHolderConfig: {
+      assertIsInstructionWithAccounts(instruction);
+      return {
+        instructionType: DegenwildInstruction.InitHolderConfig,
+        ...parseInitHolderConfigInstruction(instruction),
+      };
+    }
     case DegenwildInstruction.InitJackpot: {
       assertIsInstructionWithAccounts(instruction);
       return {
@@ -657,6 +737,13 @@ export function parseDegenwildInstruction<TProgram extends string>(
         ...parseRefundJackpotInstruction(instruction),
       };
     }
+    case DegenwildInstruction.SetHolderMin: {
+      assertIsInstructionWithAccounts(instruction);
+      return {
+        instructionType: DegenwildInstruction.SetHolderMin,
+        ...parseSetHolderMinInstruction(instruction),
+      };
+    }
     case DegenwildInstruction.SettleBattle: {
       assertIsInstructionWithAccounts(instruction);
       return {
@@ -669,6 +756,13 @@ export function parseDegenwildInstruction<TProgram extends string>(
       return {
         instructionType: DegenwildInstruction.SettleJackpot,
         ...parseSettleJackpotInstruction(instruction),
+      };
+    }
+    case DegenwildInstruction.UpdateHolderConfig: {
+      assertIsInstructionWithAccounts(instruction);
+      return {
+        instructionType: DegenwildInstruction.UpdateHolderConfig,
+        ...parseUpdateHolderConfigInstruction(instruction),
       };
     }
     case DegenwildInstruction.UpdateTreasury: {
@@ -701,6 +795,8 @@ export type DegenwildPlugin = {
 export type DegenwildPluginAccounts = {
   battle: ReturnType<typeof getBattleCodec> &
     SelfFetchFunctions<BattleArgs, Battle>;
+  holderConfig: ReturnType<typeof getHolderConfigCodec> &
+    SelfFetchFunctions<HolderConfigArgs, HolderConfig>;
   jackpotRound: ReturnType<typeof getJackpotRoundCodec> &
     SelfFetchFunctions<JackpotRoundArgs, JackpotRound>;
   jackpotState: ReturnType<typeof getJackpotStateCodec> &
@@ -753,6 +849,11 @@ export type DegenwildPluginInstructions = {
     config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getEnterJackpotInstructionAsync> &
     SelfPlanAndSendFunctions;
+  initHolderConfig: (
+    input: InitHolderConfigAsyncInput,
+    config?: { programAddress?: Address | HasAddress },
+  ) => ReturnType<typeof getInitHolderConfigInstructionAsync> &
+    SelfPlanAndSendFunctions;
   initJackpot: (
     input: MakeOptional<InitJackpotAsyncInput, "payer">,
     config?: { programAddress?: Address | HasAddress },
@@ -783,6 +884,11 @@ export type DegenwildPluginInstructions = {
     config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getRefundJackpotInstructionAsync> &
     SelfPlanAndSendFunctions;
+  setHolderMin: (
+    input: SetHolderMinAsyncInput,
+    config?: { programAddress?: Address | HasAddress },
+  ) => ReturnType<typeof getSetHolderMinInstructionAsync> &
+    SelfPlanAndSendFunctions;
   settleBattle: (
     input: SettleBattleAsyncInput,
     config?: { programAddress?: Address | HasAddress },
@@ -792,6 +898,11 @@ export type DegenwildPluginInstructions = {
     input: SettleJackpotAsyncInput,
     config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getSettleJackpotInstructionAsync> &
+    SelfPlanAndSendFunctions;
+  updateHolderConfig: (
+    input: UpdateHolderConfigAsyncInput,
+    config?: { programAddress?: Address | HasAddress },
+  ) => ReturnType<typeof getUpdateHolderConfigInstructionAsync> &
     SelfPlanAndSendFunctions;
   updateTreasury: (
     input: UpdateTreasuryAsyncInput,
@@ -807,6 +918,7 @@ export type DegenwildPluginPdas = {
   usernameClaim: typeof findUsernameClaimPda;
   jackpotState: typeof findJackpotStatePda;
   platformConfig: typeof findPlatformConfigPda;
+  holderConfig: typeof findHolderConfigPda;
 };
 
 export type DegenwildPluginRequirements = ClientWithRpc<
@@ -826,6 +938,7 @@ export function degenwildProgram(
       degenwild: <DegenwildPlugin>{
         accounts: {
           battle: addSelfFetchFunctions(client, getBattleCodec()),
+          holderConfig: addSelfFetchFunctions(client, getHolderConfigCodec()),
           jackpotRound: addSelfFetchFunctions(client, getJackpotRoundCodec()),
           jackpotState: addSelfFetchFunctions(client, getJackpotStateCodec()),
           platformConfig: addSelfFetchFunctions(
@@ -900,6 +1013,14 @@ export function degenwildProgram(
                   instructionConfig?.programAddress ?? config.programAddress,
               }),
             ),
+          initHolderConfig: (input, instructionConfig) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getInitHolderConfigInstructionAsync(input, {
+                programAddress:
+                  instructionConfig?.programAddress ?? config.programAddress,
+              }),
+            ),
           initJackpot: (input, instructionConfig) =>
             addSelfPlanAndSendFunctions(
               client,
@@ -951,6 +1072,14 @@ export function degenwildProgram(
                   instructionConfig?.programAddress ?? config.programAddress,
               }),
             ),
+          setHolderMin: (input, instructionConfig) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getSetHolderMinInstructionAsync(input, {
+                programAddress:
+                  instructionConfig?.programAddress ?? config.programAddress,
+              }),
+            ),
           settleBattle: (input, instructionConfig) =>
             addSelfPlanAndSendFunctions(
               client,
@@ -963,6 +1092,14 @@ export function degenwildProgram(
             addSelfPlanAndSendFunctions(
               client,
               getSettleJackpotInstructionAsync(input, {
+                programAddress:
+                  instructionConfig?.programAddress ?? config.programAddress,
+              }),
+            ),
+          updateHolderConfig: (input, instructionConfig) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getUpdateHolderConfigInstructionAsync(input, {
                 programAddress:
                   instructionConfig?.programAddress ?? config.programAddress,
               }),
@@ -1004,6 +1141,11 @@ export function degenwildProgram(
             }),
           platformConfig: (pdaConfig) =>
             findPlatformConfigPda({
+              programAddress:
+                pdaConfig?.programAddress ?? config.programAddress,
+            }),
+          holderConfig: (pdaConfig) =>
+            findHolderConfigPda({
               programAddress:
                 pdaConfig?.programAddress ?? config.programAddress,
             }),

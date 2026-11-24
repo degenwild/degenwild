@@ -16,3 +16,5 @@ pub mod username;
 pub use username::*;
 pub mod jackpot;
 pub use jackpot::*;
+pub mod holder;
+pub use holder::*;

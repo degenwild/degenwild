@@ -67,6 +67,10 @@ export const DEGENWILD_ERROR__JACKPOT_WRONG_WINNER = 0x1787; // 6023
 export const DEGENWILD_ERROR__JACKPOT_CANNOT_LEAVE = 0x1788; // 6024
 /** JackpotRefundAccountsMismatch: Refund accounts do not match the round's players */
 export const DEGENWILD_ERROR__JACKPOT_REFUND_ACCOUNTS_MISMATCH = 0x1789; // 6025
+/** HolderFeeTooHigh: Holder fee can't be higher than the normal fee */
+export const DEGENWILD_ERROR__HOLDER_FEE_TOO_HIGH = 0x178a; // 6026
+/** HolderKeeperOnly: Only the admin or the keeper can change the holder minimum */
+export const DEGENWILD_ERROR__HOLDER_KEEPER_ONLY = 0x178b; // 6027
 
 export type DegenwildError =
   | typeof DEGENWILD_ERROR__ARITHMETIC_OVERFLOW
@@ -74,6 +78,8 @@ export type DegenwildError =
   | typeof DEGENWILD_ERROR__BATTLE_NOT_OPEN
   | typeof DEGENWILD_ERROR__BATTLE_NOT_READY
   | typeof DEGENWILD_ERROR__CREATOR_CANNOT_JOIN
+  | typeof DEGENWILD_ERROR__HOLDER_FEE_TOO_HIGH
+  | typeof DEGENWILD_ERROR__HOLDER_KEEPER_ONLY
   | typeof DEGENWILD_ERROR__INCORRECT_STAKE
   | typeof DEGENWILD_ERROR__INSUFFICIENT_ESCROW
   | typeof DEGENWILD_ERROR__INVALID_PLATFORM_FEE
@@ -104,6 +110,8 @@ if (process.env["NODE_ENV"] !== "production") {
     [DEGENWILD_ERROR__BATTLE_NOT_OPEN]: `Battle is not open`,
     [DEGENWILD_ERROR__BATTLE_NOT_READY]: `Battle is not ready for settlement`,
     [DEGENWILD_ERROR__CREATOR_CANNOT_JOIN]: `The creator cannot join their own battle`,
+    [DEGENWILD_ERROR__HOLDER_FEE_TOO_HIGH]: `Holder fee can't be higher than the normal fee`,
+    [DEGENWILD_ERROR__HOLDER_KEEPER_ONLY]: `Only the admin or the keeper can change the holder minimum`,
     [DEGENWILD_ERROR__INCORRECT_STAKE]: `Opponent stake must exactly match the creator's stake`,
     [DEGENWILD_ERROR__INSUFFICIENT_ESCROW]: `Battle escrow does not contain the expected pot`,
     [DEGENWILD_ERROR__INVALID_PLATFORM_FEE]: `Platform fee configuration is invalid`,

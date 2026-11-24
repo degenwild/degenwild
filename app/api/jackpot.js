@@ -5709,6 +5709,9 @@ function hexBytes(bytes) {
 function getBooleanEncoder(config = {}) {
   return transformEncoder(config.size ?? getU8Encoder(), (value) => value ? 1 : 0);
 }
+function getBooleanDecoder(config = {}) {
+  return transformDecoder(config.size ?? getU8Decoder(), (value) => Number(value) === 1);
+}
 function getBytesEncoder() {
   return createEncoder({
     getSizeFromValue: (value) => value.length,
@@ -11418,6 +11421,43 @@ var BATTLE_DISCRIMINATOR = new Uint8Array([
   24
 ]);
 
+// src/generated/accounts/holderConfig.ts
+var HOLDER_CONFIG_DISCRIMINATOR = new Uint8Array([
+  121,
+  105,
+  42,
+  56,
+  94,
+  205,
+  153,
+  48
+]);
+function getHolderConfigDecoder() {
+  return getStructDecoder([
+    ["discriminator", fixDecoderSize(getBytesDecoder(), 8)],
+    ["wildMint", getAddressDecoder()],
+    ["minAmount", getU64Decoder()],
+    ["feeBps", getU16Decoder()],
+    ["keeper", getAddressDecoder()],
+    ["enabled", getBooleanDecoder()],
+    ["bump", getU8Decoder()]
+  ]);
+}
+function decodeHolderConfig(encodedAccount) {
+  return decodeAccount(
+    encodedAccount,
+    getHolderConfigDecoder()
+  );
+}
+async function fetchMaybeHolderConfig(rpc, address2, config) {
+  const maybeAccount = await fetchEncodedAccount(
+    "rpc" in rpc ? rpc.rpc : rpc,
+    typeof address2 === "string" ? address2 : address2.address,
+    config
+  );
+  return decodeHolderConfig(maybeAccount);
+}
+
 // src/generated/accounts/jackpotRound.ts
 var JACKPOT_ROUND_DISCRIMINATOR = new Uint8Array([
   19,
@@ -11627,6 +11667,36 @@ var CANCEL_BATTLE_DISCRIMINATOR = new Uint8Array([
   101,
   141
 ]);
+
+// src/generated/pdas/holderConfig.ts
+async function findHolderConfigPda(config = {}) {
+  const {
+    programAddress: programAddressInput = "6Gv48CrXyPgqNtJsPgAW95ynm6CvbvjkB5x2p3ru2dYV"
+  } = config;
+  const programAddress = typeof programAddressInput === "string" ? programAddressInput : programAddressInput.address;
+  return await getProgramDerivedAddress({
+    programAddress,
+    seeds: [
+      getBytesEncoder().encode(
+        new Uint8Array([
+          104,
+          111,
+          108,
+          100,
+          101,
+          114,
+          95,
+          99,
+          111,
+          110,
+          102,
+          105,
+          103
+        ])
+      )
+    ]
+  });
+}
 
 // src/generated/pdas/jackpotState.ts
 async function findJackpotStatePda(config = {}) {
@@ -11865,6 +11935,9 @@ var ENTER_JACKPOT_DISCRIMINATOR = new Uint8Array([
   121
 ]);
 
+// src/generated/instructions/initHolderConfig.ts
+var INIT_HOLDER_CONFIG_DISCRIMINATOR = new Uint8Array([208, 186, 193, 218, 54, 228, 234, 43]);
+
 // src/generated/instructions/initializePlatformConfig.ts
 var INITIALIZE_PLATFORM_CONFIG_DISCRIMINATOR = new Uint8Array([23, 52, 237, 53, 176, 235, 3, 187]);
 
@@ -11956,6 +12029,66 @@ async function getRefundJackpotInstructionAsync(input, config) {
   });
 }
 
+// src/generated/instructions/setHolderMin.ts
+var SET_HOLDER_MIN_DISCRIMINATOR = new Uint8Array([
+  119,
+  131,
+  10,
+  187,
+  212,
+  245,
+  89,
+  67
+]);
+function getSetHolderMinInstructionDataEncoder() {
+  return transformEncoder(
+    getStructEncoder([
+      ["discriminator", fixEncoderSize(getBytesEncoder(), 8)],
+      ["minAmount", getU64Encoder()]
+    ]),
+    (value) => ({ ...value, discriminator: SET_HOLDER_MIN_DISCRIMINATOR })
+  );
+}
+async function getSetHolderMinInstructionAsync(input, config) {
+  const programAddressInput = config?.programAddress ?? DEGENWILD_PROGRAM_ADDRESS;
+  const programAddress = typeof programAddressInput === "string" ? programAddressInput : programAddressInput.address;
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+  const originalAccounts = {
+    signer: { value: input.signer ?? null, isSigner: true, isWritable: false },
+    platformConfig: {
+      value: input.platformConfig ?? null,
+      isSigner: false,
+      isWritable: false
+    },
+    holderConfig: {
+      value: input.holderConfig ?? null,
+      isSigner: false,
+      isWritable: true
+    }
+  };
+  const accounts = originalAccounts;
+  const args = { ...input };
+  if (!accounts.platformConfig.value) {
+    accounts.platformConfig.value = await findPlatformConfigPda({
+      programAddress
+    });
+  }
+  if (!accounts.holderConfig.value) {
+    accounts.holderConfig.value = await findHolderConfigPda({ programAddress });
+  }
+  return Object.freeze({
+    accounts: [
+      getAccountMeta("signer", accounts.signer),
+      getAccountMeta("platformConfig", accounts.platformConfig),
+      getAccountMeta("holderConfig", accounts.holderConfig)
+    ],
+    data: getSetHolderMinInstructionDataEncoder().encode(
+      args
+    ),
+    programAddress
+  });
+}
+
 // src/generated/instructions/settleBattle.ts
 var SETTLE_BATTLE_DISCRIMINATOR = new Uint8Array([
   4,
@@ -12034,6 +12167,9 @@ async function getSettleJackpotInstructionAsync(input, config) {
   });
 }
 
+// src/generated/instructions/updateHolderConfig.ts
+var UPDATE_HOLDER_CONFIG_DISCRIMINATOR = new Uint8Array([137, 174, 11, 45, 157, 0, 40, 104]);
+
 // src/generated/instructions/updateTreasury.ts
 var UPDATE_TREASURY_DISCRIMINATOR = new Uint8Array(
   [60, 16, 243, 66, 96, 59, 254, 131]
@@ -12069,6 +12205,8 @@ var DEGENWILD_ERROR__JACKPOT_NOT_DRAWING = 6022;
 var DEGENWILD_ERROR__JACKPOT_WRONG_WINNER = 6023;
 var DEGENWILD_ERROR__JACKPOT_CANNOT_LEAVE = 6024;
 var DEGENWILD_ERROR__JACKPOT_REFUND_ACCOUNTS_MISMATCH = 6025;
+var DEGENWILD_ERROR__HOLDER_FEE_TOO_HIGH = 6026;
+var DEGENWILD_ERROR__HOLDER_KEEPER_ONLY = 6027;
 var degenwildErrorMessages;
 if (process.env["NODE_ENV"] !== "production") {
   degenwildErrorMessages = {
@@ -12077,6 +12215,8 @@ if (process.env["NODE_ENV"] !== "production") {
     [DEGENWILD_ERROR__BATTLE_NOT_OPEN]: `Battle is not open`,
     [DEGENWILD_ERROR__BATTLE_NOT_READY]: `Battle is not ready for settlement`,
     [DEGENWILD_ERROR__CREATOR_CANNOT_JOIN]: `The creator cannot join their own battle`,
+    [DEGENWILD_ERROR__HOLDER_FEE_TOO_HIGH]: `Holder fee can't be higher than the normal fee`,
+    [DEGENWILD_ERROR__HOLDER_KEEPER_ONLY]: `Only the admin or the keeper can change the holder minimum`,
     [DEGENWILD_ERROR__INCORRECT_STAKE]: `Opponent stake must exactly match the creator's stake`,
     [DEGENWILD_ERROR__INSUFFICIENT_ESCROW]: `Battle escrow does not contain the expected pot`,
     [DEGENWILD_ERROR__INVALID_PLATFORM_FEE]: `Platform fee configuration is invalid`,
@@ -12126,6 +12266,26 @@ var CHAIN = import.meta.env?.VITE_WALLET_CHAIN ?? `solana:${CLUSTER}`;
 var PLATFORM_ADMIN = address("4VUJ1pCqT1TWQhKFSyDC7EP9HkEAUSGrcaBpYhCEfx7b");
 var HOUSE_WALLET = address("CMSsRH5GeVceA6Ck3nhi63C8o6ZgJQR3mujypXHF7sqo");
 var ORAO_VRF_PROGRAM = address("VRFzZoJdhFWL8rkvu87LpKM3RbcVezpMEc6X5GVDr7y");
+var HOLDER_PERKS = {
+  /** Fee on a holder's winnings instead of COINFLIP_FEE_BPS. */
+  feeBps: 250n,
+  // 2.5%
+  /** USD value of $WILD a player must hold for the lower fee (checked at the live $WILD price). */
+  feeMinUsd: 150,
+  /** $WILD needed to be eligible for the weekly SOL wager race. */
+  raceMinWild: null,
+  /** Weekly race prize pool in SOL. */
+  racePoolSol: null,
+  /** Prize per player by place, in percent of the pool. Tiers must add up to 100%. */
+  raceTiers: [
+    { from: 1, to: 1, pct: 20 },
+    { from: 2, to: 2, pct: 12 },
+    { from: 3, to: 3, pct: 8 },
+    { from: 4, to: 10, pct: 3 },
+    { from: 11, to: 25, pct: 1.6 },
+    { from: 26, to: 50, pct: 0.6 }
+  ]
+};
 
 // src/program-errors.json
 var program_errors_default = {
@@ -12154,7 +12314,9 @@ var program_errors_default = {
   "6022": "Jackpot round is not drawing",
   "6023": "Winner account does not match the drawn ticket",
   "6024": "You can only leave a round you are alone in, before the countdown starts",
-  "6025": "Refund accounts do not match the round's players"
+  "6025": "Refund accounts do not match the round's players",
+  "6026": "Holder fee can't be higher than the normal fee",
+  "6027": "Only the admin or the keeper can change the holder minimum"
 };
 
 // src/chain.ts
@@ -12180,6 +12342,31 @@ async function fetchTreasury(rpc) {
   const [pda] = await findPlatformConfigPda();
   const cfg = await fetchMaybePlatformConfig(rpc, pda, { commitment: "confirmed" });
   return cfg.exists ? cfg.data.treasury : null;
+}
+var ATA_PROGRAM = address("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
+var TOKEN_PROGRAMS = [address("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"), address("TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb")];
+var holderCache = null;
+async function fetchHolderConfig(rpc, opts = {}) {
+  if (!opts.fresh && holderCache && Date.now() - holderCache.at < 6e4) return holderCache.cfg;
+  const [pda] = await findHolderConfigPda();
+  const acc = await fetchMaybeHolderConfig(rpc, pda, { commitment: "confirmed" });
+  const cfg = acc.exists ? { ...acc.data, address: pda } : null;
+  holderCache = { at: Date.now(), cfg };
+  return cfg;
+}
+async function holderExtras(rpc, winner) {
+  const cfg = await fetchHolderConfig(rpc).catch(() => null);
+  if (!cfg || !cfg.enabled) return [];
+  const enc = getAddressEncoder();
+  const atas = await Promise.all(
+    TOKEN_PROGRAMS.map(
+      (tp) => getProgramDerivedAddress({ programAddress: ATA_PROGRAM, seeds: [enc.encode(winner), enc.encode(tp), enc.encode(cfg.wildMint)] })
+    )
+  );
+  return [cfg.address, ...atas.map(([a]) => a)].map((a) => ({ address: a, role: AccountRole.READONLY }));
+}
+async function buildSetHolderMin(signer2, minAmount) {
+  return await getSetHolderMinInstructionAsync({ signer: signer2, minAmount });
 }
 function inspectError(err) {
   const codes = [];
@@ -12324,7 +12511,7 @@ async function buildSettleJackpot(rpc, round) {
     treasury
   });
   const extra = [.../* @__PURE__ */ new Set([winner, first])].map((address2) => ({ address: address2, role: AccountRole.WRITABLE }));
-  return { ...ix, accounts: [...ix.accounts ?? [], ...extra] };
+  return { ...ix, accounts: [...ix.accounts ?? [], ...extra, ...await holderExtras(rpc, winner)] };
 }
 async function buildRefundJackpot(round) {
   const ix = await getRefundJackpotInstructionAsync({
@@ -12333,6 +12520,35 @@ async function buildRefundJackpot(round) {
   });
   const extra = round.entries.map((e7) => ({ address: e7.player, role: AccountRole.WRITABLE }));
   return { ...ix, accounts: [...ix.accounts ?? [], ...extra] };
+}
+
+// server/holderMin.ts
+var EVERY_MS = 10 * 6e4;
+var WILD_DECIMALS = 6;
+var nextAt = 0;
+async function usdPrice(mint) {
+  try {
+    const r = await fetch(`https://lite-api.jup.ag/price/v3?ids=${mint}`, { signal: AbortSignal.timeout(4e3) });
+    if (!r.ok) return null;
+    const j = await r.json();
+    const p = j[mint]?.usdPrice;
+    return typeof p === "number" && p > 0 ? p : null;
+  } catch {
+    return null;
+  }
+}
+async function holderMinUpdate(rpc, keeper) {
+  if (Date.now() < nextAt) return null;
+  nextAt = Date.now() + EVERY_MS;
+  const cfg = await fetchHolderConfig(rpc, { fresh: true });
+  if (!cfg || !cfg.enabled || cfg.keeper !== keeper.address) return null;
+  const price = await usdPrice(cfg.wildMint);
+  if (!price) return null;
+  const want = BigInt(Math.ceil(HOLDER_PERKS.feeMinUsd / price * 10 ** WILD_DECIMALS));
+  const have = cfg.minAmount;
+  const off = have === 0n ? Infinity : Math.abs(Number(want - have)) / Number(have);
+  if (off < 0.05) return null;
+  return buildSetHolderMin(keeper, want);
 }
 
 // server/jackpot.ts
@@ -12352,6 +12568,12 @@ async function POST() {
   try {
     const house = await createKeyPairSignerFromBytes(new Uint8Array(JSON.parse(secret)));
     const c = await createClient().use(signer(house)).use(solanaRpc({ rpcUrl: RPC_URL2, transactionConfig: { version: 0 } }));
+    try {
+      const ix = await holderMinUpdate(c.rpc, house);
+      if (ix) await c.sendTransaction([ix]);
+    } catch (e7) {
+      console.error("holder min update", e7);
+    }
     const { round } = await fetchJackpot(c.rpc);
     if (!round) return json(200, "No active round.");
     if (round.status === 0 /* Open */) {

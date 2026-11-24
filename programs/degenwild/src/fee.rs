@@ -3,8 +3,13 @@ use crate::constants::COINFLIP_FEE_BPS;
 /// Returns (platform_fee, winner_payout) in lamports.
 /// The fee is calculated from the entire pot.
 pub fn calculate_coinflip_fee(pot: u64) -> Option<(u64, u64)> {
+    calculate_fee(pot, COINFLIP_FEE_BPS)
+}
+
+/// Same as `calculate_coinflip_fee` with a given fee in basis points (e.g. the $WILD holder fee).
+pub fn calculate_fee(pot: u64, fee_bps: u64) -> Option<(u64, u64)> {
     let fee = (pot as u128)
-        .checked_mul(COINFLIP_FEE_BPS as u128)?
+        .checked_mul(fee_bps as u128)?
         .checked_div(10_000)?;
 
     let fee = u64::try_from(fee).ok()?;

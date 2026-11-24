@@ -79,4 +79,10 @@ pub enum ErrorCode {
 
     #[msg("Refund accounts do not match the round's players")]
     JackpotRefundAccountsMismatch,
+
+    #[msg("Holder fee can't be higher than the normal fee")]
+    HolderFeeTooHigh,
+
+    #[msg("Only the admin or the keeper can change the holder minimum")]
+    HolderKeeperOnly,
 }

@@ -4,7 +4,8 @@ use crate::{
     constants::{BATTLE_SEED, COINFLIP_FEE_BPS, PLATFORM_CONFIG_SEED},
     error::ErrorCode,
     events::BattleSettled,
-    fee::calculate_coinflip_fee,
+    fee::calculate_fee,
+    instructions::holder::winner_fee_bps,
     state::{Battle, BattleStatus, PlatformConfig},
 };
 
@@ -97,8 +98,11 @@ pub fn handle_settle_battle(ctx: Context<SettleBattle>) -> Result<()> {
         .checked_mul(2)
         .ok_or(error!(ErrorCode::ArithmeticOverflow))?;
 
+    // $WILD holders pay a lower fee when they win (optional extra accounts, see holder.rs).
+    let winner_key = winner_info.key();
+    let fee_bps = winner_fee_bps(ctx.remaining_accounts, &winner_key);
     let (platform_fee, winner_payout) =
-        calculate_coinflip_fee(pot).ok_or(error!(ErrorCode::ArithmeticOverflow))?;
+        calculate_fee(pot, fee_bps).ok_or(error!(ErrorCode::ArithmeticOverflow))?;
 
     let battle_info = ctx.accounts.battle.to_account_info();
     let rent_reserve = Rent::get()?.minimum_balance(battle_info.data_len());

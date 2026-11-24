@@ -1,6 +1,7 @@
 import {
   AccountRole,
   type Address,
+  address,
   type Instruction,
   type TransactionSigner,
   fetchEncodedAccount,
@@ -46,6 +47,12 @@ import {
   getLeaveJackpotInstructionAsync,
   getRefundJackpotInstructionAsync,
   getSettleJackpotInstructionAsync,
+  type HolderConfig,
+  fetchMaybeHolderConfig,
+  findHolderConfigPda,
+  getInitHolderConfigInstructionAsync,
+  getSetHolderMinInstructionAsync,
+  getUpdateHolderConfigInstructionAsync,
 } from './generated';
 import { COINFLIP_FEE_BPS, ORAO_VRF_PROGRAM, REFUND_TIMEOUT_SLOTS } from './config';
 import type { AppClient } from './client';
@@ -242,13 +249,67 @@ export async function buildSettle(rpc: Rpc, battle: BattleView) {
   const opponent = opponentOf(battle);
   if (!treasury) throw new Error('Platform config is not initialized yet — the admin must run initialize_platform_config.');
   if (!opponent) throw new Error('Battle has no opponent.');
-  return (await getSettleBattleInstructionAsync({
+  const ix = (await getSettleBattleInstructionAsync({
     battle: battle.address,
     creator: battle.creator,
     opponent,
     randomnessRequest: battle.randomnessAccount,
     treasury,
   })) as Instruction;
+  // The winner is already decided by the randomness: pass their $WILD accounts for the holder fee.
+  const randomness = await fetchRandomnessBytes(rpc, battle.randomnessAccount);
+  if (!randomness) return ix;
+  const winner = (randomness[0] & 1) === battle.creatorSide ? battle.creator : opponent;
+  return { ...ix, accounts: [...(ix.accounts ?? []), ...(await holderExtras(rpc, winner))] } as Instruction;
+}
+
+// ---------------------------------------------------------------- $WILD holder fee
+
+const ATA_PROGRAM = address('ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL');
+const TOKEN_PROGRAMS = [address('TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA'), address('TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb')];
+
+export type HolderConfigView = HolderConfig & { address: Address };
+let holderCache: { at: number; cfg: HolderConfigView | null } | null = null;
+
+/** The on-chain holder fee settings (cached for a minute), or null before the admin sets them up. */
+export async function fetchHolderConfig(rpc: Rpc, opts: { fresh?: boolean } = {}): Promise<HolderConfigView | null> {
+  if (!opts.fresh && holderCache && Date.now() - holderCache.at < 60_000) return holderCache.cfg;
+  const [pda] = await findHolderConfigPda();
+  const acc = await fetchMaybeHolderConfig(rpc, pda, { commitment: 'confirmed' });
+  const cfg = acc.exists ? { ...acc.data, address: pda } : null;
+  holderCache = { at: Date.now(), cfg };
+  return cfg;
+}
+
+/**
+ * Extra read-only accounts for a payout: the holder config and the winner's $WILD token accounts
+ * (associated accounts under SPL Token and Token-2022). The program checks them itself; with none
+ * passed, or the fee switched off, the winner just pays the normal fee.
+ */
+export async function holderExtras(rpc: Rpc, winner: Address) {
+  const cfg = await fetchHolderConfig(rpc).catch(() => null);
+  if (!cfg || !cfg.enabled) return [];
+  const enc = getAddressEncoder();
+  const atas = await Promise.all(
+    TOKEN_PROGRAMS.map((tp) =>
+      getProgramDerivedAddress({ programAddress: ATA_PROGRAM, seeds: [enc.encode(winner), enc.encode(tp), enc.encode(cfg.wildMint)] }),
+    ),
+  );
+  return [cfg.address, ...atas.map(([a]) => a)].map((a) => ({ address: a, role: AccountRole.READONLY }));
+}
+
+type HolderArgs = { wildMint: Address; minAmount: bigint; feeBps: number; keeper: Address; enabled: boolean };
+
+export async function buildInitHolderConfig(admin: TransactionSigner, args: HolderArgs) {
+  return (await getInitHolderConfigInstructionAsync({ admin, args })) as Instruction;
+}
+
+export async function buildUpdateHolderConfig(admin: TransactionSigner, args: HolderArgs) {
+  return (await getUpdateHolderConfigInstructionAsync({ admin, args })) as Instruction;
+}
+
+export async function buildSetHolderMin(signer: TransactionSigner, minAmount: bigint) {
+  return (await getSetHolderMinInstructionAsync({ signer, minAmount })) as Instruction;
 }
 
 export function buildRefund(battle: BattleView) {
@@ -514,7 +575,7 @@ export async function buildSettleJackpot(rpc: Rpc, round: JackpotRound & { addre
     treasury,
   })) as Instruction;
   const extra = [...new Set([winner, first])].map((address) => ({ address, role: AccountRole.WRITABLE }));
-  return { ...ix, accounts: [...(ix.accounts ?? []), ...extra] } as Instruction;
+  return { ...ix, accounts: [...(ix.accounts ?? []), ...extra, ...(await holderExtras(rpc, winner))] } as Instruction;
 }
 
 export async function buildRefundJackpot(round: JackpotRound & { address: Address }) {

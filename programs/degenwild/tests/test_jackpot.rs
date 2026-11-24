@@ -386,3 +386,41 @@ fn refund_rejects_wrong_player_list() {
     assert!(refund(&mut d, &[a, b, stranger]).is_err());
     assert!(refund(&mut d, &[a, b]).is_err());
 }
+
+#[test]
+fn holder_winner_pays_the_lower_fee_in_the_jackpot() {
+    use degenwild::{
+        constants::{HOLDER_CONFIG_SEED, SPL_TOKEN_PROGRAM},
+        state::HolderConfig,
+    };
+    let mut d = drawn(1_500_000_000, true, 0); // player 2 wins
+    let [p1, p2, p3] = d.players;
+    let mint = Keypair::new().pubkey();
+    let (hc_key, hc_bump) = Pubkey::find_program_address(&[HOLDER_CONFIG_SEED], &degenwild::id());
+    let hc = HolderConfig {
+        wild_mint: mint,
+        min_amount: 1_000,
+        fee_bps: 250,
+        keeper: Keypair::new().pubkey(),
+        enabled: true,
+        bump: hc_bump,
+    };
+    write(&mut d.svm, hc_key, &hc, 10_000_000, degenwild::id(), 8 + HolderConfig::INIT_SPACE);
+    let token = |owner: Pubkey| {
+        let mut data = vec![0u8; 165];
+        data[0..32].copy_from_slice(mint.as_ref());
+        data[32..64].copy_from_slice(owner.as_ref());
+        data[64..72].copy_from_slice(&5_000u64.to_le_bytes());
+        data[108] = 1;
+        Account { lamports: 2_039_280, data, owner: SPL_TOKEN_PROGRAM, executable: false, rent_epoch: 0 }
+    };
+    let (ta2, ta3) = (Keypair::new().pubkey(), Keypair::new().pubkey());
+    d.svm.set_account(ta2, token(p2)).unwrap();
+    d.svm.set_account(ta3, token(p3)).unwrap(); // a losing holder: no effect
+    settle(&mut d, &[p2, p1, hc_key, ta2, ta3]).unwrap();
+
+    let total = 3_500_000_000u64;
+    let fee = total * 250 / 10_000;
+    assert_eq!(balance(&d.svm, &d.treasury), fee);
+    assert_eq!(balance(&d.svm, &p2), total - fee);
+}

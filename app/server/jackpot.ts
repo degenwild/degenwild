@@ -18,6 +18,7 @@ import {
   fetchRandomnessBytes,
 } from '../src/chain.ts';
 import { JackpotStatus } from '../src/generated/index.ts';
+import { holderMinUpdate } from './holderMin.ts';
 
 const RPC_URL = process.env.FAUCET_RPC_URL ?? 'https://api.devnet.solana.com';
 const REFUND_TIMEOUT_SLOTS = 750n;
@@ -40,6 +41,13 @@ export async function POST(): Promise<Response> {
   try {
     const house = await createKeyPairSignerFromBytes(new Uint8Array(JSON.parse(secret) as number[]));
     const c = await createClient().use(signer(house)).use(solanaRpc({ rpcUrl: RPC_URL, transactionConfig: { version: 0 } }));
+    // Side job: keep the $WILD holder-fee minimum worth ~$150 (throttled, usually a no-op).
+    try {
+      const ix = await holderMinUpdate(c.rpc, house);
+      if (ix) await c.sendTransaction([ix]);
+    } catch (e) {
+      console.error('holder min update', e);
+    }
     const { round } = await fetchJackpot(c.rpc);
     if (!round) return json(200, 'No active round.');
 

@@ -11465,6 +11465,43 @@ function getBattleDecoder() {
   ]);
 }
 
+// src/generated/accounts/holderConfig.ts
+var HOLDER_CONFIG_DISCRIMINATOR = new Uint8Array([
+  121,
+  105,
+  42,
+  56,
+  94,
+  205,
+  153,
+  48
+]);
+function getHolderConfigDecoder() {
+  return getStructDecoder([
+    ["discriminator", fixDecoderSize(getBytesDecoder(), 8)],
+    ["wildMint", getAddressDecoder()],
+    ["minAmount", getU64Decoder()],
+    ["feeBps", getU16Decoder()],
+    ["keeper", getAddressDecoder()],
+    ["enabled", getBooleanDecoder()],
+    ["bump", getU8Decoder()]
+  ]);
+}
+function decodeHolderConfig(encodedAccount) {
+  return decodeAccount(
+    encodedAccount,
+    getHolderConfigDecoder()
+  );
+}
+async function fetchMaybeHolderConfig(rpc, address2, config) {
+  const maybeAccount = await fetchEncodedAccount(
+    "rpc" in rpc ? rpc.rpc : rpc,
+    typeof address2 === "string" ? address2 : address2.address,
+    config
+  );
+  return decodeHolderConfig(maybeAccount);
+}
+
 // src/generated/accounts/jackpotRound.ts
 var JACKPOT_ROUND_DISCRIMINATOR = new Uint8Array([
   19,
@@ -11620,6 +11657,36 @@ var CANCEL_BATTLE_DISCRIMINATOR = new Uint8Array([
   141
 ]);
 
+// src/generated/pdas/holderConfig.ts
+async function findHolderConfigPda(config = {}) {
+  const {
+    programAddress: programAddressInput = "6Gv48CrXyPgqNtJsPgAW95ynm6CvbvjkB5x2p3ru2dYV"
+  } = config;
+  const programAddress = typeof programAddressInput === "string" ? programAddressInput : programAddressInput.address;
+  return await getProgramDerivedAddress({
+    programAddress,
+    seeds: [
+      getBytesEncoder().encode(
+        new Uint8Array([
+          104,
+          111,
+          108,
+          100,
+          101,
+          114,
+          95,
+          99,
+          111,
+          110,
+          102,
+          105,
+          103
+        ])
+      )
+    ]
+  });
+}
+
 // src/generated/pdas/platformConfig.ts
 async function findPlatformConfigPda(config = {}) {
   const {
@@ -11716,6 +11783,9 @@ var ENTER_JACKPOT_DISCRIMINATOR = new Uint8Array([
   119,
   121
 ]);
+
+// src/generated/instructions/initHolderConfig.ts
+var INIT_HOLDER_CONFIG_DISCRIMINATOR = new Uint8Array([208, 186, 193, 218, 54, 228, 234, 43]);
 
 // src/generated/instructions/initializePlatformConfig.ts
 var INITIALIZE_PLATFORM_CONFIG_DISCRIMINATOR = new Uint8Array([23, 52, 237, 53, 176, 235, 3, 187]);
@@ -11882,6 +11952,18 @@ var REFUND_JACKPOT_DISCRIMINATOR = new Uint8Array([
   119
 ]);
 
+// src/generated/instructions/setHolderMin.ts
+var SET_HOLDER_MIN_DISCRIMINATOR = new Uint8Array([
+  119,
+  131,
+  10,
+  187,
+  212,
+  245,
+  89,
+  67
+]);
+
 // src/generated/instructions/settleBattle.ts
 var SETTLE_BATTLE_DISCRIMINATOR = new Uint8Array([
   4,
@@ -11963,6 +12045,9 @@ var SETTLE_JACKPOT_DISCRIMINATOR = new Uint8Array([
   239
 ]);
 
+// src/generated/instructions/updateHolderConfig.ts
+var UPDATE_HOLDER_CONFIG_DISCRIMINATOR = new Uint8Array([137, 174, 11, 45, 157, 0, 40, 104]);
+
 // src/generated/instructions/updateTreasury.ts
 var UPDATE_TREASURY_DISCRIMINATOR = new Uint8Array(
   [60, 16, 243, 66, 96, 59, 254, 131]
@@ -11998,6 +12083,8 @@ var DEGENWILD_ERROR__JACKPOT_NOT_DRAWING = 6022;
 var DEGENWILD_ERROR__JACKPOT_WRONG_WINNER = 6023;
 var DEGENWILD_ERROR__JACKPOT_CANNOT_LEAVE = 6024;
 var DEGENWILD_ERROR__JACKPOT_REFUND_ACCOUNTS_MISMATCH = 6025;
+var DEGENWILD_ERROR__HOLDER_FEE_TOO_HIGH = 6026;
+var DEGENWILD_ERROR__HOLDER_KEEPER_ONLY = 6027;
 var degenwildErrorMessages;
 if (process.env["NODE_ENV"] !== "production") {
   degenwildErrorMessages = {
@@ -12006,6 +12093,8 @@ if (process.env["NODE_ENV"] !== "production") {
     [DEGENWILD_ERROR__BATTLE_NOT_OPEN]: `Battle is not open`,
     [DEGENWILD_ERROR__BATTLE_NOT_READY]: `Battle is not ready for settlement`,
     [DEGENWILD_ERROR__CREATOR_CANNOT_JOIN]: `The creator cannot join their own battle`,
+    [DEGENWILD_ERROR__HOLDER_FEE_TOO_HIGH]: `Holder fee can't be higher than the normal fee`,
+    [DEGENWILD_ERROR__HOLDER_KEEPER_ONLY]: `Only the admin or the keeper can change the holder minimum`,
     [DEGENWILD_ERROR__INCORRECT_STAKE]: `Opponent stake must exactly match the creator's stake`,
     [DEGENWILD_ERROR__INSUFFICIENT_ESCROW]: `Battle escrow does not contain the expected pot`,
     [DEGENWILD_ERROR__INVALID_PLATFORM_FEE]: `Platform fee configuration is invalid`,
@@ -12083,7 +12172,9 @@ var program_errors_default = {
   "6022": "Jackpot round is not drawing",
   "6023": "Winner account does not match the drawn ticket",
   "6024": "You can only leave a round you are alone in, before the countdown starts",
-  "6025": "Refund accounts do not match the round's players"
+  "6025": "Refund accounts do not match the round's players",
+  "6026": "Holder fee can't be higher than the normal fee",
+  "6027": "Only the admin or the keeper can change the holder minimum"
 };
 
 // src/chain.ts
@@ -12161,13 +12252,39 @@ async function buildSettle(rpc, battle) {
   const opponent = opponentOf(battle);
   if (!treasury) throw new Error("Platform config is not initialized yet \u2014 the admin must run initialize_platform_config.");
   if (!opponent) throw new Error("Battle has no opponent.");
-  return await getSettleBattleInstructionAsync({
+  const ix = await getSettleBattleInstructionAsync({
     battle: battle.address,
     creator: battle.creator,
     opponent,
     randomnessRequest: battle.randomnessAccount,
     treasury
   });
+  const randomness = await fetchRandomnessBytes(rpc, battle.randomnessAccount);
+  if (!randomness) return ix;
+  const winner = (randomness[0] & 1) === battle.creatorSide ? battle.creator : opponent;
+  return { ...ix, accounts: [...ix.accounts ?? [], ...await holderExtras(rpc, winner)] };
+}
+var ATA_PROGRAM = address("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
+var TOKEN_PROGRAMS = [address("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"), address("TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb")];
+var holderCache = null;
+async function fetchHolderConfig(rpc, opts = {}) {
+  if (!opts.fresh && holderCache && Date.now() - holderCache.at < 6e4) return holderCache.cfg;
+  const [pda] = await findHolderConfigPda();
+  const acc = await fetchMaybeHolderConfig(rpc, pda, { commitment: "confirmed" });
+  const cfg = acc.exists ? { ...acc.data, address: pda } : null;
+  holderCache = { at: Date.now(), cfg };
+  return cfg;
+}
+async function holderExtras(rpc, winner) {
+  const cfg = await fetchHolderConfig(rpc).catch(() => null);
+  if (!cfg || !cfg.enabled) return [];
+  const enc = getAddressEncoder();
+  const atas = await Promise.all(
+    TOKEN_PROGRAMS.map(
+      (tp) => getProgramDerivedAddress({ programAddress: ATA_PROGRAM, seeds: [enc.encode(winner), enc.encode(tp), enc.encode(cfg.wildMint)] })
+    )
+  );
+  return [cfg.address, ...atas.map(([a]) => a)].map((a) => ({ address: a, role: AccountRole.READONLY }));
 }
 function inspectError(err) {
   const codes = [];
@@ -12241,6 +12358,11 @@ function describeError(err) {
   const readable = text.split(" | ").find((t) => t && !/^Solana error #\d+/.test(t));
   const code = codes.find((c) => c > 0);
   return `${readable ?? "Something went wrong."}${code ? ` (code ${code})` : ""}`;
+}
+async function fetchRandomnessBytes(rpc, account) {
+  const acc = await fetchEncodedAccount(rpc, account, { commitment: "confirmed" });
+  if (!acc.exists || acc.programAddress !== ORAO_VRF_PROGRAM || acc.data[8] !== 1) return null;
+  return new Uint8Array(acc.data.slice(9 + 64, 9 + 64 + 64));
 }
 
 // server/house.ts

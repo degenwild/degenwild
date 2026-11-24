@@ -89,4 +89,16 @@ pub mod degenwild {
     pub fn refund_jackpot<'info>(ctx: Context<'info, RefundJackpot<'info>>) -> Result<()> {
         crate::instructions::jackpot::handle_refund_jackpot(ctx)
     }
+
+    pub fn init_holder_config(ctx: Context<InitHolderConfig>, args: HolderSettings) -> Result<()> {
+        crate::instructions::holder::handle_init_holder_config(ctx, args)
+    }
+
+    pub fn update_holder_config(ctx: Context<UpdateHolderConfig>, args: HolderSettings) -> Result<()> {
+        crate::instructions::holder::handle_update_holder_config(ctx, args)
+    }
+
+    pub fn set_holder_min(ctx: Context<SetHolderMin>, min_amount: u64) -> Result<()> {
+        crate::instructions::holder::handle_set_holder_min(ctx, min_amount)
+    }
 }

@@ -9,6 +9,8 @@ import { useFullHistory } from '../fullHistory';
 import { fmtSol, short, timeAgo, type Names } from '../format';
 import { fmtUsd, useSolPrice } from '../price';
 import { type WalletStats, fetchWalletStats, useOnlineBreakdown } from '../chat';
+import { HolderFeeAdmin } from './HolderFeeAdmin';
+import type { Instruction, TransactionSigner } from '@solana/kit';
 
 /**
  * Owner-only dashboard (#admin). App only renders it while PLATFORM_ADMIN is the connected wallet.
@@ -413,7 +415,15 @@ function PnlChart({ pts }: { pts: number[] }) {
 
 // ---------------------------------------------------------------- page
 
-export function AdminPage({ names }: { names: Names }) {
+export function AdminPage({
+  names,
+  admin,
+  run,
+}: {
+  names: Names;
+  admin: TransactionSigner | null;
+  run: (label: string, build: () => Promise<Instruction> | Instruction, success: string) => Promise<boolean>;
+}) {
   const live = useLive();
   const [custom, setCustom] = useState<Tracked[]>(loadCustom);
   const wallets = useMemo<Tracked[]>(
@@ -539,6 +549,8 @@ export function AdminPage({ names }: { names: Names }) {
           <Tile label="Open battles" value={live ? live.open : '…'} sub={live ? (live.open ? `◎ ${sol(live.openStake)} waiting` : 'lobby is empty') : ''} />
         </div>
       </div>
+
+      {admin && <HolderFeeAdmin admin={admin} run={run} />}
 
       {/* ---- audience ---- */}
       <section className="panel adm-card adm-people">

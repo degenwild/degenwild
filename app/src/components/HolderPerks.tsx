@@ -16,6 +16,13 @@ export function raceWeekStart(now = Date.now()): number {
 }
 const WEEK_MS = 7 * 86_400_000;
 
+type Tier = { from: number; to: number; pct: number };
+const TIERS: Tier[] = HOLDER_PERKS.raceTiers;
+const PAID_PLACES = Math.max(...TIERS.map((t) => t.to));
+const tierOf = (place: number) => TIERS.find((t) => place >= t.from && place <= t.to);
+const ordinal = (n: number) => `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'}`;
+const tierLabel = (t: Tier) => (t.from === t.to ? ordinal(t.from) : `${t.from}–${t.to}`);
+
 function useNow(ms: number) {
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
@@ -64,14 +71,14 @@ export function WagerRace({ names, me }: { names: Names; me?: Address }) {
   const start = raceWeekStart(now);
   const end = start + WEEK_MS;
   const rows = useMemo(
-    () => rankWagers(wagersOf(data), { since: start / 1000 }).filter((r) => r.player !== HOUSE_WALLET).slice(0, 5),
+    () => rankWagers(wagersOf(data), { since: start / 1000 }).filter((r) => r.player !== HOUSE_WALLET).slice(0, PAID_PLACES),
     [data, start],
   );
   const name = (a: Address) => names.get(a) ?? short(a);
   const pool = HOLDER_PERKS.racePoolSol;
   const min = wildAmt(HOLDER_PERKS.raceMinWild);
-  const split = HOLDER_PERKS.raceSplit;
-  const place = ['1ST', '2ND', '3RD', '4TH', '5TH'];
+  const [showAll, setShowAll] = useState(false);
+  const shown = showAll ? rows : rows.slice(0, 10);
 
   return (
     <section className="race" id="wager-race">
@@ -87,7 +94,7 @@ export function WagerRace({ names, me }: { names: Names; me?: Address }) {
             Wager <em>race.</em>
           </h2>
           <p className="race-intro">
-            Wager the most SOL this week and take a cut of the prize pool. Every coinflip and jackpot counts. To be paid out you need to hold{' '}
+            The top 50 wagerers this week split the prize pool, and the higher you finish the bigger your cut. Every coinflip and jackpot counts. To be paid out you need to hold{' '}
             <b>{min ?? '$WILD'}</b>
             {min ? '' : ' (amount announced at launch)'} when the week ends.
           </p>
@@ -106,27 +113,52 @@ export function WagerRace({ names, me }: { names: Names; me?: Address }) {
             <b>{pool !== null ? `◎ ${pool}` : 'TBA'}</b>
             <small>{pool !== null ? 'SOL, from the platform treasury' : 'Announced with the $WILD launch'}</small>
           </div>
-          <ol>
-            {split.map((p, i) => (
-              <li key={i}>
-                <span>{place[i]}</span>
-                <b>{pool !== null ? `◎ ${((pool * p) / 100).toFixed(2)}` : `${p}%`}</b>
-              </li>
-            ))}
-          </ol>
+          <table className="race-tiers">
+            <thead>
+              <tr>
+                <th>Place</th>
+                <th>Each</th>
+              </tr>
+            </thead>
+            <tbody>
+              {TIERS.map((t) => (
+                <tr key={t.from} className={t.from <= 3 ? `top p${t.from}` : ''}>
+                  <td>{tierLabel(t)}</td>
+                  <td>{pool !== null ? `◎ ${((pool * t.pct) / 100).toFixed(3)}` : `${t.pct}%`}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
 
+        <div className="race-board-wrap">
+        <div className="race-board-head">
+          <span>This week's standings</span>
+          <small>Since Monday 00:00 UTC · all-time ranks are below</small>
+        </div>
         <ol className="race-board">
           {rows.length === 0 && <li className="race-empty">No wagers yet this week. First flip takes the lead.</li>}
-          {rows.map((r, i) => (
-            <li key={r.player} className={`${r.player === me ? 'mine' : ''} ${i < split.length ? 'paid' : ''}`}>
-              <span className="race-rank">{i + 1}</span>
-              <Avatar address={r.player} size={28} tint="#4a1519" ring={i === 0 ? '#ffd166' : '#ff303840'} />
-              <span className="race-name">{r.player === me ? 'You' : name(r.player)}</span>
-              <span className="race-amt">◎ {fmtSol(r.total, 2)}</span>
+          {shown.map((r, i) => {
+            const t = tierOf(i + 1);
+            return (
+              <li key={r.player} className={`${r.player === me ? 'mine' : ''} ${i < 3 ? `p${i + 1}` : ''}`}>
+                <span className="race-rank">{i + 1}</span>
+                <Avatar address={r.player} size={28} tint="#4a1519" ring={i === 0 ? '#ffd166' : '#ff303840'} />
+                <span className="race-name">{r.player === me ? 'You' : name(r.player)}</span>
+                <span className="race-amt">◎ {fmtSol(r.total, 2)}</span>
+                <span className="race-prize">{t ? (pool !== null ? `◎ ${((pool * t.pct) / 100).toFixed(3)}` : `${t.pct}%`) : ''}</span>
+              </li>
+            );
+          })}
+          {rows.length > 10 && (
+            <li className="race-more">
+              <button type="button" onClick={() => setShowAll((v) => !v)}>
+                {showAll ? 'Show top 10' : `Show all ${rows.length}`}
+              </button>
             </li>
-          ))}
+          )}
         </ol>
+        </div>
       </div>
       <p className="race-foot">Preview: standings are live, payouts start once $WILD is out. The house bot doesn't count.</p>
     </section>

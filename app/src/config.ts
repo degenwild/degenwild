@@ -63,8 +63,15 @@ export const HOLDER_PERKS = {
   raceMinWild: null as number | null,
   /** Weekly race prize pool in SOL. */
   racePoolSol: null as number | null,
-  /** How the pool is split between 1st, 2nd, 3rd... (percent). */
-  raceSplit: [50, 30, 20],
+  /** Prize per player by place, in percent of the pool. Tiers must add up to 100%. */
+  raceTiers: [
+    { from: 1, to: 1, pct: 20 },
+    { from: 2, to: 2, pct: 12 },
+    { from: 3, to: 3, pct: 8 },
+    { from: 4, to: 10, pct: 3 },
+    { from: 11, to: 25, pct: 1.6 },
+    { from: 26, to: 50, pct: 0.6 },
+  ],
 };
 
 

@@ -762,7 +762,7 @@ export default function App() {
 
         {page === 'admin' ? (
           <section className="view active">
-            <Suspense fallback={pageFallback}><AdminPage names={names} /></Suspense>
+            <Suspense fallback={pageFallback}><AdminPage names={names} admin={signer} run={send} /></Suspense>
           </section>
         ) : page === 'coinflip' ? (
           <section className="view active">

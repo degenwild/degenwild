@@ -7,6 +7,7 @@
  */
 
 export * from "./battle";
+export * from "./holderConfig";
 export * from "./jackpotRound";
 export * from "./jackpotState";
 export * from "./platformConfig";

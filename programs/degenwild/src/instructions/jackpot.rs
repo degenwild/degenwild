@@ -14,7 +14,6 @@ use crate::{
     },
     error::ErrorCode,
     events::{JackpotRefunded, JackpotSettled},
-    fee::calculate_coinflip_fee,
     state::{JackpotEntry, JackpotRound, JackpotState, JackpotStatus, PlatformConfig},
 };
 
@@ -354,7 +353,9 @@ pub fn handle_settle_jackpot<'info>(ctx: Context<'info, SettleJackpot<'info>>) -
     let players = round.entries.len() as u8;
     let round_id = round.round_id;
 
-    let (fee, payout) = calculate_coinflip_fee(total).ok_or(error!(ErrorCode::ArithmeticOverflow))?;
+    // $WILD holders pay a lower fee when they win (optional extra accounts, see holder.rs).
+    let fee_bps = crate::instructions::holder::winner_fee_bps(ctx.remaining_accounts, &winner);
+    let (fee, payout) = crate::fee::calculate_fee(total, fee_bps).ok_or(error!(ErrorCode::ArithmeticOverflow))?;
 
     let round_info = ctx.accounts.round.to_account_info();
     let rent_reserve = Rent::get()?.minimum_balance(round_info.data_len());

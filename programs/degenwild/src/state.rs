@@ -105,3 +105,22 @@ pub struct JackpotRound {
     pub entries: Vec<JackpotEntry>,
     pub bump: u8,
 }
+
+/// Lower fee for $WILD holders, applied at payout and only to the winner.
+/// PDA: [HOLDER_CONFIG_SEED]. Set up by the platform admin; the keeper only moves `min_amount`
+/// (so the threshold follows a USD value as the $WILD price changes).
+#[account]
+#[derive(InitSpace)]
+pub struct HolderConfig {
+    /// $WILD mint. A winner qualifies with a token account of this mint they own.
+    pub wild_mint: Pubkey,
+    /// Smallest balance (raw token units, with decimals) that gets the lower fee.
+    pub min_amount: u64,
+    /// Fee for qualifying winners, in basis points (never above the normal fee).
+    pub fee_bps: u16,
+    /// Wallet allowed to update `min_amount` (the price keeper).
+    pub keeper: Pubkey,
+    /// Off = everyone pays the normal fee.
+    pub enabled: bool,
+    pub bump: u8,
+}
