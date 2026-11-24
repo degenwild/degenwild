@@ -53,7 +53,7 @@ One pot, one winner. Stake more for a bigger slice of the wheel; a provably fair
 ### [BUILDING] $WILD token
 The DegenWild community token. $WILD is planned as a second way to bet in the arena next to SOL, and as the way DegenWild rewards its holders.
 
-### [NEXT] Mainnet launch
+### [PLANNED] Mainnet launch
 Security review of the program, a dedicated RPC and a hosted auto-payout bot before real SOL is at stake.
 
 ### [PLANNED] Bet with WILD or SOL
