@@ -89,10 +89,9 @@ export async function renderWinCard(d: WinCardData): Promise<Blob> {
 
   const L = 70;
 
-  // right side. Jackpot: an odds gauge (ring with the winner's slice lit red around a gold coin).
-  // Coinflip is always 50/50, so it shows the coin itself, on the side it landed.
-  if (d.game === 'coinflip') drawCoin(g, 935, 360, d.landed === 'TAILS');
-  else {
+  // right side, jackpot only: an odds gauge (ring with the winner's slice lit red around a gold coin).
+  // Coinflip is always 50/50, so its card stays clean with nothing here.
+  if (d.game === 'jackpot') {
     const cx = 935;
     const cy = 370;
     const r = 165;
@@ -221,11 +220,6 @@ export async function renderWinCard(d: WinCardData): Promise<Blob> {
   g.fillStyle = '#fff';
   g.textBaseline = 'middle';
   g.fillText(ch, L + 24, 535);
-  if (d.game === 'coinflip') {
-    g.font = "700 24px Inter";
-    g.fillStyle = '#b9a8a8';
-    g.fillText('Double or nothing', L + cw + 22, 535);
-  }
   g.textBaseline = 'alphabetic';
 
   // footer
@@ -240,102 +234,6 @@ export async function renderWinCard(d: WinCardData): Promise<Blob> {
   g.fillText(right, W - 60 - g.measureText(right).width, 640);
 
   return new Promise((resolve, reject) => cv.toBlob((b) => (b ? resolve(b) : reject(new Error('canvas'))), 'image/png'));
-}
-
-/** A big coin seen slightly from above: thick edge, ridged rim, H or T in the middle. Gold heads, silver tails. */
-function drawCoin(g: CanvasRenderingContext2D, cx: number, cy: number, tails: boolean) {
-  const R = 168;
-  const sy = 0.9; // slight tilt
-  const edge = 26;
-  const pal = tails
-    ? { hi: '#f4f6fa', mid: '#b9c0cc', lo: '#5f6672', edgeTop: '#9aa1ad', edgeBot: '#3d424b', ink: '#2b2f36', glow: '#cfd6e266' }
-    : { hi: '#ffe7a6', mid: '#e9a92e', lo: '#8a5a12', edgeTop: '#c98a1c', edgeBot: '#5a3a08', ink: '#3a2405', glow: '#f5c54277' };
-
-  // red halo behind the coin
-  g.save();
-  const halo = g.createRadialGradient(cx, cy, 40, cx, cy, R + 120);
-  halo.addColorStop(0, '#ff303840');
-  halo.addColorStop(1, '#ff303800');
-  g.fillStyle = halo;
-  g.fillRect(cx - R - 140, cy - R - 140, (R + 140) * 2, (R + 140) * 2);
-  g.restore();
-
-  g.save();
-  g.translate(cx, cy);
-  g.scale(1, sy);
-  // edge (the coin's thickness), drawn as a stack under the face
-  const eg = g.createLinearGradient(-R, 0, R, 0);
-  eg.addColorStop(0, pal.edgeBot);
-  eg.addColorStop(0.5, pal.edgeTop);
-  eg.addColorStop(1, pal.edgeBot);
-  g.fillStyle = eg;
-  g.beginPath();
-  g.ellipse(0, edge / sy, R, R, 0, 0, Math.PI * 2);
-  g.fill();
-  g.fillRect(-R, 0, R * 2, edge / sy);
-  // edge reeding
-  g.strokeStyle = '#00000033';
-  g.lineWidth = 2;
-  for (let i = -R + 6; i < R; i += 9) {
-    const y0 = Math.sqrt(Math.max(0, R * R - i * i));
-    g.beginPath();
-    g.moveTo(i, y0);
-    g.lineTo(i, y0 + edge / sy);
-    g.stroke();
-  }
-  // face
-  g.save();
-  g.shadowColor = pal.glow;
-  g.shadowBlur = 50;
-  const fg = g.createRadialGradient(-R * 0.35, -R * 0.4, 10, 0, 0, R);
-  fg.addColorStop(0, pal.hi);
-  fg.addColorStop(0.55, pal.mid);
-  fg.addColorStop(1, pal.lo);
-  g.fillStyle = fg;
-  g.beginPath();
-  g.arc(0, 0, R, 0, Math.PI * 2);
-  g.fill();
-  g.restore();
-  // ridged rim
-  g.strokeStyle = '#ffffff30';
-  g.lineWidth = 3;
-  for (let i = 0; i < 72; i++) {
-    const a = (i / 72) * Math.PI * 2;
-    g.beginPath();
-    g.moveTo(Math.cos(a) * (R - 6), Math.sin(a) * (R - 6));
-    g.lineTo(Math.cos(a) * (R - 20), Math.sin(a) * (R - 20));
-    g.stroke();
-  }
-  g.lineWidth = 4;
-  g.strokeStyle = '#00000030';
-  g.beginPath();
-  g.arc(0, 0, R - 24, 0, Math.PI * 2);
-  g.stroke();
-  g.strokeStyle = '#ffffff40';
-  g.lineWidth = 2;
-  g.beginPath();
-  g.arc(0, 0, R - 30, 0, Math.PI * 2);
-  g.stroke();
-  // shine
-  const sh = g.createLinearGradient(-R, -R, R * 0.3, R * 0.3);
-  sh.addColorStop(0, '#ffffff00');
-  sh.addColorStop(0.45, '#ffffff38');
-  sh.addColorStop(0.55, '#ffffff00');
-  g.fillStyle = sh;
-  g.beginPath();
-  g.arc(0, 0, R - 26, 0, Math.PI * 2);
-  g.fill();
-  // letter, embossed
-  g.textAlign = 'center';
-  g.font = "900 190px 'Barlow Condensed'";
-  g.fillStyle = '#ffffff55';
-  g.fillText(tails ? 'T' : 'H', 2, 66);
-  g.fillStyle = pal.ink;
-  g.fillText(tails ? 'T' : 'H', 0, 62);
-  g.font = "800 20px Inter";
-  g.fillText(tails ? 'TAILS' : 'HEADS', 0, 104);
-  g.textAlign = 'left';
-  g.restore();
 }
 
 function roundRect(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
