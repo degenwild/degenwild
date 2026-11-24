@@ -489,7 +489,7 @@ details.history .battle-row{opacity:.85}
 dialog{position:fixed}
 .embers{border-radius:inherit;z-index:0}
 dialog>*:not(.embers){position:relative;z-index:1}
-.match-dialog>.match-close,.welcome-dialog>.match-close{position:absolute;z-index:2}
+.match-dialog>.match-close,.welcome-dialog>.match-close,.share-dialog>.match-close{position:absolute;z-index:2}
 /* Demo wallet */
 .demo-offer{display:flex;flex-direction:column;gap:7px;margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--line)}
 .demo-offer .primary-btn{width:100%}.demo-offer small{color:var(--muted);font-size:11px;line-height:1.4}
@@ -1446,7 +1446,7 @@ svg.neg .adm-pnl-line{stroke:var(--crit)}svg.neg .adm-pnl-fill,svg.neg .adm-pnl-
 .jp-status .share-win-btn.jp-share{margin:0 0 0 10px;padding:6px 12px;font-size:11.5px}
 .share-dialog{width:min(640px,calc(100vw - 24px));max-width:none;padding:22px 22px 16px;background:radial-gradient(ellipse at 50% 0%,#3a1216 0%,#141010 55%,#0d0b0b 100%);border:1px solid #8f2a32;border-radius:14px;color:#fff;box-shadow:0 0 80px #ff202b2e,0 30px 90px #000d}
 .share-dialog::backdrop{background:#000c;backdrop-filter:blur(3px)}
-.share-kicker{font:800 10.5px Inter,sans-serif;letter-spacing:.2em;color:#ff5a61;margin-bottom:12px}
+.share-kicker{display:flex;align-items:center;min-height:32px;margin:-12px 44px 8px 0;font:800 10.5px Inter,sans-serif;letter-spacing:.2em;color:#ff5a61}
 .share-preview{aspect-ratio:1200/675;border-radius:10px;overflow:hidden;border:1px solid #302222;background:#0a0808;display:grid;place-items:center}
 .share-preview img{width:100%;height:100%;display:block}
 .share-loading{color:#8e8181;font-size:13px}
