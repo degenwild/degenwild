@@ -11,6 +11,7 @@ import { Embers } from './Embers';
 import { WheelBezel, WheelDefs, WheelHub, WheelPointer, WheelShading, WheelSheen, VaultLiquid, VaultGlass } from './WheelFrame';
 import { C, R_IN, R_OUT, SEGMENTS, arc, pct, polar, ring, usd } from './JackpotPage';
 import { ShareWin } from './WinCard';
+import { play } from '../sound';
 
 const SPIN_MS = 6500;
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 4);
@@ -85,6 +86,15 @@ export function JackpotReplay(props: { result: JackpotResult; me?: Address; name
   });
   const win = segs.find((s) => s.player === r.winner);
   const done = phase === 'result';
+  // Same sounds as the live wheel: ticks on the 3-2-1, pointer clacks while it spins, the win at the end.
+  useEffect(() => {
+    if (phase === 'countdown') play('jpTick');
+    if (phase === 'spinning') play('jpReplaySpin');
+    if (phase === 'result') play('jpWin');
+  }, [phase]);
+  useEffect(() => {
+    if (phase === 'countdown' && count < 3) play('jpTick');
+  }, [count]); // eslint-disable-line react-hooks/exhaustive-deps
   const label = (a: Address) => (a === props.me ? 'You' : props.nameOf(a));
 
   return (

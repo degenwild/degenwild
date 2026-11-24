@@ -10,6 +10,7 @@ export type SoundName =
   | 'jpCountdown'
   | 'jpTick'
   | 'jpSpin'
+  | 'jpReplaySpin'
   | 'jpWin';
 
 const KEY = 'dw-sound';
@@ -441,53 +442,54 @@ const DEFS: Record<SoundName, Def> = {
       });
     },
   },
-  // Thumb flick (ping) then a ringing coin tumbling through the air: the ring pulses twice per
-  // revolution and an air whoosh flutters with it, both slowing down over ~3 s.
+  // Thumb flick: one short metallic "ting" that dies out within a second, then the coin tumbling
+  // through the air: soft swishes, one per turn, slowing down. Lasts as long as the flip animation
+  // (MatchScreen FLIP_MS 3.4 s + the 0.2 s before the result), so it hands straight over to coinLand.
   coinSpin: {
-    dur: 3.0,
-    peak: 0.42,
+    dur: 3.55,
+    peak: 0.34,
     render(s) {
       const { sr, n, L, R } = s;
-      s.hit(0, 0.55, 0.006, [['bp', 3600, 1.2]]); // thumbnail on the coin edge
-      s.mode(0, 260, 0.12, 0.04); // thumb knock
-      const f0 = rnd(1500, 1900);
-      const r0 = rnd(13, 16); // revolutions per second at release
-      const r1 = rnd(4, 5.5); // at the end
+      s.hit(0, 0.5, 0.005, [['bp', 3400, 1.2]]); // thumbnail on the coin edge
+      s.mode(0, 240, 0.1, 0.035); // thumb knock
+      const f0 = rnd(1700, 2100);
       const parts = COIN.map((ra, i) => ({
         w: (TAU * jit(f0 * ra, 0.01)) / sr,
-        a: [1, 0.5, 0.28, 0.1][i] * rnd(0.8, 1.2),
-        r: Math.exp(-LN1000 / ([2.4, 1.3, 0.7, 0.35][i] * rnd(0.85, 1.15) * sr)),
+        a: [1, 0.45, 0.22, 0.08][i] * rnd(0.85, 1.15),
+        r: Math.exp(-LN1000 / ([0.9, 0.55, 0.32, 0.18][i] * rnd(0.85, 1.15) * sr)),
         ph: Math.random() * TAU,
         e: 1,
       }));
-      const bp = new Biquad(sr, 'bp', 1200, 0.9);
-      const lo = new Biquad(sr, 'lp', 500, 0.7);
-      let rot = Math.random() * TAU;
-      const fadeIn = 0.05 * sr;
+      const r0 = rnd(7, 8.5); // turns per second right after the flick
+      const r1 = rnd(2.2, 3); // just before it lands
+      const bp = new Biquad(sr, 'bp', 900, 0.8);
+      const lo = new Biquad(sr, 'lp', 380, 0.7);
+      let rot = Math.PI; // start between swishes so the ting is heard on its own
+      const ringEnd = Math.floor(1.0 * sr);
       for (let k = 0; k < n; k++) {
         const x = k / n;
-        const rate = r1 + (r0 - r1) * Math.pow(1 - x, 1.6);
-        rot += (TAU * rate) / sr;
-        const c = Math.cos(rot);
-        // the ringing disc radiates most when face-on: two bright pulses per turn
-        const trem = 0.3 + 0.7 * c * c;
-        const doppler = 1 + 0.0018 * Math.sin(rot);
+        // ring: only right after the flick, with a slight wobble as the coin starts turning
         let ring = 0;
-        for (const p of parts) {
-          p.ph += p.w * doppler;
-          ring += Math.sin(p.ph) * p.a * p.e;
-          p.e *= p.r;
+        if (k < ringEnd) {
+          const wob = 0.85 + 0.15 * Math.cos(rot * 2);
+          for (const p of parts) {
+            p.ph += p.w;
+            ring += Math.sin(p.ph) * p.a * p.e;
+            p.e *= p.r;
+          }
+          ring *= wob * Math.min(1, k / 24);
         }
-        ring *= trem * Math.min(1, k / 24);
-        // air: a whoosh per half turn, pitch following the spin speed
-        if ((k & 63) === 0) bp.set(650 + 900 * ((rate - r1) / (r0 - r1)), 0.9);
-        const sn = Math.sin(rot);
-        const puff = sn * sn * sn * sn;
-        const airEnv = Math.min(1, k / fadeIn) * (x < 0.8 ? 1 : Math.max(0, (1 - x) / 0.2)) * (0.6 + 0.4 * (1 - x));
+        // air: one "fwip" per turn, getting lower and slower, fading in after the ting and out at the end
+        const rate = r1 + (r0 - r1) * Math.pow(1 - x, 1.4);
+        rot += (TAU * rate) / sr;
+        if ((k & 63) === 0) bp.set(520 + 520 * ((rate - r1) / (r0 - r1)), 0.8);
+        const cw = 0.5 + 0.5 * Math.cos(rot);
+        const swish = cw * cw * cw * cw * cw * cw;
+        const airEnv = Math.min(1, Math.max(0, (x - 0.06) / 0.12)) * (x < 0.85 ? 1 : Math.max(0, (1 - x) / 0.15));
         const nz = Math.random() * 2 - 1;
-        const air = (bp.run(nz) * 0.34 + lo.run(nz) * 0.05) * puff * airEnv;
-        const v = ring * 0.42 + air;
-        const pan = 0.12 * Math.sin(rot * 0.5);
+        const air = (bp.run(nz) * 0.42 + lo.run(nz) * 0.08) * swish * airEnv;
+        const v = ring * 0.4 + air;
+        const pan = 0.1 * Math.sin(rot * 0.5);
         L[k] += v * (1 - pan);
         R[k] += v * (1 + pan);
       }
@@ -609,6 +611,30 @@ const DEFS: Record<SoundName, Def> = {
         const r = lo.run(Math.random() * 2 - 1) * 0.12 * Math.min(1, v / vMax);
         L[k] += r;
         R[k] += r;
+      }
+    },
+  },
+  // Replay wheel (JackpotReplay): no waiting for the chain, just a 6.5 s quartic ease-out over
+  // about 5.5 turns, so the pointer clacks start fast and slow down with the wheel.
+  jpReplaySpin: {
+    dur: 6.75,
+    peak: 0.4,
+    render(s) {
+      const SPIN = 6.5;
+      const deg = 360 * 5 + rnd(60, 300);
+      const PEG = 30;
+      const step = 0.0005;
+      let next = PEG * rnd(0.3, 1);
+      let prev = 0;
+      for (let t = 0; t < SPIN; t += step) {
+        const a = deg * (1 - Math.pow(1 - t / SPIN, 4));
+        if (a >= next) {
+          const v = (a - prev) / step;
+          const slow = 1 - Math.min(1, v / 500);
+          pegClack(s, t, rnd(0.85, 1) * (0.7 + 0.3 * slow), slow);
+          next += PEG;
+        }
+        prev = a;
       }
     },
   },
