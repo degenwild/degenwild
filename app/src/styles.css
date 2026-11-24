@@ -266,8 +266,8 @@ details.history .battle-row{opacity:.85}
 .nav-link.soon:hover .nav-tip,.nav-link.soon:focus-visible .nav-tip{opacity:1}
 .view-btn{height:34px;padding:0 12px;border-radius:6px;border:1px solid #463033;background:#160f10;color:#e9d9d9;font-size:11px;font-weight:700;white-space:nowrap}
 .view-btn:hover{border-color:var(--red);color:#fff;background:#2a1416}
-@media(min-width:1051px){.battle-row{grid-template-columns:minmax(0,1fr) 58px minmax(0,1fr) 150px auto}}
-@media(min-width:761px) and (max-width:1050px){.battle-row{grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr) 120px auto}}
+@media(min-width:1051px){.battle-row{grid-template-columns:minmax(0,1fr) 58px minmax(0,1fr) max-content auto}}
+@media(min-width:761px) and (max-width:1050px){.battle-row{grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr) max-content auto}}
 .pager{display:flex;justify-content:flex-end;align-items:center;gap:4px;margin-top:10px}
 .pager-group{display:contents}
 .pager button{min-width:30px;height:30px;padding:0 8px;border-radius:6px;border:1px solid #332626;background:#151111;color:#b9aaaa;font-size:12px;font-weight:700}
@@ -558,7 +558,7 @@ dialog>*:not(.embers){position:relative;z-index:1}
 /* Equal-size Join buttons, aligned in one column */
 .battle-action{gap:6px;align-items:center}
 .battle-action .join-small{width:auto;flex:0 0 104px;padding:0 10px;white-space:nowrap}
-@media(min-width:1051px){.battle-row{grid-template-columns:minmax(0,1fr) 58px minmax(0,1fr) 150px 240px}}
+@media(min-width:1051px){.battle-row{grid-template-columns:minmax(0,1fr) 58px minmax(0,1fr) max-content 240px}}
 /* ---------------------------------------------------------------- Jackpot */
 .new-tag{margin-left:auto;padding:2px 6px;border-radius:4px;background:linear-gradient(105deg,#e92330,#a90f19);color:#fff;font-size:8px;font-weight:900;letter-spacing:.1em;box-shadow:0 0 10px #ff202b66}
 .jp-page{margin:0;display:grid;gap:16px}
@@ -1515,3 +1515,24 @@ svg.neg .adm-pnl-line{stroke:var(--crit)}svg.neg .adm-pnl-fill,svg.neg .adm-pnl-
 .hf-admin input:not([type=checkbox]){padding:9px 11px;border-radius:8px;border:1px solid #3a292a;background:#0d0a0a;color:#fff;font:500 13px Inter,sans-serif}
 .hf-admin .hf-check{display:flex;align-items:center;gap:8px;color:#fff}
 .hf-admin .primary-btn{justify-self:start;padding:10px 18px}
+/* phones: get to the game faster. One-line launch banner, no trust chips (they're in How it works), compact perks strip */
+@media(max-width:760px){
+  .launch-banner{flex-wrap:nowrap;gap:8px;padding:8px 10px;margin-top:10px;font-size:12px}
+  .launch-main{flex-wrap:nowrap;gap:7px;min-width:0}
+  .launch-main b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .launch-logo{width:18px;height:18px;flex:none}
+  .launch-live-tag{flex:none;padding:2px 6px;font-size:9px}
+  .launch-note{flex:none}
+  .launch-note>span:not(.launch-devnet){display:none}
+  .launch-devnet{padding:2px 6px;font-size:9px}
+  .launch-cta{padding:5px 9px;font-size:11px;white-space:nowrap}
+  .trust-badges{display:none}
+  .hp-strip{gap:6px 10px;margin:-6px 0 14px;padding:9px 12px;font-size:12px}
+  .hp-soon{display:none}
+}
+/* phones: keep the $WILD launch line readable; DEVNET is still shown in the sidebar footer */
+@media(max-width:760px){.launch-note{display:none}.launch-main b{overflow:visible}}
+/* battle rows: long names / "Waiting for player" shorten with … instead of running under the pot */
+.battle-row .player>div{min-width:0}
+.battle-row .player b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.battle-row .player small:not(:has(.amount)){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

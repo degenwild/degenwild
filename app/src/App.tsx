@@ -26,6 +26,7 @@ import { LaunchBanner } from './components/LaunchBanner';
 import { type BurnerClient, DEMO_ENABLED, burnerClient, callHouse, forgetBurner, loadBurner, requestDemoSol, returnDemoSol } from './burner';
 import { HolderPerksStrip } from './components/HolderPerks';
 import { News, newsUnseen } from './components/News';
+import { fmtUsd, useSolPrice } from './price';
 
 /** Below this the demo wallet can't cover a minimum stake plus fees. */
 const DEMO_LOW = 60_000_000n;
@@ -105,7 +106,7 @@ export default function App() {
   const [view, setViewState] = useState<View>(viewFromHash);
   useEffect(() => {
     const names: Record<View, string> = { coinflip: 'Coinflip', jackpot: 'Jackpot', leaderboard: '$WILD Leaderboard', roadmap: 'Roadmap', wagers: 'Top Wagers', admin: 'Admin' };
-    document.title = `DegenWild — ${names[view]}`;
+    document.title = `${names[view]} | DegenWild`;
   }, [view]);
   // #roadmap and #leaderboard are shareable links; the coinflip page has no hash.
   const setView = (v: View) => {
@@ -203,6 +204,7 @@ export default function App() {
     if (me) recordWallet(me, isDemo);
   }, [me, isDemo]);
   const signer = connected?.signer ?? demo?.kp ?? null;
+  const solPrice = useSolPrice();
 
   useEffect(() => {
     // Restore a demo wallet from an earlier visit.
@@ -300,7 +302,7 @@ export default function App() {
           } catch (e) {
             // An expired transaction can never land, so one fresh attempt can't double-charge.
             if (attempt === 1 && isExpiredError(e)) {
-              toast.show('That request expired before it was approved — sending a fresh one to your wallet.');
+              toast.show('That request expired before it was approved. Sending a fresh one to your wallet.');
               continue;
             }
             throw e;
@@ -347,7 +349,7 @@ export default function App() {
     setBurner({ kp, client: await burnerClient(kp) });
     const { value } = await client.rpc.getBalance(kp.address, { commitment: 'confirmed' }).send();
     if (value < DEMO_LOW) await fundDemo(kp.address);
-    else toast.show('Demo wallet ready — pick a side and flip!');
+    else toast.show('Demo wallet ready. Pick a side and flip!');
   }, [fundDemo, toast]);
 
   // Demo: pay out my finished battles from the demo wallet (settle is permissionless, no prompt needed),
@@ -773,13 +775,13 @@ export default function App() {
               <p>Pick a side. Match a player. Winner takes the pot.</p>
               <div className="trust-badges">
                 <span>
-                  <b>⛓ 100% on-chain</b> — every stake, flip and payout is a Solana transaction
+                  <b>⛓ 100% on-chain.</b> Every stake, flip and payout is a Solana transaction
                 </span>
                 <span>
-                  <b>✓ Provably fair</b> — nobody can pick the result
+                  <b>✓ Provably fair.</b> Nobody can pick the result
                 </span>
                 <span>
-                  <b>⚡ Auto payouts</b> — winnings sent in seconds
+                  <b>⚡ Auto payouts.</b> Winnings land in seconds
                 </span>
               </div>
             </section>
@@ -800,7 +802,7 @@ export default function App() {
                       className="join-small hot inline"
                       disabled={busy !== null}
                       onClick={() =>
-                        void send('init', () => buildInitPlatform(signer), 'Platform initialized — fees go to your wallet.')
+                        void send('init', () => buildInitPlatform(signer), 'Platform initialized. Fees go to your wallet.')
                       }
                     >
                       {busy === 'init' ? 'Confirm…' : 'Initialize platform'}
@@ -891,14 +893,14 @@ export default function App() {
                       onReplay={() => replay(b)}
                       onView={() => watch(b)}
                       onCancel={() =>
-                        void send(`cancel:${b.address}`, () => buildCancel(signer!, b), 'Battle cancelled — stake refunded.')
+                        void send(`cancel:${b.address}`, () => buildCancel(signer!, b), 'Battle cancelled, stake refunded.')
                       }
                       onHouse={DEMO_ENABLED ? () => void playHouse(b) : undefined}
                       onSettle={() =>
-                        void send(`settle:${b.address}`, () => buildSettle(client.rpc, b), `You won the ${fmtSol(payoutFor(b.amount).pot)} SOL pot — paid to your wallet.`)
+                        void send(`settle:${b.address}`, () => buildSettle(client.rpc, b), `You won the ${fmtSol(payoutFor(b.amount).pot)} SOL pot. Paid to your wallet.`)
                       }
                       onRefund={() =>
-                        void send(`refund:${b.address}`, () => buildRefund(b), `Refunded — ${fmtSol(b.amount)} SOL back to each player.`)
+                        void send(`refund:${b.address}`, () => buildRefund(b), `Refunded: ${fmtSol(b.amount)} SOL back to each player.`)
                       }
                     />
                   ))}
@@ -930,14 +932,14 @@ export default function App() {
                       onReplay={() => replay(b)}
                       onView={() => watch(b)}
                       onCancel={() =>
-                        void send(`cancel:${b.address}`, () => buildCancel(signer!, b), 'Battle cancelled — stake refunded.')
+                        void send(`cancel:${b.address}`, () => buildCancel(signer!, b), 'Battle cancelled, stake refunded.')
                       }
                       onHouse={DEMO_ENABLED ? () => void playHouse(b) : undefined}
                       onSettle={() =>
-                        void send(`settle:${b.address}`, () => buildSettle(client.rpc, b), `You won the ${fmtSol(payoutFor(b.amount).pot)} SOL pot — paid to your wallet.`)
+                        void send(`settle:${b.address}`, () => buildSettle(client.rpc, b), `You won the ${fmtSol(payoutFor(b.amount).pot)} SOL pot. Paid to your wallet.`)
                       }
                       onRefund={() =>
-                        void send(`refund:${b.address}`, () => buildRefund(b), `Refunded — ${fmtSol(b.amount)} SOL back to each player.`)
+                        void send(`refund:${b.address}`, () => buildRefund(b), `Refunded: ${fmtSol(b.amount)} SOL back to each player.`)
                       }
                     />
                   ))}
@@ -1016,6 +1018,7 @@ export default function App() {
                           <span className="recent-coin" aria-label={r.coin ? 'Tails' : 'Heads'}><Coin side={r.coin} /></span>
                           <span className="recent-text">
                             <b>{nm(r.winner)}</b> beat {nm(loser)} · won <b>{fmtSol(r.payout + r.fee)} SOL</b>
+                            {solPrice ? <span className="jp-usd"> ({fmtUsd((Number(r.payout + r.fee) / 1e9) * solPrice.usd)})</span> : null}
                           </span>
                           <span className="recent-time">{timeAgo(r.blockTime)}</span>
                           <button className="replay-btn" title="Replay the flip" aria-label="Replay the flip" onClick={() => replay(resultToBattle(r))}>
@@ -1048,13 +1051,13 @@ export default function App() {
               <p>Throw SOL in the pot. The bigger your stake, the bigger your slice of the wheel.</p>
               <div className="trust-badges">
                 <span>
-                  <b>⏱ 2-minute countdown</b> — starts when the second player joins
+                  <b>⏱ 2-minute countdown.</b> Starts when the second player joins
                 </span>
                 <span>
-                  <b>✓ Provably fair</b> — on-chain randomness spins the wheel
+                  <b>✓ Provably fair.</b> On-chain randomness spins the wheel
                 </span>
                 <span>
-                  <b>⚡ Auto payouts</b> — the winner takes the pot, minus a 3.5% fee
+                  <b>⚡ Auto payouts.</b> Winner takes the pot, minus a 3.5% fee
                 </span>
               </div>
             </section>
@@ -1143,7 +1146,7 @@ export default function App() {
                   onCancel:
                     match.creator === me && signer
                       ? async () => {
-                          const ok = await send(`cancel:${match.address}`, () => buildCancel(signer, match), 'Battle cancelled — stake refunded.');
+                          const ok = await send(`cancel:${match.address}`, () => buildCancel(signer, match), 'Battle cancelled, stake refunded.');
                           if (ok) setMatch(null);
                         }
                       : undefined,
@@ -1166,7 +1169,7 @@ export default function App() {
                     const ok = await send(
                       'double',
                       async () => (await buildCreate(signer, amount, s)).ix,
-                      `${amount > match.amount ? 'Double Down: ' : ''}${fmtSol(amount)} SOL on ${SIDE_NAME[s]} is open — waiting for a challenger.`,
+                      `${amount > match.amount ? 'Double Down: ' : ''}${fmtSol(amount)} SOL on ${SIDE_NAME[s]} is open. Waiting for a challenger.`,
                     );
                     if (ok) setMatch(null);
                   },
@@ -1177,7 +1180,7 @@ export default function App() {
             const ok = await send(
               `settle:${match.address}`,
               () => buildSettle(client.rpc, match),
-              `You won the ${fmtSol(payoutFor(match.amount).pot)} SOL pot — paid to your wallet.`,
+              `You won the ${fmtSol(payoutFor(match.amount).pot)} SOL pot. Paid to your wallet.`,
             );
             if (ok) setMatchClaimed(true);
           }}
@@ -1204,7 +1207,7 @@ export default function App() {
           }}
           onDelete={async () => {
             if (!myName) return;
-            const ok = await send('profile', () => buildDeleteProfile(signer, myName), 'Username deleted — rent refunded.');
+            const ok = await send('profile', () => buildDeleteProfile(signer, myName), 'Username deleted, rent refunded.');
             if (ok) setProfileOpen(null);
           }}
         />
