@@ -5,7 +5,7 @@ import { Embers } from './Embers';
 /** Bump this when there's a new batch of news: everyone who saw the old one gets the popup again. */
 const NEWS_ID = '2026-11-holder-perks';
 const SEEN_KEY = 'dw-news-seen';
-const SLIDES = 4;
+const SLIDES = 3;
 const AUTO_MS = 8000;
 
 export type NewsTarget = 'wagers' | 'leaderboard' | 'roadmap' | 'race';
@@ -112,30 +112,6 @@ export function News({ onClose, onGo }: { onClose: () => void; onGo: (t: NewsTar
           </>
         )}
         {slide === 2 && (
-          <>
-            <div className="welcome-art">
-              <div className="news-card" aria-hidden="true">
-                <div className="news-card-top">
-                  <span className="news-card-logo">DEGEN<b>WILD</b></span>
-                  <span className="news-card-tag">JACKPOT #17</span>
-                </div>
-                <div className="news-card-name">
-                  DEGENKING <em>WON</em>
-                </div>
-                <div className="news-card-amt">
-                  10.00<small>SOL</small>
-                </div>
-                <span className="news-card-pill">8% CHANCE</span>
-              </div>
-            </div>
-            <div className="welcome-kicker">NEW · WIN CARDS</div>
-            <h2>
-              Hit it? <em>Post it.</em>
-            </h2>
-            <p>Every win now comes with a card showing your name, the SOL you took and your odds. One click to post it on X.</p>
-          </>
-        )}
-        {slide === 3 && (
           <>
             <div className="welcome-art news-links-art">
               <button className="news-tile" onClick={() => jump('wagers')}>

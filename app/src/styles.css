@@ -1476,14 +1476,6 @@ svg.neg .adm-pnl-line{stroke:var(--crit)}svg.neg .adm-pnl-fill,svg.neg .adm-pnl-
 .news-podium .p1 i{font-style:normal;font-size:30px;color:#ffd166;margin-bottom:auto;margin-top:12px;text-shadow:0 0 14px #f5c54288}
 .news-podium .p2{height:100px}.news-podium .p3{height:76px;animation-delay:.3s}
 @keyframes podiumUp{from{transform:scaleY(0);opacity:0}to{transform:scaleY(1);opacity:1}}
-.news-card{width:300px;aspect-ratio:1200/675;padding:14px 16px;border-radius:10px;border:1px solid #ff303855;background:radial-gradient(ellipse at 95% 10%,#5a0f16 0%,#21090c 45%,#0a0808 80%);box-shadow:inset 4px 0 0 var(--red),0 14px 40px #000a;text-align:left;display:flex;flex-direction:column;animation:welcomeIn .5s ease-out both;transform:rotate(-2deg)}
-.news-card-top{display:flex;justify-content:space-between;align-items:center}
-.news-card-logo{font:900 italic 15px 'Barlow Condensed',sans-serif;color:#fff}.news-card-logo b{color:var(--red)}
-.news-card-tag{font:800 8px Inter,sans-serif;letter-spacing:.1em;color:#ff8a90;padding:2px 6px;border:1px solid #ff303877;border-radius:4px}
-.news-card-name{margin-top:auto;font:800 13px 'Barlow Condensed',sans-serif;color:#fff}.news-card-name em{font-style:normal;color:var(--red)}
-.news-card-amt{font:900 46px/1 'Barlow Condensed',sans-serif;color:#ffd166;text-shadow:0 0 14px #f5c54255}
-.news-card-amt small{font-size:16px;color:#c9a95a;margin-left:4px}
-.news-card-pill{align-self:flex-start;margin-top:6px;padding:3px 8px;border-radius:5px;background:var(--red);font:800 8.5px Inter,sans-serif;color:#fff;letter-spacing:.06em}
 .news-links-art{display:grid!important;grid-template-columns:repeat(3,1fr);gap:10px;align-items:stretch;place-items:stretch!important}
 .news-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 8px;border-radius:11px;border:1px solid #4a2226;background:#1a0f10cc;color:#fff;cursor:pointer;transition:border-color .15s,transform .15s}
 .news-tile:hover{border-color:var(--red);transform:translateY(-2px)}
