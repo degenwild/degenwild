@@ -56,7 +56,7 @@ function SplitBar({ row, max, game }: { row: WagerTotals; max: bigint; game: Gam
 export function TopWagersPage({ names, me }: { names: Names; me?: Address }) {
   const { data, scanning, error } = useFullHistory();
   const [game, setGame] = useState<GameFilter>('all');
-  const [period, setPeriod] = useState<Period>('all');
+  const [period, setPeriod] = useState<Period>('7d');
 
   const wagers = useMemo(() => wagersOf(data), [data]);
   const rows = useMemo(() => {
@@ -100,7 +100,7 @@ export function TopWagersPage({ names, me }: { names: Names; me?: Address }) {
 
       <div className="tw-filters">
         <Seg label="Game" value={game} options={['all', 'flip', 'jackpot']} labels={GAME_LABEL} onChange={setGame} />
-        <Seg label="Period" value={period} options={['all', '7d']} labels={PERIOD_LABEL} onChange={setPeriod} />
+        <Seg label="Period" value={period} options={['7d', 'all']} labels={PERIOD_LABEL} onChange={setPeriod} />
         {game === 'all' && (
           <div className="tw-legend">
             <span>
