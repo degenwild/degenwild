@@ -168,7 +168,6 @@ export default function App() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [historyPage, setHistoryPage] = useState(1);
-  const [soonTip, setSoonTip] = useState<'jackpot' | 'rewards' | null>(null);
   const [busySince, setBusySince] = useState<number | null>(null);
   const [walletOpen, setWalletOpen] = useState(false);
   const [howOpen, setHowOpen] = useState(false);
@@ -641,13 +640,10 @@ export default function App() {
           <button className={`nav-link ${view === 'wagers' ? 'active' : ''}`} onClick={() => setView('wagers')}>
             <span className="nav-icon">▲</span>Top Wagers
           </button>
-          <div className="nav-link soon" tabIndex={0} aria-disabled="true" aria-describedby="rewards-tip">
+          <button className="nav-link" onClick={goRace} title="Weekly SOL wager race and $WILD holder perks">
             <span className="nav-icon">★</span>Rewards
-            <span className="soon-tag">SOON</span>
-            <span className="nav-tip" role="tooltip" id="rewards-tip">
-              <b>Rewards are coming soon.</b> Earn perks just for playing on DegenWild.
-            </span>
-          </div>
+            <span className="new-tag race-tag">RACE</span>
+          </button>
           <button className={`nav-link nav-tight ${view === 'leaderboard' ? 'active' : ''}`} onClick={() => setView('leaderboard')}>
             <span className="nav-icon">♛</span>$WILD Leaderboard
           </button>
@@ -737,13 +733,7 @@ export default function App() {
           <button className={view === 'wagers' ? 'active' : ''} onClick={() => setView('wagers')}>
             ▲ Top Wagers
           </button>
-          <button
-            className={`soon ${soonTip === 'rewards' ? 'open' : ''}`}
-            onClick={() => setSoonTip((v) => (v === 'rewards' ? null : 'rewards'))}
-            aria-expanded={soonTip === 'rewards'}
-          >
-            ★ Rewards <span className="soon-tag">SOON</span>
-          </button>
+          <button onClick={goRace}>★ Rewards</button>
           <button className={view === 'leaderboard' ? 'active' : ''} onClick={() => setView('leaderboard')}>
             ♛ $WILD
           </button>
@@ -756,11 +746,6 @@ export default function App() {
             </button>
           )}
         </nav>
-        {soonTip && (
-          <div className="mobile-tip" role="status" onClick={() => setSoonTip(null)}>
-            <b>Rewards are coming soon.</b> Earn perks just for playing on DegenWild.
-          </div>
-        )}
 
         {page === 'admin' ? (
           <section className="view active">

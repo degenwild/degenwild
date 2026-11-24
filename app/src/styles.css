@@ -1536,3 +1536,4 @@ svg.neg .adm-pnl-line{stroke:var(--crit)}svg.neg .adm-pnl-fill,svg.neg .adm-pnl-
 .battle-row .player>div{min-width:0}
 .battle-row .player b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .battle-row .player small:not(:has(.amount)){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.race-tag{background:#ffd166!important;color:#1a1204!important;box-shadow:0 0 10px #f5c54266!important}
