@@ -1,13 +1,26 @@
-import { useMemo } from 'react';
+import { type ReactNode, useMemo } from 'react';
 import { type Token, type Tokens, marked } from 'marked';
 import source from '../content/roadmap.md?raw';
 import { COINFLIP_FEE_BPS } from '../config';
 
 type Status = 'live' | 'building' | 'next' | 'planned';
 type Milestone = { status: Status; title: string; html: string };
-type Section = { title: string; html: string; milestones: Milestone[] };
+type Section = { title: string; html: string; milestones: Milestone[]; spotlight?: { introHtml: string; items: string[] } };
 
 const STATUSES: Status[] = ['live', 'building', 'next', 'planned'];
+
+const svg = (d: ReactNode) => (
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+    {d}
+  </svg>
+);
+/** Icons for the [UP NEXT] tiles, in order: badge, coin skin, founder, vote. */
+const PERK_ICONS = [
+  svg(<><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" /><path d="M9 12l2 2 4-4" /></>),
+  svg(<><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /><path d="M12 7.5v9" /></>),
+  svg(<><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z" /></>),
+  svg(<><path d="M4 13h16v7H4z" /><path d="M8 13V5h8v8" /><path d="M10 9l1.5 1.5L14 8" /></>),
+];
 
 /** Markdown → HTML for one group of tokens, with TODO placeholders highlighted. */
 function render(tokens: Token[]): string {
@@ -27,6 +40,20 @@ function parse(md: string) {
   let section: { title: string; body: Token[]; milestones: { status: Status; title: string; body: Token[] }[] } | null = null;
   const flush = () => {
     if (!section) return;
+    const up = section.title.match(/^\[UP NEXT\]\s*(.*)$/i);
+    if (up) {
+      const list = section.body.find((t) => t.type === 'list') as Tokens.List | undefined;
+      sections.push({
+        title: up[1],
+        html: '',
+        milestones: [],
+        spotlight: {
+          introHtml: render(section.body.filter((t) => t !== list)),
+          items: (list?.items ?? []).map((it) => marked.parseInline(it.text) as string),
+        },
+      });
+      return;
+    }
     sections.push({
       title: section.title,
       html: render(section.body),
@@ -59,7 +86,8 @@ function parse(md: string) {
 
 export function RoadmapPage() {
   const { title, introHtml, sections } = useMemo(() => parse(source), []);
-  const textSections = sections.filter((s) => s.milestones.length === 0);
+  const spotlights = sections.filter((s) => s.spotlight);
+  const textSections = sections.filter((s) => !s.spotlight && s.milestones.length === 0);
   const timelines = sections.filter((s) => s.milestones.length > 0);
   const feePct = Number(COINFLIP_FEE_BPS) / 100;
 
@@ -71,6 +99,30 @@ export function RoadmapPage() {
         </h1>
         <div className="hero-intro" dangerouslySetInnerHTML={{ __html: introHtml }} />
       </header>
+
+      {spotlights.map((s) => (
+        <section key={s.title} className="rm-next">
+          <div className="rm-next-head">
+            <span className="rm-next-badge">
+              <i aria-hidden="true" />
+              UP NEXT
+            </span>
+            <span className="rm-next-eyebrow">The next step on the roadmap</span>
+          </div>
+          <h2>{s.title}</h2>
+          <div className="rm-next-intro" dangerouslySetInnerHTML={{ __html: s.spotlight!.introHtml }} />
+          <ul className="rm-next-grid">
+            {s.spotlight!.items.map((html, i) => (
+              <li key={i} className="rm-next-item">
+                <span className="rm-next-icon" aria-hidden="true">
+                  {PERK_ICONS[i % PERK_ICONS.length]}
+                </span>
+                <span dangerouslySetInnerHTML={{ __html: html }} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
 
       {textSections.length > 0 && (
         <div className="rm-cards">
