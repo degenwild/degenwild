@@ -3,7 +3,9 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } fro
 import { useConnectedWallet } from '@solana/kit-plugin-wallet/react';
 import { client, clientV0 } from './client';
 import { CLUSTER, HOUSE_NAME, HOUSE_WALLET, MAX_STAKE_LAMPORTS, MIN_STAKE_LAMPORTS, PLATFORM_ADMIN, POLL_MS, explorerTx } from './config';
-import { type BattleView, type Randomness, buildCancel, buildChangeUsername, buildCreate, buildCreateProfile, buildDeleteProfile, buildEnterJackpot, buildInitPlatform, buildJoin, buildLeaveJackpot, buildRefund, buildSettle, describeError, isExpiredError, fetchAllBattles, fetchAllUsernames, fetchRandomness, fetchTreasury, opponentOf, payoutFor, winnerOf } from './chain';
+
+const SETTLE_URL: string = import.meta.env?.VITE_SETTLE_URL ?? '/api/settle';
+import { type BattleView, type Randomness, buildCancel, buildChangeUsername, buildCreate, buildCreateProfile, buildDeleteProfile, buildEnterJackpot, buildInitPlatform, buildJoin, buildLeaveJackpot, buildRefund, buildSettle, describeError, isExpiredError, fetchAllBattles, fetchAllUsernames, fetchRandomness, fetchTreasury, opponentOf, payoutFor, refundDeadline, winnerOf } from './chain';
 import { BattleStatus } from './generated';
 import { MatchScreen } from './MatchScreen';
 import { ChatPanel } from './components/ChatPanel';
@@ -162,6 +164,7 @@ export default function App() {
     [jackpotResults, feedTick],
   );
   const history = useRef(new GameHistory(client.rpc));
+  const lastSettlePoke = useRef(0);
   const pollTick = useRef(0);
   const [slot, setSlot] = useState<bigint>(0n);
   const [balance, setBalance] = useState<bigint | null>(null);
@@ -234,6 +237,16 @@ export default function App() {
         pending.map(async (b) => [b.address, await fetchRandomness(client.rpc, b.randomnessAccount)] as const),
       );
       const rnd = Object.fromEntries(entries);
+      // A decided (or timed-out) flip that nobody has paid out yet: ask the server keeper to settle it,
+      // so it lands in the feeds even when the winner has left. Throttled; failures are harmless.
+      if (
+        CLUSTER === 'devnet' &&
+        Date.now() - lastSettlePoke.current > 6000 &&
+        pending.some((b) => rnd[b.address]?.state === 'fulfilled' || s >= refundDeadline(b))
+      ) {
+        lastSettlePoke.current = Date.now();
+        void fetch(SETTLE_URL, { method: 'POST' }).catch(() => {});
+      }
 
       // Settled/refunded battles close their accounts; their outcome lives on in the event log.
       try {

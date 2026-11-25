@@ -80,6 +80,12 @@ Brand is written **DegenWild** (one word), **DEGENWILD** in all-caps spots.
 - Faucet keeps a 3 SOL reserve for Degen Bot; house plays battles up to 1 SOL (HOUSE_MAX_SOL).
 - `app/vercel.json` sets anti-framing and basic security headers.
 
+## Coinflip settle keeper (2026-11-25)
+- `app/server/settle.ts` -> `app/api/settle.js` (bundled by `npm run build:api`, commit both). POST /api/settle settles every
+  RandomnessPending battle whose ORAO result is in (refunds timed-out ones), max 4 tx per call, house wallet pays fees.
+- The lobby pokes it (every 6 s at most) when it sees a decided-but-unpaid flip. Before this, a flip only settled when the
+  winner's page was open, the winner clicked Claim, or settle-bot ran: a loser saw nothing in Previous/Recent games.
+
 ## Jackpot (2026-11-15)
 - Program: `programs/degenwild/src/instructions/jackpot.rs` (init/enter/leave/draw/settle/refund), tests in `tests/test_jackpot.rs`.
   Each lamport is a ticket; 0.01-10 SOL per player, max 30 players; 120 s countdown starts at the 2nd player; ORAO picks
