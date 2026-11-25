@@ -1528,7 +1528,7 @@ svg.neg .adm-pnl-line{stroke:var(--crit)}svg.neg .adm-pnl-fill,svg.neg .adm-pnl-
   .launch-cta{padding:5px 9px;font-size:11px;white-space:nowrap}
   .trust-badges{display:none}
   .hp-strip{gap:6px 10px;margin:-6px 0 14px;padding:9px 12px;font-size:12px}
-  .hp-soon{display:none}
+  .hp-soon{margin-top:0}
 }
 /* phones: keep the $WILD launch line readable; DEVNET is still shown in the sidebar footer */
 @media(max-width:760px){.launch-note{display:none}.launch-main b{overflow:visible}}

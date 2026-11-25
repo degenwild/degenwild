@@ -59,6 +59,7 @@ export function HolderPerksStrip({ onRace }: { onRace: () => void }) {
       <button type="button" className="hp-link" onClick={onRace}>
         See the race →
       </button>
+      <span className="hp-soon">Starts on mainnet</span>
     </div>
   );
 }
