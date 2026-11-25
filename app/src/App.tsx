@@ -819,6 +819,24 @@ export default function App() {
 
             <div className="lobby-split">
             <div className="lobby-main">
+            {(() => {
+              // Landed side of recent coinflips, newest first (same filter as Recent games).
+              const prev = results
+                .filter((r): r is Extract<GameResult, { kind: 'settled' }> => r.kind === 'settled' && released(r.signature) && r.battle !== match?.address)
+                .slice(0, 30);
+              return prev.length === 0 ? null : (
+                <div className="prev-flips" aria-label="Previous coinflip results, newest first">
+                  <span className="prev-label">Previous</span>
+                  <div className="prev-coins">
+                    {prev.map((r) => (
+                      <span key={r.signature} className="prev-coin" title={`${r.coin ? 'Tails' : 'Heads'} · ${timeAgo(r.blockTime)}`}>
+                        <Coin side={r.coin} />
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
             <section className="create-panel panel">
               <div className="section-top">
                 <div>
