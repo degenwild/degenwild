@@ -10,10 +10,10 @@ Last updated 2026-11-25. Read this first in a new session.
    (banner turns LIVE + Buy); mint -> `WILD_MINT` in app/src/config.ts AND app/api/holders.ts (leaderboard on).
 3. Weekly race prize pool: TBA on purpose (`racePoolSol` null). Suggested later: a share of the week's fees. Payouts manual.
 4. Rewards nav item: stays greyed out "SOON" (owner reverted the link to the race).
-5. Visual restyle: lobby MOCK built (2026-11-25), opt-in only. Open the site with `?look=v2` (remembered per device,
-   `?look=default` to turn off). All in app/src/look-v2.css, scoped under html.look-v2; default look unchanged.
-   Flat panels, 2px corners, no glows/eyebrows/pill chips, condensed uppercase type, red edge bars. Waiting for owner
-   verdict: approve -> roll it into styles.css for every page; or adjust. Phone width not checked yet.
+5. Visual restyle DONE (2026-11-25): "look v2" is now the default on every page. Rules live in app/src/look-v2.css,
+   scoped under html.look-v2 (set in app/src/main.tsx) and layered over styles.css. Flat panels, 2px corners, no glows/
+   eyebrows/pill chips, condensed uppercase type, red (gold for $WILD/race) edge bars. Old look = drop that one line.
+   Checked: lobby, jackpot, wagers, leaderboard, roadmap on desktop; lobby/jackpot/wagers at 390px.
 6. Owner preferences seen this session: commit + push to master when done; keep win cards plain (no wheel/coin art,
    no domain, show SOL + USD); amounts shown BEFORE fees; sounds on by default.
 
