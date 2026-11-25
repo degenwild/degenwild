@@ -3,6 +3,9 @@
 Last updated 2026-11-25. Read this first in a new session.
 
 ## Open items (2026-11-25, pick up here)
+0. $WILD launches on pump.fun Friday 2026-11-27; owner sends the link + mint after launch (see item 2).
+   Wager race and 2.5% holder fee stay OFF until DegenWild moves to mainnet (site copy says so). Phantom blocks
+   degenwild.vercel.app as "could be malicious": owner to request review on github.com/phantom/blocklist, consider own domain.
 1. Holder fee: deployed on devnet but OFF. Owner sets it up on #admin ("$WILD holder fee" card, admin Phantom):
    mint 3ztZPwMTpq5gmkR3f3XBYvcV7Vgj51C9oBftqv3pfPXN, min 1000000, fee 250, keeper = Degen Bot, enabled. Then verify the
    next win by Degen Bot / admin pays 2.5% (treasury gets 0.025 x pot).

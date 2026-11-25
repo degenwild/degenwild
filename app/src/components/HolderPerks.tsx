@@ -95,7 +95,7 @@ export function WagerRace({ names, me }: { names: Names; me?: Address }) {
           <p className="race-intro">
             The top 10 wagerers this week split the prize pool, and the higher you finish the bigger your cut. Every coinflip and jackpot counts. To be paid out you need to hold{' '}
             <b>{min ?? '$WILD'}</b>
-            {min ? '' : ' (amount announced at launch)'} when the week ends.
+            {min ? '' : ' (amount announced before mainnet)'} when the week ends.
           </p>
         </div>
         <div className="race-clock">
@@ -110,7 +110,7 @@ export function WagerRace({ names, me }: { names: Names; me?: Address }) {
           <div className="race-pool">
             <span>Prize pool</span>
             <b>{pool !== null ? `◎ ${pool}` : 'TBA'}</b>
-            <small>{pool !== null ? 'SOL, from the platform treasury' : 'Announced with the $WILD launch'}</small>
+            <small>{pool !== null ? 'SOL, from the platform treasury' : 'Announced before mainnet'}</small>
           </div>
           <table className="race-tiers">
             <thead>
@@ -159,7 +159,7 @@ export function WagerRace({ names, me }: { names: Names; me?: Address }) {
         </ol>
         </div>
       </div>
-      <p className="race-foot">Preview: standings are live, payouts start once $WILD is out. The house bot doesn't count.</p>
+      <p className="race-foot">Preview: standings are live, payouts start when DegenWild goes to mainnet. The house bot doesn't count.</p>
     </section>
   );
 }

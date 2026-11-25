@@ -80,7 +80,7 @@ export function News({ onClose, onGo }: { onClose: () => void; onGo: (t: NewsTar
               Hold $WILD. <em>Pay less.</em>
             </h2>
             <p>
-              Once $WILD is out, hold ${HOLDER_PERKS.feeMinUsd} or more of it and you pay a {pct(HOLDER_PERKS.feeBps)} fee on your wins instead of{' '}
+              Once DegenWild is on mainnet, hold ${HOLDER_PERKS.feeMinUsd} or more of it and you pay a {pct(HOLDER_PERKS.feeBps)} fee on your wins instead of{' '}
               {pct(COINFLIP_FEE_BPS)}. Same games, more SOL in your pocket.
             </p>
           </>
