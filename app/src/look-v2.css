@@ -1,0 +1,93 @@
+/* Look v2 MOCK: sharper esports restyle of the coinflip lobby.
+   Opt-in only: ?look=v2 turns it on (remembered), ?look=default turns it off.
+   Everything is scoped under html.look-v2, so the normal site is unchanged.
+   Direction: flat surfaces, hard 2-3px corners, no glows/gradients, no eyebrow labels,
+   no pill chips, red used as a solid accent bar, condensed uppercase type, tabular numbers. */
+
+html.look-v2{--v2-line:#2a2526;--v2-panel:#0f0e0e;--v2-panel2:#141212;--v2-dim:#7c7474}
+
+/* Global: kill glows, soften nothing. */
+html.look-v2 body{background:#070707}
+html.look-v2 .eyebrow{display:none}
+html.look-v2 .nav-label{color:#5c5454;letter-spacing:3px}
+html.look-v2 .red-line{box-shadow:none}
+
+/* Sidebar */
+html.look-v2 .sidebar{background:#090909;border-right-color:#1c1919}
+html.look-v2 .brand-logo{filter:none}
+html.look-v2 .nav-link{border-radius:2px;font:700 15px 'Barlow Condensed';letter-spacing:1.4px;text-transform:uppercase}
+html.look-v2 .nav-link.active{background:#160f10;border-color:transparent;box-shadow:inset 3px 0 var(--red)}
+html.look-v2 .sidebar-status i{box-shadow:none}
+
+/* Top bar buttons: square, quiet */
+html.look-v2 .news-btn,html.look-v2 .help-btn,html.look-v2 .sound-toggle{border-radius:2px;height:32px;background:transparent;border-color:var(--v2-line);font:700 12px 'Barlow Condensed';letter-spacing:1.2px;text-transform:uppercase}
+html.look-v2 .help-btn span{border-radius:2px;background:transparent;color:var(--red)}
+html.look-v2 .news-btn.unseen i{box-shadow:none}
+html.look-v2 .sound-toggle.on{background:transparent}
+html.look-v2 .wallet-btn{border-radius:2px;box-shadow:none;background:var(--red);border-color:var(--red);font:800 13px 'Barlow Condensed';letter-spacing:1.4px;text-transform:uppercase}
+html.look-v2 .wallet-btn:hover{filter:brightness(1.1)}
+
+/* Launch banner: a thin ticker line, not a glowing card */
+html.look-v2 .launch-banner{border-radius:2px;background:var(--v2-panel);border:0;border-left:3px solid var(--red);box-shadow:none}
+html.look-v2 .launch-live-tag,html.look-v2 .launch-devnet{border-radius:2px}
+
+/* Hero: hard band, big type, trust line as plain text */
+html.look-v2 .hero.slim{border-radius:2px;border:0;border-left:4px solid var(--red);background:var(--v2-panel);padding:24px 28px}
+html.look-v2 .hero.slim:before{display:none}
+html.look-v2 .hero.slim h1{font-size:clamp(40px,4.6vw,60px);letter-spacing:-.5px;font-style:italic}
+html.look-v2 .hero h1 em{text-shadow:none}
+html.look-v2 .hero.slim p{font-size:13px;color:#9a9090}
+html.look-v2 .trust-badges{gap:0;margin-top:14px}
+html.look-v2 .trust-badges span{border:0;border-radius:0;background:none;padding:0 14px 0 0;margin-right:14px;border-right:1px solid var(--v2-line);color:var(--v2-dim);font-size:11px}
+html.look-v2 .trust-badges span:last-child{border-right:0}
+
+/* Holder perks strip: flat, gold kept only as a thin accent */
+html.look-v2 .hp-strip{border-radius:2px;background:var(--v2-panel);border:1px solid var(--v2-line);border-left:3px solid #d9a93a;box-shadow:none}
+html.look-v2 .hp-tag,html.look-v2 .hp-link{border-radius:2px;box-shadow:none}
+
+/* Panels */
+html.look-v2 .panel,html.look-v2 .chat-panel{border-radius:2px;background:var(--v2-panel);border-color:var(--v2-line);box-shadow:none}
+html.look-v2 .chat-panel{background:var(--v2-panel)}
+html.look-v2 .section-top h2,html.look-v2 .lobby-heading h2,html.look-v2 .chat-head h2{font:800 italic 30px 'Barlow Condensed';text-transform:uppercase;letter-spacing:.3px;margin:0}
+html.look-v2 .create-controls label{font:700 12px 'Barlow Condensed';letter-spacing:1.6px;text-transform:uppercase;color:var(--v2-dim)}
+html.look-v2 .side-choice{border-radius:2px;background:var(--v2-panel2);border-color:var(--v2-line);font:700 15px 'Barlow Condensed';letter-spacing:1.4px;text-transform:uppercase}
+html.look-v2 .side-choice.selected{background:#1a0e0f;border-color:var(--red);box-shadow:inset 0 -3px var(--red)}
+html.look-v2 .amount-input{border-radius:2px}
+html.look-v2 .quick-amounts button{border-radius:2px;background:transparent;border-color:var(--v2-line)}
+html.look-v2 .primary-btn,html.look-v2 .join-small.hot{border-radius:2px;background:var(--red);border-color:var(--red);box-shadow:none;text-shadow:none;font:800 16px 'Barlow Condensed';letter-spacing:1.6px;text-transform:uppercase}
+html.look-v2 .primary-btn:hover,html.look-v2 .join-small.hot:hover{filter:brightness(1.12);box-shadow:none}
+html.look-v2 .panel-foot{color:var(--v2-dim)}
+html.look-v2 .info-dot{display:none}
+
+/* Section headings: count is a plain number, not a pill */
+html.look-v2 .lobby-heading{border-bottom:1px solid var(--v2-line);padding-bottom:10px;margin-bottom:12px}
+html.look-v2 .count-pill{background:none;border-radius:0;color:var(--red);font:800 italic 30px 'Barlow Condensed';min-width:0;height:auto;padding:0;margin-left:10px;vertical-align:baseline}
+html.look-v2 .refresh-btn{border-radius:2px;background:transparent;border-color:var(--v2-line);font:700 12px 'Barlow Condensed';letter-spacing:1.4px;text-transform:uppercase}
+
+/* Battle rows: flat list rows with a red edge on hover */
+html.look-v2 .battle-list{gap:4px}
+html.look-v2 .battle-row{border-radius:2px;background:var(--v2-panel);border-color:transparent;box-shadow:none}
+html.look-v2 .battle-row:hover{background:#151212;border-color:transparent;box-shadow:inset 3px 0 var(--red)}
+html.look-v2 .battle-row.ready{box-shadow:inset 3px 0 var(--red)}
+html.look-v2 .battle-row::before{display:none}
+html.look-v2 .player b{font:700 15px 'Barlow Condensed';letter-spacing:.6px}
+html.look-v2 .versus{color:#4d4444;font-style:italic}
+html.look-v2 .pot-tag,html.look-v2 .pot-full .pot-tag,html.look-v2 .pot-tier-4 .pot-tag{color:var(--v2-dim);text-shadow:none;letter-spacing:.2em}
+html.look-v2 .pot-val .pot-num,html.look-v2 .pot-val .amount{animation:none!important;background:none!important;-webkit-text-fill-color:#fff;color:#fff;font-variant-numeric:tabular-nums}
+html.look-v2 .pot-sol{color:var(--v2-dim)}
+html.look-v2 .join-small,html.look-v2 .view-btn,html.look-v2 .replay-btn{border-radius:2px;font:700 14px 'Barlow Condensed';letter-spacing:1.3px;text-transform:uppercase}
+html.look-v2 .view-btn{background:transparent;border-color:var(--v2-line)}
+html.look-v2 .empty-state{border-radius:2px}
+
+/* Recent games */
+html.look-v2 .recent-list{gap:2px}
+html.look-v2 .recent-row{border-radius:0;background:transparent;border:0;border-bottom:1px solid #1b1818}
+html.look-v2 .recent-row.mine-win{box-shadow:inset 3px 0 #3ddc84}
+
+/* Chat */
+html.look-v2 .online-pill{border-radius:2px;background:transparent}
+html.look-v2 .online-pill i{animation:none}
+html.look-v2 .chat-cta{border-radius:2px}
+html.look-v2 .hero.slim h1 em{padding-left:.18em}
+html.look-v2 .create-btn span{display:none}
+html.look-v2 .hp-link,html.look-v2 .chat-cta{border-radius:2px}
