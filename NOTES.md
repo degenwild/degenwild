@@ -1,6 +1,19 @@
 # DegenWild: handoff notes
 
-Last updated 2026-11-11. Read this first in a new session.
+Last updated 2026-11-25. Read this first in a new session.
+
+## Open items (2026-11-25, pick up here)
+1. Holder fee: deployed on devnet but OFF. Owner sets it up on #admin ("$WILD holder fee" card, admin Phantom):
+   mint 3ztZPwMTpq5gmkR3f3XBYvcV7Vgj51C9oBftqv3pfPXN, min 1000000, fee 250, keeper = Degen Bot, enabled. Then verify the
+   next win by Degen Bot / admin pays 2.5% (treasury gets 0.025 x pot).
+2. $WILD launch switch (waiting for owner): pump.fun link -> `WILD_PUMP_URL` in app/src/components/LaunchBanner.tsx
+   (banner turns LIVE + Buy); mint -> `WILD_MINT` in app/src/config.ts AND app/api/holders.ts (leaderboard on).
+3. Weekly race prize pool: TBA on purpose (`racePoolSol` null). Suggested later: a share of the week's fees. Payouts manual.
+4. Rewards nav item: stays greyed out "SOON" (owner reverted the link to the race).
+5. Optional: visual restyle to look less AI-made (sharper esports look, fewer eyebrow labels/glows/pill chips). Not started;
+   owner wanted a mock of one page first or a full pass.
+6. Owner preferences seen this session: commit + push to master when done; keep win cards plain (no wheel/coin art,
+   no domain, show SOL + USD); amounts shown BEFORE fees; sounds on by default.
 
 ## What it is
 PvP coinflip on Solana. Anchor program (escrow, ORAO VRF randomness, 3.5% fee) + React/Vite site.
