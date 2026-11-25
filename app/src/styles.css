@@ -1536,3 +1536,19 @@ svg.neg .adm-pnl-line{stroke:var(--crit)}svg.neg .adm-pnl-fill,svg.neg .adm-pnl-
 .battle-row .player>div{min-width:0}
 .battle-row .player b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .battle-row .player small:not(:has(.amount)){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Battle pop-up: big avatar per player, coin side as a badge on the outer bottom corner. */
+.match-seat{position:relative;display:block;width:88px;height:88px}
+.match-seat>svg{display:block;border-radius:50%;transition:.4s}
+.match-empty{display:grid;place-items:center;width:88px;height:88px;border-radius:50%;background:#1c1919;border:2px dashed #3a3030;color:#8e8181;font:900 44px 'Barlow Condensed'}
+.match-seat .match-coin{position:absolute;bottom:-4px;width:34px;height:34px}
+.match-seat .match-coin.left{left:-6px}
+.match-seat .match-coin.right{right:-6px}
+.match-player.winner .match-seat>svg{box-shadow:0 0 0 3px #38c25d,0 0 24px #38c25d99}
+.match-player.winner .match-seat .match-coin{box-shadow:none !important}
+@media(max-width:500px){.match-seat,.match-empty{width:72px;height:72px}.match-seat>svg{width:72px;height:72px}.match-seat .match-coin{width:28px;height:28px}}
+
+/* Wallet button: the player's avatar once connected. */
+.wallet-btn.connected{display:inline-flex;align-items:center;gap:8px;padding-top:6px;padding-bottom:6px}
+.wallet-avatar{display:inline-flex;flex:none}
+.wallet-avatar svg{display:block}

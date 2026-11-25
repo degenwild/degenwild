@@ -7,6 +7,7 @@ import { play } from './sound';
 import { ShareWin } from './components/WinCard';
 import { Embers } from './components/Embers';
 import { Amount } from './components/Amount';
+import { Avatar } from './components/Avatar';
 
 type Phase = 'open' | 'waiting' | 'countdown' | 'flip' | 'result';
 
@@ -110,10 +111,14 @@ export function MatchScreen(props: {
   const { pot } = payoutFor(b.amount);
   const mySide = b.creator === me ? b.creatorSide : 1 - b.creatorSide;
 
-  const player = (a: Address | null, side: number) => (
+  // Big player avatar with their coin side as a small badge on the outer bottom corner.
+  const player = (a: Address | null, side: number, corner: 'left' | 'right') => (
     <div className={`match-player ${phase === 'result' && a === winner ? 'winner' : ''} ${phase === 'result' && a !== winner ? 'loser' : ''}`}>
-      <span className={`match-coin ${side === 1 ? 'tails' : 'heads'}`} aria-label={SIDE[side] ?? 'Unknown side'}>
-        {side === 0 || side === 1 ? <Coin side={side as 0 | 1} /> : '?'}
+      <span className="match-seat">
+        {a ? <Avatar address={a} size={88} /> : <span className="match-empty" aria-hidden="true">?</span>}
+        <span className={`match-coin ${side === 1 ? 'tails' : 'heads'} ${corner}`} aria-label={SIDE[side] ?? 'Unknown side'}>
+          {side === 0 || side === 1 ? <Coin side={side as 0 | 1} /> : '?'}
+        </span>
       </span>
       <b>{a === me ? 'You' : a ? props.nameOf(a) : 'Waiting for player'}</b>
       <small>{SIDE[side]}</small>
@@ -140,9 +145,9 @@ export function MatchScreen(props: {
       </div>
 
       <div className="match-versus">
-        {player(b.creator, b.creatorSide)}
+        {player(b.creator, b.creatorSide, 'left')}
         <span className="match-vs">VS</span>
-        {player(opp, 1 - b.creatorSide)}
+        {player(opp, 1 - b.creatorSide, 'right')}
       </div>
 
       <div className="match-stage">

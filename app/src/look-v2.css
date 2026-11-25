@@ -109,3 +109,6 @@ html.look-v2 .jp-usd-corner,html.look-v2 .jp-usd-tip,html.look-v2 .jp-empty-text
 html.look-v2 .race h2 em{padding-left:.15em}
 html.look-v2 .mobile-nav button{border-radius:2px;box-shadow:none;font:700 13px 'Barlow Condensed';letter-spacing:1.2px;text-transform:uppercase}
 html.look-v2 .mobile-nav button.active{background:#160f10;border-color:var(--red);box-shadow:inset 0 -2px var(--red)}
+html.look-v2 .wallet-btn.connected{background:var(--v2-panel);border-color:var(--v2-line);color:#fff}
+html.look-v2 .wallet-btn.connected:hover{border-color:var(--red)}
+html.look-v2 .wallet-btn.demo-topup{background:transparent;color:var(--red)}

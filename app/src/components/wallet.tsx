@@ -6,6 +6,7 @@ import { CLUSTER } from '../config';
 import { describeError, isUsernameTaken, validateUsername } from '../chain';
 import { short } from '../format';
 import { Modal } from '../components/Modal';
+import { Avatar } from './Avatar';
 
 /** Shown while a wallet request is open; Solana transactions expire after roughly a minute. */
 export function WalletWaitPill({ since }: { since: number }) {
@@ -26,8 +27,8 @@ export function WalletButton(props: { me?: Address; name?: string; demo?: boolea
   const status = useWalletStatus(client);
   if (props.me) {
     return (
-      <button className="wallet-btn" onClick={props.onAccount} title={props.demo ? 'Demo wallet' : 'Account'}>
-        <span className="wallet-symbol">◈</span>
+      <button className="wallet-btn connected" onClick={props.onAccount} title={props.demo ? 'Demo wallet' : 'Account'}>
+        <span className="wallet-avatar" aria-hidden="true"><Avatar address={props.me} size={26} /></span>
         {props.demo && <span className="demo-tag">DEMO</span>}
         {props.name ?? short(props.me)}
       </button>
