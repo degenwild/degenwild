@@ -842,9 +842,16 @@ export default function App() {
                   <span className="prev-label">Previous</span>
                   <div className="prev-coins">
                     {prev.map((r) => (
-                      <span key={r.signature} className="prev-coin" title={`${r.coin ? 'Tails' : 'Heads'} · ${timeAgo(r.blockTime)}`}>
+                      <button
+                        key={r.signature}
+                        type="button"
+                        className="prev-coin"
+                        title={`${r.coin ? 'Tails' : 'Heads'} · ${timeAgo(r.blockTime)} · click to replay`}
+                        aria-label={`Replay: landed ${r.coin ? 'Tails' : 'Heads'}, ${timeAgo(r.blockTime)}`}
+                        onClick={() => replay(resultToBattle(r))}
+                      >
                         <Coin side={r.coin} />
-                      </span>
+                      </button>
                     ))}
                   </div>
                 </div>
