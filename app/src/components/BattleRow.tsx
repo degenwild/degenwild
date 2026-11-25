@@ -55,7 +55,7 @@ export function BattleRow(props: {
       } else {
         action = (
           <button className="join-small" disabled={busy !== null} onClick={props.onJoin}>
-            {isBusy('join') ? 'Confirm…' : `Join ${oppSide.toLowerCase()}`}
+            {isBusy('join') ? 'Confirm…' : `Join ${oppSide.charAt(0)}${oppSide.slice(1).toLowerCase()}`}
           </button>
         );
       }

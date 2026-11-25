@@ -55,13 +55,13 @@ export function LeaderboardPage({ names, me }: { names: Names; me?: Address }) {
         </p>
         <div className="trust-badges">
           <span>
-            <b>Holders</b> — {data ? data.holderCount.toLocaleString() : 'after launch'}
+            <b>Holders:</b> {data ? data.holderCount.toLocaleString() : 'after launch'}
           </span>
           <span>
-            <b>Showing</b> — top 100
+            <b>Showing:</b> top 100
           </span>
           <span>
-            <b>Updated</b> — {data ? new Date(data.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'every minute'}
+            <b>Updated:</b> {data ? new Date(data.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'every minute'}
           </span>
         </div>
       </header>

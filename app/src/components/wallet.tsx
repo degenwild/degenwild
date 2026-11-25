@@ -145,7 +145,7 @@ export function WalletDialog({ onClose, onDemo }: { onClose: () => void; onDemo?
     <Modal title="Connect wallet" onClose={onClose}>
       {onDemo && (
         <div className="demo-offer">
-          <button className="primary-btn" onClick={onDemo}>Try it free — no wallet needed</button>
+          <button className="primary-btn" onClick={onDemo}>Try it free, no wallet needed</button>
           <small>We create a demo wallet in your browser and fill it with free devnet SOL (play money).</small>
         </div>
       )}

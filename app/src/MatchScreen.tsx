@@ -10,6 +10,7 @@ import { Amount } from './components/Amount';
 
 type Phase = 'open' | 'waiting' | 'countdown' | 'flip' | 'result';
 
+const titleCase = (s: string) => s.charAt(0) + s.slice(1).toLowerCase();
 const SIDE = ['HEADS', 'TAILS'] as const;
 const FLIP_MS = 3400;
 const SPINS = 5;
@@ -114,7 +115,7 @@ export function MatchScreen(props: {
       <span className={`match-coin ${side === 1 ? 'tails' : 'heads'}`} aria-label={SIDE[side] ?? 'Unknown side'}>
         {side === 0 || side === 1 ? <Coin side={side as 0 | 1} /> : '?'}
       </span>
-      <b>{a === me ? 'You' : a ? props.nameOf(a) : 'Open seat'}</b>
+      <b>{a === me ? 'You' : a ? props.nameOf(a) : 'Waiting for player'}</b>
       <small>{SIDE[side]}</small>
     </div>
   );
@@ -166,8 +167,8 @@ export function MatchScreen(props: {
       <div className="match-status">
         {phase === 'open' &&
           (b.creator === me
-            ? 'Your battle is live in the lobby — this flips the moment someone joins.'
-            : `Take the open seat: win the ${props.fmtSol(pot)} SOL pot if it lands ${SIDE[1 - b.creatorSide]}.`)}
+            ? 'Your battle is live in the lobby. It flips the moment someone joins.'
+            : `Join and win the ${props.fmtSol(pot)} SOL pot if it lands ${SIDE[1 - b.creatorSide]}.`)}
         {phase === 'waiting' && (rnd?.state === 'missing' ? 'Requesting a fair result…' : 'Waiting for the provably fair result…')}
         {phase === 'countdown' && 'Flipping in…'}
         {phase === 'flip' && (playing ? `You called ${SIDE[mySide]}` : 'Flipping…')}
@@ -202,7 +203,7 @@ export function MatchScreen(props: {
       <div className="match-actions">
         {phase === 'open' && props.open?.onJoin && (
           <button className="primary-btn" disabled={props.open.joining} onClick={props.open.onJoin}>
-            {props.open.joining ? 'Confirm in wallet…' : `Join on ${SIDE[1 - b.creatorSide]} · ${props.fmtSol(b.amount)} SOL`}
+            {props.open.joining ? 'Confirm in wallet…' : `Join ${titleCase(SIDE[1 - b.creatorSide])} · ${props.fmtSol(b.amount)} SOL`}
           </button>
         )}
         {phase === 'open' && props.open?.onHouse && (
@@ -233,7 +234,7 @@ export function MatchScreen(props: {
           </button>
         )}
         {phase === 'result' && iWon && !props.replay && props.doubleDown && (
-          <small className="match-optional">Optional — bet again at double the stake, or close with ×</small>
+          <small className="match-optional">Optional: bet again at double the stake, or close with ×</small>
         )}
         {phase === 'result' && (
           <button className="link-btn" onClick={props.onClose}>Back to the lobby</button>
