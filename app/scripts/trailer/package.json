@@ -5,8 +5,8 @@
   "description": "Records the DegenWild trailer from the live site. Separate from the app so Vercel never installs these.",
   "scripts": {
     "record": "LD_LIBRARY_PATH=$HOME/.cache/ms-playwright/libs/root/usr/lib/x86_64-linux-gnu node record.mjs out",
-    "encode": "node encode.mjs out",
-    "trailer": "npm run record && npm run encode"
+    "edit": "node edit.mjs out",
+    "trailer": "npm run record && npm run edit"
   },
   "devDependencies": {
     "ffmpeg-static": "^5.2.0",

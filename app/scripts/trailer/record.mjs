@@ -1,29 +1,42 @@
-// DegenWild trailer, step 1: drive the live site through the storyboard and capture frames.
-//   LD_LIBRARY_PATH=~/.cache/ms-playwright/libs/root/usr/lib/x86_64-linux-gnu node scripts/trailer/record.mjs <outDir>
-// Output: <outDir>/frames/*.jpg, <outDir>/frames.json (timestamps), <outDir>/events.json (cue times for sound).
-// Step 2 is encode.mjs. Read-only on the site: it only opens replays and clicks the side/stake pickers (no wallet).
+// DegenWild trailer, step 1: shoot raw takes from the live site.
+//   npm run record   (or: LD_LIBRARY_PATH=... node record.mjs <outDir>)
+// Every shot is framed tight with an instant camera snap (no slow moves) and bracketed by wall-clock cues
+// ("name:in" / "name:out" plus moments like "cf:flip"), so edit.mjs can cut them to the beat.
+// Output: <outDir>/frames/*.jpg, frames.json, events.json. Read-only on the site: replays + side/stake pickers only.
 import { chromium } from 'playwright';
 import { mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const SITE = process.env.SITE ?? 'https://degenwild.vercel.app/';
-const OUT = process.argv[2] ?? 'trailer-out';
+const OUT = process.argv[2] ?? 'out';
 const here = dirname(fileURLToPath(import.meta.url));
 rmSync(join(OUT, 'frames'), { recursive: true, force: true });
 mkdirSync(join(OUT, 'frames'), { recursive: true });
 
-const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
-// Skip the first-visit welcome and news pop-ups.
 await ctx.addInitScript(() => {
   localStorage.setItem('dw-welcome-seen', '1');
   localStorage.setItem('dw-news-seen', '2026-11-holder-perks');
 });
 const page = await ctx.newPage();
 const T = (fn, arg) => page.evaluate(fn, arg);
-const closeDialogs = () => T(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
 const wait = (ms) => page.waitForTimeout(ms);
+const mark = (label) => T((l) => T.mark(l), label);
+const closeDialogs = () => T(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
+/** Snap the camera (no transition) onto an element: zoom s, optional offset in un-zoomed px. */
+const snap = (sel, s, dx = 0, dy = 0) => T(([sel, s, dx, dy]) => { const p = T.at(sel); if (p) T.cam(s, p.x + dx, p.y + dy, 0); }, [sel, s, dx, dy]);
+const take = async (name, ms, setup) => {
+  if (setup) await setup();
+  await wait(120); // let the snap render before the cue
+  await mark(`${name}:in`);
+  await wait(ms);
+  await mark(`${name}:out`);
+};
+const card = async (name, lines, ms = 900, opts = {}) => {
+  await T(([lines, opts]) => T.card(lines, 99999, { keep: true, flash: false, ...opts }), [lines, opts]).catch(() => {});
+};
 
 console.log('loading', SITE);
 await page.goto(SITE, { waitUntil: 'networkidle' });
@@ -32,9 +45,10 @@ await page.waitForSelector('.prev-coin', { timeout: 30000 });
 await wait(1500);
 await closeDialogs();
 await page.addScriptTag({ content: readFileSync(join(here, 'kit.js'), 'utf8') });
+await T(() => { document.getElementById('tk').classList.add('fast'); document.querySelector('#tk .vig').style.display = 'none'; document.querySelector('#tk .grain').style.display = 'none'; });
 const logoSrc = new URL('degenwild-logo-t.png', SITE).href;
 
-// ---- frame capture (CDP screencast: full quality, timestamped)
+// ---- frame capture
 const cdp = await ctx.newCDPSession(page);
 const frames = [];
 let n = 0;
@@ -44,127 +58,130 @@ cdp.on('Page.screencastFrame', async ({ data, metadata, sessionId }) => {
   frames.push([f, metadata.timestamp]);
   await cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
 });
-
-// Start on black.
-await T(() => { const c = document.querySelector('#tk .card'); c.style.transition = 'none'; c.classList.add('on'); void c.offsetWidth; c.style.transition = ''; document.querySelectorAll('#tk .bar').forEach((b) => { b.style.transition = 'none'; b.style.height = '62px'; }); T.t0 = performance.now(); });
-await wait(150);
 await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, maxWidth: 1920, maxHeight: 1080, everyNthFrame: 1 });
 const t0 = Date.now();
-await wait(700);
 
-// ---- 1. Cold open
-await T(() => T.card([['Two degens.']], 1250, { sparks: true, keep: true }));
-await T(() => T.card([['One coin.']], 1250, { sparks: true, keep: true }));
-await T(() => T.card([['Zero', ''], ['mercy.', 'r']], 1500, { sparks: true, keep: true }));
-await T((src) => T.logo(src, 'The Solana <b>PvP</b> arena', '', 3300), logoSrc);
-
-// ---- 2. Lobby reveal: start tight on the hero headline, pull back, pan across the battles
-await T(() => { const p = T.at('.hero h1'); T.cam(2.6, p.x, p.y, 0); });
-await wait(100);
-await T(async () => { document.querySelector('#tk .card').classList.remove('on'); await T.unlogo(); });
-await T(() => T.cam(1, 960, 540, 3400));
-await T(() => T.lower('Coinflip<em>battles.</em>'));
-await wait(600);
-await T(() => { const p = T.at('.battle-list .battle-row'); return T.cam(1.7, p.x - p.w * 0.25, p.y + 40, 1600); });
-await T(() => { const p = T.at('.battle-list .battle-row'); return T.cam(1.7, p.x + p.w * 0.3, p.y + 40, 2600, 'cubic-bezier(.45,0,.55,1)'); });
-await T(() => T.lower(''));
-
-// ---- 3. Pick a side, set a stake
-await T(() => { const p = T.at('.create-panel'); return T.cam(1.65, p.x, p.y, 1300); });
-await T(() => T.lower('Pick your<em>side.</em>'));
-for (const sel of ['.side-choice:not(.selected)', '.quick-amounts button:nth-child(4)']) {
-  const pt = await T((s) => T.cursorTo(s, 800), sel);
-  await T(({ x, y }) => T.ripple(x, y), pt);
-  await page.mouse.click(pt.x, pt.y);
-  await wait(500);
+// ---- title cards (each slams in; the edit uses the first ~0.4-0.8 s)
+const cards = [
+  ['hook1', [['Are you']]],
+  ['hook2', [['degen', 'r'], ['enough?', 'r']]],
+  ['pick', [['Pick.']]],
+  ['flip', [['Flip.', 'r']]],
+  ['spin', [['Spin.', 'r']]],
+  ['win', [['Win.', 'g']]],
+  ['fair', [['Provably'], ['fair.', 'r']]],
+  ['chain', [['Every payout'], ['on-chain.', 'r']]],
+  ['best1', [['The best']]],
+  ['best2', [['PvP arena']]],
+  ['best3', [['on Solana.', 'r']]],
+];
+for (const [name, lines] of cards) {
+  await T(() => { T.sparks(true); });
+  await mark(`card-${name}:in`);
+  await T((lines) => { T.card(lines, 99999, { keep: true, flash: false }); }, lines);
+  await wait(900);
+  await mark(`card-${name}:out`);
 }
-await T(() => T.cursorTo('.create-btn', 700));
-await wait(700);
-await T(() => { T.hideCursor(); T.lower(''); });
+await T(() => T.uncard());
 
-// ---- 4. A real flip (replay of the latest settled game)
-await T(() => T.card([['Call'], ['the flip.', 'r']], 1300, { keep: true }));
+// ---- logo slams
+await mark('logo:in');
+await T((src) => { T.logo(src, 'The Solana <b>PvP</b> arena', '', 99999); }, logoSrc);
+await wait(1600);
+await mark('logo:out');
+await T(() => T.unlogo());
+await mark('end:in');
+await T((src) => { T.logo(src, 'Enter the <b>arena</b>', 'degenwild.vercel.app', 99999); }, logoSrc);
+await wait(3200);
+await mark('end:out');
+await T(() => T.unlogo());
+
+// ---- lobby shots
+await take('lobby', 900, () => T(() => T.cam(1, 960, 540, 0)));
+await take('hero', 900, () => snap('.hero', 1.9, -430, -10));
+await take('rows', 1200, () => snap('.battle-list .battle-row', 1.9, 250, 30));
+await take('pots', 900, () => snap('.battle-list .battle-row .pot-badge', 3.2, -60, 20));
+await take('prev', 900, () => snap('.prev-flips', 2.8, -200, 0));
+// Pick side + stake, cursor clicks (cut on the clicks)
+await snap('.create-panel', 1.8, 0, 0);
+await wait(150);
+await mark('pick:in');
+for (const sel of ['.side-choice:not(.selected)', '.quick-amounts button:nth-child(4)', '.create-btn']) {
+  const pt = await T((s) => T.cursorTo(s, 320), sel);
+  await T(({ x, y }) => T.ripple(x, y), pt);
+  if (!sel.includes('create-btn')) await page.mouse.click(pt.x, pt.y);
+  await mark('pick:click');
+  await wait(250);
+}
+await mark('pick:out');
+await T(() => T.hideCursor());
+
+// ---- open battle pop-up: VS
+await T(() => T.camReset());
+await page.click('.battle-list .battle-row .view-btn');
+await page.waitForSelector('dialog.match-dialog[open]');
+await wait(500);
+await take('vs', 1000, () => T(() => { T.top(); const p = T.at('.match-versus'); T.cam(1.9, p.x, p.y, 0); }));
+await closeDialogs();
+
+// ---- coinflip replay: countdown, flip, result
 await T(() => T.camReset());
 await page.click('.prev-coin');
 await page.waitForSelector('dialog.match-dialog[open]');
-await wait(250);
-await T(async () => { await T.uncard(); T.top(); });
-await T(() => { const p = T.at('.match-versus'); return T.cam(1.5, p.x, p.y, 1100); });
-await wait(700);
-await T(() => { const p = T.at('.match-stage'); return T.cam(2.1, p.x, p.y, 1300); });
+await T(() => { T.top(); const p = T.at('.match-stage'); T.cam(1.75, p.x, p.y - 90, 0); });
+await mark('cf:in');
+await page.waitForSelector('.match-count', { timeout: 10000 }).catch(() => {});
+await mark('cf:count');
+await page.waitForSelector('.match-count', { state: 'detached', timeout: 10000 }).catch(() => {});
+await mark('cf:flip');
+await T(() => { const p = T.at('.match-stage'); T.cam(2.3, p.x, p.y, 0); });
 await page.waitForSelector('.match-outcome', { timeout: 20000 });
-await T(() => { T.flash(); T.mark('win'); const p = T.at('.match-status'); return T.cam(1.35, p.x, p.y - 60, 900); });
-await wait(2200);
-
-// ---- 5. Jackpot
-await T(() => T.card([['One pot.'], ['One spin.', 'r']], 1500, { keep: true, sparks: true }));
+await T(() => { const p = T.at('.match-status'); T.cam(1.6, p.x, p.y - 70, 0); });
+await mark('cf:result');
+await wait(1400);
+await mark('cf:out');
 await T(() => T.camReset());
 await closeDialogs();
+
+// ---- jackpot page + replay with the most players
 await T(() => { location.hash = '#jackpot'; });
 await page.waitForSelector('.jp-recent .replay-btn', { timeout: 30000 });
-await wait(1200);
-await T(() => { const p = T.at('.jp-wheel-wrap'); if (p) T.cam(2.2, p.x, p.y, 0); });
-await wait(100);
-await T(() => T.uncard());
-await T(() => { const p = T.at('.jp-wheel-wrap'); return T.cam(1.15, p ? p.x + 300 : 960, 560, 2600); });
-await T(() => T.lower('The jackpot<em>wheel.</em>'));
-await wait(900);
-// Replay the round with the most players (the most colourful wheel).
-const pick = await T(() => {
+await wait(1500);
+await take('jpage', 900, () => snap('.jp-wheel-wrap', 1.55, 180, 0));
+await T(() => T.camReset());
+await T(() => {
   const rows = [...document.querySelectorAll('.jp-recent')];
   const score = (r) => Number((r.textContent.match(/(\d+)\s*player/i) || [0, 0])[1]);
   rows.sort((a, b) => score(b) - score(a));
-  const b = rows[0].querySelector('.replay-btn');
-  b.scrollIntoView({ block: 'nearest' });
-  b.dataset.tkPick = '1';
-  return true;
+  rows[0].querySelector('.replay-btn').dataset.tkPick = '1';
 });
-await T(() => T.lower(''));
-await T(() => T.camReset());
 await page.click('[data-tk-pick="1"]');
 await page.waitForSelector('dialog.jp-replay[open] .jp-replay-wheel');
-await wait(200);
-await T(() => { T.top(); const p = T.at('.jp-replay-wheel'); return T.cam(1.45, p.x, p.y, 1200); });
-await page.waitForSelector('.jp-replay-count, .jp-replay-result.show', { timeout: 20000 }).catch(() => {});
-await wait(3200);
-await T(() => { const p = T.at('.jp-replay-wheel'); return T.cam(1.9, p.x, p.y, 3000, 'cubic-bezier(.45,0,.55,1)'); });
+await wait(150);
+await T(() => { T.top(); const p = T.at('.jp-replay-wheel'); T.cam(1.6, p.x, p.y, 0); });
+await mark('jp:in');
+await page.waitForSelector('.jp-replay-count', { timeout: 20000 }).catch(() => {});
+await mark('jp:count');
+await page.waitForSelector('.jp-replay-count', { state: 'detached', timeout: 20000 }).catch(() => {});
+await mark('jp:spin');
+await T(() => { const p = T.at('.jp-replay-wheel'); T.cam(2.0, p.x, p.y, 0); });
 await page.waitForSelector('.jp-replay-result.show', { timeout: 20000 }).catch(() => {});
-await T(() => { T.flash(); T.mark('win'); const p = T.at('.jp-replay-result'); return T.cam(1.3, p.x, p.y - 80, 1000); });
-await wait(2200);
-
-// ---- 6. Proof + leaderboard
-await T(() => T.card([['Provably fair.'], ['Every payout', 'r'], ['on-chain.', 'r']], 1900, { keep: true }));
+await T(() => { const p = T.at('.jp-replay-result'); T.cam(1.5, p.x, p.y - 120, 0); });
+await mark('jp:result');
+await wait(1400);
+await mark('jp:out');
 await T(() => T.camReset());
 await closeDialogs();
+
+// ---- top wagers
 await T(() => { location.hash = '#wagers'; });
-await wait(3000);
-await T(() => { const p = T.at('.hero, .tw-podium, h1'); T.cam(1.8, 500, p ? p.y + 260 : 600, 0); });
-await wait(100);
-await T(() => T.uncard());
-await T(() => T.lower('Top<em>wagers.</em>'));
-await T(() => T.cam(1.8, 1500, 820, 3200, 'cubic-bezier(.45,0,.55,1)'));
-await T(() => T.lower(''));
-
-// ---- 7. Back to the lobby: the strip of every result, panned left to right
-await T(() => T.card([['Every flip.'], ['Every spin.', 'r']], 1200, { keep: true }));
-await T(() => T.camReset());
-await T(() => { location.hash = ''; });
-await wait(2500);
-await T(() => { const p = T.at('.prev-flips'); T.cam(2.6, p.x - p.w * 0.35, p.y, 0); });
-await wait(100);
-await T(() => T.uncard());
-await T(() => { const p = T.at('.prev-flips'); return T.cam(2.6, p.x + p.w * 0.35, p.y, 2600, 'cubic-bezier(.45,0,.55,1)'); });
-await T(() => T.cam(1, 960, 540, 1600));
-await wait(500);
-
-// ---- 8. End card
-await T(() => T.card([['The best'], ['PvP arena'], ['on Solana.', 'r']], 2400, { keep: true, sparks: true }));
-await T((src) => T.logo(src, 'Enter the <b>arena</b>', 'degenwild.vercel.app', 4200), logoSrc);
-await wait(600);
+await wait(3500);
+await take('podium', 1000, () => snap('.tw-podium', 1.3, 0, 0));
+await take('race', 1000, () => snap('.race', 1.6, -250, -120));
 
 await cdp.send('Page.stopScreencast');
 const events = await T(() => T.events);
 writeFileSync(join(OUT, 'frames.json'), JSON.stringify(frames));
 writeFileSync(join(OUT, 'events.json'), JSON.stringify(events));
-console.log('frames', frames.length, 'seconds', ((Date.now() - t0) / 1000).toFixed(1), 'events', events.length);
+console.log('frames', frames.length, 'seconds', ((Date.now() - t0) / 1000).toFixed(1), 'cues', events.length);
 await browser.close();

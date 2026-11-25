@@ -44,6 +44,14 @@
     #tk .lower.on{opacity:1;transform:none}
     #tk .lower em{font-style:italic;color:#ff3038;display:block}
     #tk .lower::before{content:"";position:absolute;left:-28px;top:6px;bottom:6px;width:8px;background:#ff3038}
+    #tk.fast .card .l{animation:tkslam .2s cubic-bezier(.2,1.4,.4,1) forwards;letter-spacing:2px;filter:blur(6px);transform:scale(1.9)}
+    #tk.fast .card .l:nth-child(2){animation-delay:.06s}#tk.fast .card .l:nth-child(3){animation-delay:.12s}
+    @keyframes tkslam{to{opacity:1;filter:blur(0);transform:scale(1)}}
+    #tk.fast .card{transition:none}
+    #tk.fast .logo{transition:none}
+    #tk.fast .logo img{transition:transform .28s cubic-bezier(.2,1.4,.4,1),opacity .12s}
+    #tk.fast .logo .sub{transition:all .25s .2s}
+    #tk.fast .logo .url{transition:opacity .25s .35s}
     #tk .cur{position:absolute;left:0;top:0;width:34px;height:34px;z-index:7;opacity:0;transition:transform .9s cubic-bezier(.65,0,.35,1),opacity .3s;filter:drop-shadow(0 4px 10px #000c)}
     #tk .ripple{position:absolute;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;border:3px solid #ff3038;z-index:7;animation:tkrip .6s ease-out forwards}
     @keyframes tkrip{to{transform:scale(4);opacity:0}}
@@ -71,7 +79,7 @@
   sparks.style.display = 'none';
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const events = []; // [label, ms since T.t0] for the sound design
-  const mark = (label) => events.push([label, Math.round(performance.now() - (window.T?.t0 ?? 0))]);
+  const mark = (label) => events.push([label, Math.round(performance.now() - (window.T?.t0 ?? 0)), Date.now() / 1000]);
   const top = () => {
     try { tk.hidePopover(); } catch {}
     tk.showPopover();
@@ -80,7 +88,19 @@
   const camTargets = () => [document.documentElement, ...document.querySelectorAll('dialog[open]')];
   const applyCam = (ms, ease) => {
     for (const el of camTargets()) {
-      const r = el === document.documentElement ? { left: 0, top: 0 } : el.getBoundingClientRect();
+      // Dialogs: pin them where they opened (so they don't re-centre when their content grows), and always use that
+      // un-zoomed position as the origin. Reading the live rect after a zoom would aim the next shot off target.
+      if (el !== document.documentElement && !el.dataset.tkLeft) {
+        const b = el.getBoundingClientRect();
+        el.dataset.tkLeft = String(b.left);
+        el.dataset.tkTop = String(b.top);
+        el.style.setProperty('position', 'fixed', 'important');
+        el.style.setProperty('inset', 'auto', 'important');
+        el.style.setProperty('margin', '0', 'important');
+        el.style.setProperty('left', `${b.left}px`, 'important');
+        el.style.setProperty('top', `${b.top}px`, 'important');
+      }
+      const r = el === document.documentElement ? { left: 0, top: 0 } : { left: Number(el.dataset.tkLeft), top: Number(el.dataset.tkTop) };
       const tx = W / 2 - cs * cx, ty = H / 2 - cs * cy;
       const isRoot = el === document.documentElement;
       // Root: origin at the page's top-left. Dialog: origin at the viewport's top-left (so both move as one shot).

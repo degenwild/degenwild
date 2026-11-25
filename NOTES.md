@@ -90,9 +90,11 @@ Brand is written **DegenWild** (one word), **DEGENWILD** in all-caps spots.
 - `app/scripts/trailer/`: records the trailer from the LIVE site (Playwright, CDP screencast 1080p) and cuts it with ffmpeg
   (synth soundtrack, no licensed music). Own package.json so Vercel never installs Playwright/ffmpeg:
   `cd app/scripts/trailer && npm i && npx playwright install chromium && npm run trailer` -> out/degenwild-trailer.mp4 (+ -discord.mp4 <10 MB).
+  v2 (owner: max 25 s, no slow zooms): record.mjs shoots tight timestamped takes, edit.mjs cuts them to a 150 bpm grid (EDL at the top)
+  with punch/shake/flash/glitch FX, 2-4x speed-ups and a synthesized trap beat. ~23 s.
   WSL has no Chromium libs: libnss3/libnspr4/libasound2 were unpacked (no sudo) to ~/.cache/ms-playwright/libs (`apt-get download` + `dpkg-deb -x`).
-  `kit.js` = in-page title cards, letterbox, fake cursor, camera (CSS transform on <html> and open dialogs); `record.mjs` = storyboard.
-- `brand/launch/` (not in git): discord-announcements.md, twitter-drafts.md, degenwild-trailer.mp4 (47 MB) and -discord.mp4 (5 MB).
+  `kit.js` = in-page slam title cards, fake cursor, snap camera (CSS transform on <html> and pinned open dialogs).
+- `brand/launch/` (not in git): discord-announcements.md, twitter-drafts.md, degenwild-trailer.mp4 and -discord.mp4.
   X account @DegenWild was empty on 2026-11-26 (no bio, no posts). Nothing has been posted anywhere.
 
 ## Jackpot (2026-11-15)
