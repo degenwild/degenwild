@@ -1484,7 +1484,7 @@ svg.neg .adm-pnl-line{stroke:var(--crit)}svg.neg .adm-pnl-fill,svg.neg .adm-pnl-
 .news-tile small{font:500 11px Inter,sans-serif;color:#a79b9b}
 .news-link{margin-top:10px;background:none;border:0;color:#ffd166;font:800 13px Inter,sans-serif;cursor:pointer}
 .news-link:hover{text-decoration:underline}
-/* race: top-50 tiers */
+/* race: top-10 tiers */
 .race-tiers{width:100%;border-collapse:separate;border-spacing:0 4px;font:600 12.5px Inter,sans-serif}
 .race-tiers th{text-align:left;font:800 9.5px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8e7f6a;padding:0 10px}
 .race-tiers th:last-child,.race-tiers td:last-child{text-align:right}

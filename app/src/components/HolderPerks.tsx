@@ -94,7 +94,7 @@ export function WagerRace({ names, me }: { names: Names; me?: Address }) {
             Wager <em>race.</em>
           </h2>
           <p className="race-intro">
-            The top 50 wagerers this week split the prize pool, and the higher you finish the bigger your cut. Every coinflip and jackpot counts. To be paid out you need to hold{' '}
+            The top 10 wagerers this week split the prize pool, and the higher you finish the bigger your cut. Every coinflip and jackpot counts. To be paid out you need to hold{' '}
             <b>{min ?? '$WILD'}</b>
             {min ? '' : ' (amount announced at launch)'} when the week ends.
           </p>

@@ -8,7 +8,7 @@ Last updated 2026-11-25. Read this first in a new session.
    next win by Degen Bot / admin pays 2.5% (treasury gets 0.025 x pot).
 2. $WILD launch switch (waiting for owner): pump.fun link -> `WILD_PUMP_URL` in app/src/components/LaunchBanner.tsx
    (banner turns LIVE + Buy); mint -> `WILD_MINT` in app/src/config.ts AND app/api/holders.ts (leaderboard on).
-3. Weekly race prize pool: TBA on purpose (`racePoolSol` null). Suggested later: a share of the week's fees. Payouts manual.
+3. Weekly race: only the top 10 are paid (30/20/15%, then 5% each for 4th-10th; `raceTiers` in config.ts). Prize pool: TBA on purpose (`racePoolSol` null). Suggested later: a share of the week's fees. Payouts manual.
 4. Rewards nav item: stays greyed out "SOON" (owner reverted the link to the race).
 5. Visual restyle DONE (2026-11-25): "look v2" is now the default on every page. Rules live in app/src/look-v2.css,
    scoped under html.look-v2 (set in app/src/main.tsx) and layered over styles.css. Flat panels, 2px corners, no glows/
