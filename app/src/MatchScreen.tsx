@@ -8,6 +8,7 @@ import { ShareWin } from './components/WinCard';
 import { Embers } from './components/Embers';
 import { Amount } from './components/Amount';
 import { Avatar } from './components/Avatar';
+import { timeAgo } from './format';
 
 type Phase = 'open' | 'waiting' | 'countdown' | 'flip' | 'result';
 
@@ -31,6 +32,8 @@ export function MatchScreen(props: {
   /** Demo wallet: winnings are paid out automatically, so there is no Claim button. */
   autoPay?: boolean;
   replay?: boolean;
+  /** Replays: when the game was settled (unix seconds). */
+  playedAt?: number | null;
   /** Signature of the transaction that paid the winner, if known (from the event log). */
   payoutTx?: string;
   /** Double Down: open a new battle at this stake on the same side. */
@@ -132,7 +135,7 @@ export function MatchScreen(props: {
         ×
       </button>
       <div className="match-kicker">
-        {props.replay ? 'REPLAY' : phase === 'open' ? 'WAITING FOR PLAYER' : phase === 'result' ? 'RESULT' : playing ? 'MATCH FOUND' : 'LIVE'}
+        {props.replay ? (props.playedAt ? `REPLAY · ${timeAgo(props.playedAt).toUpperCase()}` : 'REPLAY') : phase === 'open' ? 'WAITING FOR PLAYER' : phase === 'result' ? 'RESULT' : playing ? 'MATCH FOUND' : 'LIVE'}
       </div>
       <div className={`match-pot battle-meta ${phase === 'open' ? 'pot-open' : 'pot-full'}`}>
         <div className="pot-badge">

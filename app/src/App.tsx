@@ -187,6 +187,8 @@ export default function App() {
   const [matchRnd, setMatchRnd] = useState<Randomness | undefined>(undefined);
   const [matchClaimed, setMatchClaimed] = useState(false);
   const [matchReplay, setMatchReplay] = useState(false);
+  /** When the replayed game was settled (unix seconds), shown as "x ago" in the replay pop-up. */
+  const [matchPlayedAt, setMatchPlayedAt] = useState<number | null>(null);
   const seenMatches = useRef<Set<string>>(new Set());
   const toast = useToast();
 
@@ -543,6 +545,7 @@ export default function App() {
     setMatchRnd({ state: 'fulfilled', coin });
     setMatchClaimed(b.status === BattleStatus.Settled);
     setMatchReplay(true);
+    setMatchPlayedAt(results.find((x) => x.battle === b.address)?.blockTime ?? null);
   };
 
   const stake = parseSol(stakeInput);
@@ -1197,6 +1200,7 @@ export default function App() {
           claimed={matchClaimed}
           autoPay={!!demo}
           replay={matchReplay}
+          playedAt={matchReplay ? matchPlayedAt : null}
           payoutTx={results.find((r) => r.kind === 'settled' && r.battle === match.address)?.signature}
           doubleDown={
             signer
