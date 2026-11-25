@@ -250,6 +250,10 @@ export default function App() {
         void fetch(SETTLE_URL, { method: 'POST' }).catch(() => {});
       }
 
+      // Show the lobby right away; the history below can take seconds on the first load.
+      setBattles(all);
+      setRandomness(rnd);
+
       // Settled/refunded battles close their accounts; their outcome lives on in the event log.
       try {
         const { games: fresh, jackpots } = await history.current.poll();
@@ -262,9 +266,6 @@ export default function App() {
       } catch {
         /* history is best-effort */
       }
-
-      setBattles(all);
-      setRandomness(rnd);
     } catch (e) {
       setLoadError(describeError(e));
     }
