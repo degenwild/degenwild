@@ -86,6 +86,15 @@ Brand is written **DegenWild** (one word), **DEGENWILD** in all-caps spots.
 - The lobby pokes it (every 6 s at most) when it sees a decided-but-unpaid flip. Before this, a flip only settled when the
   winner's page was open, the winner clicked Claim, or settle-bot ran: a loser saw nothing in Previous/Recent games.
 
+## Trailer + launch drafts (2026-11-26)
+- `app/scripts/trailer/`: records the trailer from the LIVE site (Playwright, CDP screencast 1080p) and cuts it with ffmpeg
+  (synth soundtrack, no licensed music). Own package.json so Vercel never installs Playwright/ffmpeg:
+  `cd app/scripts/trailer && npm i && npx playwright install chromium && npm run trailer` -> out/degenwild-trailer.mp4 (+ -discord.mp4 <10 MB).
+  WSL has no Chromium libs: libnss3/libnspr4/libasound2 were unpacked (no sudo) to ~/.cache/ms-playwright/libs (`apt-get download` + `dpkg-deb -x`).
+  `kit.js` = in-page title cards, letterbox, fake cursor, camera (CSS transform on <html> and open dialogs); `record.mjs` = storyboard.
+- `brand/launch/` (not in git): discord-announcements.md, twitter-drafts.md, degenwild-trailer.mp4 (47 MB) and -discord.mp4 (5 MB).
+  X account @DegenWild was empty on 2026-11-26 (no bio, no posts). Nothing has been posted anywhere.
+
 ## Jackpot (2026-11-15)
 - Program: `programs/degenwild/src/instructions/jackpot.rs` (init/enter/leave/draw/settle/refund), tests in `tests/test_jackpot.rs`.
   Each lamport is a ticket; 0.01-10 SOL per player, max 30 players; 120 s countdown starts at the 2nd player; ORAO picks
