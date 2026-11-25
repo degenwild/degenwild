@@ -126,7 +126,7 @@ export function MatchScreen(props: {
         ×
       </button>
       <div className="match-kicker">
-        {props.replay ? 'REPLAY' : phase === 'open' ? 'WAITING FOR OPPONENT' : phase === 'result' ? 'RESULT' : playing ? 'MATCH FOUND' : 'LIVE'}
+        {props.replay ? 'REPLAY' : phase === 'open' ? 'WAITING FOR PLAYER' : phase === 'result' ? 'RESULT' : playing ? 'MATCH FOUND' : 'LIVE'}
       </div>
       <div className={`match-pot battle-meta ${phase === 'open' ? 'pot-open' : 'pot-full'}`}>
         <div className="pot-badge">
