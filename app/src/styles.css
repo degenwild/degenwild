@@ -1563,3 +1563,8 @@ svg.neg .adm-pnl-line{stroke:var(--crit)}svg.neg .adm-pnl-fill,svg.neg .adm-pnl-
 .prev-coin{padding:0;border:0;background:none;cursor:pointer;border-radius:50%;transition:transform .12s}
 .prev-coin:hover{transform:scale(1.1);filter:brightness(1.15)}
 .prev-coin:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+
+/* The pot's USD tooltip must sit above the avatars/VS that come after it in the pop-up. */
+dialog>.match-pot{z-index:5}
+/* Phones: the balance sits on the left of the top bar, so its tooltip opens to the right instead of off-screen. */
+@media(max-width:760px){.balance .amount-tip{right:auto;left:0}.balance .amount-tip::after{right:auto;left:14px}}
