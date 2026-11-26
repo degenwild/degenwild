@@ -36,6 +36,7 @@
     #tk .tag .k>span{transition-delay:.08s}
     #tk .tag .b{font:900 italic 168px/0.86 'Barlow Condensed';text-transform:uppercase;letter-spacing:1px;text-shadow:0 8px 50px #000,0 0 2px #000}
     #tk .tag .b>span{transition-delay:.14s}
+    #tk .tag .b .new{display:inline-block;margin-left:26px;padding:8px 18px 6px;vertical-align:top;transform:translateY(22px) rotate(-4deg);background:#ff3038;color:#fff;font:900 italic 52px/1 'Barlow Condensed';letter-spacing:4px;box-shadow:0 0 34px #ff3038aa;text-shadow:none}
     #tk .tag .s{font:700 40px 'Barlow Condensed';letter-spacing:7px;text-transform:uppercase;color:#e9dede;text-shadow:0 4px 24px #000}
     #tk .tag .s>span{transition-delay:.26s}
     #tk .logo{position:absolute;inset:0;z-index:5;display:grid;place-items:center;align-content:center;gap:26px}
@@ -121,7 +122,7 @@
     async tag(kicker, big, sub) {
       top();
       const t = $('.tag');
-      t.innerHTML = `<div class="m k"><span>${kicker}</span></div><div class="m b"><span>${big}</span></div>${sub ? `<div class="m s"><span>${sub}</span></div>` : ''}`;
+      t.innerHTML = `${kicker ? `<div class="m k"><span>${kicker}</span></div>` : ''}<div class="m b"><span>${big}</span></div>${sub ? `<div class="m s"><span>${sub}</span></div>` : ''}`;
       await reveal(t);
     },
     untag() { return hide($('.tag')); },

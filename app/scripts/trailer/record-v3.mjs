@@ -56,7 +56,7 @@ await wait(300);
 
 // ---- title cards and logo screens
 await mark('hook:in');
-await T(() => T.title([['Two players.'], ['One winner.', 'r']], { delays: [0, 0.55] }));
+await T(() => T.title([['PvP on Solana.'], ['Winner takes all.', 'r']], { delays: [0, 0.55] }));
 await wait(2600);
 await mark('hook:out');
 await T(() => T.untitle(true));
@@ -68,7 +68,7 @@ await mark('logo:out');
 await T(() => T.unlogo(true));
 await wait(300);
 await mark('end:in');
-await T((src) => T.logo(src, 'Enter the <b>arena</b>', 'degenwild.vercel.app'), logoSrc);
+await T((src) => T.logo(src, 'Coming <b>soon</b>', ''), logoSrc);
 await wait(3600);
 await mark('end:out');
 await T(() => T.unlogo());
@@ -90,7 +90,7 @@ await T((f) => { T.top(); const p = eval(f)(); T.cam(2.2, p.x, p.y, 0); }, `(${v
 await wait(60);
 await mark('cf:in');
 T((f) => { const p = eval(f)(); T.cam(2.55, p.x, p.y, 900); }, `(${vsFrame})`);
-await T(() => T.tag('Game 01', 'Coinflip', '1v1 · 50/50 · winner takes all'));
+await T(() => T.tag('', 'Coinflip', 'Two players · one winner'));
 await until(() => document.querySelector('.match-count')?.textContent === '1', null, 8000).catch(() => {});
 await mark('cf:c1');
 await page.waitForSelector('.match-count', { state: 'detached', timeout: 10000 * K }).catch(() => {});
@@ -126,7 +126,7 @@ await T(() => { T.top(); const p = T.at('.jp-replay-wheel'); T.cam(1.8, p.x, p.y
 await wait(60);
 await mark('jp:in');
 T(() => { const p = T.at('.jp-replay-wheel'); T.cam(2.15, p.x, p.y, 900); });
-await T(() => T.tag('Game 02', 'Jackpot', 'One pot · one winner'));
+await T(() => T.tag('', 'Jackpot<i class="new">New</i>', 'Many players · one winner'));
 await page.waitForSelector('.jp-replay-count', { state: 'detached', timeout: 10000 * K }).catch(() => {});
 await mark('jp:spin');
 await T(() => { T.untag(); const p = T.at('.jp-replay-wheel'); T.cam(2.4, p.x, p.y, 600); });
