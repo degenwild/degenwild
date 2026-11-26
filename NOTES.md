@@ -93,7 +93,10 @@ Brand is written **DegenWild** (one word), **DEGENWILD** in all-caps spots.
   v2 (owner: max 25 s, no slow zooms): record.mjs shoots tight timestamped takes, edit.mjs cuts them to a 150 bpm grid (EDL at the top)
   with punch/shake/flash/glitch FX, 2-4x speed-ups and a synthesized trap beat. ~23 s.
   v3 (owner: v2 too jumpy; ONLY coinflip + jackpot): record-v3.mjs + kit-v3.js + warp.js (slows page clocks 4-12x while
-  recording so flip/spin get real frame rate), edit-v3.mjs + music.mjs (125 bpm synth, 3 hits). 22 s. `npm run trailer` = v3.
+  recording so flip/spin get real frame rate), edit-v3.mjs + music.mjs (125 bpm synth, 3 hits). 22 s. 
+  v4 teaser (current, `npm run trailer`): record-v4/edit-v4/music-v4. Website lobby -> fake Join (DOM only, no tx) -> real replay
+  of a game by the same creator -> jackpot page + replay (NEW badge) -> COMING SOON, no URL. 23.4 s, 128 bpm synth.
+  Own track: MUSIC=track.wav MUSIC_DROP=<s> MUSIC_BPM=<bpm> npm run edit. Output brand/launch/degenwild-teaser-v4*.mp4.
   WSL has no Chromium libs: libnss3/libnspr4/libasound2 were unpacked (no sudo) to ~/.cache/ms-playwright/libs (`apt-get download` + `dpkg-deb -x`).
   `kit.js` = in-page slam title cards, fake cursor, snap camera (CSS transform on <html> and pinned open dialogs).
 - `brand/launch/` (not in git): discord-announcements.md, twitter-drafts.md, degenwild-trailer.mp4 and -discord.mp4.

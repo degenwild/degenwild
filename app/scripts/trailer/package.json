@@ -4,9 +4,11 @@
   "type": "module",
   "description": "Records the DegenWild trailer from the live site. Separate from the app so Vercel never installs these.",
   "scripts": {
-    "record": "LD_LIBRARY_PATH=$HOME/.cache/ms-playwright/libs/root/usr/lib/x86_64-linux-gnu node record-v3.mjs out3",
-    "edit": "node edit-v3.mjs out3 ../../../brand/launch",
+    "record": "LD_LIBRARY_PATH=$HOME/.cache/ms-playwright/libs/root/usr/lib/x86_64-linux-gnu node record-v4.mjs out4",
+    "edit": "node edit-v4.mjs out4 ../../../brand/launch",
     "trailer": "npm run record && npm run edit",
+    "record:v3": "LD_LIBRARY_PATH=$HOME/.cache/ms-playwright/libs/root/usr/lib/x86_64-linux-gnu node record-v3.mjs out3",
+    "edit:v3": "node edit-v3.mjs out3 ../../../brand/launch",
     "record:v2": "LD_LIBRARY_PATH=$HOME/.cache/ms-playwright/libs/root/usr/lib/x86_64-linux-gnu node record.mjs out",
     "edit:v2": "node edit.mjs out"
   },

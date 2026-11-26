@@ -9,7 +9,7 @@
   const css = document.createElement('style');
   css.textContent = `
     html,body{overflow:hidden!important;scrollbar-width:none}
-    dialog::backdrop{background:radial-gradient(ellipse at 50% 50%,#2b0609 0%,#0b0203 45%,#000 75%)!important;backdrop-filter:none!important}
+    html.tk-black dialog::backdrop{background:radial-gradient(ellipse at 50% 50%,#2b0609 0%,#0b0203 45%,#000 75%)!important;backdrop-filter:none!important}
     .match-close,.match-kicker,.match-actions,.match-receipt,.jp-replay-proof,.jp-replay-players{visibility:hidden!important}
     dialog.match-dialog{box-shadow:0 0 120px #ff202b40,0 30px 90px #000!important}
     #tk{position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;pointer-events:none;overflow:hidden;font-family:'Barlow Condensed',Inter,sans-serif;color:#fff}
@@ -29,6 +29,12 @@
     #tk .on .rule{transform:scaleX(1)}
     #tk .out .rule{transform:scaleX(0);transition:transform .25s}
     #tk .tag{position:absolute;left:110px;bottom:120px;z-index:5;padding-left:34px}
+    [role="tooltip"]{opacity:0!important}
+    html:not(.tk-black) .jp-replay-players{visibility:visible!important}
+    html:not(.tk-black) .jp-replay-proof{display:none!important}
+    #tk .tag.tr::after{content:"";position:absolute;inset:-60px -70px -60px -160px;z-index:-1;background:radial-gradient(closest-side,#000e 35%,#0000)}
+    #tk .tag.tr{left:auto;right:110px;bottom:auto;top:160px;padding-left:0;padding-right:34px;text-align:right}
+    #tk .tag.tr::before{left:auto;right:0}
     #tk .tag::before{content:"";position:absolute;left:0;top:8px;bottom:12px;width:10px;background:#ff3038;box-shadow:0 0 26px #ff3038;transform:scaleY(0);transform-origin:top;transition:transform .5s ${EASE}}
     #tk .tag.on::before{transform:none}
     #tk .tag.out::before{transform:scaleY(0);transition:transform .3s}
@@ -47,6 +53,11 @@
     #tk .logo .m>span{transition-delay:.35s}
     #tk .logo .m.u>span{transition-delay:.55s}
     #tk .logo b{color:#ff3038}
+    #tk .cur{position:absolute;left:0;top:0;width:46px;height:46px;z-index:7;opacity:0;filter:drop-shadow(0 6px 14px #000d);transition:opacity .25s}
+    #tk .ripple{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:4px solid #ff3038;box-shadow:0 0 24px #ff3038;z-index:7;animation:tkrip .55s cubic-bezier(.2,.8,.3,1) forwards}
+    @keyframes tkrip{to{transform:scale(4.5);opacity:0}}
+    .tk-joined{background:#ff3038!important;color:#fff!important;border-color:#ff3038!important;box-shadow:0 0 30px #ff3038aa!important;transform:scale(1.06);transition:transform .25s cubic-bezier(.2,1.4,.4,1)}
+    .tk-row{box-shadow:0 0 0 2px #ff3038,0 0 50px #ff303855!important;transition:box-shadow .3s}
     #tk .streak{position:absolute;left:-60%;top:0;bottom:0;width:40%;z-index:6;background:linear-gradient(90deg,transparent,#ff303826,#ffffff30,#ff303826,transparent);transform:skewX(-18deg);opacity:0}
     #tk .streak.go{animation:tkstreak .9s cubic-bezier(.5,0,.3,1)}
     @keyframes tkstreak{0%{left:-60%;opacity:1}100%{left:130%;opacity:1}}
@@ -56,10 +67,12 @@
     @keyframes tkspark{to{transform:translateY(-115vh) translateX(var(--dx));opacity:0}}
   `;
   document.head.appendChild(css);
+  if (!window.__TK_SITE_BACKDROP) document.documentElement.classList.add('tk-black');
   const tk = document.createElement('div');
   tk.id = 'tk';
   tk.setAttribute('popover', 'manual');
-  tk.innerHTML = `<div class="scr"></div><div class="sparks"></div><div class="card"></div><div class="logo"></div><div class="tag"></div><div class="streak"></div>`;
+  tk.innerHTML = `<div class="scr"></div><div class="sparks"></div><div class="card"></div><div class="logo"></div><div class="tag"></div><div class="streak"></div>
+    <svg class="cur" viewBox="0 0 24 24"><path d="M4 2l16 9.5-7 1.6L9.6 20z" fill="#fff" stroke="#ff3038" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
   document.body.appendChild(tk);
   const $ = (s) => tk.querySelector(s);
   const sparks = $('.sparks');
@@ -119,9 +132,10 @@
       await reveal(c);
     },
     async untitle(keepScreen = false) { await hide($('.card')); if (!keepScreen) $('.scr').classList.remove('on'); },
-    async tag(kicker, big, sub) {
+    async tag(kicker, big, sub, pos = '') {
       top();
       const t = $('.tag');
+      t.className = `tag ${pos}`;
       t.innerHTML = `${kicker ? `<div class="m k"><span>${kicker}</span></div>` : ''}<div class="m b"><span>${big}</span></div>${sub ? `<div class="m s"><span>${sub}</span></div>` : ''}`;
       await reveal(t);
     },
@@ -142,7 +156,9 @@
       cs = s; cx = x; cy = y;
       const minX = W / (2 * s), maxX = W - W / (2 * s);
       cx = Math.min(Math.max(cx, minX), maxX);
-      const minY = H / (2 * s), maxY = H - H / (2 * s);
+      // Root page: may pan below the fold (the page is taller than the viewport). Dialogs: stay inside the viewport.
+      const docH = document.querySelector('dialog[open]') ? H : Math.max(H, document.documentElement.scrollHeight);
+      const minY = H / (2 * s), maxY = docH - H / (2 * s);
       cy = Math.min(Math.max(cy, minY), maxY);
       applyCam(ms, ease);
       return sleep(ms);
@@ -156,6 +172,23 @@
       return { x: (r.left + r.width / 2 - tx) / cs, y: (r.top + r.height / 2 - ty) / cs, w: r.width / cs, h: r.height / cs };
     },
     camTo(sel, s, dx = 0, dy = 0, ms = 700) { const p = this.at(sel); if (p) return this.cam(s, p.x + dx, p.y + dy, ms); },
+    /** Fake cursor: glide (screen coordinates) to an element's centre; returns that point. */
+    async cursorTo(sel, ms = 650, from) {
+      top();
+      const el = typeof sel === 'string' ? document.querySelector(sel) : sel;
+      const c = $('.cur'), r = el.getBoundingClientRect();
+      if (from) { c.style.transition = 'none'; c.style.transform = `translate(${from[0]}px,${from[1]}px)`; void c.offsetWidth; }
+      c.style.transition = `transform ${ms}ms cubic-bezier(.45,0,.2,1),opacity .25s`;
+      c.style.opacity = '1';
+      const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      c.style.transform = `translate(${x - 6}px,${y - 4}px)`;
+      await sleep(ms);
+      return { x, y };
+    },
+    hideCursor() { $('.cur').style.opacity = '0'; },
+    ripple(x, y) { const d = document.createElement('div'); d.className = 'ripple'; d.style.left = `${x}px`; d.style.top = `${y}px`; tk.appendChild(d); setTimeout(() => d.remove(), 700); },
+    /** DOM-only "join": relabel the button and light up its row. Never clicks anything. */
+    fakeJoin(btn) { btn.textContent = 'Joined ✓'; btn.classList.add('tk-joined'); btn.closest('.battle-row')?.classList.add('tk-row'); },
     camReset() { cs = 1; cx = W / 2; cy = H / 2; for (const el of camTargets()) { el.style.removeProperty('transform'); el.style.removeProperty('transition'); } },
   };
   top();
