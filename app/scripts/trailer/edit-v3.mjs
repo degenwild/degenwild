@@ -1,0 +1,145 @@
+// DegenWild trailer v3, step 2: cut the raw takes into a ~22 s trailer with a synthesized 125 bpm track.
+//   npm run edit   (or: node edit-v3.mjs <outDir> [finalDir])
+// Five shots that breathe (hook card, logo, coinflip, jackpot, end card). Every shot fills a slot measured in beats,
+// and the big hits (logo drop, coin win, jackpot win, end card) land exactly on the beat. Transitions are ffmpeg xfade
+// (or hard cuts on hits); the only flashes are on the two win hits and the drop.
+import { execFileSync, spawnSync } from 'node:child_process';
+import { readFileSync, writeFileSync, mkdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import ffmpegPath from 'ffmpeg-static';
+import { renderMusic } from './music.mjs';
+
+const OUT = process.argv[2] ?? 'out3';
+const FINAL = process.argv[3] ?? OUT;
+const NAME = 'degenwild-trailer-v3';
+const ff = (...args) => execFileSync(ffmpegPath, ['-y', '-hide_banner', '-loglevel', 'error', ...args], { stdio: 'inherit' });
+const ffOut = (...args) => spawnSync(ffmpegPath, ['-hide_banner', ...args], { encoding: 'utf8' }).stderr; // ffmpeg reports on stderr
+const frames = JSON.parse(readFileSync(join(OUT, 'frames.json'), 'utf8'));
+const events = JSON.parse(readFileSync(join(OUT, 'events.json'), 'utf8'));
+// The page ran in slow motion: factor k from each wall time on (record-v3 logs the changes). Map wall -> content.
+const { warps, stopped } = JSON.parse(readFileSync(join(OUT, 'meta.json'), 'utf8'));
+const t0 = frames[0][1];
+const content = (wall) => {
+  let c = 0, from = t0;
+  for (let i = 0; i < warps.length; i++) {
+    const k = warps[i][0], until = Math.min(wall, warps[i + 1]?.[1] ?? Infinity);
+    if (until > from) { c += (until - from) / k; from = until; }
+  }
+  return c;
+};
+const cue = (name) => {
+  const e = events.find(([l]) => l === name);
+  if (!e) throw new Error(`missing cue ${name}`);
+  return content(e[1]);
+};
+
+// ---- 1. raw takes -> constant 30 fps in content time
+const list = frames.map(([f, ts], i) => `file 'frames/${f}'\nduration ${(content(frames[i + 1]?.[1] ?? stopped ?? ts + 2) - content(ts)).toFixed(5)}`).join('\n');
+writeFileSync(join(OUT, 'list.txt'), `${list}\nfile 'frames/${frames.at(-1)[0]}'\n`);
+ff('-f', 'concat', '-safe', '0', '-i', join(OUT, 'list.txt'), '-vf', 'fps=30,format=yuv420p', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '10', join(OUT, 'raw.mp4'));
+
+// ---- 2. shots. Each fills `beats`; parts play back to back (speed ramps inside a take). The first part's start is
+// derived so the shot fills its slot exactly, which pins `hit` (offset of a cue inside the shot) to the beat grid.
+const BPM = 125, B = 60 / BPM;
+const shots = [
+  { name: 'hook', beats: 5, parts: [['hook:in', 0.05, 'hook:in', 0.05 + 5 * B, 1]] },
+  { name: 'logo', beats: 4, flashAt: 0, parts: [['logo:in', 0.18, 'logo:in', 4 * B + 0.8, 1]] },
+  {
+    name: 'coinflip', beats: 15, flashCue: 'cf:win',
+    parts: [['cf:flip', -2.4, 'cf:flip', 0, 1], ['cf:flip', 0, 'cf:win', 0, 'fit'], ['cf:win', 0, 'cf:win', 4 * B, 1]],
+  },
+  {
+    name: 'jackpot', beats: 15, flashCue: 'jp:win',
+    parts: [['jp:spin', -1.6, 'jp:spin', 0, 1], ['jp:spin', 0, 'jp:win', 0, 'fit'], ['jp:win', 0, 'jp:win', 4 * B, 1]],
+  },
+  { name: 'end', beats: 7, parts: [['end:in', 0.18, 'end:in', 7 * B + 0.8, 1]] },
+];
+// Transition into shot i (from shot i-1): [xfade type | 'cut', duration s]. Centred on the slot boundary.
+const trans = [null, ['cut', 0], ['fadeblack', 0.4], ['smoothleft', 0.45], ['cut', 0]];
+
+let at = 0;
+const timeline = [];
+for (const [i, s] of shots.entries()) {
+  const slot = s.beats * B;
+  const tin = trans[i]?.[1] ?? 0, tout = trans[i + 1]?.[1] ?? 0;
+  // Resolve parts to content-time ranges; 'fit' speed fills what the fixed-speed parts leave.
+  const ps = s.parts.map(([ca, oa, cb, ob, sp]) => ({ a: cue(ca) + oa, b: cue(cb) + ob, sp }));
+  const fixed = ps.filter((p) => p.sp !== 'fit').reduce((n, p) => n + (p.b - p.a) / p.sp, 0);
+  const fit = ps.find((p) => p.sp === 'fit');
+  if (fit) fit.sp = (fit.b - fit.a) / (slot - fixed);
+  // Shot out-point: the last part ends `slot` after the shot start -> trim the first part / last part to fit exactly.
+  const lens = ps.map((p) => (p.b - p.a) / p.sp);
+  const total = lens.reduce((x, y) => x + y, 0);
+  if (!fit) { ps.at(-1).b = ps.at(-1).a + (slot - (total - lens.at(-1))) * ps.at(-1).sp; }
+  // Transition handles: extend the first part back by tin/2 and the last part forward by tout/2.
+  ps[0].a -= (tin / 2) * ps[0].sp;
+  ps.at(-1).b += (tout / 2) * ps.at(-1).sp;
+  s.ps = ps;
+  s.len = slot + tin / 2 + tout / 2;
+  s.start = at;
+  // Offset of the hit inside the rendered shot (for the flash).
+  if (s.flashCue) {
+    let o = 0;
+    for (const p of ps) { const c = cue(s.flashCue); if (c >= p.a && c <= p.b + 1e-6) { o += (c - p.a) / p.sp; break; } o += (p.b - p.a) / p.sp; }
+    s.hit = o;
+  } else if (s.flashAt !== undefined) s.hit = s.flashAt + tin / 2;
+  timeline.push({ name: s.name, start: +(at).toFixed(3), slot: +slot.toFixed(3), hit: s.hit !== undefined ? +(at - tin / 2 + s.hit).toFixed(3) : null, speeds: ps.map((p) => +p.sp.toFixed(2)) });
+  at += slot;
+}
+const TOTAL = at;
+console.log(JSON.stringify(timeline));
+
+const fg = [];
+const n = shots.reduce((x, s) => x + s.ps.length, 0);
+fg.push(`[0:v]split=${n}${Array.from({ length: n }, (_, i) => `[r${i}]`).join('')}`);
+let k = 0;
+for (const [i, s] of shots.entries()) {
+  const lbl = [];
+  for (const p of s.ps) {
+    fg.push(`[r${k}]trim=start=${p.a.toFixed(4)}:end=${p.b.toFixed(4)},setpts=(PTS-STARTPTS)/${p.sp.toFixed(5)},fps=30[p${k}]`);
+    lbl.push(`[p${k++}]`);
+  }
+  const flash = s.hit !== undefined && (s.flashCue || s.flashAt !== undefined)
+    ? `,eq=gamma='1+1.1*max(0\\,1-(t-${s.hit.toFixed(3)})/0.2)*gte(t\\,${s.hit.toFixed(3)})':contrast='1+0.25*max(0\\,1-(t-${s.hit.toFixed(3)})/0.2)*gte(t\\,${s.hit.toFixed(3)})':eval=frame` : '';
+  fg.push(`${lbl.join('')}concat=n=${lbl.length}:v=1:a=0,fps=30,trim=duration=${s.len.toFixed(4)},setpts=PTS-STARTPTS${flash},fps=30[s${i}]`);
+}
+let acc = '[s0]', accLen = shots[0].len;
+for (let i = 1; i < shots.length; i++) {
+  const [type, d] = trans[i];
+  const o = `[x${i}]`;
+  if (type === 'cut') fg.push(`${acc}[s${i}]concat=n=2:v=1:a=0,fps=30${o}`);
+  else fg.push(`${acc}[s${i}]xfade=transition=${type}:duration=${d}:offset=${(accLen - d).toFixed(4)}${o}`);
+  accLen += shots[i].len - d;
+  acc = o;
+}
+// Grade: a touch of contrast/saturation, soft vignette, fade out at the very end.
+fg.push(`${acc}eq=contrast=1.06:saturation=1.12,vignette=angle=PI/5.5,fade=t=out:st=${(TOTAL - 0.45).toFixed(3)}:d=0.45,format=yuv420p[v]`);
+ff('-i', join(OUT, 'raw.mp4'), '-filter_complex', fg.join(';'), '-map', '[v]', '-t', TOTAL.toFixed(3), '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-r', '30', join(OUT, 'video.mp4'));
+
+// ---- 3. soundtrack
+const hit = (name) => timeline.find((t) => t.name === name);
+const plan = {
+  dur: TOTAL, bpm: BPM,
+  drop: hit('logo').start,
+  hits: [hit('coinflip').hit, hit('jackpot').hit],
+  end: hit('end').start,
+  whooshes: [hit('coinflip').start, hit('jackpot').start],
+};
+console.log('music', JSON.stringify(plan));
+renderMusic(join(OUT, 'music.wav'), plan);
+// Two-pass loudnorm to -14 LUFS, true peak -1.5 dBTP.
+const m = ffOut('-i', join(OUT, 'music.wav'), '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json', '-f', 'null', '-');
+const j = JSON.parse(m.slice(m.lastIndexOf('{'), m.lastIndexOf('}') + 1));
+ff('-i', join(OUT, 'music.wav'), '-af',
+  `loudnorm=I=-14:TP=-1.5:LRA=11:measured_I=${j.input_i}:measured_TP=${j.input_tp}:measured_LRA=${j.input_lra}:measured_thresh=${j.input_thresh}:offset=${j.target_offset}:linear=true,alimiter=limit=0.89:level=false,aresample=48000`,
+  '-c:a', 'pcm_s16le', join(OUT, 'mix.wav'));
+
+// ---- 4. mux, Discord copy, contact sheet
+mkdirSync(FINAL, { recursive: true });
+const MP4 = join(FINAL, `${NAME}.mp4`), DISCORD = join(FINAL, `${NAME}-discord.mp4`);
+ff('-i', join(OUT, 'video.mp4'), '-i', join(OUT, 'mix.wav'), '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-t', TOTAL.toFixed(3), '-movflags', '+faststart', MP4);
+ff('-i', MP4, '-vf', 'scale=1280:720:flags=lanczos', '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-maxrate', '2800k', '-bufsize', '5600k',
+  '-c:a', 'aac', '-b:a', '160k', '-ar', '48000', '-movflags', '+faststart', DISCORD);
+const rows = Math.ceil((TOTAL * 2) / 6);
+ff('-i', MP4, '-vf', `fps=2,scale=480:-2,tile=6x${rows}:padding=4`, '-frames:v', '1', '-q:v', '3', join(FINAL, `${NAME}-sheet.jpg`));
+console.log('wrote', MP4, `${TOTAL.toFixed(2)}s`, 'discord MB', (statSync(DISCORD).size / 1e6).toFixed(2));
