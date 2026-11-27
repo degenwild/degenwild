@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Address } from '@solana/kit';
 import { type BattleView, type Randomness, opponentOf, payoutFor } from './chain';
-import { explorerTx } from './config';
+import { HOUSE_MAX_LAMPORTS, explorerTx } from './config';
 import { Coin, Coin3D } from './components/Coin';
 import { play } from './sound';
 import { ShareWin } from './components/WinCard';
@@ -214,11 +214,18 @@ export function MatchScreen(props: {
             {props.open.joining ? 'Confirm in wallet…' : `Join ${titleCase(SIDE[1 - b.creatorSide])} · ${props.fmtSol(b.amount)} SOL`}
           </button>
         )}
-        {phase === 'open' && props.open?.onHouse && (
+        {phase === 'open' && props.open?.onHouse && (b.amount > HOUSE_MAX_LAMPORTS ? (
+          <>
+            <button className="primary-btn house-off" disabled title="Degen Bot only joins battles up to 1 SOL">
+              Play the house now
+            </button>
+            <small className="house-limit">Degen Bot only joins battles up to {props.fmtSol(HOUSE_MAX_LAMPORTS)} SOL. Wait for a player, or cancel and create a smaller battle.</small>
+          </>
+        ) : (
           <button className="primary-btn" disabled={props.open.housing} onClick={props.open.onHouse}>
             {props.open.housing ? 'Calling the house…' : 'Play the house now'}
           </button>
-        )}
+        ))}
         {phase === 'open' && props.open?.onCancel && (
           <button className="link-btn" disabled={props.open.cancelling} onClick={props.open.onCancel}>
             {props.open.cancelling ? 'Confirm in wallet…' : 'Cancel battle & refund my stake'}

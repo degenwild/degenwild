@@ -1574,3 +1574,7 @@ dialog>.match-pot{z-index:5}
 .race-rule b{flex:none;color:#ff3038;font:900 italic 15px 'Barlow Condensed',sans-serif;letter-spacing:1.4px;text-transform:uppercase}
 html.look-v2 .race-rule{border-radius:2px}
 @media(max-width:760px){.race-rule{flex-direction:column;gap:2px}}
+
+/* Battle pop-up: Degen Bot's 1 SOL limit under the greyed-out house button. */
+.house-limit{display:block;max-width:340px;margin:-2px auto 0;color:#a79b9b;font:500 12px/1.45 Inter,sans-serif;text-align:center}
+.match-actions .primary-btn.house-off{opacity:.45;cursor:not-allowed;filter:grayscale(.6)}

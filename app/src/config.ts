@@ -38,6 +38,8 @@ export const PLATFORM_ADMIN = address('4VUJ1pCqT1TWQhKFSyDC7EP9HkEAUSGrcaBpYhCEf
 /** Devnet house wallet (faucet + house opponent). Shown as HOUSE_NAME instead of an address. */
 export const HOUSE_WALLET = address('CMSsRH5GeVceA6Ck3nhi63C8o6ZgJQR3mujypXHF7sqo');
 export const HOUSE_NAME = 'Degen Bot';
+/** Biggest battle Degen Bot will join (keep in sync with HOUSE_MAX_SOL in server/house.ts, default 1). */
+export const HOUSE_MAX_LAMPORTS = 1_000_000_000n;
 
 /** $WILD mint address on mainnet (pump.fun). Empty until the coin exists; the leaderboard shows a placeholder until then. */
 export const WILD_MINT = '';
