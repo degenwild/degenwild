@@ -22,6 +22,7 @@ export function raceWindow(now = Date.now()): { start: number; end: number; firs
   const start = raceWeekStart(now);
   return { start, end: start + WEEK_MS, first: false };
 }
+const hhmm = (ms: number) => new Date(ms).toISOString().slice(11, 16);
 const day = (ms: number) => new Date(ms).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
 
 type Tier = { from: number; to: number; pct: number };
@@ -145,7 +146,7 @@ export function WagerRace({ names, me }: { names: Names; me?: Address }) {
         <div className="race-board-wrap">
         <div className="race-board-head">
           <span>{first ? 'First race standings' : "This week's standings"}</span>
-          <small>{first ? `Since launch, ${day(start)} 00:00 UTC` : 'Since Monday 00:00 UTC'} · all-time ranks are below</small>
+          <small>{first ? `Since launch, ${day(start)} ${hhmm(start)} UTC` : 'Since Monday 00:00 UTC'} · all-time ranks are below</small>
         </div>
         <ol className="race-board">
           {rows.length === 0 && <li className="race-empty">{started ? (first ? 'No wagers yet. First flip takes the lead.' : 'No wagers yet this week. First flip takes the lead.') : `The race starts at launch, ${day(start)}. First flip takes the lead.`}</li>}

@@ -5,7 +5,7 @@
 - [ ] Vercel: add **CRON_SECRET** (any long random text) and redeploy. This switches on the 72 h treasury sweep (all above 20 SOL → treasury 6ADg…EtZ15).
 - [ ] Deploy the two updated Supabase functions once (needs the Supabase CLI): `supabase functions deploy chat --no-verify-jwt --project-ref qotqwwthqdkarnvymxfy` and `supabase functions deploy history-sync --no-verify-jwt --project-ref qotqwwthqdkarnvymxfy`. Chat + history then accept the new domain, and history records Whale entries.
 - [ ] Send the Phantom unblock request (brand/launch/phantom-review-request.md) as a GitHub issue on phantom/blocklist.
-- [ ] Tell Claude the exact first-race start (now: Sat 28 Nov 00:00 UTC). It could start at the token launch (18:00 UTC) instead.
+- [ ] First race starts when the coin goes live (placeholder: Sat 28 Nov 18:00 UTC). Send Claude the contract address and Claude sets the exact start time.
 
 ## 2. Domain day
 - [ ] Buy the domain.

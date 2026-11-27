@@ -11,7 +11,8 @@ Plan: buy the new domain Sat 28 Nov, launch $WILD on pump.fun Sat 28 Nov ~18:00 
 1. Domain day: owner adds it in Vercel, then #admin → Domain → Apply. Claude then updates links in brand/launch drafts + NOTES.
 2. Coin live: #admin → Coin (contract address + creator wallet) → Apply = banner LIVE+Buy, leaderboard, rewards tracker.
    Verify the creator-rewards tracker against the real coin (pump.fun creator vault PDA, untested on a real coin).
-3. Open decision: first wager race starts Sat 28 Nov 00:00 UTC (config `firstRace`); maybe move to the 18:00 UTC launch.
+3. First wager race starts when the coin goes live. Placeholder Sat 28 Nov 18:00 UTC (config `firstRace.start`); when the
+   owner sends the contract address, set it to the actual go-live time (18:00 or 19:00 UTC), rebuild, push.
 4. Race prize pool still TBA (fixed SOL amount, owner decides). Race pays top 25 (20/12/10, 4% ×7, 2% ×15).
 5. Mainnet when ~6 SOL on hand (~3.1 SOL spent). Degen Bot also plays on mainnet (house bankroll; sweep keeps 20 SOL).
    Fees go to the on-chain fee treasury = admin Phantom 4VUJ…fx7b (house wallet is separate; sweep -> 6ADg…EtZ15).
