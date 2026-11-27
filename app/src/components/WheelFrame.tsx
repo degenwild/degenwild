@@ -72,10 +72,23 @@ export function WheelDefs() {
         <stop offset="1" stopColor="#000" stopOpacity=".4" />
       </radialGradient>
       <linearGradient id="jp-light" gradientUnits="userSpaceOnUse" x1="40" y1="40" x2="360" y2="360">
-        <stop offset="0" stopColor="#fff" stopOpacity=".35" />
-        <stop offset=".4" stopColor="#fff" stopOpacity=".04" />
+        <stop offset="0" stopColor="#fff" stopOpacity=".42" />
+        <stop offset=".4" stopColor="#fff" stopOpacity=".05" />
         <stop offset=".55" stopColor="#000" stopOpacity="0" />
-        <stop offset="1" stopColor="#000" stopOpacity=".55" />
+        <stop offset="1" stopColor="#000" stopOpacity=".62" />
+      </linearGradient>
+      {/* --- shine: metal gloss over the orange band, specular highlight on the ring --- */}
+      <linearGradient id="jp-band-gloss" gradientUnits="userSpaceOnUse" x1="40" y1="30" x2="360" y2="370">
+        <stop offset="0" stopColor="#fff" stopOpacity=".5" />
+        <stop offset=".18" stopColor="#fff" stopOpacity=".22" />
+        <stop offset=".45" stopColor="#fff" stopOpacity="0" />
+        <stop offset=".62" stopColor="#000" stopOpacity="0" />
+        <stop offset="1" stopColor="#000" stopOpacity=".38" />
+      </linearGradient>
+      <linearGradient id="jp-spec" gradientUnits="userSpaceOnUse" x1="60" y1="200" x2="200" y2="60">
+        <stop offset="0" stopColor="#fff" stopOpacity="0" />
+        <stop offset=".5" stopColor="#fff" stopOpacity="1" />
+        <stop offset="1" stopColor="#fff" stopOpacity="0" />
       </linearGradient>
       <radialGradient id="jp-hub" cx="50%" cy="38%" r="70%">
         <stop offset="0%" stopColor="#2a1408" />
@@ -202,6 +215,7 @@ export function WheelBezel() {
     <g className="jp-frame">
       <path d={f.outer} className="jp-frame-outer" />
       <path d={f.band} fillRule="evenodd" className="jp-frame-band" />
+      <path d={f.band} fillRule="evenodd" fill="url(#jp-band-gloss)" className="jp-frame-gloss" />
       {f.cuts.map((d, i) => (
         <path key={i} d={d} className="jp-frame-cut" />
       ))}
@@ -217,6 +231,7 @@ export function WheelHub() {
     <>
       <path d={f.hub} className="jp-hub-plate" />
       <path d={f.hubBand} fillRule="evenodd" className="jp-frame-band hub" />
+      <path d={f.hubBand} fillRule="evenodd" fill="url(#jp-band-gloss)" className="jp-frame-gloss" />
       <circle cx={C} cy={C} r={R_IN - 7} fill="url(#jp-hub)" className="jp-hub" />
     </>
   );
@@ -234,6 +249,13 @@ export function WheelPointer() {
   );
 }
 
+/** An open arc from angle a0 to a1 (degrees, same convention as polar()). */
+function specArc(r: number, a0: number, a1: number) {
+  const [x0, y0] = polar(r, a0);
+  const [x1, y1] = polar(r, a1);
+  return `M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+}
+
 /** Lighting over the colored ring: depth toward the hub, a top-left light, grain and a rim highlight. */
 export function WheelShading({ empty }: { empty?: boolean }) {
   if (empty) return null; // the empty velvet ring is already dark; lighting would wash it out
@@ -244,6 +266,10 @@ export function WheelShading({ empty }: { empty?: boolean }) {
       <circle cx={C} cy={C} r={mid} fill="none" stroke="url(#jp-depth)" strokeWidth={w} />
       <circle cx={C} cy={C} r={mid} fill="none" stroke="url(#jp-light)" strokeWidth={w} />
       <circle cx={C} cy={C} r={R_OUT - 2} className="jp-ring-hi" />
+      {/* bevel: a light inner edge and a crisp specular arc on the top-left of the rim */}
+      <circle cx={C} cy={C} r={R_IN + 1.5} className="jp-ring-inner" />
+      <path d={specArc(R_OUT - 5, 280, 350)} className="jp-spec" />
+      <path d={specArc(R_IN + 6, 290, 335)} className="jp-spec small" />
     </g>
   );
 }
