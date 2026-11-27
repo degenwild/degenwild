@@ -135,18 +135,44 @@ export function ProfileDialog(props: {
   );
 }
 
+const ADULT_KEY = 'dw-18plus';
+
 export function WalletDialog({ onClose, onDemo }: { onClose: () => void; onDemo?: () => void }) {
   const wallets = useWallets(client);
   const connected = useConnectedWallet(client);
   const { dispatch: connect, isRunning, error } = useConnect(client);
+  // 18+ confirmation: required before connecting (remembered on this device once given).
+  const [adult, setAdult] = useState(() => {
+    try {
+      return localStorage.getItem(ADULT_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
+  const confirmAdult = (v: boolean) => {
+    setAdult(v);
+    try {
+      if (v) localStorage.setItem(ADULT_KEY, '1');
+      else localStorage.removeItem(ADULT_KEY);
+    } catch {
+      /* storage blocked: ask again next time */
+    }
+  };
   useEffect(() => {
     if (connected) onClose();
   }, [connected, onClose]);
   return (
     <Modal title="Connect wallet" onClose={onClose}>
+      <label className={`age-check ${adult ? 'ok' : ''}`}>
+        <input type="checkbox" checked={adult} onChange={(e) => confirmAdult(e.target.checked)} />
+        <span>
+          <b>I confirm that I am over 18 years of age.</b>
+          <small>DegenWild is for adults only. Play responsibly and only stake what you can afford to lose.</small>
+        </span>
+      </label>
       {onDemo && (
         <div className="demo-offer">
-          <button className="primary-btn" onClick={onDemo}>Try it free, no wallet needed</button>
+          <button className="primary-btn" onClick={onDemo} disabled={!adult}>Try it free, no wallet needed</button>
           <small>We create a demo wallet in your browser and fill it with free devnet SOL (play money).</small>
         </div>
       )}
@@ -160,7 +186,7 @@ export function WalletDialog({ onClose, onDemo }: { onClose: () => void; onDemo?
       ) : (
         <div className="wallet-list">
           {wallets.map((w) => (
-            <button key={w.name} className="wallet-option" disabled={isRunning} onClick={() => connect(w)}>
+            <button key={w.name} className="wallet-option" disabled={isRunning || !adult} onClick={() => connect(w)}>
               <img src={w.icon} alt="" width={26} height={26} />
               {w.name}
             </button>
