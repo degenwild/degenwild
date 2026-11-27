@@ -102,12 +102,12 @@ export function WagerRace({ names, me }: { names: Names; me?: Address }) {
             Wager <em>race.</em>
           </h2>
           <p className="race-intro">
-            The top 10 wagerers of each race split the prize pool, and the higher you finish the bigger your cut. Every coinflip and jackpot counts. To be paid out you need to hold{' '}
+            The top 25 wagerers of each race split the prize pool, and the higher you finish the bigger your cut. Every coinflip and jackpot counts. To be paid out you need to hold{' '}
             <b>{min ?? '$WILD'}</b>
             {min ? '' : ' (amount announced before mainnet)'} when the race ends.
           </p>
           <div className="race-rule" role="note">
-            <b>No self-play.</b> Playing against your own wallets (wash wagering) disqualifies you. Coinflips against the same opponent count up to {HOLDER_PERKS.raceCapPerOpponentSol} SOL per race, and we check the top 10 before every payout.
+            <b>No self-play.</b> Playing against your own wallets (wash wagering) disqualifies you. Coinflips against the same opponent count up to {HOLDER_PERKS.raceCapPerOpponentSol} SOL per race, and we check the top 25 before every payout.
           </div>
         </div>
         <div className="race-clock">

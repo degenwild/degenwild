@@ -71,10 +71,11 @@ export const HOLDER_PERKS = {
   firstRace: { start: Date.UTC(2026, 10, 28), end: Date.UTC(2026, 11, 7) },
   /** Prize per player by place, in percent of the pool. Tiers must add up to 100%. */
   raceTiers: [
-    { from: 1, to: 1, pct: 30 },
-    { from: 2, to: 2, pct: 20 },
-    { from: 3, to: 3, pct: 15 },
-    { from: 4, to: 10, pct: 5 },
+    { from: 1, to: 1, pct: 20 },
+    { from: 2, to: 2, pct: 12 },
+    { from: 3, to: 3, pct: 10 },
+    { from: 4, to: 10, pct: 4 },
+    { from: 11, to: 25, pct: 2 },
   ],
 };
 

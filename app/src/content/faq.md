@@ -120,7 +120,7 @@ Only on our official channels (our X account and the #official-links channel in 
 ## Wager race
 
 ### How does the wager race work?
-The **top 10 players by amount wagered** in each race split the prize pool: **30%, 20%, 15%**, then **5% each for 4th to 10th**. The first race runs from launch until **Monday 7 December, 00:00 UTC**; after that, races run weekly from Monday to Monday (00:00 UTC). Payouts start when DegenWild is on mainnet, and you need to hold 1M $WILD when the race ends. The prize pool is announced before mainnet.
+The **top 25 players by amount wagered** in each race split the prize pool: **20%, 12%, 10%**, then **4% each for 4th to 10th** and **2% each for 11th to 25th**. The first race runs from launch until **Monday 7 December, 00:00 UTC**; after that, races run weekly from Monday to Monday (00:00 UTC). Payouts start when DegenWild is on mainnet, and you need to hold 1M $WILD when the race ends. The prize pool is announced before mainnet.
 
 ### What counts toward the race?
 Every coinflip and jackpot you play, with three rules to keep it fair:
@@ -129,7 +129,7 @@ Every coinflip and jackpot you play, with three rules to keep it fair:
 - Coinflips against the **same opponent count up to 10 SOL per race**. Playing the same person again doesn't add more.
 - Games against Degen Bot don't count.
 
-We check the top 10 before every payout.
+We check the top 25 before every payout.
 
 ## Wallet, data and privacy
 

@@ -13,9 +13,9 @@ Last updated 2026-11-25. Read this first in a new session.
    (banner turns LIVE + Buy); mint -> `WILD_MINT` in app/src/config.ts AND app/api/holders.ts (leaderboard on).
 3. Weekly race: first race = site launch Sat 28 Nov 00:00 UTC -> Mon 7 Dec 00:00 UTC (`firstRace` in config.ts), then weekly Mon->Mon.
    Anti self-play: race counts coinflip wagers vs the same opponent up to 10 SOL per race (`raceCapPerOpponentSol`,
-   rankWagers capPerOpponent; Top Wagers all-time is uncapped) + highlighted NO SELF-PLAY rule; check top 10 before paying.
+   rankWagers capPerOpponent; Top Wagers all-time is uncapped) + highlighted NO SELF-PLAY rule; check top 25 before paying.
    Suggested: prize pool = ~20% of the race's fees, so it can never cost more than it earned.
-   Only the top 10 are paid (30/20/15%, then 5% each for 4th-10th; `raceTiers` in config.ts). Prize pool: TBA on purpose (`racePoolSol` null). Suggested later: a share of the week's fees. Payouts manual.
+   The top 25 are paid (20/12/10%, then 4% each for 4th-10th and 2% each for 11th-25th; owner decision 2026-11-27; `raceTiers` in config.ts). Prize pool: TBA on purpose (`racePoolSol` null). Suggested later: a share of the week's fees. Payouts manual.
 4. Rewards nav item: stays greyed out "SOON" (owner reverted the link to the race).
 5. Visual restyle DONE (2026-11-25): "look v2" is now the default on every page. Rules live in app/src/look-v2.css,
    scoped under html.look-v2 (set in app/src/main.tsx) and layered over styles.css. Flat panels, 2px corners, no glows/
