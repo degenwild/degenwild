@@ -14,6 +14,9 @@ const BUDGET_MS = 60_000; // stop backfilling after this; the next call carries 
 const BACKFILL_PAGE = 25; // small pages: progress is saved after each one
 const ENTER = [74, 241, 109, 6, 202, 151, 119, 121];
 const LEAVE = [75, 139, 221, 220, 238, 62, 23, 115];
+// Whale Mode jackpot (same account order: player, state, round).
+const ENTER_WHALE = [55, 83, 152, 210, 117, 254, 212, 245];
+const LEAVE_WHALE = [17, 10, 235, 119, 106, 241, 175, 153];
 const ORIGINS = [/^https:\/\/degenwild(-[a-z0-9-]+)?\.vercel\.app$/, /^https:\/\/[a-z0-9-]+\.github\.io$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
 
 const cors = (origin: string | null) => ({
@@ -64,7 +67,7 @@ async function readTx(s: Sig) {
   const ixs = msg.instructions
     .filter((ix) => keys[ix.programIdIndex] === PROGRAM)
     .map((ix) => ({ ix, data: bs58.decode(ix.data) }))
-    .filter(({ data }) => starts(data, ENTER) || starts(data, LEAVE))
+    .filter(({ data }) => starts(data, ENTER) || starts(data, LEAVE) || starts(data, ENTER_WHALE) || starts(data, LEAVE_WHALE))
     .map(({ ix }) => ({ d: ix.data, a: [keys[ix.accounts[0]], keys[ix.accounts[2]]] }));
   if (!ixs.length && !logs.some((l) => l.startsWith('Program data: '))) return null;
   return { signature: s.signature, slot: s.slot, block_time: s.blockTime, logs, ixs };

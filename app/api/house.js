@@ -11772,6 +11772,9 @@ var DRAW_JACKPOT_DISCRIMINATOR = new Uint8Array([
   136
 ]);
 
+// src/generated/instructions/drawWhaleJackpot.ts
+var DRAW_WHALE_JACKPOT_DISCRIMINATOR = new Uint8Array([20, 5, 215, 223, 69, 25, 9, 41]);
+
 // src/generated/instructions/enterJackpot.ts
 var ENTER_JACKPOT_DISCRIMINATOR = new Uint8Array([
   74,
@@ -11783,6 +11786,9 @@ var ENTER_JACKPOT_DISCRIMINATOR = new Uint8Array([
   119,
   121
 ]);
+
+// src/generated/instructions/enterWhaleJackpot.ts
+var ENTER_WHALE_JACKPOT_DISCRIMINATOR = new Uint8Array([55, 83, 152, 210, 117, 254, 212, 245]);
 
 // src/generated/instructions/initHolderConfig.ts
 var INIT_HOLDER_CONFIG_DISCRIMINATOR = new Uint8Array([208, 186, 193, 218, 54, 228, 234, 43]);
@@ -11801,6 +11807,9 @@ var INIT_JACKPOT_DISCRIMINATOR = new Uint8Array([
   207,
   179
 ]);
+
+// src/generated/instructions/initWhaleJackpot.ts
+var INIT_WHALE_JACKPOT_DISCRIMINATOR = new Uint8Array([192, 42, 57, 25, 43, 199, 99, 73]);
 
 // src/generated/instructions/joinBattle.ts
 var JOIN_BATTLE_DISCRIMINATOR = new Uint8Array([
@@ -11937,6 +11946,9 @@ var LEAVE_JACKPOT_DISCRIMINATOR = new Uint8Array([
   115
 ]);
 
+// src/generated/instructions/leaveWhaleJackpot.ts
+var LEAVE_WHALE_JACKPOT_DISCRIMINATOR = new Uint8Array([17, 10, 235, 119, 106, 241, 175, 153]);
+
 // src/generated/instructions/refundExpiredBattle.ts
 var REFUND_EXPIRED_BATTLE_DISCRIMINATOR = new Uint8Array([128, 178, 0, 206, 82, 239, 250, 241]);
 
@@ -11951,6 +11963,9 @@ var REFUND_JACKPOT_DISCRIMINATOR = new Uint8Array([
   184,
   119
 ]);
+
+// src/generated/instructions/refundWhaleJackpot.ts
+var REFUND_WHALE_JACKPOT_DISCRIMINATOR = new Uint8Array([128, 7, 129, 212, 51, 55, 109, 180]);
 
 // src/generated/instructions/setHolderMin.ts
 var SET_HOLDER_MIN_DISCRIMINATOR = new Uint8Array([
@@ -12045,6 +12060,9 @@ var SETTLE_JACKPOT_DISCRIMINATOR = new Uint8Array([
   239
 ]);
 
+// src/generated/instructions/settleWhaleJackpot.ts
+var SETTLE_WHALE_JACKPOT_DISCRIMINATOR = new Uint8Array([23, 116, 169, 84, 161, 8, 69, 78]);
+
 // src/generated/instructions/updateHolderConfig.ts
 var UPDATE_HOLDER_CONFIG_DISCRIMINATOR = new Uint8Array([137, 174, 11, 45, 157, 0, 40, 104]);
 
@@ -12131,6 +12149,12 @@ var JACKPOT_REFUNDED_EVENT_DISCRIMINATOR = new Uint8Array([113, 216, 138, 4, 61,
 // src/generated/events/jackpotSettled.ts
 var JACKPOT_SETTLED_EVENT_DISCRIMINATOR = new Uint8Array([98, 10, 127, 84, 241, 3, 221, 224]);
 
+// src/generated/events/whaleJackpotRefunded.ts
+var WHALE_JACKPOT_REFUNDED_EVENT_DISCRIMINATOR = new Uint8Array([47, 118, 251, 173, 231, 202, 232, 213]);
+
+// src/generated/events/whaleJackpotSettled.ts
+var WHALE_JACKPOT_SETTLED_EVENT_DISCRIMINATOR = new Uint8Array([26, 143, 53, 211, 80, 122, 184, 19]);
+
 // src/config.ts
 var CLUSTER = import.meta.env?.VITE_CLUSTER ?? "devnet";
 var DEFAULT_RPC = {
@@ -12152,6 +12176,8 @@ var HOLDER_PERKS = {
   minWild: 1e6,
   /** $WILD needed to be eligible for the weekly SOL wager race (same as the fee minimum). */
   raceMinWild: 1e6,
+  /** Race: coinflip wagers against the same opponent count up to this many SOL per race (anti self-play). */
+  raceCapPerOpponentSol: 10,
   /** Weekly race prize pool in SOL. */
   racePoolSol: null,
   /** The first race is longer: from the site launch until Monday 7 Dec 00:00 UTC. After that, weekly Mon 00:00 UTC. */

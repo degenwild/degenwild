@@ -10,7 +10,17 @@ import { type Address, type Signature, getBase58Encoder, getU64Decoder } from '@
 import { useEffect, useSyncExternalStore } from 'react';
 import { client } from './client';
 import { CLUSTER, HOUSE_WALLET } from './config';
-import { DEGENWILD_PROGRAM_ADDRESS, ENTER_JACKPOT_DISCRIMINATOR, LEAVE_JACKPOT_DISCRIMINATOR } from './generated';
+import {
+  DEGENWILD_PROGRAM_ADDRESS,
+  ENTER_JACKPOT_DISCRIMINATOR,
+  ENTER_WHALE_JACKPOT_DISCRIMINATOR,
+  LEAVE_JACKPOT_DISCRIMINATOR,
+  LEAVE_WHALE_JACKPOT_DISCRIMINATOR,
+} from './generated';
+
+/** Enter / leave instructions of either pot (Degen and Whale Mode use the same account order: player, state, round). */
+const isEnter = (d: Uint8Array) => starts(d, ENTER_JACKPOT_DISCRIMINATOR) || starts(d, ENTER_WHALE_JACKPOT_DISCRIMINATOR);
+const isLeave = (d: Uint8Array) => starts(d, LEAVE_JACKPOT_DISCRIMINATOR) || starts(d, LEAVE_WHALE_JACKPOT_DISCRIMINATOR);
 import { type GameResult, type JackpotResult, parseEvents } from './history';
 import { SUPABASE_KEY, SUPABASE_URL } from './chat';
 
@@ -87,8 +97,8 @@ async function readTxs(sigs: readonly SigInfo[]) {
             if (keys[ix.programIdIndex] !== DEGENWILD_PROGRAM_ADDRESS) return;
             const data = new Uint8Array(b58.encode(ix.data));
             const base = { slot: Number(s.slot), i: n, player: keys[ix.accounts[0]] as Address, round: keys[ix.accounts[2]] as Address };
-            if (starts(data, ENTER_JACKPOT_DISCRIMINATOR)) out.jpOps.push({ ...base, amount: u64.decode(data, 8) });
-            else if (starts(data, LEAVE_JACKPOT_DISCRIMINATOR)) out.jpOps.push(base);
+            if (isEnter(data)) out.jpOps.push({ ...base, amount: u64.decode(data, 8) });
+            else if (isLeave(data)) out.jpOps.push(base);
           });
         } catch {
           /* skip this one */
@@ -163,8 +173,8 @@ async function serverRefresh(): Promise<boolean> {
     r.ixs.forEach((ix, i) => {
       const data = new Uint8Array(b58.encode(ix.d));
       const base = { slot: r.slot, i, player: ix.a[0], round: ix.a[1] };
-      if (starts(data, ENTER_JACKPOT_DISCRIMINATOR)) got.jpOps.push({ ...base, amount: u64.decode(data, 8) });
-      else if (starts(data, LEAVE_JACKPOT_DISCRIMINATOR)) got.jpOps.push(base);
+      if (isEnter(data)) got.jpOps.push({ ...base, amount: u64.decode(data, 8) });
+      else if (isLeave(data)) got.jpOps.push(base);
     });
   }
   const top = rows[rows.length - 1].slot;

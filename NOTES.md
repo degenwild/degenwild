@@ -106,6 +106,28 @@ Brand is written **DegenWild** (one word), **DEGENWILD** in all-caps spots.
 - `brand/launch/` (not in git): discord-announcements.md, twitter-drafts.md, degenwild-trailer.mp4 and -discord.mp4.
   X account @DegenWild was empty on 2026-11-26 (no bio, no posts). Nothing has been posted anywhere.
 
+## Whale Mode jackpot (2026-11-27, LIVE on devnet)
+- Second, separate jackpot: 2.5-50 SOL per player per round (Degen Mode = the original 0.05-10 SOL pot, unchanged).
+  Program: WHALE_JACKPOT_STATE_SEED / WHALE_JACKPOT_ROUND_SEED, instructions init/enter/leave/draw/settle/refund_whale_jackpot,
+  events WhaleJackpotSettled/Refunded. Handler bodies are shared macros in instructions/jackpot.rs (Degen code path unchanged).
+  Tests: tests/test_whale_jackpot.rs (65/65 total pass).
+- Devnet upgrade 2026-11-27 slot 526728767: program account extended +60,000 to 514,792 bytes (3 devnet SOL moved house ->
+  CLI wallet, owner's OK). On-chain bytes == target/deploy/degenwild.so (`anchor build`). Whale state initialized; live round 1
+  (2.5 + 3 SOL) settled: 5.3075 SOL payout (3.5% fee).
+- Site: Degen/Whale switch on #jackpot (`dw-jp-mode`), page remounts per mode; JACKPOT_LIMITS in JackpotPage.tsx; Whale wheel
+  gets the shine (WheelBezel/WheelHub/WheelShading `shine`), Degen wheel untouched. Shared Recent jackpots list (WHALE tag).
+  chain.ts builders take `mode`; keeper (server/jackpot.ts) steps both pots; history parses Whale events + enter/leave ixs.
+  e2e: `MODE=whale npx tsx scripts/jackpot-e2e.mts [init]`.
+- TODO (owner): redeploy Supabase `history-sync` (code updated in repo to also store Whale enter/leave ixs; deploy was
+  blocked here): `supabase functions deploy history-sync --no-verify-jwt --project-ref qotqwwthqdkarnvymxfy`.
+  Until then the server history copy misses Whale entries (stakes/chances), results still show.
+
+## FAQ + 18+ (2026-11-27)
+- #faq page from app/src/content/faq.md (## group / ### question, collapsible), small link at the sidebar bottom + phone nav.
+  Answers are checked against the code (coin = randomness[0] & 1, jackpot ticket = first 16 bytes LE mod pot, refund after
+  750 slots, 3.5% fee, what we store). Keep it in sync when rules change.
+- Connect pop-up requires "I confirm that I am over 18" (`dw-18plus`) before any wallet or the demo; footer removed.
+
 ## Jackpot (2026-11-15)
 - Program: `programs/degenwild/src/instructions/jackpot.rs` (init/enter/leave/draw/settle/refund), tests in `tests/test_jackpot.rs`.
   Each lamport is a ticket; 0.01-10 SOL per player, max 30 players; 120 s countdown starts at the 2nd player; ORAO picks

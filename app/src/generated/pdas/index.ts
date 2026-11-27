@@ -7,6 +7,7 @@
  */
 
 export * from "./battle";
+export * from "./drawWhaleJackpotJackpotState";
 export * from "./holderConfig";
 export * from "./jackpotState";
 export * from "./newClaim";

@@ -1,7 +1,7 @@
 import { type Address } from '@solana/kit';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { client } from '../client';
-import { type JackpotView, fetchJackpot } from '../chain';
+import { type JackpotMode, type JackpotView, fetchJackpot } from '../chain';
 import { JackpotStatus } from '../generated';
 import { fmtSol, parseSol, short, timeAgo, type Names } from '../format';
 import { explorerTx } from '../config';
@@ -16,9 +16,14 @@ import { crossedMilestone, jackpotTier } from '../visualTiers';
 import { play } from '../sound';
 import { ShareWin } from './WinCard';
 
-/** Keep in sync with programs/degenwild/src/constants.rs. */
-const MIN_ENTRY = 50_000_000n; // 0.05 SOL
-const MAX_ENTRY = 10_000_000_000n; // 10 SOL
+/** Per pot, keep in sync with programs/degenwild/src/constants.rs. Degen Mode is the original jackpot. */
+/** 2500000000n -> "2.5", 50000000000n -> "50": SOL without trailing zeros. */
+const solShort = (l: bigint) => String(Number(l) / 1e9);
+
+export const JACKPOT_LIMITS: Record<JackpotMode, { min: bigint; max: bigint; presets: string[]; step: bigint; start: string }> = {
+  degen: { min: 50_000_000n, max: 10_000_000_000n, presets: ['0.05', '0.1', '0.5', '1', '5'], step: 100_000_000n, start: '0.1' },
+  whale: { min: 2_500_000_000n, max: 50_000_000_000n, presets: ['2.5', '5', '10', '25', '50'], step: 1_000_000_000n, start: '2.5' },
+};
 /** SOL kept back for fees: opening a new round also pays its account deposit (~0.0075 SOL). */
 const OPEN_ROUND_RESERVE = 8_000_000n;
 const JOIN_RESERVE = 100_000n;
@@ -78,17 +83,23 @@ export function JackpotPage(props: {
   onConnect: () => void;
   /** Connected wallet's SOL balance (null while unknown): stakes it can't cover are blocked before sending. */
   balance?: bigint | null;
+  /** Which pot this page shows (Degen Mode = the original jackpot, Whale Mode = 2.5-50 SOL). */
+  mode: JackpotMode;
+  onModeChange: (m: JackpotMode) => void;
   onEnter: (amount: bigint, roundId: bigint) => Promise<boolean>;
   onLeave: (roundId: bigint) => Promise<boolean>;
   recent: JackpotResult[];
   /** Every known result, including ones still held back from the feed (for the payout tx link). */
   allRecent: JackpotResult[];
 }) {
-  const { me, names } = props;
+  const { me, names, mode } = props;
+  const LIM = JACKPOT_LIMITS[mode];
+  const MIN_ENTRY = LIM.min;
+  const MAX_ENTRY = LIM.max;
   const [view, setView] = useState<JackpotView | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [now, setNow] = useState(Date.now());
-  const [stakeInput, setStakeInput] = useState('0.1');
+  const [stakeInput, setStakeInput] = useState(LIM.start);
   const [replaying, setReplaying] = useState<JackpotResult | null>(null);
   // Winner's chance per finished round, rebuilt from the round's entries (cached per round).
   const [chances, setChances] = useState<Record<string, { chance: number; stake: bigint }>>({});
@@ -131,7 +142,7 @@ export function JackpotPage(props: {
   // ---------------------------------------------------------------- polling
   const refresh = useCallback(async () => {
     try {
-      const v = await fetchJackpot(client.rpc);
+      const v = await fetchJackpot(client.rpc, mode);
       setView(v);
       setLoadError(null);
       if (v.round) snapshot.current = { roundId: v.round.roundId, total: v.round.total, entries: v.round.entries };
@@ -270,9 +281,9 @@ export function JackpotPage(props: {
     stake === null
       ? 'Enter an amount'
       : stake < MIN_ENTRY
-        ? 'Minimum is 0.05 SOL'
+        ? `Minimum is ${solShort(MIN_ENTRY)} SOL`
         : stake > MAX_ENTRY
-          ? 'Maximum is 10 SOL'
+          ? `Maximum is ${solShort(MAX_ENTRY)} SOL`
           : bal !== null && me && stake + reserve > bal
             ? `Not enough SOL: you have ${fmtSol(bal, 3)}, max entry ${fmtSol(bal > reserve ? bal - reserve : 0n, 3)} (keeps ${fmtSol(reserve, 3)} for fees)`
             : null;
@@ -369,7 +380,7 @@ export function JackpotPage(props: {
     const before = prev.round === round.roundId ? prev.total : 0n;
     const hit = crossedMilestone(before, round.total);
     if (!hit) return;
-    const key = `dw-jp-ms:${round.roundId}:${hit.at}`;
+    const key = `dw-jp-ms:${mode === 'whale' ? 'w' : ''}${round.roundId}:${hit.at}`;
     try {
       if (sessionStorage.getItem(key)) return;
       sessionStorage.setItem(key, '1');
@@ -388,7 +399,7 @@ export function JackpotPage(props: {
   const cdStage =
     secondsLeft === null || entriesClosed ? '' : secondsLeft <= 10 ? 'cd-final' : secondsLeft <= 30 ? 'cd-hot' : 'cd-on';
   const winnerChance = result && winnerSeg ? winnerSeg.chance : 0;
-  const payoutTx = result ? props.allRecent.find((x) => x.roundId === result.roundId)?.signature : undefined;
+  const payoutTx = result ? props.allRecent.find((x) => x.roundId === result.roundId && (x.mode ?? 'degen') === mode)?.signature : undefined;
   // Bring the winner's row into view in the (scrolling) player list when the result shows.
   useEffect(() => {
     if (phase !== 'result') return;
@@ -430,7 +441,24 @@ export function JackpotPage(props: {
   else status = <>Be the first in</>;
 
   return (
-    <div className="jp-page">
+    <div className={`jp-page ${mode === 'whale' ? 'jp-whale' : ''}`}>
+      <div className="jp-modes" role="tablist" aria-label="Jackpot mode">
+        {(['degen', 'whale'] as const).map((m) => (
+          <button
+            key={m}
+            type="button"
+            role="tab"
+            aria-selected={mode === m}
+            className={`jp-mode ${m} ${mode === m ? 'on' : ''}`}
+            onClick={() => mode !== m && props.onModeChange(m)}
+          >
+            <b>{m === 'whale' ? 'Whale Mode' : 'Degen Mode'}</b>
+            <small>
+              {solShort(JACKPOT_LIMITS[m].min)}–{solShort(JACKPOT_LIMITS[m].max)} SOL
+            </small>
+          </button>
+        ))}
+      </div>
       <div className="jp-grid">
         <section
           className={`jp-stage panel ${phase} jp-tier-${tier.tier} ${cdStage}`}
@@ -454,7 +482,7 @@ export function JackpotPage(props: {
               <WheelDefs />
 
               {/* outer rim with tick marks */}
-              <WheelBezel />
+              <WheelBezel shine={mode === 'whale'} />
 
               <VaultLiquid total={phase === 'result' && result ? result.total : potLamports} />
               <g transform={`rotate(${rot} ${C} ${C})`}>
@@ -473,7 +501,7 @@ export function JackpotPage(props: {
                   ))
                 )}
               </g>
-              <WheelShading empty={wheelSegs.length === 0} />
+              <WheelShading empty={wheelSegs.length === 0} shine={mode === 'whale'} />
               <VaultGlass />
               {/* avatars sit on top of the glass so they stay clear */}
               <g transform={`rotate(${rot} ${C} ${C})`} className="jp-avatars">
@@ -497,7 +525,7 @@ export function JackpotPage(props: {
               </g>
 
               {/* hub with the pot and countdown */}
-              <WheelHub />
+              <WheelHub shine={mode === 'whale'} />
               
               <circle
                 cx={C}
@@ -637,7 +665,7 @@ export function JackpotPage(props: {
 
         <aside className="jp-side">
           <section className="panel jp-enter">
-            <div className="eyebrow">ROUND #{roundId.toString()}</div>
+            <div className="eyebrow">{mode === 'whale' ? 'WHALE ' : ''}ROUND #{roundId.toString()}</div>
             <h2>Enter the pot</h2>
             <div className={`amount-input ${stakeError ? 'invalid' : ''}`}>
               <span className="sol-symbol">◎</span>
@@ -650,7 +678,7 @@ export function JackpotPage(props: {
               />
               <span className="sol-unit">SOL</span>
             </div>
-            <QuickAmounts value={stakeInput} onChange={setStakeInput} disabled={entriesClosed} min={MIN_ENTRY} max={MAX_ENTRY} />
+            <QuickAmounts value={stakeInput} onChange={setStakeInput} disabled={entriesClosed} min={MIN_ENTRY} max={MAX_ENTRY} presets={LIM.presets} step={LIM.step} />
             <button
               className="primary-btn jp-enter-btn"
               disabled={entriesClosed || !!stakeError || props.busy !== null}
@@ -674,8 +702,8 @@ export function JackpotPage(props: {
               {stakeError
                 ? stakeError
                 : previewChance !== null
-                  ? `Your chance after this: ${previewChance}% · stakes 0.05–10.00 SOL`
-                  : 'Stakes 0.05–10.00 SOL'}
+                  ? `Your chance after this: ${previewChance}% · stakes ${solShort(MIN_ENTRY)}–${solShort(MAX_ENTRY)} SOL`
+                  : `Stakes ${solShort(MIN_ENTRY)}–${solShort(MAX_ENTRY)} SOL`}
             </small>
             {canLeave && (
               <button
@@ -737,12 +765,13 @@ export function JackpotPage(props: {
             <div className="empty-state">No finished jackpots yet.</div>
           ) : (
             [...props.recent]
-              .sort((a, b) => (b.roundId > a.roundId ? 1 : -1))
+              .sort((a, b) => (b.blockTime ?? 0) - (a.blockTime ?? 0))
               .slice(0, 10)
               .map((r) => (
                 <div key={r.signature} className={`recent-row jp-recent ${r.winner === me ? 'mine-win' : ''}`}>
                   <Avatar address={r.winner} size={28} />
                   <span className="recent-text">
+                    {r.mode === 'whale' && <span className="jp-whale-tag">WHALE</span>}
                     <span className="jp-round">#{r.roundId.toString()}</span> <b>{nameOf(r.winner)}</b> won{' '}
                     <b>{fmtSol(r.total)} SOL</b>
                     {solUsd ? <span className="jp-usd"> ({usd(r.total, solUsd)})</span> : null}

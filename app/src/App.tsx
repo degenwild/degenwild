@@ -5,7 +5,7 @@ import { client, clientV0 } from './client';
 import { CLUSTER, HOUSE_NAME, HOUSE_WALLET, MAX_STAKE_LAMPORTS, MIN_STAKE_LAMPORTS, PLATFORM_ADMIN, POLL_MS, explorerTx } from './config';
 
 const SETTLE_URL: string = import.meta.env?.VITE_SETTLE_URL ?? '/api/settle';
-import { type BattleView, type Randomness, buildCancel, buildChangeUsername, buildCreate, buildCreateProfile, buildDeleteProfile, buildEnterJackpot, buildInitPlatform, buildJoin, buildLeaveJackpot, buildRefund, buildSettle, describeError, isExpiredError, fetchAllBattles, fetchAllUsernames, fetchRandomness, fetchTreasury, opponentOf, payoutFor, refundDeadline, winnerOf } from './chain';
+import { type BattleView, type JackpotMode, type Randomness, buildCancel, buildChangeUsername, buildCreate, buildCreateProfile, buildDeleteProfile, buildEnterJackpot, buildInitPlatform, buildJoin, buildLeaveJackpot, buildRefund, buildSettle, describeError, isExpiredError, fetchAllBattles, fetchAllUsernames, fetchRandomness, fetchTreasury, opponentOf, payoutFor, refundDeadline, winnerOf } from './chain';
 import { BattleStatus } from './generated';
 import { MatchScreen } from './MatchScreen';
 import { ChatPanel } from './components/ChatPanel';
@@ -37,6 +37,7 @@ const CREATE_RESERVE = 3_000_000n;
 
 // Pages off the main path load on first visit, keeping the lobby's first download small.
 const RoadmapPage = lazy(() => import('./components/RoadmapPage').then((m) => ({ default: m.RoadmapPage })));
+const FaqPage = lazy(() => import('./components/FaqPage').then((m) => ({ default: m.FaqPage })));
 const LeaderboardPage = lazy(() => import('./components/LeaderboardPage').then((m) => ({ default: m.LeaderboardPage })));
 const AdminPage = lazy(() => import('./components/AdminPage').then((m) => ({ default: m.AdminPage })));
 const TopWagersPage = lazy(() => import('./components/TopWagersPage').then((m) => ({ default: m.TopWagersPage })));
@@ -92,7 +93,7 @@ function useToast() {
 // ------------------------------------------------------------ app
 
 export default function App() {
-  type View = 'coinflip' | 'roadmap' | 'leaderboard' | 'jackpot' | 'wagers' | 'admin';
+  type View = 'coinflip' | 'roadmap' | 'leaderboard' | 'jackpot' | 'wagers' | 'admin' | 'faq';
   const viewFromHash = (): View =>
     window.location.hash === '#roadmap'
       ? 'roadmap'
@@ -104,10 +105,12 @@ export default function App() {
             ? 'admin'
             : window.location.hash === '#wagers'
               ? 'wagers'
-              : 'coinflip';
+              : window.location.hash.startsWith('#faq')
+                ? 'faq'
+                : 'coinflip';
   const [view, setViewState] = useState<View>(viewFromHash);
   useEffect(() => {
-    const names: Record<View, string> = { coinflip: 'Coinflip', jackpot: 'Jackpot', leaderboard: '$WILD Leaderboard', roadmap: 'Roadmap', wagers: 'Top Wagers', admin: 'Admin' };
+    const names: Record<View, string> = { coinflip: 'Coinflip', jackpot: 'Jackpot', leaderboard: '$WILD Leaderboard', roadmap: 'Roadmap', wagers: 'Top Wagers', admin: 'Admin', faq: 'FAQ' };
     document.title = `${names[view]} | DegenWild`;
   }, [view]);
   // #roadmap and #leaderboard are shareable links; the coinflip page has no hash.
@@ -431,12 +434,28 @@ export default function App() {
 
   // After my first finished game this visit (coinflip I was in, or a jackpot round I entered), ask once more for a name.
   const loadedAt = useRef(Date.now() / 1000);
-  const enteredRounds = useRef(new Set<bigint>());
+  const enteredRounds = useRef(new Set<string>()); // "degen:12" / "whale:3"
+  // Jackpot pot shown on the jackpot page (remembered on this device).
+  const [jackpotMode, setJackpotMode] = useState<JackpotMode>(() => {
+    try {
+      return localStorage.getItem('dw-jp-mode') === 'whale' ? 'whale' : 'degen';
+    } catch {
+      return 'degen';
+    }
+  });
+  const changeJackpotMode = (m: JackpotMode) => {
+    setJackpotMode(m);
+    try {
+      localStorage.setItem('dw-jp-mode', m);
+    } catch {
+      /* storage blocked */
+    }
+  };
   const [playedGame, setPlayedGame] = useState(false);
   useEffect(() => {
     if (!me || playedGame) return;
     const flip = results.some((g) => g.kind === 'settled' && (g.blockTime ?? 0) >= loadedAt.current && (g.creator === me || g.opponent === me));
-    const jp = jackpotResults.some((j) => enteredRounds.current.has(j.roundId));
+    const jp = jackpotResults.some((j) => enteredRounds.current.has(`${j.mode ?? 'degen'}:${j.roundId}`));
     if (flip || jp) setPlayedGame(true);
   }, [me, results, jackpotResults, playedGame]);
   useEffect(() => {
@@ -676,6 +695,9 @@ export default function App() {
           <LuckiestWin names={names} me={me} />
         </Suspense>
         <div className="sidebar-bottom">
+          <button className={`side-faq ${view === 'faq' ? 'active' : ''}`} onClick={() => setView('faq')}>
+            <span aria-hidden="true">?</span>FAQ<small>How it works &amp; fairness</small>
+          </button>
           <div className="sidebar-status">
             <i className={loadError ? 'down' : CLUSTER}></i>
             <span>{loadError ? 'RPC UNREACHABLE' : `${CLUSTER.toUpperCase()} · SLOT ${slot.toString()}`}</span>
@@ -707,6 +729,10 @@ export default function App() {
             ) : view === 'roadmap' ? (
               <>
                 DEGENWILD <span>/</span> ROADMAP
+              </>
+            ) : view === 'faq' ? (
+              <>
+                DEGENWILD <span>/</span> FAQ
               </>
             ) : view === 'leaderboard' ? (
               <>
@@ -766,6 +792,9 @@ export default function App() {
           </button>
           <button className={view === 'roadmap' ? 'active' : ''} onClick={() => setView('roadmap')}>
             ➜ Roadmap
+          </button>
+          <button className={`faq ${view === 'faq' ? 'active' : ''}`} onClick={() => setView('faq')}>
+            FAQ
           </button>
           {hasGuide && (
             <button className="help" onClick={() => setHowOpen(true)} aria-label="How it works">
@@ -1107,6 +1136,9 @@ export default function App() {
             <div className="lobby-split">
             <div className="lobby-main">
             <JackpotPage
+              key={jackpotMode}
+              mode={jackpotMode}
+              onModeChange={changeJackpotMode}
               me={me}
               names={names}
               balance={balance}
@@ -1114,17 +1146,21 @@ export default function App() {
               canPlay={!!signer}
               onConnect={() => setWalletOpen(true)}
               onEnter={async (amount, roundId) => {
-                const ok = await send('jackpot', () => buildEnterJackpot(signer!, amount, roundId), `You're in the pot with ${fmtSol(amount)} SOL. Good luck!`);
-                if (ok) enteredRounds.current.add(roundId);
+                const ok = await send('jackpot', () => buildEnterJackpot(signer!, amount, roundId, jackpotMode), `You're in the ${jackpotMode === 'whale' ? 'whale pot' : 'pot'} with ${fmtSol(amount)} SOL. Good luck!`);
+                if (ok) enteredRounds.current.add(`${jackpotMode}:${roundId}`);
                 return ok;
               }}
-              onLeave={(roundId) => send('jackpot', () => buildLeaveJackpot(signer!, roundId), 'You left the pot: SOL refunded.')}
+              onLeave={(roundId) => send('jackpot', () => buildLeaveJackpot(signer!, roundId, jackpotMode), 'You left the pot: SOL refunded.')}
               recent={releasedJackpots}
               allRecent={jackpotResults}
             />
             </div>
             <ChatPanel me={me} signer={signer} names={names} onConnect={() => setWalletOpen(true)} />
             </div>
+          </section>
+        ) : view === 'faq' ? (
+          <section className="view active">
+            <Suspense fallback={pageFallback}><FaqPage /></Suspense>
           </section>
         ) : (
           <section className="view active">

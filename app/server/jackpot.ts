@@ -16,6 +16,8 @@ import {
   describeError,
   fetchJackpot,
   fetchRandomnessBytes,
+  JACKPOT_MODES,
+  type JackpotMode,
 } from '../src/chain.ts';
 import { JackpotStatus } from '../src/generated/index.ts';
 import { holderMinUpdate } from './holderMin.ts';
@@ -40,7 +42,7 @@ export async function POST(): Promise<Response> {
 
   try {
     const house = await createKeyPairSignerFromBytes(new Uint8Array(JSON.parse(secret) as number[]));
-    const c = await createClient().use(signer(house)).use(solanaRpc({ rpcUrl: RPC_URL, transactionConfig: { version: 0 } }));
+    const c = await makeClient(house);
     // Side job: keep the $WILD holder-fee minimum at 1M $WILD (throttled, usually a no-op).
     try {
       const ix = await holderMinUpdate(c.rpc, house);
@@ -48,27 +50,22 @@ export async function POST(): Promise<Response> {
     } catch (e) {
       console.error('holder min update', e);
     }
-    const { round } = await fetchJackpot(c.rpc);
-    if (!round) return json(200, 'No active round.');
-
-    if (round.status === JackpotStatus.Open) {
-      const now = BigInt(Math.floor(Date.now() / 1000));
-      if (round.countdownEnd === 0n || now < round.countdownEnd) return json(200, 'Countdown still running.');
-      await c.sendTransaction([await buildDrawJackpot(c.rpc, house, round.address, round.roundId)]);
-      return json(200, 'Spinning…', 'draw');
+    // Both pots (Degen and Whale Mode) get the same treatment; one failing doesn't block the other.
+    const results: { mode: JackpotMode; message: string; step: string }[] = [];
+    for (const mode of JACKPOT_MODES) {
+      try {
+        results.push({ mode, ...(await step(c, house, mode)) });
+      } catch (e) {
+        console.error(mode, e);
+        results.push({ mode, message: describeError(e), step: 'error' }); // most often another caller did it first
+      }
     }
-
-    // Drawing: settle once the randomness is in, refund if it never arrives.
-    if (await fetchRandomnessBytes(c.rpc, round.randomnessAccount)) {
-      await c.sendTransaction([await buildSettleJackpot(c.rpc, round)]);
-      return json(200, 'Winner paid.', 'settle');
-    }
-    const slot = await c.rpc.getSlot({ commitment: 'confirmed' }).send();
-    if (slot >= round.drawnSlot + REFUND_TIMEOUT_SLOTS) {
-      await c.sendTransaction([await buildRefundJackpot(round)]);
-      return json(200, 'Randomness timed out: everyone refunded.', 'refund');
-    }
-    return json(200, 'Waiting for the fair result…', 'waiting');
+    // The Degen pot's answer stays the main one (the page polls it); the Whale pot's is added alongside.
+    const main = results[0];
+    return new Response(JSON.stringify({ message: main.message, step: main.step, modes: results }), {
+      status: 200,
+      headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
+    });
   } catch (e) {
     console.error(e);
     // Most often another caller did the same step first.
@@ -80,4 +77,33 @@ export async function POST(): Promise<Response> {
 
 export function GET(): Response {
   return json(405, 'POST to advance the jackpot.');
+}
+
+type Client = Awaited<ReturnType<typeof makeClient>>;
+const makeClient = async (house: Awaited<ReturnType<typeof createKeyPairSignerFromBytes>>) =>
+  createClient().use(signer(house)).use(solanaRpc({ rpcUrl: RPC_URL, transactionConfig: { version: 0 } }));
+
+/** One keeper step for one pot: draw after the countdown, settle once the randomness lands, refund on timeout. */
+async function step(c: Client, house: Awaited<ReturnType<typeof createKeyPairSignerFromBytes>>, mode: JackpotMode) {
+  const { round } = await fetchJackpot(c.rpc, mode);
+  if (!round) return { message: 'No active round.', step: 'none' };
+
+  if (round.status === JackpotStatus.Open) {
+    const now = BigInt(Math.floor(Date.now() / 1000));
+    if (round.countdownEnd === 0n || now < round.countdownEnd) return { message: 'Countdown still running.', step: 'none' };
+    await c.sendTransaction([await buildDrawJackpot(c.rpc, house, round.address, round.roundId, mode)]);
+    return { message: 'Spinning…', step: 'draw' };
+  }
+
+  // Drawing: settle once the randomness is in, refund if it never arrives.
+  if (await fetchRandomnessBytes(c.rpc, round.randomnessAccount)) {
+    await c.sendTransaction([await buildSettleJackpot(c.rpc, round, mode)]);
+    return { message: 'Winner paid.', step: 'settle' };
+  }
+  const slot = await c.rpc.getSlot({ commitment: 'confirmed' }).send();
+  if (slot >= round.drawnSlot + REFUND_TIMEOUT_SLOTS) {
+    await c.sendTransaction([await buildRefundJackpot(round, mode)]);
+    return { message: 'Randomness timed out: everyone refunded.', step: 'refund' };
+  }
+  return { message: 'Waiting for the fair result…', step: 'waiting' };
 }

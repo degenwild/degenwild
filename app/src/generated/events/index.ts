@@ -10,3 +10,5 @@ export * from "./battleRefunded";
 export * from "./battleSettled";
 export * from "./jackpotRefunded";
 export * from "./jackpotSettled";
+export * from "./whaleJackpotRefunded";
+export * from "./whaleJackpotSettled";

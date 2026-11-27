@@ -1609,3 +1609,35 @@ html.look-v2 .race-rule{border-radius:2px}
 .age-check b{display:block;color:#fff;font:800 italic 16px/1.2 'Barlow Condensed',sans-serif;letter-spacing:.8px;text-transform:uppercase}
 .age-check small{display:block;margin-top:3px;color:#a79b9b;font:500 12px/1.45 Inter,sans-serif}
 .wallet-option:disabled,.demo-offer .primary-btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* Sidebar: small, separate FAQ link above the network status. */
+.side-faq{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;width:100%;margin:0 0 10px;padding:9px 10px;border:1px solid #241f20;border-radius:2px;background:transparent;color:#a79b9b;text-align:left;cursor:pointer;font:700 13px 'Barlow Condensed',sans-serif;letter-spacing:1.4px;text-transform:uppercase}
+.side-faq span{grid-row:span 2;display:grid;place-items:center;width:22px;height:22px;border:1px solid #3a3030;border-radius:50%;color:#ff3038;font:800 12px Inter,sans-serif}
+.side-faq small{grid-column:2;color:#6f6767;font:500 10.5px Inter,sans-serif;letter-spacing:0;text-transform:none}
+.side-faq:hover,.side-faq.active{color:#fff;border-color:#ff303866}
+.side-faq.active span{border-color:#ff3038}
+@media(max-width:760px){.side-faq small{display:none}.side-faq{justify-content:center;grid-template-columns:auto}.side-faq{font-size:0}}
+.mobile-nav .faq{font-size:11px;opacity:.8}
+
+/* FAQ page */
+.faq-page{max-width:900px}
+.faq-topics{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+.faq-topics a{padding:6px 11px;border:1px solid #2a2526;border-radius:2px;color:#a79b9b;text-decoration:none;font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:1.3px;text-transform:uppercase}
+.faq-topics a:hover{color:#fff;border-color:#ff303866}
+.faq-group{margin:0 0 26px;scroll-margin-top:20px}
+.faq-group h2{margin:0 0 10px;padding-bottom:8px;border-bottom:1px solid #2a2526;font:800 italic 28px 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.faq-list{display:grid;gap:4px}
+.faq-item{background:#0f0e0e;border:1px solid #221e1f;border-radius:2px}
+.faq-item[open]{border-color:#3a2a2c;box-shadow:inset 3px 0 #ff3038}
+.faq-item summary{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 16px;cursor:pointer;list-style:none;color:#f1e9e9;font:600 15px/1.35 Inter,sans-serif}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary i{flex:none;color:#ff3038;font:800 20px/1 Inter,sans-serif;font-style:normal;transition:transform .15s}
+.faq-item[open] summary i{transform:rotate(45deg)}
+.faq-answer{padding:0 18px 14px;color:#c9bdbd;font:400 14px/1.65 Inter,sans-serif}
+.faq-answer p{margin:0 0 10px}
+.faq-answer ul,.faq-answer ol{margin:0 0 10px;padding-left:20px}
+.faq-answer li{margin:3px 0}
+.faq-answer b,.faq-answer strong{color:#fff}
+.faq-answer code{padding:1px 5px;border-radius:2px;background:#1a1617;color:#ffd166;font-size:12.5px;word-break:break-all}
+.faq-answer a{color:#ff5a60}
+.faq-page .hero-intro a{color:#ff5a60}

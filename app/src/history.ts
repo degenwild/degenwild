@@ -8,6 +8,8 @@ import {
   getBattleSettledEventDecoder,
   getJackpotSettledEventDecoder,
   JACKPOT_SETTLED_EVENT_DISCRIMINATOR,
+  getWhaleJackpotSettledEventDecoder,
+  WHALE_JACKPOT_SETTLED_EVENT_DISCRIMINATOR,
 } from './generated';
 import type { AppClient } from './client';
 import type { BattleView } from './chain';
@@ -51,6 +53,8 @@ export type JackpotResult = {
   fee: bigint;
   ticket: bigint;
   players: number;
+  /** Which pot: Whale Mode rounds are marked; anything else is the Degen (normal) jackpot. */
+  mode?: 'whale';
 };
 
 export type HistoryBatch = { games: GameResult[]; jackpots: JackpotResult[] };
@@ -97,6 +101,8 @@ export function parseEvents(logs: readonly string[], signature: Signature, block
         out.push({ kind: 'refunded', signature, blockTime, ...e });
       } else if (startsWith(data, JACKPOT_SETTLED_EVENT_DISCRIMINATOR)) {
         jackpots.push({ signature, blockTime, ...getJackpotSettledEventDecoder().decode(data) });
+      } else if (startsWith(data, WHALE_JACKPOT_SETTLED_EVENT_DISCRIMINATOR)) {
+        jackpots.push({ signature, blockTime, ...getWhaleJackpotSettledEventDecoder().decode(data), mode: 'whale' });
       }
     } catch {
       /* malformed: ignore */

@@ -53,6 +53,13 @@ pub const JACKPOT_MIN_ENTRY_LAMPORTS: u64 = 50_000_000;
 /// Largest single jackpot entry: 10 SOL.
 pub const JACKPOT_MAX_ENTRY_LAMPORTS: u64 = 10_000_000_000;
 
+/// Whale Mode jackpot: its own state PDA [WHALE_JACKPOT_STATE_SEED] and rounds [WHALE_JACKPOT_ROUND_SEED, round_id].
+pub const WHALE_JACKPOT_STATE_SEED: &[u8] = b"whale_jackpot_state";
+pub const WHALE_JACKPOT_ROUND_SEED: &[u8] = b"whale_jackpot_round";
+/// Whale Mode entries: 2.5 SOL to 50 SOL per player per round.
+pub const WHALE_JACKPOT_MIN_ENTRY_LAMPORTS: u64 = 2_500_000_000;
+pub const WHALE_JACKPOT_MAX_ENTRY_LAMPORTS: u64 = 50_000_000_000;
+
 /// Most distinct players in one round (keeps the account and the payout loop small).
 pub const JACKPOT_MAX_PLAYERS: usize = 30;
 

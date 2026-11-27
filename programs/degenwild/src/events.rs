@@ -46,3 +46,24 @@ pub struct JackpotRefunded {
     pub round_id: u64,
     pub total: u64,
 }
+
+/// Whale Mode version of JackpotSettled (same fields; a separate event so history can tell the pots apart).
+#[event]
+pub struct WhaleJackpotSettled {
+    pub round: Pubkey,
+    pub round_id: u64,
+    pub winner: Pubkey,
+    pub total: u64,
+    pub payout: u64,
+    pub fee: u64,
+    pub ticket: u64,
+    pub players: u8,
+}
+
+/// Whale Mode version of JackpotRefunded.
+#[event]
+pub struct WhaleJackpotRefunded {
+    pub round: Pubkey,
+    pub round_id: u64,
+    pub total: u64,
+}

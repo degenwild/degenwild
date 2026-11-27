@@ -109,13 +109,13 @@ export function JackpotReplay(props: { result: JackpotResult; me?: Address; name
         ×
       </button>
       <div className="match-kicker">
-        JACKPOT #{r.roundId.toString()} · REPLAY · {timeAgo(r.blockTime)}
+        {r.mode === 'whale' ? 'WHALE ' : ''}JACKPOT #{r.roundId.toString()} · REPLAY · {timeAgo(r.blockTime)}
       </div>
 
       <div className="jp-replay-wheel">
         <svg viewBox="0 0 400 400" className="jp-wheel" role="img" aria-label="Jackpot wheel replay">
           <WheelDefs />
-          <WheelBezel />
+          <WheelBezel shine={r.mode === 'whale'} />
           <VaultLiquid total={r.total} />
           <g transform={`rotate(${rot} ${C} ${C})`}>
             {segs.length === 0 ? (
@@ -131,7 +131,7 @@ export function JackpotReplay(props: { result: JackpotResult; me?: Address; name
               ))
             )}
           </g>
-          <WheelShading />
+          <WheelShading shine={r.mode === 'whale'} />
           <VaultGlass />
           {/* avatars sit on top of the glass so they stay clear */}
           <g transform={`rotate(${rot} ${C} ${C})`} className="jp-avatars">
@@ -147,7 +147,7 @@ export function JackpotReplay(props: { result: JackpotResult; me?: Address; name
               );
             })}
           </g>
-          <WheelHub />
+          <WheelHub shine={r.mode === 'whale'} />
 
           {phase !== 'countdown' && (
             <>

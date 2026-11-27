@@ -2,6 +2,7 @@
 //   npx tsx scripts/jackpot-e2e.mts init
 //   npx tsx scripts/jackpot-e2e.mts round    (full round, 3 wallets)
 //   npx tsx scripts/jackpot-e2e.mts enter    (2 wallets enter, the site/keeper does the rest)
+//   MODE=whale npx tsx scripts/jackpot-e2e.mts [init]   (Whale Mode pot: 2.5 + 3 SOL entries)
 //   npx tsx scripts/jackpot-e2e.mts crowd    (4 wallets join 8s apart: 0.15/0.10/0.35/0.40 SOL)
 //   npx tsx scripts/jackpot-e2e.mts sweep    (send everything left in saved test wallets back to the house)
 // Test wallet keys are saved to ~/.config/solana/degenwild-test-wallets.json (outside the repo) so no SOL is stranded.
@@ -13,6 +14,8 @@ import { signer, signerFromFile } from '@solana/kit-plugin-signer';
 import { buildDrawJackpot, buildEnterJackpot, buildInitJackpot, buildSettleJackpot, describeError, fetchJackpot, fetchRandomnessBytes, jackpotWinner } from '../src/chain.ts';
 
 const RPC = process.env.VITE_RPC_URL ?? 'https://api.devnet.solana.com';
+/** MODE=whale runs against the Whale Mode pot (2.5-50 SOL entries) instead of the normal jackpot. */
+const MODE = (process.env.MODE === 'whale' ? 'whale' : 'degen') as 'degen' | 'whale';
 const cli = await createClient().use(signerFromFile(`${homedir()}/.config/solana/id.json`)).use(solanaRpc({ rpcUrl: RPC }));
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const HOUSE = address('CMSsRH5GeVceA6Ck3nhi63C8o6ZgJQR3mujypXHF7sqo');
@@ -75,11 +78,11 @@ if (process.argv[2] === 'sweep') {
   console.log(`returned ${Number(total) / 1e9} SOL to the house`);
   process.exit(0);
 } else if (process.argv[2] === 'init') {
-  const j = await fetchJackpot(cli.rpc);
+  const j = await fetchJackpot(cli.rpc, MODE);
   if (j.state) console.log('already initialized, current round', j.state.currentRound);
   else {
-    await cli.sendTransaction([await buildInitJackpot(cli.identity)]);
-    console.log('initialized:', (await fetchJackpot(cli.rpc)).state);
+    await cli.sendTransaction([await buildInitJackpot(cli.identity, MODE)]);
+    console.log('initialized:', (await fetchJackpot(cli.rpc, MODE)).state);
   }
 } else {
   // crowd: 4 wallets join one by one (8s apart) so the site's join animations, colors and milestones can be watched.
@@ -89,7 +92,9 @@ if (process.argv[2] === 'sweep') {
   const fourteen = process.argv[2] === 'fourteen';
   const crowd = process.argv[2] === 'crowd' || eleven || fourteen;
   const onlyEnter = process.argv[2] === 'enter' || crowd;
-  const stakes = fourteen
+  const stakes = MODE === 'whale'
+    ? [2_500_000_000n, 3_000_000_000n]
+    : fourteen
     ? [500, 400, 1000, 600, 900, 300, 700, 1200, 500, 800, 600, 1100, 400, 1000].map((m) => BigInt(m) * 1_000_000n)
     : eleven
     ? [200, 200, 150, 250, 300, 400, 600, 700, 900, 600, 800].map((m) => BigInt(m) * 1_000_000n)
@@ -103,19 +108,19 @@ if (process.argv[2] === 'sweep') {
   await cli.sendTransaction(players.map((p, i) => transfer(p.address, stakes[i] + 30_000_000n)));
   for (const [i, p] of players.entries()) {
     const c = await createClient().use(signer(p)).use(solanaRpc({ rpcUrl: RPC }));
-    const j = await fetchJackpot(c.rpc);
-    await c.sendTransaction([await buildEnterJackpot(p, stakes[i], j.state!.currentRound)]);
+    const j = await fetchJackpot(c.rpc, MODE);
+    await c.sendTransaction([await buildEnterJackpot(p, stakes[i], j.state!.currentRound, MODE)]);
     console.log(`player ${i + 1} entered ${Number(stakes[i]) / 1e9} SOL`);
     if (crowd && i < players.length - 1) await sleep(fourteen ? 6000 : eleven ? 7000 : 8000);
   }
   if (onlyEnter) process.exit(0);
-  let j = await fetchJackpot(cli.rpc);
+  let j = await fetchJackpot(cli.rpc, MODE);
   const end = Number(j.round!.countdownEnd);
   console.log(`round ${j.state!.currentRound}: total ${Number(j.round!.total) / 1e9} SOL, countdown ends in ${end - Math.floor(Date.now() / 1000)}s`);
   while (Date.now() / 1000 < end + 2) await sleep(5000);
-  await cli.sendTransaction([await buildDrawJackpot(cli.rpc, cli.identity, j.round!.address, j.round!.roundId)]);
+  await cli.sendTransaction([await buildDrawJackpot(cli.rpc, cli.identity, j.round!.address, j.round!.roundId, MODE)]);
   console.log('draw requested');
-  j = await fetchJackpot(cli.rpc);
+  j = await fetchJackpot(cli.rpc, MODE);
   for (let i = 0; i < 30; i++) {
     const r = await fetchRandomnessBytes(cli.rpc, j.round!.randomnessAccount);
     if (r) {
@@ -127,12 +132,12 @@ if (process.argv[2] === 'sweep') {
   }
   const before = await Promise.all(players.map((p) => cli.rpc.getBalance(p.address).send()));
   try {
-    await cli.sendTransaction([await buildSettleJackpot(cli.rpc, j.round!)]);
+    await cli.sendTransaction([await buildSettleJackpot(cli.rpc, j.round!, MODE)]);
   } catch (e) {
     console.error('settle failed:', describeError(e));
     process.exit(1);
   }
   const after = await Promise.all(players.map((p) => cli.rpc.getBalance(p.address).send()));
   after.forEach((a, i) => console.log(`player ${i + 1}: +${(Number(a.value - before[i].value) / 1e9).toFixed(6)} SOL`));
-  console.log('state after:', (await fetchJackpot(cli.rpc)).state);
+  console.log('state after:', (await fetchJackpot(cli.rpc, MODE)).state);
 }

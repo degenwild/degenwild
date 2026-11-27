@@ -90,6 +90,30 @@ pub mod degenwild {
         crate::instructions::jackpot::handle_refund_jackpot(ctx)
     }
 
+    pub fn init_whale_jackpot(ctx: Context<WhaleInitJackpot>) -> Result<()> {
+        crate::instructions::jackpot::handle_init_whale_jackpot(ctx)
+    }
+
+    pub fn enter_whale_jackpot(ctx: Context<WhaleEnterJackpot>, amount: u64) -> Result<()> {
+        crate::instructions::jackpot::handle_enter_whale_jackpot(ctx, amount)
+    }
+
+    pub fn leave_whale_jackpot(ctx: Context<WhaleLeaveJackpot>) -> Result<()> {
+        crate::instructions::jackpot::handle_leave_whale_jackpot(ctx)
+    }
+
+    pub fn draw_whale_jackpot(ctx: Context<WhaleDrawJackpot>) -> Result<()> {
+        crate::instructions::jackpot::handle_draw_whale_jackpot(ctx)
+    }
+
+    pub fn settle_whale_jackpot<'info>(ctx: Context<'info, WhaleSettleJackpot<'info>>) -> Result<()> {
+        crate::instructions::jackpot::handle_settle_whale_jackpot(ctx)
+    }
+
+    pub fn refund_whale_jackpot<'info>(ctx: Context<'info, WhaleRefundJackpot<'info>>) -> Result<()> {
+        crate::instructions::jackpot::handle_refund_whale_jackpot(ctx)
+    }
+
     pub fn init_holder_config(ctx: Context<InitHolderConfig>, args: HolderSettings) -> Result<()> {
         crate::instructions::holder::handle_init_holder_config(ctx, args)
     }

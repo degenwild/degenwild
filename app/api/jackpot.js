@@ -11668,6 +11668,42 @@ var CANCEL_BATTLE_DISCRIMINATOR = new Uint8Array([
   141
 ]);
 
+// src/generated/pdas/drawWhaleJackpotJackpotState.ts
+async function findDrawWhaleJackpotJackpotStatePda(config = {}) {
+  const {
+    programAddress: programAddressInput = "6Gv48CrXyPgqNtJsPgAW95ynm6CvbvjkB5x2p3ru2dYV"
+  } = config;
+  const programAddress = typeof programAddressInput === "string" ? programAddressInput : programAddressInput.address;
+  return await getProgramDerivedAddress({
+    programAddress,
+    seeds: [
+      getBytesEncoder().encode(
+        new Uint8Array([
+          119,
+          104,
+          97,
+          108,
+          101,
+          95,
+          106,
+          97,
+          99,
+          107,
+          112,
+          111,
+          116,
+          95,
+          115,
+          116,
+          97,
+          116,
+          101
+        ])
+      )
+    ]
+  });
+}
+
 // src/generated/pdas/holderConfig.ts
 async function findHolderConfigPda(config = {}) {
   const {
@@ -11923,6 +11959,121 @@ async function getDrawJackpotInstructionAsync(input, config) {
   });
 }
 
+// src/generated/instructions/drawWhaleJackpot.ts
+var DRAW_WHALE_JACKPOT_DISCRIMINATOR = new Uint8Array([20, 5, 215, 223, 69, 25, 9, 41]);
+function getDrawWhaleJackpotInstructionDataEncoder() {
+  return transformEncoder(
+    getStructEncoder([["discriminator", fixEncoderSize(getBytesEncoder(), 8)]]),
+    (value) => ({ ...value, discriminator: DRAW_WHALE_JACKPOT_DISCRIMINATOR })
+  );
+}
+async function getDrawWhaleJackpotInstructionAsync(input, config) {
+  const programAddressInput = config?.programAddress ?? DEGENWILD_PROGRAM_ADDRESS;
+  const programAddress = typeof programAddressInput === "string" ? programAddressInput : programAddressInput.address;
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+  const originalAccounts = {
+    drawer: { value: input.drawer ?? null, isSigner: true, isWritable: true },
+    jackpotState: {
+      value: input.jackpotState ?? null,
+      isSigner: false,
+      isWritable: false
+    },
+    round: { value: input.round ?? null, isSigner: false, isWritable: true },
+    oraoNetworkState: {
+      value: input.oraoNetworkState ?? null,
+      isSigner: false,
+      isWritable: true
+    },
+    oraoTreasury: {
+      value: input.oraoTreasury ?? null,
+      isSigner: false,
+      isWritable: true
+    },
+    randomnessRequest: {
+      value: input.randomnessRequest ?? null,
+      isSigner: false,
+      isWritable: true
+    },
+    oraoProgram: {
+      value: input.oraoProgram ?? null,
+      isSigner: false,
+      isWritable: false
+    },
+    systemProgram: {
+      value: input.systemProgram ?? null,
+      isSigner: false,
+      isWritable: false
+    }
+  };
+  const accounts = originalAccounts;
+  if (!accounts.jackpotState.value) {
+    accounts.jackpotState.value = await findDrawWhaleJackpotJackpotStatePda({
+      programAddress
+    });
+  }
+  if (!accounts.oraoNetworkState.value) {
+    accounts.oraoNetworkState.value = await getProgramDerivedAddress({
+      programAddress: "VRFzZoJdhFWL8rkvu87LpKM3RbcVezpMEc6X5GVDr7y",
+      seeds: [
+        getBytesEncoder().encode(
+          new Uint8Array([
+            111,
+            114,
+            97,
+            111,
+            45,
+            118,
+            114,
+            102,
+            45,
+            110,
+            101,
+            116,
+            119,
+            111,
+            114,
+            107,
+            45,
+            99,
+            111,
+            110,
+            102,
+            105,
+            103,
+            117,
+            114,
+            97,
+            116,
+            105,
+            111,
+            110
+          ])
+        )
+      ]
+    });
+  }
+  if (!accounts.oraoProgram.value) {
+    accounts.oraoProgram.value = "VRFzZoJdhFWL8rkvu87LpKM3RbcVezpMEc6X5GVDr7y";
+  }
+  if (!accounts.systemProgram.value) {
+    accounts.systemProgram.value = "11111111111111111111111111111111";
+  }
+  return Object.freeze({
+    accounts: [
+      getAccountMeta("drawer", accounts.drawer),
+      getAccountMeta("jackpotState", accounts.jackpotState),
+      getAccountMeta("round", accounts.round),
+      getAccountMeta("oraoNetworkState", accounts.oraoNetworkState),
+      getAccountMeta("oraoTreasury", accounts.oraoTreasury),
+      getAccountMeta("randomnessRequest", accounts.randomnessRequest),
+      getAccountMeta("oraoProgram", accounts.oraoProgram),
+      getAccountMeta("systemProgram", accounts.systemProgram)
+    ],
+    data: getDrawWhaleJackpotInstructionDataEncoder().encode({}),
+    programAddress
+  });
+}
+
 // src/generated/instructions/enterJackpot.ts
 var ENTER_JACKPOT_DISCRIMINATOR = new Uint8Array([
   74,
@@ -11934,6 +12085,9 @@ var ENTER_JACKPOT_DISCRIMINATOR = new Uint8Array([
   119,
   121
 ]);
+
+// src/generated/instructions/enterWhaleJackpot.ts
+var ENTER_WHALE_JACKPOT_DISCRIMINATOR = new Uint8Array([55, 83, 152, 210, 117, 254, 212, 245]);
 
 // src/generated/instructions/initHolderConfig.ts
 var INIT_HOLDER_CONFIG_DISCRIMINATOR = new Uint8Array([208, 186, 193, 218, 54, 228, 234, 43]);
@@ -11952,6 +12106,9 @@ var INIT_JACKPOT_DISCRIMINATOR = new Uint8Array([
   207,
   179
 ]);
+
+// src/generated/instructions/initWhaleJackpot.ts
+var INIT_WHALE_JACKPOT_DISCRIMINATOR = new Uint8Array([192, 42, 57, 25, 43, 199, 99, 73]);
 
 // src/generated/instructions/joinBattle.ts
 var JOIN_BATTLE_DISCRIMINATOR = new Uint8Array([
@@ -11976,6 +12133,9 @@ var LEAVE_JACKPOT_DISCRIMINATOR = new Uint8Array([
   23,
   115
 ]);
+
+// src/generated/instructions/leaveWhaleJackpot.ts
+var LEAVE_WHALE_JACKPOT_DISCRIMINATOR = new Uint8Array([17, 10, 235, 119, 106, 241, 175, 153]);
 
 // src/generated/instructions/refundExpiredBattle.ts
 var REFUND_EXPIRED_BATTLE_DISCRIMINATOR = new Uint8Array([128, 178, 0, 206, 82, 239, 250, 241]);
@@ -12025,6 +12185,51 @@ async function getRefundJackpotInstructionAsync(input, config) {
       getAccountMeta("randomnessRequest", accounts.randomnessRequest)
     ],
     data: getRefundJackpotInstructionDataEncoder().encode({}),
+    programAddress
+  });
+}
+
+// src/generated/instructions/refundWhaleJackpot.ts
+var REFUND_WHALE_JACKPOT_DISCRIMINATOR = new Uint8Array([128, 7, 129, 212, 51, 55, 109, 180]);
+function getRefundWhaleJackpotInstructionDataEncoder() {
+  return transformEncoder(
+    getStructEncoder([["discriminator", fixEncoderSize(getBytesEncoder(), 8)]]),
+    (value) => ({
+      ...value,
+      discriminator: REFUND_WHALE_JACKPOT_DISCRIMINATOR
+    })
+  );
+}
+async function getRefundWhaleJackpotInstructionAsync(input, config) {
+  const programAddressInput = config?.programAddress ?? DEGENWILD_PROGRAM_ADDRESS;
+  const programAddress = typeof programAddressInput === "string" ? programAddressInput : programAddressInput.address;
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+  const originalAccounts = {
+    jackpotState: {
+      value: input.jackpotState ?? null,
+      isSigner: false,
+      isWritable: true
+    },
+    round: { value: input.round ?? null, isSigner: false, isWritable: true },
+    randomnessRequest: {
+      value: input.randomnessRequest ?? null,
+      isSigner: false,
+      isWritable: false
+    }
+  };
+  const accounts = originalAccounts;
+  if (!accounts.jackpotState.value) {
+    accounts.jackpotState.value = await findDrawWhaleJackpotJackpotStatePda({
+      programAddress
+    });
+  }
+  return Object.freeze({
+    accounts: [
+      getAccountMeta("jackpotState", accounts.jackpotState),
+      getAccountMeta("round", accounts.round),
+      getAccountMeta("randomnessRequest", accounts.randomnessRequest)
+    ],
+    data: getRefundWhaleJackpotInstructionDataEncoder().encode({}),
     programAddress
   });
 }
@@ -12167,6 +12372,68 @@ async function getSettleJackpotInstructionAsync(input, config) {
   });
 }
 
+// src/generated/instructions/settleWhaleJackpot.ts
+var SETTLE_WHALE_JACKPOT_DISCRIMINATOR = new Uint8Array([23, 116, 169, 84, 161, 8, 69, 78]);
+function getSettleWhaleJackpotInstructionDataEncoder() {
+  return transformEncoder(
+    getStructEncoder([["discriminator", fixEncoderSize(getBytesEncoder(), 8)]]),
+    (value) => ({
+      ...value,
+      discriminator: SETTLE_WHALE_JACKPOT_DISCRIMINATOR
+    })
+  );
+}
+async function getSettleWhaleJackpotInstructionAsync(input, config) {
+  const programAddressInput = config?.programAddress ?? DEGENWILD_PROGRAM_ADDRESS;
+  const programAddress = typeof programAddressInput === "string" ? programAddressInput : programAddressInput.address;
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+  const originalAccounts = {
+    jackpotState: {
+      value: input.jackpotState ?? null,
+      isSigner: false,
+      isWritable: true
+    },
+    round: { value: input.round ?? null, isSigner: false, isWritable: true },
+    randomnessRequest: {
+      value: input.randomnessRequest ?? null,
+      isSigner: false,
+      isWritable: false
+    },
+    platformConfig: {
+      value: input.platformConfig ?? null,
+      isSigner: false,
+      isWritable: false
+    },
+    treasury: {
+      value: input.treasury ?? null,
+      isSigner: false,
+      isWritable: true
+    }
+  };
+  const accounts = originalAccounts;
+  if (!accounts.jackpotState.value) {
+    accounts.jackpotState.value = await findDrawWhaleJackpotJackpotStatePda({
+      programAddress
+    });
+  }
+  if (!accounts.platformConfig.value) {
+    accounts.platformConfig.value = await findPlatformConfigPda({
+      programAddress
+    });
+  }
+  return Object.freeze({
+    accounts: [
+      getAccountMeta("jackpotState", accounts.jackpotState),
+      getAccountMeta("round", accounts.round),
+      getAccountMeta("randomnessRequest", accounts.randomnessRequest),
+      getAccountMeta("platformConfig", accounts.platformConfig),
+      getAccountMeta("treasury", accounts.treasury)
+    ],
+    data: getSettleWhaleJackpotInstructionDataEncoder().encode({}),
+    programAddress
+  });
+}
+
 // src/generated/instructions/updateHolderConfig.ts
 var UPDATE_HOLDER_CONFIG_DISCRIMINATOR = new Uint8Array([137, 174, 11, 45, 157, 0, 40, 104]);
 
@@ -12253,6 +12520,12 @@ var JACKPOT_REFUNDED_EVENT_DISCRIMINATOR = new Uint8Array([113, 216, 138, 4, 61,
 // src/generated/events/jackpotSettled.ts
 var JACKPOT_SETTLED_EVENT_DISCRIMINATOR = new Uint8Array([98, 10, 127, 84, 241, 3, 221, 224]);
 
+// src/generated/events/whaleJackpotRefunded.ts
+var WHALE_JACKPOT_REFUNDED_EVENT_DISCRIMINATOR = new Uint8Array([47, 118, 251, 173, 231, 202, 232, 213]);
+
+// src/generated/events/whaleJackpotSettled.ts
+var WHALE_JACKPOT_SETTLED_EVENT_DISCRIMINATOR = new Uint8Array([26, 143, 53, 211, 80, 122, 184, 19]);
+
 // src/config.ts
 var CLUSTER = import.meta.env?.VITE_CLUSTER ?? "devnet";
 var DEFAULT_RPC = {
@@ -12274,6 +12547,8 @@ var HOLDER_PERKS = {
   minWild: 1e6,
   /** $WILD needed to be eligible for the weekly SOL wager race (same as the fee minimum). */
   raceMinWild: 1e6,
+  /** Race: coinflip wagers against the same opponent count up to this many SOL per race (anti self-play). */
+  raceCapPerOpponentSol: 10,
   /** Weekly race prize pool in SOL. */
   racePoolSol: null,
   /** The first race is longer: from the site launch until Monday 7 Dec 00:00 UTC. After that, weekly Mon 00:00 UTC. */
@@ -12441,18 +12716,19 @@ function describeError(err) {
   const code = codes.find((c) => c > 0);
   return `${readable ?? "Something went wrong."}${code ? ` (code ${code})` : ""}`;
 }
-async function jackpotRoundAddress(roundId) {
+var JACKPOT_MODES = ["degen", "whale"];
+async function jackpotRoundAddress(roundId, mode = "degen") {
   const [pda] = await getProgramDerivedAddress({
     programAddress: DEGENWILD_PROGRAM_ADDRESS,
-    seeds: [utf8.encode("jackpot_round"), getU64Encoder().encode(roundId)]
+    seeds: [utf8.encode(mode === "whale" ? "whale_jackpot_round" : "jackpot_round"), getU64Encoder().encode(roundId)]
   });
   return pda;
 }
-async function fetchJackpot(rpc) {
-  const [statePda] = await findJackpotStatePda();
+async function fetchJackpot(rpc, mode = "degen") {
+  const [statePda] = mode === "whale" ? await findDrawWhaleJackpotJackpotStatePda() : await findJackpotStatePda();
   const st = await fetchMaybeJackpotState(rpc, statePda, { commitment: "confirmed" });
   if (!st.exists) return { state: null, roundAddress: null, round: null };
-  const roundAddress = await jackpotRoundAddress(st.data.currentRound);
+  const roundAddress = await jackpotRoundAddress(st.data.currentRound, mode);
   const r = await fetchMaybeJackpotRound(rpc, roundAddress, { commitment: "confirmed" });
   return {
     state: st.data,
@@ -12467,19 +12743,15 @@ async function jackpotOraoSeed(round, roundId) {
   });
   return new Uint8Array(addrEnc.encode(seedAddr));
 }
-async function buildDrawJackpot(rpc, drawer, round, roundId) {
+async function buildDrawJackpot(rpc, drawer, round, roundId, mode = "degen") {
   const orao = await fetchOraoNetwork(rpc);
   const seed = await jackpotOraoSeed(round, roundId);
   const [randomnessRequest] = await getProgramDerivedAddress({
     programAddress: ORAO_VRF_PROGRAM,
     seeds: [utf8.encode("orao-vrf-randomness-request"), seed]
   });
-  return await getDrawJackpotInstructionAsync({
-    drawer,
-    round,
-    oraoTreasury: orao.treasury,
-    randomnessRequest
-  });
+  const args = { drawer, round, oraoTreasury: orao.treasury, randomnessRequest };
+  return mode === "whale" ? await getDrawWhaleJackpotInstructionAsync(args) : await getDrawJackpotInstructionAsync(args);
 }
 async function fetchRandomnessBytes(rpc, account) {
   const acc = await fetchEncodedAccount(rpc, account, { commitment: "confirmed" });
@@ -12497,7 +12769,7 @@ function jackpotWinner(entries, total, randomness) {
   }
   return { index: entries.length - 1, ticket };
 }
-async function buildSettleJackpot(rpc, round) {
+async function buildSettleJackpot(rpc, round, mode = "degen") {
   const treasury = await fetchTreasury(rpc);
   if (!treasury) throw new Error("Platform config is not initialized yet.");
   const randomness = await fetchRandomnessBytes(rpc, round.randomnessAccount);
@@ -12505,19 +12777,14 @@ async function buildSettleJackpot(rpc, round) {
   const { index } = jackpotWinner(round.entries, round.total, randomness);
   const winner = round.entries[index].player;
   const first = round.entries[0].player;
-  const ix = await getSettleJackpotInstructionAsync({
-    round: round.address,
-    randomnessRequest: round.randomnessAccount,
-    treasury
-  });
+  const sargs = { round: round.address, randomnessRequest: round.randomnessAccount, treasury };
+  const ix = mode === "whale" ? await getSettleWhaleJackpotInstructionAsync(sargs) : await getSettleJackpotInstructionAsync(sargs);
   const extra = [.../* @__PURE__ */ new Set([winner, first])].map((address2) => ({ address: address2, role: AccountRole.WRITABLE }));
   return { ...ix, accounts: [...ix.accounts ?? [], ...extra, ...await holderExtras(rpc, winner)] };
 }
-async function buildRefundJackpot(round) {
-  const ix = await getRefundJackpotInstructionAsync({
-    round: round.address,
-    randomnessRequest: round.randomnessAccount
-  });
+async function buildRefundJackpot(round, mode = "degen") {
+  const rargs = { round: round.address, randomnessRequest: round.randomnessAccount };
+  const ix = mode === "whale" ? await getRefundWhaleJackpotInstructionAsync(rargs) : await getRefundJackpotInstructionAsync(rargs);
   const extra = round.entries.map((e7) => ({ address: e7.player, role: AccountRole.WRITABLE }));
   return { ...ix, accounts: [...ix.accounts ?? [], ...extra] };
 }
@@ -12540,7 +12807,7 @@ async function holderMinUpdate(rpc, keeper) {
 var RPC_URL2 = process.env.FAUCET_RPC_URL ?? "https://api.devnet.solana.com";
 var REFUND_TIMEOUT_SLOTS2 = 750n;
 var busyUntil = 0;
-var json = (status, message, step = "none") => new Response(JSON.stringify({ message, step }), {
+var json = (status, message, step2 = "none") => new Response(JSON.stringify({ message, step: step2 }), {
   status,
   headers: { "content-type": "application/json", "cache-control": "no-store" }
 });
@@ -12552,31 +12819,27 @@ async function POST() {
   busyUntil = Date.now() + 8e3;
   try {
     const house = await createKeyPairSignerFromBytes(new Uint8Array(JSON.parse(secret)));
-    const c = await createClient().use(signer(house)).use(solanaRpc({ rpcUrl: RPC_URL2, transactionConfig: { version: 0 } }));
+    const c = await makeClient(house);
     try {
       const ix = await holderMinUpdate(c.rpc, house);
       if (ix) await c.sendTransaction([ix]);
     } catch (e7) {
       console.error("holder min update", e7);
     }
-    const { round } = await fetchJackpot(c.rpc);
-    if (!round) return json(200, "No active round.");
-    if (round.status === 0 /* Open */) {
-      const now = BigInt(Math.floor(Date.now() / 1e3));
-      if (round.countdownEnd === 0n || now < round.countdownEnd) return json(200, "Countdown still running.");
-      await c.sendTransaction([await buildDrawJackpot(c.rpc, house, round.address, round.roundId)]);
-      return json(200, "Spinning\u2026", "draw");
+    const results = [];
+    for (const mode of JACKPOT_MODES) {
+      try {
+        results.push({ mode, ...await step(c, house, mode) });
+      } catch (e7) {
+        console.error(mode, e7);
+        results.push({ mode, message: describeError(e7), step: "error" });
+      }
     }
-    if (await fetchRandomnessBytes(c.rpc, round.randomnessAccount)) {
-      await c.sendTransaction([await buildSettleJackpot(c.rpc, round)]);
-      return json(200, "Winner paid.", "settle");
-    }
-    const slot = await c.rpc.getSlot({ commitment: "confirmed" }).send();
-    if (slot >= round.drawnSlot + REFUND_TIMEOUT_SLOTS2) {
-      await c.sendTransaction([await buildRefundJackpot(round)]);
-      return json(200, "Randomness timed out: everyone refunded.", "refund");
-    }
-    return json(200, "Waiting for the fair result\u2026", "waiting");
+    const main = results[0];
+    return new Response(JSON.stringify({ message: main.message, step: main.step, modes: results }), {
+      status: 200,
+      headers: { "content-type": "application/json", "cache-control": "no-store" }
+    });
   } catch (e7) {
     console.error(e7);
     return json(200, describeError(e7), "error");
@@ -12586,6 +12849,27 @@ async function POST() {
 }
 function GET() {
   return json(405, "POST to advance the jackpot.");
+}
+var makeClient = async (house) => createClient().use(signer(house)).use(solanaRpc({ rpcUrl: RPC_URL2, transactionConfig: { version: 0 } }));
+async function step(c, house, mode) {
+  const { round } = await fetchJackpot(c.rpc, mode);
+  if (!round) return { message: "No active round.", step: "none" };
+  if (round.status === 0 /* Open */) {
+    const now = BigInt(Math.floor(Date.now() / 1e3));
+    if (round.countdownEnd === 0n || now < round.countdownEnd) return { message: "Countdown still running.", step: "none" };
+    await c.sendTransaction([await buildDrawJackpot(c.rpc, house, round.address, round.roundId, mode)]);
+    return { message: "Spinning\u2026", step: "draw" };
+  }
+  if (await fetchRandomnessBytes(c.rpc, round.randomnessAccount)) {
+    await c.sendTransaction([await buildSettleJackpot(c.rpc, round, mode)]);
+    return { message: "Winner paid.", step: "settle" };
+  }
+  const slot = await c.rpc.getSlot({ commitment: "confirmed" }).send();
+  if (slot >= round.drawnSlot + REFUND_TIMEOUT_SLOTS2) {
+    await c.sendTransaction([await buildRefundJackpot(round, mode)]);
+    return { message: "Randomness timed out: everyone refunded.", step: "refund" };
+  }
+  return { message: "Waiting for the fair result\u2026", step: "waiting" };
 }
 export {
   GET,
