@@ -13,7 +13,7 @@ A PvP arena on Solana with two games:
 You play against other players, not against us. The only exception is Degen Bot, our house player, and only when you choose to call it in (see below).
 
 ### Is this real money?
-Not yet. DegenWild currently runs on Solana **devnet**, where SOL is free play money with no value. You can try everything with the free demo wallet. Real SOL (mainnet) comes later, after a security review of the program.
+Not yet. DegenWild currently runs on Solana **devnet**, where SOL is free play money with no value. You can try everything with the free demo wallet. Real SOL (mainnet) comes later, once the program has been fully checked and tested (see "Has the code been audited?" below).
 
 ### Who can play?
 Only adults: you must be **18 or older** and allowed to play games of chance where you live. That's your responsibility to check. You confirm you're 18+ when you connect a wallet.
@@ -80,7 +80,7 @@ It's simple maths you can redo yourself:
 ### Can DegenWild pick or change the result of a game?
 No. The outcome comes from ORAO's random number and the rules above, enforced by the program. We can't choose it, and we can't take the money out of an escrow account. The program only pays the winner, or refunds the players.
 
-To be fully transparent: the program is still **upgradeable** while we build on devnet, which means our team's upgrade key can deploy new versions of the code. Before mainnet we'll publish how upgrades are controlled and have the program reviewed.
+To be fully transparent: the program is still **upgradeable** while we build on devnet, which means our team's upgrade key can deploy new versions of the code. Before mainnet we'll publish how upgrades are controlled.
 
 ### How can I check a game myself?
 - Every game has a **Replay**, and every payout links to its transaction on Solana Explorer.
@@ -159,7 +159,14 @@ A throwaway wallet created in your browser, filled with free devnet SOL so you c
 ## Safety and responsible play
 
 ### Has the code been audited?
-Not yet. The program has a full test suite and runs on devnet while we build. Before real SOL is at stake on mainnet, the program will get a security review.
+Not by an outside audit firm (yet). Here's what we do instead, and before real SOL is at stake on mainnet:
+
+- **Automated tests**: every instruction that moves money (create, join, cancel, settle, refund, jackpot entries and payouts) is covered by a test suite that runs against the real program.
+- **Line-by-line review** of every part that holds or pays out SOL: escrow, payouts, fees and refunds.
+- **Open source**: anyone can read and check the code on [GitHub](https://github.com/ddd00001/degenwild).
+- **Public upgrade policy**: we'll publish who controls program upgrades before mainnet.
+
+An external audit is something we'd like to add as DegenWild grows. If we do one, we'll publish the full report.
 
 ### Play responsibly
 These are games of chance: over time, the fee means you lose 3.5% of what you stake on average. Only play with money you can afford to lose, set yourself limits, and take breaks. If gambling stops being fun, stop playing and talk to someone you trust or a local support service.

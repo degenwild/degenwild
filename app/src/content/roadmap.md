@@ -40,7 +40,7 @@ Every coinflip pot has a **3.5% platform fee**. The winner gets the other 96.5%.
 What the fee pays for:
 
 - Running costs (RPC, servers, automatic payouts)
-- Security audits
+- Security (reviews, testing, monitoring)
 - Development of new games
 - Community rewards
 
@@ -56,7 +56,7 @@ One pot, one winner. Stake more for a bigger slice of the wheel; a provably fair
 The DegenWild community token. Coinflip and jackpot stay in SOL; $WILD is how DegenWild rewards its players and holders, and the currency of its own game modes.
 
 ### [PLANNED] Mainnet launch
-Security review of the program, a dedicated RPC and a hosted auto-payout bot before real SOL is at stake.
+A full review and test pass of the program, a published upgrade policy, a dedicated RPC and a hosted auto-payout bot before real SOL is at stake.
 
 ### [PLANNED] $WILD-only game modes
 New game modes played only with **$WILD**, next to the SOL games. Coinflip and jackpot stay SOL-only.
