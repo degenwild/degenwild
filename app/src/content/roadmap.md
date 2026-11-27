@@ -53,13 +53,13 @@ PvP coinflip with on-chain escrow, provably fair randomness, automatic payouts, 
 One pot, one winner. Stake more for a bigger slice of the wheel; a provably fair draw picks the winner and the payout is automatic.
 
 ### [BUILDING] $WILD token
-The DegenWild community token. $WILD is planned as a second way to bet in the arena next to SOL, and as the way DegenWild rewards its holders.
+The DegenWild community token. Coinflip and jackpot stay in SOL; $WILD is how DegenWild rewards its players and holders, and the currency of its own game modes.
 
 ### [PLANNED] Mainnet launch
 Security review of the program, a dedicated RPC and a hosted auto-payout bot before real SOL is at stake.
 
-### [PLANNED] Bet with WILD or SOL
-Choose your currency when you create a battle: **SOL** or **$WILD**. Both players stake the same token, and the winner is paid in that token.
+### [PLANNED] $WILD-only game modes
+New game modes played only with **$WILD**, next to the SOL games. Coinflip and jackpot stay SOL-only.
 
 ### [PLANNED] Rewards
 Perks for the people who show up: rewards for active players and $WILD holders, plus a holder leaderboard.
