@@ -10,7 +10,7 @@ A PvP arena on Solana with two games:
 - **Coinflip battles**: two players stake the same amount, a provably fair coin decides who takes the pot.
 - **Jackpot**: everyone puts SOL into one pot. Your share of the pot is your chance to win it all. It comes in two sizes: **Degen Mode** (0.05 to 10 SOL) and **Whale Mode** (2.5 to 50 SOL).
 
-You play against other players, not against us. The only exception is Degen Bot, which you can call in yourself on devnet (see below).
+You play against other players, not against us. The only exception is Degen Bot, our house player, and only when you choose to call it in (see below).
 
 ### Is this real money?
 Not yet. DegenWild currently runs on Solana **devnet**, where SOL is free play money with no value. You can try everything with the free demo wallet. Real SOL (mainnet) comes later, after a security review of the program.
@@ -38,7 +38,7 @@ Yes, as long as nobody has joined. Cancelling returns your full stake (you only 
 If the randomness hasn't arrived **750 slots (about 5 minutes)** after the join, both players can be refunded in full. Nobody wins or loses, and anyone can trigger the refund.
 
 ### Who is Degen Bot?
-Degen Bot is the platform's own house wallet on devnet. If nobody joins your battle, you can click **"Play the house now"** and it joins with its own SOL. Same rules, same randomness: it wins about half the time and loses about half the time. It only joins battles **up to 1 SOL**, and its games don't count for Top Wagers or the wager race. Degen Bot is a devnet feature for testing; it isn't planned as a house on mainnet.
+Degen Bot is DegenWild's house player, using the platform's own house wallet. If nobody joins your battle, you can click **"Play the house now"** and it joins with its own SOL. Same rules, same ORAO randomness: it can't see or influence the result, so it wins about half the time and loses about half the time. It only joins battles **up to 1 SOL**, and its games don't count for Top Wagers or the wager race. Degen Bot plays on devnet now and will also play on mainnet.
 
 ### Who sends the winnings?
 The program does. Paying out ("settling") can be triggered by anyone, but the program always pays the **winner** stored on-chain. Nobody can redirect the money. The winner's own page and our server both trigger it automatically, so you get paid even if you close the tab.
