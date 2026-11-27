@@ -174,12 +174,12 @@ Verify gate:
 - Client: `buildSettle` / `buildSettleJackpot` (chain.ts) append [holder config, winner's 2 ATAs] when the config is enabled.
   Only associated token accounts are checked (a holder with $WILD in a non-ATA account won't qualify).
 - Admin page card "$WILD holder fee" (`HolderFeeAdmin.tsx`): set mint/min/fee/keeper/enabled with the admin Phantom wallet.
-- Keeper: `server/holderMin.ts`, run from the jackpot keeper every 10 min/instance: sets min = $feeMinUsd of $WILD
-  (Jupiter price API, 6 decimals) when >5% off. Keeper wallet = house wallet. No price (devnet test mint) = no-op.
+- Keeper: `server/holderMin.ts`, run from the jackpot keeper every 10 min/instance: sets min = `minWild` x 10^6 raw units
+  when the on-chain value differs. Keeper wallet = house wallet. (USD-pegged via Jupiter until 2026-11-27, now a fixed 1M $WILD.)
 - Known gap: someone could buy $WILD just before a big win and sell after; round-trip fees make it pointless for small pots.
 
 ## $WILD holder perks + share cards (2026-11-24, announced, NOT active)
-- `HOLDER_PERKS` in app/src/config.ts: 2.5% holder fee on wins (vs 3.5%) for holders of $150+ worth of $WILD (`feeMinUsd`, live price), min $WILD for the race, race pool SOL, split. `null` shows "announced at launch". Nothing on-chain uses these yet: the lower fee needs a program change.
+- `HOLDER_PERKS` in app/src/config.ts: 2.5% holder fee on wins (vs 3.5%) for holders of 1M $WILD (`minWild`, fixed token count, owner decision 2026-11-27; pump.fun supply = 1B), min $WILD for the race, race pool SOL, split. `null` shows "announced at launch". Nothing on-chain uses these yet: the lower fee needs a program change.
 - Gold holder-perks strip on Coinflip + Jackpot; weekly wager race board on Top Wagers (`WagerRace` in components/HolderPerks.tsx): live standings Mon 00:00 UTC to Mon, house bot excluded, preview only, payouts not automated. Top 50 paid in tiers (`HOLDER_PERKS.raceTiers`): 1st 20%, 2nd 12%, 3rd 8%, 4-10 3% each, 11-25 1.6% each, 26-50 0.6% each (= 100%).
 - Win cards (components/WinCard.tsx): canvas 1200x675 PNG, no domain on the card or in the post text (domain is changing). Clean layout for both: name, amount in SOL + ≈ USD (live SOL price), and a "X% CHANCE" (jackpot) or "LANDED HEADS/TAILS" (coinflip) pill. No wheel or coin art on purpose. "Share win" shows on your own wins (match result, jackpot result, jackpot replay). Desktop: copies image + opens X intent; phones: native share sheet.
 - "What's new" popup (components/News.tsx): once per `NEWS_ID`, returning visitors only; `?news=1` forces it. Bump NEWS_ID for the next batch of news.

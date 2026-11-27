@@ -57,10 +57,10 @@ export const REFUND_TIMEOUT_SLOTS = 750n;
 export const HOLDER_PERKS = {
   /** Fee on a holder's winnings instead of COINFLIP_FEE_BPS. */
   feeBps: 250n, // 2.5%
-  /** USD value of $WILD a player must hold for the lower fee (checked at the live $WILD price). */
-  feeMinUsd: 150,
-  /** $WILD needed to be eligible for the weekly SOL wager race. */
-  raceMinWild: null as number | null,
+  /** Whole $WILD tokens a player must hold for the lower fee and the wager race (fixed amount, not USD). */
+  minWild: 1_000_000,
+  /** $WILD needed to be eligible for the weekly SOL wager race (same as the fee minimum). */
+  raceMinWild: 1_000_000 as number | null,
   /** Weekly race prize pool in SOL. */
   racePoolSol: null as number | null,
   /** The first race is longer: from the site launch until Monday 7 Dec 00:00 UTC. After that, weekly Mon 00:00 UTC. */

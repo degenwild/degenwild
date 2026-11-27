@@ -15,7 +15,7 @@ const toWhole = (raw: bigint) => (Number(raw) / 10 ** WILD_DECIMALS).toLocaleStr
 
 /**
  * Admin card: the on-chain $WILD holder fee. Holders with at least `min` $WILD pay `fee` when they win.
- * The keeper wallet (the house bot) keeps `min` worth ~$HOLDER_PERKS.feeMinUsd once the coin has a price.
+ * The keeper wallet (the house bot) keeps `min` at HOLDER_PERKS.minWild whole tokens.
  */
 export function HolderFeeAdmin({ admin, run }: { admin: TransactionSigner; run: Run }) {
   const [cfg, setCfg] = useState<HolderConfigView | null | undefined>(undefined);
@@ -61,8 +61,8 @@ export function HolderFeeAdmin({ admin, run }: { admin: TransactionSigner; run: 
     <section className="panel adm-card hf-admin">
       <h2>$WILD holder fee</h2>
       <p className="adm-muted">
-        Winners holding at least the minimum pay {feeN / 100 || '?'}% instead of {Number(COINFLIP_FEE_BPS) / 100}%. The keeper (house bot) moves the minimum so it stays worth
-        ~${HOLDER_PERKS.feeMinUsd} once $WILD has a market price.
+        Winners holding at least the minimum pay {feeN / 100 || '?'}% instead of {Number(COINFLIP_FEE_BPS) / 100}%. The keeper (house bot) keeps the minimum at
+        {HOLDER_PERKS.minWild.toLocaleString('en-US')} $WILD.
       </p>
       <div className="hf-status">
         {cfg === undefined ? 'Reading…' : cfg === null ? 'Not set up on-chain yet.' : cfg.enabled ? '● Live on-chain' : '○ Set up, switched off'}

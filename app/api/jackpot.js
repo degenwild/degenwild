@@ -12270,12 +12270,14 @@ var HOLDER_PERKS = {
   /** Fee on a holder's winnings instead of COINFLIP_FEE_BPS. */
   feeBps: 250n,
   // 2.5%
-  /** USD value of $WILD a player must hold for the lower fee (checked at the live $WILD price). */
-  feeMinUsd: 150,
-  /** $WILD needed to be eligible for the weekly SOL wager race. */
-  raceMinWild: null,
+  /** Whole $WILD tokens a player must hold for the lower fee and the wager race (fixed amount, not USD). */
+  minWild: 1e6,
+  /** $WILD needed to be eligible for the weekly SOL wager race (same as the fee minimum). */
+  raceMinWild: 1e6,
   /** Weekly race prize pool in SOL. */
   racePoolSol: null,
+  /** The first race is longer: from the site launch until Monday 7 Dec 00:00 UTC. After that, weekly Mon 00:00 UTC. */
+  firstRace: { start: Date.UTC(2026, 10, 28), end: Date.UTC(2026, 11, 7) },
   /** Prize per player by place, in percent of the pool. Tiers must add up to 100%. */
   raceTiers: [
     { from: 1, to: 1, pct: 30 },
@@ -12524,28 +12526,13 @@ async function buildRefundJackpot(round) {
 var EVERY_MS = 10 * 6e4;
 var WILD_DECIMALS = 6;
 var nextAt = 0;
-async function usdPrice(mint) {
-  try {
-    const r = await fetch(`https://lite-api.jup.ag/price/v3?ids=${mint}`, { signal: AbortSignal.timeout(4e3) });
-    if (!r.ok) return null;
-    const j = await r.json();
-    const p = j[mint]?.usdPrice;
-    return typeof p === "number" && p > 0 ? p : null;
-  } catch {
-    return null;
-  }
-}
 async function holderMinUpdate(rpc, keeper) {
   if (Date.now() < nextAt) return null;
   nextAt = Date.now() + EVERY_MS;
   const cfg = await fetchHolderConfig(rpc, { fresh: true });
   if (!cfg || !cfg.enabled || cfg.keeper !== keeper.address) return null;
-  const price = await usdPrice(cfg.wildMint);
-  if (!price) return null;
-  const want = BigInt(Math.ceil(HOLDER_PERKS.feeMinUsd / price * 10 ** WILD_DECIMALS));
-  const have = cfg.minAmount;
-  const off = have === 0n ? Infinity : Math.abs(Number(want - have)) / Number(have);
-  if (off < 0.05) return null;
+  const want = BigInt(HOLDER_PERKS.minWild) * 10n ** BigInt(WILD_DECIMALS);
+  if (cfg.minAmount === want) return null;
   return buildSetHolderMin(keeper, want);
 }
 

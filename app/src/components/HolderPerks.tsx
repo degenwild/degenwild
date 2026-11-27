@@ -2,11 +2,11 @@ import { type Address } from '@solana/kit';
 import { useEffect, useMemo, useState } from 'react';
 import { COINFLIP_FEE_BPS, HOLDER_PERKS, HOUSE_WALLET } from '../config';
 import { rankWagers, useFullHistory, wagersOf } from '../fullHistory';
-import { fmtSol, short, type Names } from '../format';
+import { compactWild, fmtSol, short, type Names } from '../format';
 import { Avatar } from './Avatar';
 
 const pctOf = (bps: bigint) => `${Number(bps) / 100}%`;
-const wildAmt = (n: number | null) => (n === null ? null : `${n.toLocaleString('en-US')} $WILD`);
+const wildAmt = (n: number | null) => (n === null ? null : `${compactWild(n)} $WILD`);
 
 /** Start of the current race week: Monday 00:00 UTC, in ms. */
 export function raceWeekStart(now = Date.now()): number {
@@ -58,7 +58,7 @@ export function HolderPerksStrip({ onRace }: { onRace: () => void }) {
         <b className="hp-fee">
           <s>{pctOf(COINFLIP_FEE_BPS)}</s> {pctOf(HOLDER_PERKS.feeBps)}
         </b>{' '}
-        fee when you win, if you hold <b>${HOLDER_PERKS.feeMinUsd}+</b> of $WILD
+        fee when you win, if you hold <b>{compactWild(HOLDER_PERKS.minWild)}</b> $WILD
       </span>
       <span className="hp-sep" aria-hidden="true" />
       <span className="hp-item">

@@ -28,3 +28,6 @@ export function timeAgo(t: number | null): string {
 
 /** Shapes a finished-game event like a battle so rows and replays can reuse the battle UI. */
 export type Names = Map<Address, string>;
+
+/** Token counts the short way: 1000000 -> "1M", 500000 -> "500K". */
+export const compactWild = (n: number) => (n >= 1e6 ? `${+(n / 1e6).toFixed(2)}M` : n >= 1e3 ? `${+(n / 1e3).toFixed(1)}K` : String(n));

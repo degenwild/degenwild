@@ -41,7 +41,7 @@ export async function POST(): Promise<Response> {
   try {
     const house = await createKeyPairSignerFromBytes(new Uint8Array(JSON.parse(secret) as number[]));
     const c = await createClient().use(signer(house)).use(solanaRpc({ rpcUrl: RPC_URL, transactionConfig: { version: 0 } }));
-    // Side job: keep the $WILD holder-fee minimum worth ~$150 (throttled, usually a no-op).
+    // Side job: keep the $WILD holder-fee minimum at 1M $WILD (throttled, usually a no-op).
     try {
       const ix = await holderMinUpdate(c.rpc, house);
       if (ix) await c.sendTransaction([ix]);

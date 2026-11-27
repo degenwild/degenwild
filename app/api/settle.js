@@ -12077,6 +12077,26 @@ var PLATFORM_ADMIN = address("4VUJ1pCqT1TWQhKFSyDC7EP9HkEAUSGrcaBpYhCEfx7b");
 var HOUSE_WALLET = address("CMSsRH5GeVceA6Ck3nhi63C8o6ZgJQR3mujypXHF7sqo");
 var ORAO_VRF_PROGRAM = address("VRFzZoJdhFWL8rkvu87LpKM3RbcVezpMEc6X5GVDr7y");
 var REFUND_TIMEOUT_SLOTS = 750n;
+var HOLDER_PERKS = {
+  /** Fee on a holder's winnings instead of COINFLIP_FEE_BPS. */
+  feeBps: 250n,
+  // 2.5%
+  /** Whole $WILD tokens a player must hold for the lower fee and the wager race (fixed amount, not USD). */
+  minWild: 1e6,
+  /** $WILD needed to be eligible for the weekly SOL wager race (same as the fee minimum). */
+  raceMinWild: 1e6,
+  /** Weekly race prize pool in SOL. */
+  racePoolSol: null,
+  /** The first race is longer: from the site launch until Monday 7 Dec 00:00 UTC. After that, weekly Mon 00:00 UTC. */
+  firstRace: { start: Date.UTC(2026, 10, 28), end: Date.UTC(2026, 11, 7) },
+  /** Prize per player by place, in percent of the pool. Tiers must add up to 100%. */
+  raceTiers: [
+    { from: 1, to: 1, pct: 30 },
+    { from: 2, to: 2, pct: 20 },
+    { from: 3, to: 3, pct: 15 },
+    { from: 4, to: 10, pct: 5 }
+  ]
+};
 
 // src/program-errors.json
 var program_errors_default = {
