@@ -1132,10 +1132,6 @@ export default function App() {
           </section>
         )}
 
-        <footer>
-          DEGENWILD <span>·</span> EVERYTHING ON-CHAIN
-          {CLUSTER === 'mainnet' && <> <span>·</span> PLAY RESPONSIBLY</>}
-        </footer>
       </main>
 
       {busySince !== null && !demo && <WalletWaitPill since={busySince} />}
