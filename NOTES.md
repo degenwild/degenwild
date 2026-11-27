@@ -18,6 +18,7 @@ Plan: domain switch Fri 27 Nov, launch $WILD on pump.fun Sat 28 Nov ~18:00 UTC. 
    Fees go to the on-chain fee treasury = admin Phantom 4VUJ…fx7b (house wallet is separate; sweep -> 6ADg…EtZ15).
 6. Git remote still points at the old repo URL (works via redirect): `git remote set-url origin
    https://github.com/degenwild/degenwild.git` (Claude's attempt was blocked).
+6b. Repo going private (owner, Settings → Change visibility). FAQ GitHub links already removed; don't re-add public repo links.
 7. Owner preferences: commit + push to master when done; plain win cards; amounts BEFORE fees; sounds on by default;
    no fear wording (no upgrade-key / "memecoin, not an investment" lines); $WILD is never a betting currency
    (rewards + future $WILD-only modes); keep the Degen jackpot wheel exactly as it is (shine is Whale-only).
