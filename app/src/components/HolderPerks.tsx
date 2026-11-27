@@ -79,7 +79,7 @@ export function WagerRace({ names, me }: { names: Names; me?: Address }) {
   const { start, end, first } = raceWindow(now);
   const started = now >= start;
   const rows = useMemo(
-    () => (started ? rankWagers(wagersOf(data), { since: start / 1000 }).filter((r) => r.player !== HOUSE_WALLET).slice(0, PAID_PLACES) : []),
+    () => (started ? rankWagers(wagersOf(data), { since: start / 1000, capPerOpponent: BigInt(HOLDER_PERKS.raceCapPerOpponentSol) * 1_000_000_000n }).filter((r) => r.player !== HOUSE_WALLET).slice(0, PAID_PLACES) : []),
     [data, start, started],
   );
   const name = (a: Address) => names.get(a) ?? short(a);
@@ -107,7 +107,7 @@ export function WagerRace({ names, me }: { names: Names; me?: Address }) {
             {min ? '' : ' (amount announced before mainnet)'} when the race ends.
           </p>
           <div className="race-rule" role="note">
-            <b>No self-play.</b> Playing against your own wallets (wash wagering) disqualifies you. We check the top 10 before every payout.
+            <b>No self-play.</b> Playing against your own wallets (wash wagering) disqualifies you. Coinflips against the same opponent count up to {HOLDER_PERKS.raceCapPerOpponentSol} SOL per race, and we check the top 10 before every payout.
           </div>
         </div>
         <div className="race-clock">

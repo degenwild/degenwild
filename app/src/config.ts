@@ -61,6 +61,8 @@ export const HOLDER_PERKS = {
   minWild: 1_000_000,
   /** $WILD needed to be eligible for the weekly SOL wager race (same as the fee minimum). */
   raceMinWild: 1_000_000 as number | null,
+  /** Race: coinflip wagers against the same opponent count up to this many SOL per race (anti self-play). */
+  raceCapPerOpponentSol: 10,
   /** Weekly race prize pool in SOL. */
   racePoolSol: null as number | null,
   /** The first race is longer: from the site launch until Monday 7 Dec 00:00 UTC. After that, weekly Mon 00:00 UTC. */

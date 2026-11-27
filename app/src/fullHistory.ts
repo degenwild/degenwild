@@ -279,7 +279,7 @@ export function useFullHistory(opts: { delayMs?: number } = {}) {
 
 export type Game = 'flip' | 'jackpot';
 /** One player's stake in one finished game. */
-export type Wager = { player: Address; game: Game; amount: bigint; t: number | null; won: boolean; prize: bigint };
+export type Wager = { player: Address; game: Game; amount: bigint; t: number | null; won: boolean; prize: bigint; opponent?: Address };
 
 /** Every stake in a settled coinflip or a settled jackpot round (refunded games and left rounds don't count). */
 export function wagersOf(h: FullHistory): Wager[] {
@@ -287,7 +287,8 @@ export function wagersOf(h: FullHistory): Wager[] {
   for (const g of h.games) {
     if (g.kind !== 'settled') continue;
     const stake = (g.payout + g.fee) / 2n;
-    for (const p of [g.creator, g.opponent]) out.push({ player: p, game: 'flip', amount: stake, t: g.blockTime, won: g.winner === p, prize: g.winner === p ? g.payout : 0n });
+    for (const [p, o] of [[g.creator, g.opponent], [g.opponent, g.creator]] as const)
+      out.push({ player: p, opponent: o, game: 'flip', amount: stake, t: g.blockTime, won: g.winner === p, prize: g.winner === p ? g.payout : 0n });
   }
   const rounds = jackpotStakes(h);
   for (const j of h.jackpots) {
@@ -330,16 +331,30 @@ export function luckiestWin(h: FullHistory, since: number): LuckyWin | null {
 
 export type WagerTotals = { player: Address; total: bigint; flip: bigint; jackpot: bigint; games: number; wins: number; won: bigint };
 
-/** Per-player totals, biggest total first. The house (Degen Bot) is left out. */
-export function rankWagers(wagers: Wager[], filter: { game?: Game; since?: number } = {}): WagerTotals[] {
+/**
+ * Per-player totals, biggest total first. The house (Degen Bot) is left out.
+ * `capPerOpponent` (lamports): coinflip wagers against the same opponent only count up to this much (oldest games
+ * first), so two wallets flipping each other can't farm volume. Jackpot entries are not capped.
+ */
+export function rankWagers(wagers: Wager[], filter: { game?: Game; since?: number; capPerOpponent?: bigint } = {}): WagerTotals[] {
   const by = new Map<Address, WagerTotals>();
-  for (const w of wagers) {
+  const pair = new Map<string, bigint>(); // "player>opponent" -> counted so far
+  const list = filter.capPerOpponent === undefined ? wagers : [...wagers].sort((a, b) => (a.t ?? 0) - (b.t ?? 0));
+  for (const w of list) {
     if (w.player === HOUSE_WALLET) continue;
     if (filter.game && w.game !== filter.game) continue;
     if (filter.since && (w.t ?? 0) < filter.since) continue;
+    let amount = w.amount;
+    if (filter.capPerOpponent !== undefined && w.game === 'flip' && w.opponent) {
+      const key = `${w.player}>${w.opponent}`;
+      const used = pair.get(key) ?? 0n;
+      amount = w.amount < filter.capPerOpponent - used ? w.amount : filter.capPerOpponent - used;
+      if (amount < 0n) amount = 0n;
+      pair.set(key, used + amount);
+    }
     const s = by.get(w.player) ?? { player: w.player, total: 0n, flip: 0n, jackpot: 0n, games: 0, wins: 0, won: 0n };
-    s.total += w.amount;
-    s[w.game] += w.amount;
+    s.total += amount;
+    s[w.game] += amount;
     s.games++;
     if (w.won) {
       s.wins++;
