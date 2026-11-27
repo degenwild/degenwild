@@ -44,7 +44,7 @@ Brand is written **DegenWild** (one word), **DEGENWILD** in all-caps spots.
 - Site: **https://degenwild.vercel.app** (Vercel, auto-deploys every push to `master`, root `app`).
   Also a copy on GitHub Pages (`gh-pages` branch, ddd00001.github.io/degenwild), built with `npm run build:pages`.
 - Public builds use the **public devnet RPC, no API key**. Never bundle the Helius key into a public build.
-- GitHub: `ddd00001/degenwild`. `master` == `orao-vrf-integration` at the time of writing.
+- GitHub: `degenwild/degenwild` (account renamed from ddd00001 on 2026-11-27). `master` == `orao-vrf-integration` at the time of writing.
 
 ## Local setup
 - `app/.env.local` (git-ignored) holds `VITE_RPC_URL` = Helius devnet URL with the owner's key. The bot reads it too.

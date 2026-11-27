@@ -83,7 +83,7 @@ No. The outcome comes from ORAO's random number and the rules above, enforced by
 ### How can I check a game myself?
 - Every game has a **Replay**, and every payout links to its transaction on Solana Explorer.
 - On the explorer you can see the stakes going into escrow, the randomness request, ORAO's fulfilled random number and the payout.
-- The program's code is open source: [github.com/ddd00001/degenwild](https://github.com/ddd00001/degenwild). Program ID: `6Gv48CrXyPgqNtJsPgAW95ynm6CvbvjkB5x2p3ru2dYV`.
+- The program's code is open source: [github.com/degenwild/degenwild](https://github.com/degenwild/degenwild). Program ID: `6Gv48CrXyPgqNtJsPgAW95ynm6CvbvjkB5x2p3ru2dYV`.
 
 ## Fees and money
 
@@ -159,7 +159,7 @@ Not by an outside audit firm (yet). Here's what we do instead, and before real S
 
 - **Automated tests**: every instruction that moves money (create, join, cancel, settle, refund, jackpot entries and payouts) is covered by a test suite that runs against the real program.
 - **Line-by-line review** of every part that holds or pays out SOL: escrow, payouts, fees and refunds.
-- **Open source**: anyone can read and check the code on [GitHub](https://github.com/ddd00001/degenwild).
+- **Open source**: anyone can read and check the code on [GitHub](https://github.com/degenwild/degenwild).
 
 An external audit is something we'd like to add as DegenWild grows. If we do one, we'll publish the full report.
 
