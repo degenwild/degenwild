@@ -15,6 +15,14 @@ export function raceWeekStart(now = Date.now()): number {
   return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - sinceMonday);
 }
 const WEEK_MS = 7 * 86_400_000;
+/** The current race: the first one runs launch → Mon 7 Dec 00:00 UTC, then weekly Monday to Monday. */
+export function raceWindow(now = Date.now()): { start: number; end: number; first: boolean } {
+  const f = HOLDER_PERKS.firstRace;
+  if (now < f.end) return { start: f.start, end: f.end, first: true };
+  const start = raceWeekStart(now);
+  return { start, end: start + WEEK_MS, first: false };
+}
+const day = (ms: number) => new Date(ms).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
 
 type Tier = { from: number; to: number; pct: number };
 const TIERS: Tier[] = HOLDER_PERKS.raceTiers;
@@ -68,11 +76,11 @@ export function HolderPerksStrip({ onRace }: { onRace: () => void }) {
 export function WagerRace({ names, me }: { names: Names; me?: Address }) {
   const { data } = useFullHistory({ delayMs: 1500 });
   const now = useNow(1000);
-  const start = raceWeekStart(now);
-  const end = start + WEEK_MS;
+  const { start, end, first } = raceWindow(now);
+  const started = now >= start;
   const rows = useMemo(
-    () => rankWagers(wagersOf(data), { since: start / 1000 }).filter((r) => r.player !== HOUSE_WALLET).slice(0, PAID_PLACES),
-    [data, start],
+    () => (started ? rankWagers(wagersOf(data), { since: start / 1000 }).filter((r) => r.player !== HOUSE_WALLET).slice(0, PAID_PLACES) : []),
+    [data, start, started],
   );
   const name = (a: Address) => names.get(a) ?? short(a);
   const pool = HOLDER_PERKS.racePoolSol;
@@ -94,15 +102,15 @@ export function WagerRace({ names, me }: { names: Names; me?: Address }) {
             Wager <em>race.</em>
           </h2>
           <p className="race-intro">
-            The top 10 wagerers this week split the prize pool, and the higher you finish the bigger your cut. Every coinflip and jackpot counts. To be paid out you need to hold{' '}
+            The top 10 wagerers of each race split the prize pool, and the higher you finish the bigger your cut. Every coinflip and jackpot counts. To be paid out you need to hold{' '}
             <b>{min ?? '$WILD'}</b>
-            {min ? '' : ' (amount announced before mainnet)'} when the week ends.
+            {min ? '' : ' (amount announced before mainnet)'} when the race ends.
           </p>
         </div>
         <div className="race-clock">
-          <span>Week ends in</span>
+          <span>{first ? 'First race ends in' : 'Week ends in'}</span>
           <b>{left(end - now)}</b>
-          <small>Resets Monday 00:00 UTC</small>
+          <small>{first ? `${day(end)}, 00:00 UTC · then weekly` : 'Resets Monday 00:00 UTC'}</small>
         </div>
       </div>
 
@@ -133,11 +141,11 @@ export function WagerRace({ names, me }: { names: Names; me?: Address }) {
 
         <div className="race-board-wrap">
         <div className="race-board-head">
-          <span>This week's standings</span>
-          <small>Since Monday 00:00 UTC · all-time ranks are below</small>
+          <span>{first ? 'First race standings' : "This week's standings"}</span>
+          <small>{first ? `Since launch, ${day(start)} 00:00 UTC` : 'Since Monday 00:00 UTC'} · all-time ranks are below</small>
         </div>
         <ol className="race-board">
-          {rows.length === 0 && <li className="race-empty">No wagers yet this week. First flip takes the lead.</li>}
+          {rows.length === 0 && <li className="race-empty">{started ? (first ? 'No wagers yet. First flip takes the lead.' : 'No wagers yet this week. First flip takes the lead.') : `The race starts at launch, ${day(start)}. First flip takes the lead.`}</li>}
           {shown.map((r, i) => {
             const t = tierOf(i + 1);
             return (

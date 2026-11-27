@@ -63,6 +63,8 @@ export const HOLDER_PERKS = {
   raceMinWild: null as number | null,
   /** Weekly race prize pool in SOL. */
   racePoolSol: null as number | null,
+  /** The first race is longer: from the site launch until Monday 7 Dec 00:00 UTC. After that, weekly Mon 00:00 UTC. */
+  firstRace: { start: Date.UTC(2026, 10, 28), end: Date.UTC(2026, 11, 7) },
   /** Prize per player by place, in percent of the pool. Tiers must add up to 100%. */
   raceTiers: [
     { from: 1, to: 1, pct: 30 },
