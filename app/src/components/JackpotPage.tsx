@@ -450,12 +450,10 @@ export function JackpotPage(props: {
             role="tab"
             aria-selected={mode === m}
             className={`jp-mode ${m} ${mode === m ? 'on' : ''}`}
+            title={`${m === 'whale' ? 'Whale' : 'Degen'} Mode: ${solShort(JACKPOT_LIMITS[m].min)}–${solShort(JACKPOT_LIMITS[m].max)} SOL per player`}
             onClick={() => mode !== m && props.onModeChange(m)}
           >
-            <b>{m === 'whale' ? 'Whale Mode' : 'Degen Mode'}</b>
-            <small>
-              {solShort(JACKPOT_LIMITS[m].min)}–{solShort(JACKPOT_LIMITS[m].max)} SOL
-            </small>
+            {m === 'whale' ? 'Whale' : 'Degen'}
           </button>
         ))}
       </div>
