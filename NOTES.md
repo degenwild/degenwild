@@ -122,6 +122,14 @@ Brand is written **DegenWild** (one word), **DEGENWILD** in all-caps spots.
   blocked here): `supabase functions deploy history-sync --no-verify-jwt --project-ref qotqwwthqdkarnvymxfy`.
   Until then the server history copy misses Whale entries (stakes/chances), results still show.
 
+## Treasury sweep (2026-11-27)
+- `app/server/sweep.ts` -> `api/sweep.js` (build:api). Vercel Cron (`vercel.json`): `0 0 */3 * *` (every 3 days, 00:00 UTC;
+  the gap shortens at month ends). Sends everything above SWEEP_RESERVE_SOL (default 20) from the house wallet (Degen Bot,
+  key on Vercel) to the external treasury 6ADgKCNLhXRdqaiHwLoRjheUEkKvpXwJj1d1hEhtEZ15 (SWEEP_TO), which no program or server
+  references for anything else. Needs Vercel env CRON_SECRET (owner sets it); without it the endpoint refuses (503).
+  `?dry=1` with the same auth reports what it would send. Platform FEES are separate: they go to the on-chain treasury
+  (admin Phantom 4VUJ…fx7b), not the house wallet.
+
 ## FAQ + 18+ (2026-11-27)
 - #faq page from app/src/content/faq.md (## group / ### question, collapsible), small link at the sidebar bottom + phone nav.
   Answers are checked against the code (coin = randomness[0] & 1, jackpot ticket = first 16 bytes LE mod pot, refund after
