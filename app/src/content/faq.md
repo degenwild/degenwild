@@ -108,8 +108,6 @@ In an **escrow account owned by the program** (one per battle or jackpot round),
 ### What is $WILD?
 The DegenWild community token, launched on pump.fun. **Coinflip and jackpot are always played in SOL.** $WILD is for rewards and perks, and for future game modes that are played only with $WILD.
 
-$WILD is a memecoin, **not an investment**. There's no promise of profit, returns or price. Only buy what you can afford to lose.
-
 ### What do $WILD holders get?
 - Your name on the top 100 holder leaderboard.
 - **From mainnet**: a 2.5% fee on your wins instead of 3.5% if you hold **1M $WILD**.
