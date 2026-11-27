@@ -162,7 +162,6 @@ Not by an outside audit firm (yet). Here's what we do instead, and before real S
 - **Automated tests**: every instruction that moves money (create, join, cancel, settle, refund, jackpot entries and payouts) is covered by a test suite that runs against the real program.
 - **Line-by-line review** of every part that holds or pays out SOL: escrow, payouts, fees and refunds.
 - **Open source**: anyone can read and check the code on [GitHub](https://github.com/ddd00001/degenwild).
-- **Public upgrade policy**: we'll publish who controls program upgrades before mainnet.
 
 An external audit is something we'd like to add as DegenWild grows. If we do one, we'll publish the full report.
 
