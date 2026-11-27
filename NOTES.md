@@ -2,27 +2,24 @@
 
 Last updated 2026-11-25. Read this first in a new session.
 
-## Open items (2026-11-25, pick up here)
-0. $WILD launches on pump.fun Friday 2026-11-27; owner sends the link + mint after launch (see item 2).
-   Wager race and 2.5% holder fee stay OFF until DegenWild moves to mainnet (site copy says so). Phantom blocks
-   degenwild.vercel.app as "could be malicious": owner to request review on github.com/phantom/blocklist, consider own domain.
-1. Holder fee: deployed on devnet but OFF. Owner sets it up on #admin ("$WILD holder fee" card, admin Phantom):
-   mint 3ztZPwMTpq5gmkR3f3XBYvcV7Vgj51C9oBftqv3pfPXN, min 1000000, fee 250, keeper = Degen Bot, enabled. Then verify the
-   next win by Degen Bot / admin pays 2.5% (treasury gets 0.025 x pot).
-2. $WILD launch switch (waiting for owner): pump.fun link -> `WILD_PUMP_URL` in app/src/components/LaunchBanner.tsx
-   (banner turns LIVE + Buy); mint -> `WILD_MINT` in app/src/config.ts AND app/api/holders.ts (leaderboard on).
-3. Weekly race: first race = site launch Sat 28 Nov 00:00 UTC -> Mon 7 Dec 00:00 UTC (`firstRace` in config.ts), then weekly Mon->Mon.
-   Anti self-play: race counts coinflip wagers vs the same opponent up to 10 SOL per race (`raceCapPerOpponentSol`,
-   rankWagers capPerOpponent; Top Wagers all-time is uncapped) + highlighted NO SELF-PLAY rule; check top 25 before paying.
-   Suggested: prize pool = ~20% of the race's fees, so it can never cost more than it earned.
-   The top 25 are paid (20/12/10%, then 4% each for 4th-10th and 2% each for 11th-25th; owner decision 2026-11-27; `raceTiers` in config.ts). Prize pool: TBA on purpose (`racePoolSol` null). Suggested later: a share of the week's fees. Payouts manual.
-4. Rewards nav item: stays greyed out "SOON" (owner reverted the link to the race).
-5. Visual restyle DONE (2026-11-25): "look v2" is now the default on every page. Rules live in app/src/look-v2.css,
-   scoped under html.look-v2 (set in app/src/main.tsx) and layered over styles.css. Flat panels, 2px corners, no glows/
-   eyebrows/pill chips, condensed uppercase type, red (gold for $WILD/race) edge bars. Old look = drop that one line.
-   Checked: lobby, jackpot, wagers, leaderboard, roadmap on desktop; lobby/jackpot/wagers at 390px.
-6. Owner preferences seen this session: commit + push to master when done; keep win cards plain (no wheel/coin art,
-   no domain, show SOL + USD); amounts shown BEFORE fees; sounds on by default.
+## Open items (2026-11-27, pick up here)
+Plan: buy the new domain Sat 28 Nov, launch $WILD on pump.fun Sat 28 Nov ~18:00 UTC. The full step-by-step plan lives on
+#admin → Launch control → Checklist (app/src/content/launch-checklist.md). Owner gives Claude the contract address once live.
+0. Owner setup still needed: Vercel env SUPABASE_SERVICE_ROLE_KEY (powers #admin Apply buttons) + CRON_SECRET (treasury
+   sweep), redeploy; deploy Supabase functions `chat` + `history-sync` once (CLI cmds in the checklist; Claude's deploys are
+   blocked); send brand/launch/phantom-review-request.md as an issue on github.com/phantom/blocklist.
+1. Domain day: owner adds it in Vercel, then #admin → Domain → Apply. Claude then updates links in brand/launch drafts + NOTES.
+2. Coin live: #admin → Coin (contract address + creator wallet) → Apply = banner LIVE+Buy, leaderboard, rewards tracker.
+   Verify the creator-rewards tracker against the real coin (pump.fun creator vault PDA, untested on a real coin).
+3. Open decision: first wager race starts Sat 28 Nov 00:00 UTC (config `firstRace`); maybe move to the 18:00 UTC launch.
+4. Race prize pool still TBA (fixed SOL amount, owner decides). Race pays top 25 (20/12/10, 4% ×7, 2% ×15).
+5. Mainnet when ~6 SOL on hand (~3.1 SOL spent). Degen Bot also plays on mainnet (house bankroll; sweep keeps 20 SOL).
+   Fees go to the on-chain fee treasury = admin Phantom 4VUJ…fx7b (house wallet is separate; sweep -> 6ADg…EtZ15).
+6. Git remote still points at the old repo URL (works via redirect): `git remote set-url origin
+   https://github.com/degenwild/degenwild.git` (Claude's attempt was blocked).
+7. Owner preferences: commit + push to master when done; plain win cards; amounts BEFORE fees; sounds on by default;
+   no fear wording (no upgrade-key / "memecoin, not an investment" lines); $WILD is never a betting currency
+   (rewards + future $WILD-only modes); keep the Degen jackpot wheel exactly as it is (shine is Whale-only).
 
 ## What it is
 PvP coinflip on Solana. Anchor program (escrow, ORAO VRF randomness, 3.5% fee) + React/Vite site.
