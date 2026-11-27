@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
+import { pumpUrlOf, useSiteSettings } from '../siteSettings';
 
-/** pump.fun page of the $WILD coin. Fill in once the coin exists; the banner then shows a Buy button. */
-export const WILD_PUMP_URL = '';
+/** pump.fun page of the $WILD coin comes from the live site settings (set the contract address on #admin). */
 
 /** Planned switch of the arena to mainnet: 16 Nov 2026, 19:00 UTC (20:00 Bern time). */
 export const MAINNET_SWITCH_AT = Date.parse('2026-11-16T19:00:00Z');
@@ -25,6 +25,7 @@ export function LaunchBanner() {
     return () => window.clearInterval(id);
   }, []);
   const due = now >= MAINNET_SWITCH_AT;
+  const WILD_PUMP_URL = pumpUrlOf(useSiteSettings());
 
   return (
     <div className="launch-banner" role="status">

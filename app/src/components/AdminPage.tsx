@@ -10,6 +10,7 @@ import { fmtSol, short, timeAgo, type Names } from '../format';
 import { fmtUsd, useSolPrice } from '../price';
 import { type WalletStats, fetchWalletStats, useOnlineBreakdown } from '../chat';
 import { HolderFeeAdmin } from './HolderFeeAdmin';
+import { LaunchControl } from './LaunchControl';
 import type { Instruction, TransactionSigner } from '@solana/kit';
 
 /**
@@ -549,6 +550,8 @@ export function AdminPage({
           <Tile label="Open battles" value={live ? live.open : '…'} sub={live ? (live.open ? `◎ ${sol(live.openStake)} waiting` : 'lobby is empty') : ''} />
         </div>
       </div>
+
+      <LaunchControl admin={admin} />
 
       {admin && <HolderFeeAdmin admin={admin} run={run} />}
 

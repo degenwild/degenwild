@@ -12,8 +12,19 @@ const MAX_LEN = 200;
 const MIN_GAP_MS = 2500;
 const ORIGINS = [/^https:\/\/degenwild(-[a-z0-9-]+)?\.vercel\.app$/, /^https:\/\/[a-z0-9-]+\.github\.io$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
 
-const cors = (origin: string | null) => ({
-  'access-control-allow-origin': origin && ORIGINS.some((r) => r.test(origin)) ? origin : 'https://degenwild.vercel.app',
+// The site's own domain (set on #admin, public.site_settings) is allowed too; re-read every 5 minutes.
+let siteDomain: { at: number; d: string | null } = { at: 0, d: null };
+async function isSiteDomain(origin: string): Promise<boolean> {
+  if (Date.now() - siteDomain.at > 300_000) {
+    const { data } = await db.from('site_settings').select('domain').eq('id', 1).maybeSingle();
+    siteDomain = { at: Date.now(), d: (data as { domain: string | null } | null)?.domain ?? null };
+  }
+  const d = siteDomain.d;
+  return !!d && (origin === `https://${d}` || origin === `https://www.${d}`);
+}
+
+const cors = async (origin: string | null) => ({
+  'access-control-allow-origin': origin && (ORIGINS.some((r) => r.test(origin)) || (await isSiteDomain(origin))) ? origin : 'https://degenwild.vercel.app',
   'access-control-allow-headers': 'content-type, apikey, authorization, x-client-info',
   'access-control-allow-methods': 'POST, OPTIONS',
   vary: 'origin',
@@ -47,7 +58,7 @@ async function verifySignature(wallet: string, text: string, sigB58: string): Pr
 }
 
 Deno.serve(async (req) => {
-  const h = cors(req.headers.get('origin'));
+  const h = await cors(req.headers.get('origin'));
   const out = (status: number, body: object) =>
     new Response(JSON.stringify(body), { status, headers: { ...h, 'content-type': 'application/json' } });
   if (req.method === 'OPTIONS') return new Response(null, { headers: h });

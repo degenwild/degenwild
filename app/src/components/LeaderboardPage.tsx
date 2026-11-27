@@ -1,6 +1,6 @@
 import { type Address } from '@solana/kit';
 import { useEffect, useState } from 'react';
-import { WILD_MINT } from '../config';
+import { useSiteSettings, wildMintOf } from '../siteSettings';
 import { short, type Names } from '../format';
 
 type Holder = { rank: number; owner: string; amount: string; percent: number };
@@ -17,6 +17,7 @@ function fmtTokens(raw: string, decimals: number): string {
 }
 
 export function LeaderboardPage({ names, me }: { names: Names; me?: Address }) {
+  const WILD_MINT = wildMintOf(useSiteSettings());
   const [data, setData] = useState<HoldersResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -41,7 +42,7 @@ export function LeaderboardPage({ names, me }: { names: Names; me?: Address }) {
       stop = true;
       window.clearInterval(id);
     };
-  }, []);
+  }, [WILD_MINT]);
 
   return (
     <div className="lb-page">

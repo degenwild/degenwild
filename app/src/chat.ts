@@ -145,7 +145,7 @@ export function savedToken(wallet: Address): string | null {
   }
 }
 
-async function signText(signer: TransactionSigner | MessageSigner, text: string): Promise<string> {
+export async function signText(signer: TransactionSigner | MessageSigner, text: string): Promise<string> {
   const msg = createSignableMessage(text);
   let sig: Uint8Array | undefined;
   if ('signMessages' in signer && typeof signer.signMessages === 'function') {

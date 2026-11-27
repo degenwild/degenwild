@@ -13,8 +13,25 @@ const RPC =
 const TOKEN_PROGRAMS = ['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb'];
 const B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
 const LIMIT = 100;
-/** Only this mint may be looked up (keeps strangers from burning RPC credits on other tokens). Keep in sync with WILD_MINT in src/config.ts. */
-const WILD_MINT = '';
+/**
+ * Only the $WILD mint may be looked up (keeps strangers from burning RPC credits on other tokens). It comes from the
+ * live site settings (set on #admin after the launch), or WILD_MINT env as an override. Cached for a minute.
+ */
+const SUPABASE_URL = 'https://qotqwwthqdkarnvymxfy.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_h_Lw-h0OKGHDLhu9LvpVSA_VOX4jurl'; // public read-only key (same as the site's)
+let mintCache: { at: number; mint: string } | null = null;
+async function wildMint(): Promise<string> {
+  if (process.env.WILD_MINT) return process.env.WILD_MINT;
+  if (mintCache && Date.now() - mintCache.at < 60_000) return mintCache.mint;
+  try {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/site_settings?id=eq.1&select=wild_mint`, { headers: { apikey: SUPABASE_KEY } });
+    const [row] = (await r.json()) as { wild_mint: string | null }[];
+    mintCache = { at: Date.now(), mint: row?.wild_mint ?? '' };
+  } catch {
+    mintCache = { at: Date.now(), mint: mintCache?.mint ?? '' };
+  }
+  return mintCache.mint;
+}
 const cache = new Map<string, { at: number; body: string }>();
 
 function base58(bytes: Uint8Array): string {
@@ -93,7 +110,7 @@ const reply = (status: number, body: unknown, maxAge = 0) =>
 export async function GET(req: Request): Promise<Response> {
   const mint = new URL(req.url).searchParams.get('mint') ?? '';
   if (!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint)) return reply(400, { error: 'Invalid mint address.' });
-  if (mint !== WILD_MINT) return reply(403, { error: 'Only the $WILD leaderboard is served here.' });
+  if (mint !== (await wildMint())) return reply(403, { error: 'Only the $WILD leaderboard is served here.' });
 
   const hit = cache.get(mint);
   if (hit && Date.now() - hit.at < 60_000) return reply(200, hit.body, 60);

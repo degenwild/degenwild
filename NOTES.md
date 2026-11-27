@@ -122,6 +122,20 @@ Brand is written **DegenWild** (one word), **DEGENWILD** in all-caps spots.
   blocked here): `supabase functions deploy history-sync --no-verify-jwt --project-ref qotqwwthqdkarnvymxfy`.
   Until then the server history copy misses Whale entries (stakes/chances), results still show.
 
+## Launch control on #admin (2026-11-27)
+- `components/LaunchControl.tsx` (+ `content/launch-checklist.md`, ticks in localStorage `dw-admin-checklist`):
+  1) Domain, 2) Coin (contract address + creator wallet), 3) creator-rewards tracker vs ~6 SOL on hand for the mainnet
+  deploy (~3.1 SOL spent: program account at 504,693 bytes + ~100 KB headroom = ~3.05 SOL rent; upload buffer comes back).
+  Copy-ready Discord/X posts fill in domain + CA.
+- Live settings: Supabase table `public.site_settings` (migration 0004, single row, public read, no public write).
+  Written only by Vercel `api/site-settings.ts` after an ed25519 check of a message signed by PLATFORM_ADMIN (5 min window).
+  Needs Vercel env SUPABASE_SERVICE_ROLE_KEY. Site reads it via `src/siteSettings.ts` (banner Buy link, leaderboard mint,
+  FAQ {{DOMAIN}}); `api/holders.ts` takes the mint from it (or WILD_MINT env); `api/creator-rewards.ts` reads the pump.fun
+  creator vault PDA ["creator-vault", creator] (bonding curve) + PumpSwap ["creator_vault", creator] WSOL ATA on mainnet.
+- Supabase functions chat + history-sync also allow the site_settings domain (CORS); code updated, owner deploys once.
+- Local dev only: `?adminpreview#admin` shows the admin page without the admin wallet (not in production builds).
+- QA 2026-11-27: Playwright crawl of every page + pop-up, desktop + 390 px: 0 errors, 0 failed requests, no overflow.
+
 ## Treasury sweep (2026-11-27)
 - `app/server/sweep.ts` -> `api/sweep.js` (build:api). Vercel Cron (`vercel.json`): `0 0 */3 * *` (every 3 days, 00:00 UTC;
   the gap shortens at month ends). Sends everything above SWEEP_RESERVE_SOL (default 20) from the house wallet (Degen Bot,

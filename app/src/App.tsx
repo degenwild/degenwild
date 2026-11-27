@@ -202,7 +202,9 @@ export default function App() {
   const demo = !connected ? burner : null;
   const me = (connected?.account.address ?? demo?.kp.address) as Address | undefined;
   // #admin is a hidden owner-only page: anyone else (or before the wallet connects) sees the lobby.
-  const page: View = view === 'admin' && me !== PLATFORM_ADMIN ? 'coinflip' : view;
+  // Local dev only: ?adminpreview shows #admin without the admin wallet (stripped from production builds).
+  const adminPreview = import.meta.env.DEV && new URLSearchParams(window.location.search).has('adminpreview');
+  const page: View = view === 'admin' && me !== PLATFORM_ADMIN && !adminPreview ? 'coinflip' : view;
   // "How it works" only exists for the two games.
   const hasGuide = page === 'coinflip' || page === 'jackpot';
   // Admin stats: online counter learns only whether a wallet is connected; the connect itself is counted once.

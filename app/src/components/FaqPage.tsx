@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { type Token, marked } from 'marked';
 import source from '../content/faq.md?raw';
+import { domainOf, useSiteSettings } from '../siteSettings';
 
 type Item = { q: string; html: string; id: string };
 type Group = { title: string; items: Item[] };
@@ -39,7 +40,9 @@ function parse(md: string) {
 }
 
 export function FaqPage() {
-  const { introHtml, groups } = useMemo(() => parse(source), []);
+  // {{DOMAIN}} in faq.md shows the site's live public domain (set on #admin after the domain switch).
+  const domain = domainOf(useSiteSettings());
+  const { introHtml, groups } = useMemo(() => parse(source.replaceAll('{{DOMAIN}}', domain)), [domain]);
   // Deep links (#faq/<question>) open that question.
   const [open, setOpen] = useState<string | null>(() => window.location.hash.split('/')[1] ?? groups[0]?.items[0]?.id ?? null);
 

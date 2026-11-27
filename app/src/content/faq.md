@@ -134,10 +134,10 @@ We check the top 25 before every payout.
 ## Wallet, data and privacy
 
 ### Is it safe to connect my wallet?
-Connecting only shares your public address. Your wallet asks you to approve **every** transaction, and DegenWild never sees your keys. We never ask for your seed phrase. Always check you're on **degenwild.vercel.app**.
+Connecting only shares your public address. Your wallet asks you to approve **every** transaction, and DegenWild never sees your keys. We never ask for your seed phrase. Always check you're on **{{DOMAIN}}**.
 
 ### My wallet shows a warning about the site. Why?
-Wallets like Phantom flag new or unreviewed websites. DegenWild's domain is new, and we're working on getting it reviewed. If you see a warning, double-check the address is exactly degenwild.vercel.app.
+Wallets like Phantom flag new or unreviewed websites. DegenWild's domain is new, and we're working on getting it reviewed. If you see a warning, double-check the address is exactly {{DOMAIN}}.
 
 ### What does "Sign in to chat" do?
 It asks your wallet to sign a one-time text message that proves you own the address. **It's not a transaction and costs nothing.** Chat messages are stored in our database and are public to everyone on the site.
