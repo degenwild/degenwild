@@ -1568,3 +1568,9 @@ svg.neg .adm-pnl-line{stroke:var(--crit)}svg.neg .adm-pnl-fill,svg.neg .adm-pnl-
 dialog>.match-pot{z-index:5}
 /* Phones: the balance sits on the left of the top bar, so its tooltip opens to the right instead of off-screen. */
 @media(max-width:760px){.balance .amount-tip{right:auto;left:0}.balance .amount-tip::after{right:auto;left:14px}}
+
+/* Wager race: the no-self-play rule, highlighted. */
+.race-rule{display:flex;gap:10px;align-items:baseline;max-width:560px;margin:12px 0 0;padding:10px 14px;border:1px solid #ff303866;border-left:4px solid #ff3038;background:#ff30380f;color:#e9d6d6;font:500 13px/1.5 Inter,sans-serif}
+.race-rule b{flex:none;color:#ff3038;font:900 italic 15px 'Barlow Condensed',sans-serif;letter-spacing:1.4px;text-transform:uppercase}
+html.look-v2 .race-rule{border-radius:2px}
+@media(max-width:760px){.race-rule{flex-direction:column;gap:2px}}

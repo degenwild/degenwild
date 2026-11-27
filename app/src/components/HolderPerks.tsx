@@ -106,6 +106,9 @@ export function WagerRace({ names, me }: { names: Names; me?: Address }) {
             <b>{min ?? '$WILD'}</b>
             {min ? '' : ' (amount announced before mainnet)'} when the race ends.
           </p>
+          <div className="race-rule" role="note">
+            <b>No self-play.</b> Playing against your own wallets (wash wagering) disqualifies you. We check the top 10 before every payout.
+          </div>
         </div>
         <div className="race-clock">
           <span>{first ? 'First race ends in' : 'Week ends in'}</span>
