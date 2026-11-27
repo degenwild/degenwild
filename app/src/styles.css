@@ -1574,11 +1574,3 @@ dialog>.match-pot{z-index:5}
 .race-rule b{flex:none;color:#ff3038;font:900 italic 15px 'Barlow Condensed',sans-serif;letter-spacing:1.4px;text-transform:uppercase}
 html.look-v2 .race-rule{border-radius:2px}
 @media(max-width:760px){.race-rule{flex-direction:column;gap:2px}}
-
-/* Jackpot wheel: a little more weight and shine (same structure). */
-.jp-frame-gloss{pointer-events:none;opacity:.85}
-.jp-ring-inner{fill:none;stroke:#ffffff40;stroke-width:1.4}
-.jp-spec{fill:none;stroke:url(#jp-spec);stroke-width:3.2;stroke-linecap:round}
-.jp-spec.small{stroke-width:1.8;opacity:.6}
-.jp-wheel{filter:drop-shadow(0 22px 34px #000d) drop-shadow(0 0 26px #ff202b26)}
-.jp-sheen-bar{animation-duration:4.6s}
