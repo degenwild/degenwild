@@ -78,9 +78,7 @@ It's simple maths you can redo yourself:
 - **Jackpot**: read the **first 16 bytes** of the random number as a number (little-endian) and divide by the total pot in lamports. The **remainder** is the winning ticket. Players' tickets are laid out in join order: the first player owns tickets 0 to their stake, the next player the following range, and so on. Whoever owns the winning ticket wins.
 
 ### Can DegenWild pick or change the result of a game?
-No. The outcome comes from ORAO's random number and the rules above, enforced by the program. We can't choose it, and we can't take the money out of an escrow account. The program only pays the winner, or refunds the players.
-
-To be fully transparent: the program is still **upgradeable** while we build on devnet, which means our team's upgrade key can deploy new versions of the code. Before mainnet we'll publish how upgrades are controlled.
+No. The outcome comes from ORAO's random number and the rules above, enforced by the program. The program has no function that lets anyone, including us, choose a result or withdraw players' escrow: it only pays the winner, or refunds the players.
 
 ### How can I check a game myself?
 - Every game has a **Replay**, and every payout links to its transaction on Solana Explorer.
