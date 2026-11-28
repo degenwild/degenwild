@@ -17,6 +17,8 @@ Plan: domain switch Fri 27 Nov, launch $WILD on pump.fun Sat 28 Nov ~18:00 UTC. 
    Fees go to the on-chain fee treasury = admin Phantom 4VUJ…fx7b (house wallet is separate; sweep -> 6ADg…EtZ15).
 6. Git remote still points at the old repo URL (works via redirect): `git remote set-url origin
    https://github.com/degenwild/degenwild.git` (Claude's attempt was blocked).
+6c. Commits must use the GitHub no-reply email (repo-local git config: 172362855+degenwild@users.noreply.github.com),
+    or Vercel blocks deploys from the private repo ("commit author email is not valid").
 6b. Repo is PRIVATE since 2026-11-28 (GitHub Pages copy degenwild.github.io went off with it). No repo links on the site; don't re-add.
 7. Owner preferences: commit + push to master when done; plain win cards; amounts BEFORE fees; sounds on by default;
    no fear wording (no upgrade-key / "memecoin, not an investment" lines); $WILD is never a betting currency
