@@ -14,7 +14,7 @@
 - [ ] On this page: type the domain under "Domain" → Apply (FAQ and the copy-ready posts use it; chat + history allow it).
 - [ ] Optional: Vercel → Domains → set degenwild.vercel.app to redirect to the new domain (old links keep working).
 - [ ] X: Edit profile → Website = the new domain.
-- [ ] Discord: edit #official-links (site link) and any pinned post with the old link (copy below).
+- [x] Discord: edit #official-links (site link) and any pinned post with the old link: done by Claude on 28 Nov (#welcome, #announcements, #official-links, #wild-info now link degenwild.app).
 - [ ] Phantom: new domains show "not reviewed yet" for a few days; add the new domain to the Phantom request if it's still open.
 - [ ] Tell Claude the domain (degenwild.app: Discord drafts switched; X, Phantom request, NOTES still to do), so the links in the repo docs, launch drafts and NOTES get updated.
 
