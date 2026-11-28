@@ -36,13 +36,18 @@ function useRewards(active: boolean) {
 }
 
 /** Checklist: "## Section" then "- [ ] item" lines. */
+/** Sections of `- [ ]` / `- [x]` items; `[x]` (done in the file) shows ticked on every device. */
 function parseChecklist(md: string) {
-  const out: { title: string; items: string[] }[] = [];
+  const out: { title: string; items: string[]; done: Set<string> }[] = [];
   for (const line of md.split('\n')) {
     const h = line.match(/^##\s+(.*)/);
-    const it = line.match(/^- \[ \]\s+(.*)/);
-    if (h) out.push({ title: h[1], items: [] });
-    else if (it && out.length) out[out.length - 1].items.push(it[1]);
+    const it = line.match(/^- \[( |x)\]\s+(.*)/i);
+    if (h) out.push({ title: h[1], items: [], done: new Set() });
+    else if (it && out.length) {
+      const sec = out[out.length - 1];
+      sec.items.push(it[2]);
+      if (it[1] !== ' ') sec.done.add(it[2]);
+    }
   }
   return out;
 }
@@ -152,8 +157,10 @@ export function LaunchControl({ admin }: { admin: TransactionSigner | null }) {
       /* storage blocked */
     }
   };
+  /** Ticked on this device, else done in the file. */
+  const isDone = (s: (typeof sections)[number], it: string) => ticks[`${s.title}|${it}`] ?? s.done.has(it);
   const total = sections.reduce((n, s) => n + s.items.length, 0);
-  const done = sections.reduce((n, s) => n + s.items.filter((it) => ticks[`${s.title}|${it}`]).length, 0);
+  const done = sections.reduce((n, s) => n + s.items.filter((it) => isDone(s, it)).length, 0);
 
   const unclaimed = (rewards?.bondingVaultSol ?? 0) + (rewards?.ammVaultSol ?? 0);
   const onHand = unclaimed + (rewards?.walletSol ?? 0);
@@ -252,8 +259,8 @@ export function LaunchControl({ admin }: { admin: TransactionSigner | null }) {
             {s.items.map((it) => {
               const key = `${s.title}|${it}`;
               return (
-                <label key={key} className={ticks[key] ? 'done' : ''}>
-                  <input type="checkbox" checked={!!ticks[key]} onChange={(e) => tick(key, e.target.checked)} />
+                <label key={key} className={isDone(s, it) ? 'done' : ''}>
+                  <input type="checkbox" checked={isDone(s, it)} onChange={(e) => tick(key, e.target.checked)} />
                   <span dangerouslySetInnerHTML={{ __html: inline(it) }} />
                 </label>
               );

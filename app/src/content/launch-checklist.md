@@ -1,13 +1,13 @@
 # Launch checklist
 
 ## 1. Now (before domain day)
-- [ ] Vercel → Settings → Environment Variables: add **SUPABASE_SERVICE_ROLE_KEY** (Supabase → Project Settings → API → service_role) and redeploy. This powers the Apply buttons on this page.
-- [ ] Vercel: add **CRON_SECRET** (any long random text) and redeploy. This switches on the 72 h treasury sweep (all above 20 SOL → treasury 6ADg…EtZ15).
-- [x] Deploy the two updated Supabase functions once (done 2026-11-28) (needs the Supabase CLI): `supabase functions deploy chat --no-verify-jwt --project-ref qotqwwthqdkarnvymxfy` and `supabase functions deploy history-sync --no-verify-jwt --project-ref qotqwwthqdkarnvymxfy`. Chat + history then accept the new domain, and history records Whale entries.
+- [x] Vercel → Settings → Environment Variables: add **SUPABASE_SERVICE_ROLE_KEY** (Supabase → Project Settings → API → service_role) and redeploy. This powers the Apply buttons on this page.
+- [x] Vercel: add **CRON_SECRET** (any long random text) and redeploy. This switches on the 72 h treasury sweep (all above 20 SOL → treasury 6ADg…EtZ15).
+- [x] Deploy the two updated Supabase functions (`chat`, `history-sync`): done by Claude on 28 Nov. Chat + history accept the new domain, and history records Whale entries.
 - [ ] Send the Phantom unblock request (brand/launch/phantom-review-request.md) as a GitHub issue on phantom/blocklist.
 - [ ] First race starts when the coin goes live (placeholder: Sat 28 Nov 18:00 UTC). Send Claude the contract address and Claude sets the exact start time.
 
-## 2. Domain day
+## 2. Domain day (domain: degenwild.app)
 - [ ] Buy the domain.
 - [ ] Vercel → Project → Settings → Domains → add the domain and www; set the DNS records Vercel shows at your registrar; wait for "Valid configuration".
 - [ ] Open the site on the new domain: page loads, chat sign-in works, Previous strip + Recent games load.
@@ -16,7 +16,7 @@
 - [ ] X: Edit profile → Website = the new domain.
 - [ ] Discord: edit #official-links (site link) and any pinned post with the old link (copy below).
 - [ ] Phantom: new domains show "not reviewed yet" for a few days; add the new domain to the Phantom request if it's still open.
-- [ ] Tell Claude the domain, so the links in the repo docs, launch drafts and NOTES get updated.
+- [ ] Tell Claude the domain (degenwild.app: Discord drafts switched; X, Phantom request, NOTES still to do), so the links in the repo docs, launch drafts and NOTES get updated.
 
 ## 3. Launch day (Sat ~18:00 UTC)
 - [ ] Earlier that day: post the teaser (Discord #announcements + X).
