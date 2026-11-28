@@ -6,8 +6,7 @@ Last updated 2026-11-25. Read this first in a new session.
 Plan: domain switch Fri 27 Nov, launch $WILD on pump.fun Sat 28 Nov ~18:00 UTC. The full step-by-step plan lives on
 #admin → Launch control → Checklist (app/src/content/launch-checklist.md). Owner gives Claude the contract address once live.
 0. Owner setup still needed: Vercel env SUPABASE_SERVICE_ROLE_KEY (powers #admin Apply buttons) + CRON_SECRET (treasury
-   sweep), redeploy; deploy Supabase functions `chat` + `history-sync` once (CLI cmds in the checklist; Claude's deploys are
-   blocked); send brand/launch/phantom-review-request.md as an issue on github.com/phantom/blocklist.
+   sweep), redeploy. Supabase functions `chat` + `history-sync` DEPLOYED 2026-11-28 by Claude via the Supabase MCP. Send brand/launch/phantom-review-request.md as an issue on github.com/phantom/blocklist.
 1. Domain day: owner adds it in Vercel, then #admin → Domain → Apply. Claude then updates links in brand/launch drafts + NOTES.
 2. Coin live: #admin → Coin (contract address + creator wallet) → Apply = banner LIVE+Buy, leaderboard, rewards tracker.
    Verify the creator-rewards tracker against the real coin (pump.fun creator vault PDA, untested on a real coin).
@@ -18,7 +17,7 @@ Plan: domain switch Fri 27 Nov, launch $WILD on pump.fun Sat 28 Nov ~18:00 UTC. 
    Fees go to the on-chain fee treasury = admin Phantom 4VUJ…fx7b (house wallet is separate; sweep -> 6ADg…EtZ15).
 6. Git remote still points at the old repo URL (works via redirect): `git remote set-url origin
    https://github.com/degenwild/degenwild.git` (Claude's attempt was blocked).
-6b. Repo going private (owner, Settings → Change visibility). FAQ GitHub links already removed; don't re-add public repo links.
+6b. Repo is PRIVATE since 2026-11-28 (GitHub Pages copy degenwild.github.io went off with it). No repo links on the site; don't re-add.
 7. Owner preferences: commit + push to master when done; plain win cards; amounts BEFORE fees; sounds on by default;
    no fear wording (no upgrade-key / "memecoin, not an investment" lines); $WILD is never a betting currency
    (rewards + future $WILD-only modes); keep the Degen jackpot wheel exactly as it is (shine is Whale-only).
