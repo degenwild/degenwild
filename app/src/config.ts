@@ -83,6 +83,11 @@ export const HOLDER_PERKS = {
 /** How often the lobby re-reads chain state. */
 export const POLL_MS = 5_000;
 
+/** Explorer link for an account (e.g. an ORAO randomness account). */
+export function explorerAddress(addr: string): string {
+  return explorerTx(addr).replace('/tx/', '/address/');
+}
+
 export function explorerTx(signature: string): string {
   const q = CLUSTER === 'mainnet' ? '' : CLUSTER === 'localnet'
     ? `?cluster=custom&customUrl=${encodeURIComponent(RPC_URL)}`

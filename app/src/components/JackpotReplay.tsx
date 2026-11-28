@@ -12,6 +12,8 @@ import { WheelBezel, WheelDefs, WheelHub, WheelPointer, WheelShading, WheelSheen
 import { C, R_IN, R_OUT, SEGMENTS, arc, pct, polar, ring, usd } from './JackpotPage';
 import { ShareWin } from './WinCard';
 import { play } from '../sound';
+import { verifyJackpot } from '../verify';
+import { VerifyFairness } from './VerifyFairness';
 
 const SPIN_MS = 6500;
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 4);
@@ -233,6 +235,7 @@ export function JackpotReplay(props: { result: JackpotResult; me?: Address; name
         <dt>Round account</dt>
         <dd>{short(r.round)}</dd>
       </dl>
+      {done && <VerifyFairness key={r.round} run={(rpc) => verifyJackpot(rpc, r)} />}
     </dialog>
   );
 }

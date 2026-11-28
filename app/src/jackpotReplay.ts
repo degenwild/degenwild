@@ -1,10 +1,16 @@
 // Rebuilds who was in a finished jackpot round, and with how much, from the round's transactions.
 // The round account is closed after payout, so the entries only live on in its history:
-// every enter_jackpot (player = account 0, amount = u64 after the discriminator) adds to an entry,
+// every enter_jackpot / enter_whale_jackpot (player = account 0, amount = u64 after the discriminator) adds to an entry,
 // and leave_jackpot (only possible when alone) empties the round again.
 import { type Address, type Signature, getBase58Encoder, getU64Decoder } from '@solana/kit';
 import type { AppClient } from './client';
-import { DEGENWILD_PROGRAM_ADDRESS, ENTER_JACKPOT_DISCRIMINATOR, LEAVE_JACKPOT_DISCRIMINATOR } from './generated';
+import {
+  DEGENWILD_PROGRAM_ADDRESS,
+  ENTER_JACKPOT_DISCRIMINATOR,
+  ENTER_WHALE_JACKPOT_DISCRIMINATOR,
+  LEAVE_JACKPOT_DISCRIMINATOR,
+  LEAVE_WHALE_JACKPOT_DISCRIMINATOR,
+} from './generated';
 
 type Rpc = AppClient['rpc'];
 export type ReplayEntry = { player: Address; amount: bigint };
@@ -37,13 +43,13 @@ export async function fetchJackpotEntries(rpc: Rpc, round: Address): Promise<Rep
     for (const ix of msg.instructions) {
       if (keys[ix.programIdIndex] !== DEGENWILD_PROGRAM_ADDRESS) continue;
       const data = new Uint8Array(b58.encode(ix.data));
-      if (same(data, ENTER_JACKPOT_DISCRIMINATOR)) {
+      if (same(data, ENTER_JACKPOT_DISCRIMINATOR) || same(data, ENTER_WHALE_JACKPOT_DISCRIMINATOR)) {
         const player = keys[ix.accounts[0]] as Address;
         const amount = u64.decode(data, 8);
         const e = entries.find((x) => x.player === player);
         if (e) e.amount += amount;
         else entries.push({ player, amount });
-      } else if (same(data, LEAVE_JACKPOT_DISCRIMINATOR)) {
+      } else if (same(data, LEAVE_JACKPOT_DISCRIMINATOR) || same(data, LEAVE_WHALE_JACKPOT_DISCRIMINATOR)) {
         entries = [];
       }
     }

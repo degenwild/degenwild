@@ -105,6 +105,16 @@ Brand is written **DegenWild** (one word), **DEGENWILD** in all-caps spots.
 - `brand/launch/` (not in git): discord-announcements.md, twitter-drafts.md, degenwild-trailer.mp4 and -discord.mp4.
   X account @DegenWild was empty on 2026-11-26 (no bio, no posts). Nothing has been posted anywhere.
 
+## Verify fairness / provably fair (2026-11-28)
+Button in the coinflip result + jackpot replay (`components/VerifyFairness.tsx`, logic in `src/verify.ts`), runs in the
+browser on on-chain data only (works with a private repo). Checks: seed re-derived from the game (join_battle /
+jackpot_seed) → ORAO randomness PDA fulfilled for that seed → every ORAO `Response` event in the account's history is an
+ed25519 signature of the seed by an authority listed in ORAO's network config, ≥ 2/3 quorum → XOR of answers == stored
+randomness → winner re-computed (coinflip: byte0&1 vs creator side read from the create_battle tx; jackpot: u128 LE
+of bytes 0..16 mod pot) == paid winner. `npx tsx scripts/verify-check.mts` (RPC=… N=3) runs it on recent devnet games:
+coinflip, Degen and Whale all PASS; tampered winner/ticket FAIL. Same change fixed jackpotReplay.ts ignoring Whale
+enter/leave instructions (Whale replays showed an empty wheel). UI not yet clicked through in a browser.
+
 ## Whale Mode jackpot (2026-11-27, LIVE on devnet)
 - Second, separate jackpot: 2.5-50 SOL per player per round (Degen Mode = the original 0.05-10 SOL pot, unchanged).
   Program: WHALE_JACKPOT_STATE_SEED / WHALE_JACKPOT_ROUND_SEED, instructions init/enter/leave/draw/settle/refund_whale_jackpot,

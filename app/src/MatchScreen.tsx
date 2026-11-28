@@ -9,6 +9,8 @@ import { Embers } from './components/Embers';
 import { Amount } from './components/Amount';
 import { Avatar } from './components/Avatar';
 import { timeAgo } from './format';
+import { VerifyFairness } from './components/VerifyFairness';
+import { verifyCoinflip } from './verify';
 
 type Phase = 'open' | 'waiting' | 'countdown' | 'flip' | 'result';
 
@@ -204,6 +206,7 @@ export function MatchScreen(props: {
                 )}
               </div>
             )}
+            {winner && <VerifyFairness key={b.address} run={(rpc) => verifyCoinflip(rpc, b, winner)} />}
           </>
         )}
       </div>
