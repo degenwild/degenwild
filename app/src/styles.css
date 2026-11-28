@@ -752,7 +752,7 @@ a.replay-btn{display:grid;place-items:center;text-decoration:none}
 .match-pot .pot-val{font-size:38px}
 .match-pot .pot-sol{width:28px;height:28px;font-size:15px}
 .match-count-wrap{position:relative;width:150px;height:150px;display:grid;place-items:center;animation:countIn .25s ease-out both}
-.match-count-ring{position:absolute;inset:0;transform:rotate(-90deg)}
+.match-count-ring{position:absolute;inset:0;transform:rotate(-90deg);overflow:visible}
 .match-count-ring circle{fill:none;stroke-width:5}
 .match-count-ring .track{stroke:#ff303822}
 .match-count-ring .bar{stroke:#ff3038;stroke-linecap:round;stroke-dasharray:327;stroke-dashoffset:0;filter:drop-shadow(0 0 6px #ff3038aa);animation:countRing .9s linear both}
