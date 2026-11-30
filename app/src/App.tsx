@@ -544,6 +544,9 @@ export default function App() {
     // Settled before we saw the coin land (e.g. by the auto-settle bot): take the result from its event.
     const r = results.find((x) => x.battle === match.address);
     if (r?.kind === 'settled') {
+      seenMatches.current.add(r.battle);
+      // Joined AND paid out between two polls while the pop-up still showed "waiting": show the opponent and flip.
+      if (!opponentOf(match)) setMatch(resultToBattle(r));
       setMatchRnd({ state: 'fulfilled', coin: r.coin });
       setMatchClaimed(true);
     }
@@ -574,7 +577,9 @@ export default function App() {
   /** Re-runs the match pop-up for a battle whose coin has already landed. */
   /** Opens the live pop-up for an active battle — also while it's still waiting for an opponent. */
   const watch = (b: BattleView) => {
-    seenMatches.current.add(b.address);
+    // Looking at a battle that is still waiting for an opponent doesn't count as "seen": if it gets joined after
+    // the pop-up is closed, the flip must still pop up (Degen Bot can join and pay out within seconds).
+    if (b.status !== BattleStatus.Open) seenMatches.current.add(b.address);
     setMatch(b);
     setMatchRnd(randomness[b.address]);
     setMatchClaimed(false);
@@ -584,7 +589,11 @@ export default function App() {
   useEffect(() => {
     if (!match || matchReplay) return;
     const fresh = battles.find((b) => b.address === match.address);
-    if (fresh && (fresh.status !== match.status || opponentOf(fresh) !== opponentOf(match))) setMatch(fresh);
+    if (fresh && (fresh.status !== match.status || opponentOf(fresh) !== opponentOf(match))) {
+      // The pop-up now shows the joined battle / flip: from here on it counts as seen.
+      if (fresh.status !== BattleStatus.Open) seenMatches.current.add(fresh.address);
+      setMatch(fresh);
+    }
   }, [battles, match, matchReplay]);
 
   // Shareable link: ?battle=<address> opens that battle's pop-up once it has loaded.
