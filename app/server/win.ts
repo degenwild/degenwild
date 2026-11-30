@@ -1,5 +1,5 @@
 // Vercel function: the share page for a win, at /w/<payout signature> (rewrite in vercel.json).
-// X (and Discord, Telegram…) read the meta tags and show the win card as a large image under the post;
+// X (and Discord, Telegram…) read the meta tags (title kept short: X lays it over the bottom of the image) and show the win card as a large image under the post;
 // people who click are sent on to the site.
 //
 //   GET /api/win?tx=<payout signature>   -> HTML with og:/twitter: tags, then a redirect to the home page
@@ -22,14 +22,14 @@ export async function GET(req: Request): Promise<Response> {
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="DegenWild">
 <meta property="og:url" content="${esc(page)}">
-<meta property="og:title" content="${esc(title)}">
+<meta property="og:title" content="DegenWild">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:image" content="${esc(image)}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@DegenWild">
-<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:title" content="DegenWild">
 <meta name="twitter:description" content="${esc(desc)}">
 <meta name="twitter:image" content="${esc(image)}">
 <meta http-equiv="refresh" content="0;url=${esc(origin)}/">
