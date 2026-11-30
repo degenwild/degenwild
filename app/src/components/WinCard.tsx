@@ -197,13 +197,12 @@ function postText(d: WinCardData) {
 /** Share page for this win: X reads its card tags and shows the win card under the post (server/win.ts). */
 const shareUrl = (d: WinCardData) => (d.tx ? `${location.origin}/w/${d.tx}` : null);
 /**
- * Post text when the share page carries the card. X hides the link it turns into the card, so the site name is
- * written out ("at degenwild.app", which X links too) and the share link goes last, on its own line.
+ * Post text when the share page carries the card: "... at DegenWild!", then the share link on its own line.
+ * X hides that link once posted and shows the win card in its place (the card links to the site).
  */
 function postTextWithLink(d: WinCardData, url: string) {
   const amt = amountText(d.amount);
-  const site = location.hostname.replace(/^www\./, '');
-  const line = d.game === 'jackpot' ? `hit the jackpot for ${amt} SOL on a ${chanceText(d.chance)}% chance at ${site}` : `won ${amt} SOL on a coinflip battle at ${site}`;
+  const line = d.game === 'jackpot' ? `hit the jackpot for ${amt} SOL on a ${chanceText(d.chance)}% chance at DegenWild!` : `won ${amt} SOL on a coinflip battle at DegenWild!`;
   return `${line}\n\n${url}`;
 }
 
