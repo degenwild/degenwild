@@ -6,7 +6,7 @@ import { signText } from '../chat';
 import { buildUpdateTreasury } from '../chain';
 import { HOUSE_NAME, HOUSE_WALLET, PLATFORM_ADMIN, explorerAddress } from '../config';
 import { fmtSol, short } from '../format';
-import { type FullHistory, rankWagers, wagersOf } from '../fullHistory';
+import { type FullHistory, jackpotStakes, rankWagers, wagersOf } from '../fullHistory';
 import { refreshSiteSettings, useSiteSettings } from '../siteSettings';
 
 const PREFIX = 'DegenWild admin settings\n';
@@ -61,6 +61,31 @@ export function DemoPlayersAdmin({ admin, history, treasury, run }: { admin: Tra
     }
   };
 
+  // Fees paid by each demo wallet: half the fee of a coinflip (both stake the same), and its stake's share of a
+  // jackpot round's fee. Also the total over the last 24 h.
+  const fees = useMemo(() => {
+    const demo = new Set(info?.wallets.map((w) => w.address) ?? []);
+    const per = new Map<string, bigint>();
+    let day = 0n;
+    const since = Date.now() / 1000 - 86_400;
+    const add = (p: string, f: bigint, t: number | null) => {
+      if (!demo.has(p) || f <= 0n) return;
+      per.set(p, (per.get(p) ?? 0n) + f);
+      if (t !== null && t >= since) day += f;
+    };
+    for (const g of history.games) {
+      if (g.kind !== 'settled') continue;
+      add(g.creator, g.fee / 2n, g.blockTime);
+      add(g.opponent, g.fee / 2n, g.blockTime);
+    }
+    const rounds = jackpotStakes(history);
+    for (const j of history.jackpots) {
+      if (j.total <= 0n) continue;
+      for (const [p, amount] of rounds.get(j.round) ?? []) add(p, (j.fee * amount) / j.total, j.blockTime);
+    }
+    return { per, day };
+  }, [info, history]);
+
   const rows = useMemo(() => {
     if (!info) return [];
     const stats = new Map(rankWagers(wagersOf(history)).map((t) => [t.player as string, t]));
@@ -68,12 +93,13 @@ export function DemoPlayersAdmin({ admin, history, treasury, run }: { admin: Tra
       const t = stats.get(w.address);
       const wagered = t?.total ?? 0n;
       const won = t?.won ?? 0n;
-      return { n: i + 1, address: w.address as Address, bal: BigInt(w.lamports), games: t?.games ?? 0, wins: t?.wins ?? 0, wagered, won, net: won - wagered };
+      const fee = fees.per.get(w.address) ?? 0n;
+      return { n: i + 1, address: w.address as Address, bal: BigInt(w.lamports), games: t?.games ?? 0, wins: t?.wins ?? 0, wagered, won, fee, net: won - wagered };
     });
-  }, [info, history]);
+  }, [info, history, fees]);
   const total = rows.reduce(
-    (a, r) => ({ bal: a.bal + r.bal, games: a.games + r.games, wins: a.wins + r.wins, wagered: a.wagered + r.wagered, won: a.won + r.won, net: a.net + r.net }),
-    { bal: 0n, games: 0, wins: 0, wagered: 0n, won: 0n, net: 0n },
+    (a, r) => ({ bal: a.bal + r.bal, games: a.games + r.games, wins: a.wins + r.wins, wagered: a.wagered + r.wagered, won: a.won + r.won, fee: a.fee + r.fee, net: a.net + r.net }),
+    { bal: 0n, games: 0, wins: 0, wagered: 0n, won: 0n, fee: 0n, net: 0n },
   );
 
   return (
@@ -93,7 +119,7 @@ export function DemoPlayersAdmin({ admin, history, treasury, run }: { admin: Tra
           {busy ? 'Sign in wallet…' : on ? 'Turn off' : 'Turn on'}
         </button>
         <span className="adm-muted">
-          In wallets: <b>◎ {sol(total.bal)}</b> · Games: <b>{total.games.toLocaleString()}</b> · Wagered: <b>◎ {sol(total.wagered)}</b> · Net (won − wagered, the fee is the loss): <b className={total.net < 0n ? 'neg' : 'pos'}>◎ {sol(total.net)}</b>
+          In wallets: <b>◎ {sol(total.bal)}</b> · Games: <b>{total.games.toLocaleString()}</b> · Wagered: <b>◎ {sol(total.wagered)}</b> · Fees paid: <b>◎ {sol(total.fee)}</b> (last 24 h: <b>◎ {sol(fees.day)}</b>) · Net (won − wagered): <b className={total.net < 0n ? 'neg' : 'pos'}>◎ {sol(total.net)}</b>
         </span>
       </div>
 
@@ -130,6 +156,7 @@ export function DemoPlayersAdmin({ admin, history, treasury, run }: { admin: Tra
               <th>Wins</th>
               <th>Wagered</th>
               <th>Won</th>
+              <th>Fees</th>
               <th>Net</th>
             </tr>
           </thead>
@@ -147,12 +174,13 @@ export function DemoPlayersAdmin({ admin, history, treasury, run }: { admin: Tra
                 <td>{r.games ? `${r.wins} (${Math.round((r.wins / r.games) * 100)}%)` : '–'}</td>
                 <td>{sol(r.wagered)}</td>
                 <td>{sol(r.won)}</td>
+                <td>{sol(r.fee)}</td>
                 <td className={r.net < 0n ? 'neg' : r.net > 0n ? 'pos' : ''}>{sol(r.net)}</td>
               </tr>
             ))}
             {!rows.length && (
               <tr>
-                <td colSpan={8} className="adm-muted">
+                <td colSpan={9} className="adm-muted">
                   {err ? 'Not available.' : 'Loading…'}
                 </td>
               </tr>
