@@ -674,15 +674,24 @@ export default function App() {
     );
     if (!gone.length) return;
     setMatchedFlash((f) => [...f.filter((x) => !gone.some((g) => g.address === x.address)), ...gone]);
-    const id = window.setTimeout(() => setMatchedFlash((f) => f.filter((x) => !gone.some((g) => g.address === x.address))), 4500);
+    // Safety cap: a matched battle leaves the lobby after 2 minutes even if it somehow never pays out.
+    const id = window.setTimeout(() => setMatchedFlash((f) => f.filter((x) => !gone.some((g) => g.address === x.address))), 120_000);
     return () => window.clearTimeout(id);
   }, [othersOpen, battles]);
+  // A battle someone just joined stays in the lobby while it flips, so anyone can Watch it; it goes once paid out.
+  const matchedLive = useMemo(
+    () =>
+      matchedFlash
+        .map((m) => battles.find((b) => b.address === m.address))
+        .filter((b): b is BattleView => !!b && b.status !== BattleStatus.Settled && b.status !== BattleStatus.Refunded),
+    [matchedFlash, battles],
+  );
   const lobbyRows = useMemo(
     () =>
-      [...othersOpen.map((b) => ({ b, flash: false })), ...matchedFlash.map((b) => ({ b, flash: true }))].sort(
+      [...othersOpen.map((b) => ({ b, flash: false })), ...matchedLive.map((b) => ({ b, flash: true }))].sort(
         (x, y) => (y.b.amount > x.b.amount ? 1 : y.b.amount < x.b.amount ? -1 : 0),
       ),
-    [othersOpen, matchedFlash],
+    [othersOpen, matchedLive],
   );
   const lobbyRef = useRef<HTMLDivElement>(null);
   const recentRef = useRef<HTMLDivElement>(null);

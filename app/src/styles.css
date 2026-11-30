@@ -904,10 +904,11 @@ a.jp-winner-tx:hover{color:#fff}
 @media(max-width:760px){.price-source{display:none}}
 
 /* ===== Live activity ===== */
-.battle-row.row-matched{opacity:.75;border-color:#3ddc8455;animation:row-matched 4.5s ease-out both}
-.battle-row.row-matched .battle-action{opacity:.35;pointer-events:none}
+.battle-row.row-matched{border-color:#3ddc8455;animation:row-matched 2.4s ease-out both}
+.battle-row.row-matched .view-btn.watch{border-color:#3ddc84;color:#9ff0b7;box-shadow:0 0 12px #3ddc8433}
+.battle-row.row-matched .view-btn.watch:hover{background:#12301b}
 .matched-tag{color:#7cf09c !important;letter-spacing:.12em}
-@keyframes row-matched{0%{box-shadow:0 0 0 1px #3ddc84,0 0 22px #3ddc8444}20%{box-shadow:none}85%{opacity:.75}100%{opacity:0}}
+@keyframes row-matched{0%{box-shadow:0 0 0 1px #3ddc84,0 0 22px #3ddc8444}100%{box-shadow:none}}
 .recent-row.row-enter{animation:recent-enter 1.6s ease-out backwards}
 @keyframes recent-enter{0%{opacity:0;transform:translateY(-6px);background:#2a210a;border-color:#ffd166}25%{opacity:1;transform:none}100%{background:#100d0d;border-color:#241b1b}}
 /* Sound toggle */

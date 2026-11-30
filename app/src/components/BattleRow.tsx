@@ -146,8 +146,8 @@ export function BattleRow(props: {
       <div className="battle-action">
         {/* Once the coin has landed, ▶ (replay) opens the same pop-up, so View is hidden. */}
         {props.onView && b.status !== BattleStatus.Settled && b.status !== BattleStatus.Refunded && rnd?.state !== 'fulfilled' && (
-          <button className="view-btn" onClick={props.onView} title="Open the battle pop-up">
-            View
+          <button className={`view-btn ${props.flash ? 'watch' : ''}`} onClick={props.onView} title={props.flash ? 'Watch the flip' : 'Open the battle pop-up'}>
+            {props.flash ? 'Watch' : 'View'}
           </button>
         )}
         {action}
