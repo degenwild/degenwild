@@ -13097,8 +13097,8 @@ var HOLDER_PERKS = {
   raceCapPerOpponentSol: 10,
   /** Weekly race prize pool in SOL. */
   racePoolSol: null,
-  /** The first race is longer: from the $WILD launch (placeholder 18:00 UTC; set to the exact time the coin goes live) until Monday 7 Dec 00:00 UTC. After that, weekly Mon 00:00 UTC. */
-  firstRace: { start: Date.UTC(2026, 10, 28, 18), end: Date.UTC(2026, 11, 7) },
+  /** The first race is longer: from the $WILD launch (placeholder Wed 2 Dec 20:00 UTC; set to the exact time the coin goes live) until Monday 7 Dec 00:00 UTC. After that, weekly Mon 00:00 UTC. */
+  firstRace: { start: Date.UTC(2026, 11, 2, 20), end: Date.UTC(2026, 11, 7) },
   /** Prize per player by place, in percent of the pool. Tiers must add up to 100%. */
   raceTiers: [
     { from: 1, to: 1, pct: 20 },
@@ -13584,6 +13584,8 @@ var PER_TX_HOUSE = 15;
 var busyUntil3 = 0;
 var lastRunAt = 0;
 var enabledCache = { at: 0, on: true };
+var jpIdle = { since: 0, wait: 0 };
+var jpLone = { round: -1n, since: 0, wait: 0 };
 var lastCreateAt = 0;
 var createGapMs = 0;
 var active = 0;
@@ -13598,6 +13600,26 @@ var randomBet = () => chance(0.7) ? pick(ROUND_BETS) : (MIN_BET * 10n + BigInt(M
 var ageMs = (b) => Date.now() - Number(b.battleId / 1000n);
 var joinAfterMs = (b) => 9e4 + Number(b.battleId % 61n) * 1e3;
 var between = (a, b) => a + Math.random() * (b - a);
+var HOURLY = [0.55, 0.45, 0.35, 0.3, 0.25, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.9, 1, 1, 1, 0.95, 0.85, 0.7];
+function intensity(now = Date.now()) {
+  const h = now / 36e5 % 24;
+  const i = Math.floor(h);
+  const base = HOURLY[i] + (HOURLY[(i + 1) % 24] - HOURLY[i]) * (h - i);
+  const m = now / 6e4;
+  const drift = 0.8 + 0.12 * Math.sin(m / 9.5) + 0.08 * Math.sin(m / 23 + 1.3) + 0.06 * Math.sin(m / 4.1 + 0.7);
+  return Math.min(1, Math.max(0.2, base * drift + 0.05));
+}
+function roundTarget(roundId, level = intensity()) {
+  return Math.max(2, Math.round(baseTarget(roundId) * (0.5 + 0.6 * level)));
+}
+function baseTarget(roundId) {
+  const r = Number((roundId * 2654435761n + 97n) % 1000n) / 1e3;
+  if (r < 0.3) return 2;
+  if (r < 0.55) return 3;
+  if (r < 0.7) return 4;
+  if (r < 0.85) return 5 + Math.floor((r - 0.7) / 0.075);
+  return 7 + Math.floor((r - 0.85) / 0.0375);
+}
 var chunks = (xs, n) => Array.from({ length: Math.ceil(xs.length / n) }, (_, i) => xs.slice(i * n, i * n + n));
 async function demoWallets(houseKey) {
   const out = [];
@@ -13740,13 +13762,14 @@ async function POST3() {
     for (const b of battles) if (b.status === 2 /* RandomnessPending */ && b.opponent.__option === "Some") busy.add(b.opponent.value);
     const inRound = new Set(round?.entries.map((e7) => e7.player) ?? []);
     const free = (amount) => demos.filter((d) => !busy.has(d.address) && !inRound.has(d.address) && canBet(d, amount));
+    const level = intensity();
     if (jp.state && !roundDue) {
       const open = !!round && round.status === 0 /* Open */ && round.entries.length < JACKPOT_MAX_PLAYERS;
       const timeLeft = round && round.countdownEnd > 0n ? round.countdownEnd - nowS : null;
-      const demoCount = round ? round.entries.filter((e7) => isDemo.has(e7.player)).length : 0;
-      const want = !round || // no round: start one right away
-      open && round.entries.length < 2 || // one player waiting: start the countdown
-      open && timeLeft !== null && timeLeft > 10n && demoCount < 7 && chance(0.55);
+      if (round) jpIdle.since = 0;
+      else if (!jpIdle.since) jpIdle = { since: Date.now(), wait: between(2e4, 9e4) / level };
+      if (open && round.entries.length === 1 && jpLone.round !== round.roundId) jpLone = { round: round.roundId, since: Date.now(), wait: between(8e3, 35e3) / Math.sqrt(level) };
+      const want = !round ? Date.now() - jpIdle.since > jpIdle.wait : open && round.entries.length < 2 ? Date.now() - jpLone.since > jpLone.wait : open && timeLeft !== null && timeLeft > 10n && round.entries.length < roundTarget(round.roundId, level) && chance(0.2 + 0.25 * level);
       if (want) {
         const amount = randomBet();
         const who = free(amount);
@@ -13766,6 +13789,16 @@ async function POST3() {
     const oldest = demoOpen[0];
     const newestAge = demoOpen.length ? ageMs(demoOpen[demoOpen.length - 1]) : Infinity;
     if (oldest && ageMs(oldest) > joinAfterMs(oldest)) {
+      if (chance(1 / 3) && houseBal > HOUSE_KEEP + oldest.amount) {
+        try {
+          await hc.sendTransaction([await buildJoin(hc.rpc, house, oldest)]);
+          acted.add(oldest.creator);
+          actions.push("flip-house");
+        } catch (e7) {
+          console.error("demo house join", describeError(e7));
+        }
+        return finish();
+      }
       const who = demos.filter((d) => d.address !== oldest.creator && !busy.has(d.address) && canBet(d, oldest.amount));
       if (who.length) {
         const d = pick(who);
@@ -13778,7 +13811,8 @@ async function POST3() {
           console.error("demo join", describeError(e7));
         }
       }
-    } else if (demoOpen.length < MAX_OPEN && Date.now() - lastCreateAt > createGapMs && newestAge > (demoOpen.length < 2 ? 2e4 : 45e3)) {
+    } else if (demoOpen.length < Math.max(1, Math.round(MAX_OPEN * level)) && // 1 open flip at night, up to 4 at rush hour
+    Date.now() - lastCreateAt > createGapMs && newestAge > (demoOpen.length < 2 ? 2e4 : 45e3) / level) {
       const amount = randomBet();
       const who = free(amount);
       if (who.length) {
@@ -13788,17 +13822,21 @@ async function POST3() {
           await (await clientFor(d)).sendTransaction([ix]);
           lastCreateAt = Date.now();
           acted.add(d.address);
-          createGapMs = demoOpen.length + 1 < 2 ? between(2e4, 4e4) : between(45e3, 1e5);
+          createGapMs = (demoOpen.length + 1 < 2 ? between(2e4, 4e4) : between(45e3, 1e5)) / level;
           actions.push("flip-create");
         } catch (e7) {
           console.error("demo create", describeError(e7));
         }
       }
     }
-    const inGame = [.../* @__PURE__ */ new Set([...busy, ...inRound, ...acted])].filter((a) => isDemo.has(a));
-    for (const b of battles) if (b.status === 2 /* RandomnessPending */ && isDemo.has(b.creator)) inGame.push(b.creator);
-    active = await recordActivity([...new Set(inGame)]) ?? inGame.length;
-    return reply(200, { message: actions.length ? "Done." : "Nothing this time.", actions, active });
+    actions.push(`level:${level.toFixed(2)}`);
+    return finish();
+    async function finish() {
+      const inGame = [.../* @__PURE__ */ new Set([...busy, ...inRound, ...acted])].filter((a) => isDemo.has(a));
+      for (const b of battles) if (b.status === 2 /* RandomnessPending */ && isDemo.has(b.creator)) inGame.push(b.creator);
+      active = await recordActivity([...new Set(inGame)]) ?? inGame.length;
+      return reply(200, { message: actions.length ? "Done." : "Nothing this time.", actions, active });
+    }
   } catch (e7) {
     console.error(e7);
     return reply(200, { message: describeError(e7), actions, active });
@@ -13810,5 +13848,6 @@ export {
   DEMO_WALLETS,
   GET,
   POST3 as POST,
-  demoWallets
+  demoWallets,
+  intensity
 };

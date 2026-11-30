@@ -3,14 +3,14 @@
 Last updated 2026-11-25. Read this first in a new session.
 
 ## Open items (2026-11-27, pick up here)
-Plan: domain degenwild.app LIVE since 2026-11-30 (DNS + #admin Apply done, Discord links switched); next: launch $WILD on pump.fun Sat 28 Nov ~18:00 UTC. The full step-by-step plan lives on
+Plan: domain degenwild.app LIVE since 2026-11-30 (DNS + #admin Apply done, Discord links switched); next: $WILD launch on pump.fun, planned Wed 2 Dec ~20:00 UTC. The full step-by-step plan lives on
 #admin → Launch control → Checklist (app/src/content/launch-checklist.md). Owner gives Claude the contract address once live.
 0. Owner setup still needed: Vercel env SUPABASE_SERVICE_ROLE_KEY (powers #admin Apply buttons) + CRON_SECRET (treasury
    sweep), redeploy. Supabase functions `chat` + `history-sync` DEPLOYED 2026-11-28 by Claude via the Supabase MCP. Send brand/launch/phantom-review-request.md as an issue on github.com/phantom/blocklist.
 1. Domain day: owner adds it in Vercel, then #admin → Domain → Apply. Claude then updates links in brand/launch drafts + NOTES.
 2. Coin live: #admin → Coin (contract address + creator wallet) → Apply = banner LIVE+Buy, leaderboard, rewards tracker.
    Verify the creator-rewards tracker against the real coin (pump.fun creator vault PDA, untested on a real coin).
-3. First wager race starts when the coin goes live. Placeholder Sat 28 Nov 18:00 UTC (config `firstRace.start`); when the
+3. First wager race starts when the coin goes live. Placeholder Wed 2 Dec 20:00 UTC (config `firstRace.start`); when the
    owner sends the contract address, set it to the actual go-live time (18:00 or 19:00 UTC), rebuild, push.
 4. Race prize pool still TBA (fixed SOL amount, owner decides). Race pays top 25 (20/12/10, 4% ×7, 2% ×15).
 5. Mainnet when ~6 SOL on hand (~3.1 SOL spent). Degen Bot also plays on mainnet (house bankroll; sweep keeps 20 SOL).

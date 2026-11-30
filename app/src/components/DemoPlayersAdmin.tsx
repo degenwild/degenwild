@@ -1,9 +1,10 @@
 // #admin: devnet demo players (server/demo.ts). On/off switch (admin-signed, live in ~30 s) and per-wallet stats:
 // balance from /api/demo, games / wins / wagered / net from the full game history.
-import { type Address, type TransactionSigner } from '@solana/kit';
+import { type Address, type Instruction, type TransactionSigner } from '@solana/kit';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { signText } from '../chat';
-import { explorerAddress } from '../config';
+import { buildUpdateTreasury } from '../chain';
+import { HOUSE_NAME, HOUSE_WALLET, PLATFORM_ADMIN, explorerAddress } from '../config';
 import { fmtSol, short } from '../format';
 import { type FullHistory, rankWagers, wagersOf } from '../fullHistory';
 import { refreshSiteSettings, useSiteSettings } from '../siteSettings';
@@ -14,7 +15,9 @@ type DemoInfo = { enabled: boolean; devnet: boolean; house: string; float: numbe
 
 const sol = (l: bigint) => `${l < 0n ? '-' : ''}${fmtSol(l < 0n ? -l : l, 3)}`;
 
-export function DemoPlayersAdmin({ admin, history }: { admin: TransactionSigner | null; history: FullHistory }) {
+type Run = (label: string, build: () => Promise<Instruction> | Instruction, success: string) => Promise<boolean>;
+
+export function DemoPlayersAdmin({ admin, history, treasury, run }: { admin: TransactionSigner | null; history: FullHistory; treasury: string | null; run: Run }) {
   const settings = useSiteSettings();
   const on = settings.demo_players !== false;
   const [info, setInfo] = useState<DemoInfo | null>(null);
@@ -92,6 +95,28 @@ export function DemoPlayersAdmin({ admin, history }: { admin: TransactionSigner 
         <span className="adm-muted">
           In wallets: <b>◎ {sol(total.bal)}</b> · Games: <b>{total.games.toLocaleString()}</b> · Wagered: <b>◎ {sol(total.wagered)}</b> · Net (won − wagered, the fee is the loss): <b className={total.net < 0n ? 'neg' : 'pos'}>◎ {sol(total.net)}</b>
         </span>
+      </div>
+
+      <div className="demo-bar">
+        <span className="adm-muted">
+          3.5% fee goes to:{' '}
+          <b>{treasury ? (treasury === HOUSE_WALLET ? `${HOUSE_NAME} (house wallet)` : treasury === PLATFORM_ADMIN ? 'Admin (Phantom)' : short(treasury)) : '…'}</b>
+          {treasury === HOUSE_WALLET ? ' · demo players play at zero cost to the house (only network + randomness fees).' : ' · on devnet, point it at the house wallet so demo fees come straight back.'}
+        </span>
+        {treasury && admin && (
+          <button
+            className="adm-btn"
+            onClick={() =>
+              void run(
+                'Fee wallet',
+                () => buildUpdateTreasury(admin, (treasury === HOUSE_WALLET ? PLATFORM_ADMIN : HOUSE_WALLET) as Address),
+                treasury === HOUSE_WALLET ? 'Fees now go to the admin wallet.' : 'Fees now go to the house wallet.',
+              )
+            }
+          >
+            {treasury === HOUSE_WALLET ? 'Send fees to admin wallet' : 'Send fees to house wallet'}
+          </button>
+        )}
       </div>
 
       <div className="demo-table-wrap">

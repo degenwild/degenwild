@@ -6,7 +6,8 @@
 //   1. keeps the books: every demo wallet holds FLOAT SOL. Winnings above it go straight back to the house,
 //      wallets that lost are topped up from the house (batched, a few transactions at most),
 //   2. moves due demo games along (jackpot draw/payout, coinflip payouts) via the existing keepers,
-//   3. does up to two game actions: one for the jackpot, one for coinflips. Bets are 0.05 to 0.25 SOL: mostly round amounts, sometimes odd ones.
+//   3. does up to two game actions: one for the jackpot, one for coinflips (about 1 in 3 demo flips is joined by
+//      Degen Bot, the house wallet, instead of another demo wallet). Bets are 0.05 to 0.25 SOL: mostly round amounts, sometimes odd ones.
 // The 3.5% fee is taken by the program like on any game and lands in the platform treasury.
 //
 // The wallets are derived from the house key (no extra secrets) and appear as plain addresses.
@@ -48,7 +49,7 @@ const DUST = sol(0.005);
 const HOUSE_KEEP = 6n * SOL;
 const MIN_BET = 5n; // in 0.01 SOL
 const MAX_BET = 25n;
-const MAX_OPEN = 4;
+const MAX_OPEN = 4; // at rush hour; fewer when it's quiet
 const JACKPOT_MAX_PLAYERS = 30;
 /** One pass per instance at most this often; pages poll every ~15 s. */
 const MIN_GAP_MS = 10_000;
@@ -57,6 +58,9 @@ const PER_TX_HOUSE = 15; // transfers from the house per transaction
 let busyUntil = 0;
 let lastRunAt = 0;
 let enabledCache = { at: 0, on: true };
+/** Jackpot pacing (per instance): when the pot went empty / got its first player, and how long to wait. */
+let jpIdle = { since: 0, wait: 0 };
+let jpLone = { round: -1n, since: 0, wait: 0 };
 /** When this instance last opened a demo coinflip, and how long to wait before the next one. */
 let lastCreateAt = 0;
 let createGapMs = 0;
@@ -79,6 +83,34 @@ const ageMs = (b: BattleView) => Date.now() - Number(b.battleId / 1000n);
 /** How long a demo battle waits before another demo wallet joins it: 90 to 150 s, fixed per battle. */
 const joinAfterMs = (b: BattleView) => 90_000 + Number(b.battleId % 61n) * 1000;
 const between = (a: number, b: number) => a + Math.random() * (b - a);
+/** How many players a jackpot round fills up to, fixed per round so every server instance agrees:
+ *  2 (30%), 3 (25%), 4 (15%), 5-6 (15%), 7-10 (15%). Real players come on top. */
+/**
+ * How busy the arena "is" right now, 0.2 (dead of night) to 1 (rush hour). Follows the time of day in UTC (quiet in
+ * the early morning, busy in the evening for Europe and the US) and drifts on its own over 30-90 minute stretches,
+ * so no two days look the same. Every pacing knob below scales with it.
+ */
+const HOURLY = [0.55, 0.45, 0.35, 0.3, 0.25, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.9, 1, 1, 1, 0.95, 0.85, 0.7];
+export function intensity(now = Date.now()): number {
+  const h = (now / 3_600_000) % 24;
+  const i = Math.floor(h);
+  const base = HOURLY[i] + (HOURLY[(i + 1) % 24] - HOURLY[i]) * (h - i);
+  const m = now / 60_000;
+  const drift = 0.8 + 0.12 * Math.sin(m / 9.5) + 0.08 * Math.sin(m / 23 + 1.3) + 0.06 * Math.sin(m / 4.1 + 0.7);
+  return Math.min(1, Math.max(0.2, base * drift + 0.05));
+}
+
+function roundTarget(roundId: bigint, level = intensity()): number {
+  return Math.max(2, Math.round(baseTarget(roundId) * (0.5 + 0.6 * level)));
+}
+function baseTarget(roundId: bigint): number {
+  const r = Number((roundId * 2654435761n + 97n) % 1000n) / 1000;
+  if (r < 0.3) return 2;
+  if (r < 0.55) return 3;
+  if (r < 0.7) return 4;
+  if (r < 0.85) return 5 + Math.floor((r - 0.7) / 0.075);
+  return 7 + Math.floor((r - 0.85) / 0.0375);
+}
 const chunks = <T>(xs: T[], n: number) => Array.from({ length: Math.ceil(xs.length / n) }, (_, i) => xs.slice(i * n, i * n + n));
 
 /** Demo wallet i: a fixed key derived from the house key, so the addresses never change. */
@@ -242,15 +274,20 @@ export async function POST(): Promise<Response> {
     const inRound = new Set<string>(round?.entries.map((e) => e.player) ?? []);
     const free = (amount: bigint) => demos.filter((d) => !busy.has(d.address) && !inRound.has(d.address) && canBet(d, amount));
 
-    // 3a. Jackpot: always a round going. Start one, get the countdown running, add a few more players.
+    // 3a. Jackpot: a round keeps coming back, but not like clockwork. After a round ends there's a random 20-90 s
+    // break; a lone player waits 8-35 s for company; each round has its own random size (see roundTarget).
+    const level = intensity();
     if (jp.state && !roundDue) {
       const open = !!round && round.status === JackpotStatus.Open && round.entries.length < JACKPOT_MAX_PLAYERS;
       const timeLeft = round && round.countdownEnd > 0n ? round.countdownEnd - nowS : null;
-      const demoCount = round ? round.entries.filter((e) => isDemo.has(e.player)).length : 0;
-      const want =
-        !round || // no round: start one right away
-        (open && round.entries.length < 2) || // one player waiting: start the countdown
-        (open && timeLeft !== null && timeLeft > 10n && demoCount < 7 && chance(0.55)); // a few more players
+      if (round) jpIdle.since = 0;
+      else if (!jpIdle.since) jpIdle = { since: Date.now(), wait: between(20_000, 90_000) / level }; // longer breaks when quiet
+      if (open && round.entries.length === 1 && jpLone.round !== round.roundId) jpLone = { round: round.roundId, since: Date.now(), wait: between(8_000, 35_000) / Math.sqrt(level) };
+      const want = !round
+        ? Date.now() - jpIdle.since > jpIdle.wait // start a new round after the break
+        : open && round.entries.length < 2
+          ? Date.now() - jpLone.since > jpLone.wait // one player waiting: start the countdown
+          : open && timeLeft !== null && timeLeft > 10n && round.entries.length < roundTarget(round.roundId, level) && chance(0.2 + 0.25 * level); // fill up to this round's size
       if (want) {
         const amount = randomBet();
         const who = free(amount);
@@ -273,6 +310,17 @@ export async function POST(): Promise<Response> {
     const oldest = demoOpen[0];
     const newestAge = demoOpen.length ? ageMs(demoOpen[demoOpen.length - 1]) : Infinity;
     if (oldest && ageMs(oldest) > joinAfterMs(oldest)) {
+      // About a third of the time the demo player "calls the house": Degen Bot (the house wallet) joins instead.
+      if (chance(1 / 3) && houseBal > HOUSE_KEEP + oldest.amount) {
+        try {
+          await hc.sendTransaction([await buildJoin(hc.rpc, house, oldest)]);
+          acted.add(oldest.creator);
+          actions.push('flip-house');
+        } catch (e) {
+          console.error('demo house join', describeError(e));
+        }
+        return finish();
+      }
       const who = demos.filter((d) => d.address !== oldest.creator && !busy.has(d.address) && canBet(d, oldest.amount));
       if (who.length) {
         const d = pick(who);
@@ -285,7 +333,11 @@ export async function POST(): Promise<Response> {
           console.error('demo join', describeError(e));
         }
       }
-    } else if (demoOpen.length < MAX_OPEN && Date.now() - lastCreateAt > createGapMs && newestAge > (demoOpen.length < 2 ? 20_000 : 45_000)) {
+    } else if (
+      demoOpen.length < Math.max(1, Math.round(MAX_OPEN * level)) && // 1 open flip at night, up to 4 at rush hour
+      Date.now() - lastCreateAt > createGapMs &&
+      newestAge > (demoOpen.length < 2 ? 20_000 : 45_000) / level
+    ) {
       const amount = randomBet();
       const who = free(amount);
       if (who.length) {
@@ -295,18 +347,23 @@ export async function POST(): Promise<Response> {
           await (await clientFor(d)).sendTransaction([ix]);
           lastCreateAt = Date.now();
           acted.add(d.address);
-          createGapMs = demoOpen.length + 1 < 2 ? between(20_000, 40_000) : between(45_000, 100_000);
+          createGapMs = (demoOpen.length + 1 < 2 ? between(20_000, 40_000) : between(45_000, 100_000)) / level;
           actions.push('flip-create');
         } catch (e) {
           console.error('demo create', describeError(e));
         }
       }
     }
+    actions.push(`level:${level.toFixed(2)}`);
+    return finish();
+
     // Online count for the chat: everyone in a game now or who just played is stamped, then the last 20 min are counted.
-    const inGame = [...new Set([...busy, ...inRound, ...acted])].filter((a) => isDemo.has(a));
-    for (const b of battles) if (b.status === BattleStatus.RandomnessPending && isDemo.has(b.creator)) inGame.push(b.creator);
-    active = (await recordActivity([...new Set(inGame)])) ?? inGame.length;
-    return reply(200, { message: actions.length ? 'Done.' : 'Nothing this time.', actions, active });
+    async function finish() {
+      const inGame = [...new Set([...busy, ...inRound, ...acted])].filter((a) => isDemo.has(a));
+      for (const b of battles) if (b.status === BattleStatus.RandomnessPending && isDemo.has(b.creator)) inGame.push(b.creator);
+      active = (await recordActivity([...new Set(inGame)])) ?? inGame.length;
+      return reply(200, { message: actions.length ? 'Done.' : 'Nothing this time.', actions, active });
+    }
   } catch (e) {
     console.error(e);
     return reply(200, { message: describeError(e), actions, active });

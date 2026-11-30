@@ -36,6 +36,7 @@ import {
   getProfileDecoder,
   getProfileDiscriminatorBytes,
   getInitializePlatformConfigInstructionAsync,
+  getUpdateTreasuryInstructionAsync,
   type JackpotRound,
   type JackpotState,
   fetchMaybeJackpotRound,
@@ -477,6 +478,11 @@ export async function profileAddress(owner: Address) {
 /** Admin only: creates the platform config (treasury starts as the admin wallet). */
 export async function buildInitPlatform(admin: TransactionSigner) {
   return (await getInitializePlatformConfigInstructionAsync({ admin })) as Instruction;
+}
+
+/** Platform admin only: where the 3.5% fee goes from now on. */
+export async function buildUpdateTreasury(admin: TransactionSigner, newTreasury: Address) {
+  return (await getUpdateTreasuryInstructionAsync({ admin, newTreasury })) as Instruction;
 }
 
 // ---------------------------------------------------------------- jackpot

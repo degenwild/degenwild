@@ -5,7 +5,7 @@
 - [x] Vercel: add **CRON_SECRET** (any long random text) and redeploy. This switches on the 72 h treasury sweep (all above 20 SOL → treasury 6ADg…EtZ15).
 - [x] Deploy the two updated Supabase functions (`chat`, `history-sync`): done by Claude on 28 Nov. Chat + history accept the new domain, and history records Whale entries.
 - [ ] Send the Phantom unblock request (brand/launch/phantom-review-request.md) as a GitHub issue on phantom/blocklist.
-- [ ] First race starts when the coin goes live (placeholder: Sat 28 Nov 18:00 UTC). Send Claude the contract address and Claude sets the exact start time.
+- [ ] First race starts when the coin goes live (placeholder: Wed 2 Dec 20:00 UTC). Send Claude the contract address and Claude sets the exact start time.
 
 ## 2. Domain day (domain: degenwild.app)
 - [x] Buy the domain.
@@ -18,7 +18,7 @@
 - [ ] Phantom: new domains show "not reviewed yet" for a few days; add the new domain to the Phantom request if it's still open.
 - [x] Tell Claude the domain (degenwild.app: Discord, X drafts, Phantom request, NOTES all switched), so the links in the repo docs, launch drafts and NOTES get updated.
 
-## 3. Launch day (Sat ~18:00 UTC)
+## 3. Launch day (Wed 2 Dec ~20:00 UTC)
 - [ ] Earlier that day: post the teaser (Discord #announcements + X).
 - [ ] Create $WILD on pump.fun from the creator wallet; your dev buy (~0.13 SOL ≈ 4.6M $WILD at the start of the curve).
 - [ ] Copy the contract address → paste it here under "Coin" with the creator wallet → Apply. The banner turns LIVE + Buy, the $WILD leaderboard and the rewards tracker switch on.

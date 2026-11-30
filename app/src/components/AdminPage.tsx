@@ -431,7 +431,7 @@ export function AdminPage({
   const wallets = useMemo<Tracked[]>(
     () => [
       { address: PLATFORM_ADMIN, label: 'Admin (Phantom)', net: 'devnet', fixed: true, warnBelow: SOL / 10n },
-      ...(live?.treasury && live.treasury !== PLATFORM_ADMIN ? [{ address: live.treasury, label: 'Fee treasury', net: 'devnet' as Net, fixed: true }] : []),
+      ...(live?.treasury && live.treasury !== PLATFORM_ADMIN && live.treasury !== HOUSE_WALLET ? [{ address: live.treasury, label: 'Fee treasury', net: 'devnet' as Net, fixed: true }] : []),
       { address: HOUSE_WALLET, label: HOUSE_NAME, net: 'devnet', fixed: true, warnBelow: 4n * SOL, critBelow: 3n * SOL, note: 'House + faucet, keeps a 3 SOL reserve' },
       { address: UPGRADE_AUTHORITY, label: 'CLI / upgrade authority', net: 'devnet', fixed: true, warnBelow: 3n * SOL, critBelow: SOL / 2n, note: 'Needs ~3 SOL to upgrade the program' },
       ...custom,
@@ -554,7 +554,7 @@ export function AdminPage({
 
       <LaunchControl admin={admin} />
 
-      {CLUSTER !== 'mainnet' && <DemoPlayersAdmin admin={admin} history={cache} />}
+      {CLUSTER !== 'mainnet' && <DemoPlayersAdmin admin={admin} history={cache} treasury={live?.treasury ?? null} run={run} />}
 
       {admin && <HolderFeeAdmin admin={admin} run={run} />}
 
