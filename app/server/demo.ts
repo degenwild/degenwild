@@ -57,6 +57,9 @@ const PER_TX_HOUSE = 15; // transfers from the house per transaction
 let busyUntil = 0;
 let lastRunAt = 0;
 let enabledCache = { at: 0, on: true };
+/** When this instance last opened a demo coinflip, and how long to wait before the next one. */
+let lastCreateAt = 0;
+let createGapMs = 0;
 /** Demo wallets in a game at the last pass (open battle, flip in progress, jackpot round): the chat counts them as online. */
 let active = 0;
 
@@ -71,6 +74,9 @@ const randomBet = () =>
   chance(0.7) ? pick(ROUND_BETS) : (MIN_BET * 10n + BigInt(Math.floor(Math.random() * Number((MAX_BET - MIN_BET) * 10n + 1n)))) * 1_000_000n;
 /** battleId = Date.now() * 1000 + rand (see buildCreate), so it tells when the battle was opened. */
 const ageMs = (b: BattleView) => Date.now() - Number(b.battleId / 1000n);
+/** How long a demo battle waits before another demo wallet joins it: 90 to 150 s, fixed per battle. */
+const joinAfterMs = (b: BattleView) => 90_000 + Number(b.battleId % 61n) * 1000;
+const between = (a: number, b: number) => a + Math.random() * (b - a);
 const chunks = <T>(xs: T[], n: number) => Array.from({ length: Math.ceil(xs.length / n) }, (_, i) => xs.slice(i * n, i * n + n));
 
 /** Demo wallet i: a fixed key derived from the house key, so the addresses never change. */
@@ -237,10 +243,11 @@ export async function POST(): Promise<Response> {
       }
     }
 
-    // 3b. Coinflips: keep 2 to 4 demo battles open; older ones get joined (by another demo wallet).
+    // 3b. Coinflips: keep 2 to 4 demo battles open. One waits 90-150 s before another demo wallet joins it,
+    // and new ones are spaced out (20-40 s while fewer than 2 are open, else 45-100 s).
     const oldest = demoOpen[0];
-    const joinIt = oldest && (demoOpen.length >= MAX_OPEN ? chance(0.6) : demoOpen.length >= 2 && ageMs(oldest) > 60_000 && chance(0.5));
-    if (joinIt) {
+    const newestAge = demoOpen.length ? ageMs(demoOpen[demoOpen.length - 1]) : Infinity;
+    if (oldest && ageMs(oldest) > joinAfterMs(oldest)) {
       const who = demos.filter((d) => d.address !== oldest.creator && !busy.has(d.address) && canBet(d, oldest.amount));
       if (who.length) {
         const d = pick(who);
@@ -252,21 +259,22 @@ export async function POST(): Promise<Response> {
           console.error('demo join', describeError(e));
         }
       }
-    } else if (demoOpen.length < MAX_OPEN && (demoOpen.length < 2 || chance(0.4))) {
+    } else if (demoOpen.length < MAX_OPEN && Date.now() - lastCreateAt > createGapMs && newestAge > (demoOpen.length < 2 ? 20_000 : 45_000)) {
       const amount = randomBet();
       const who = free(amount);
       if (who.length) {
         const d = pick(who);
         try {
-          const { ix } = await buildCreate(d, amount, chance(0.5) ? 0 : 1);
+          const { ix } = await buildCreate(d, amount, chance(0.5) ? 0 : 1); // Heads or Tails, 50/50
           await (await clientFor(d)).sendTransaction([ix]);
+          lastCreateAt = Date.now();
+          createGapMs = demoOpen.length + 1 < 2 ? between(20_000, 40_000) : between(45_000, 100_000);
           actions.push('flip-create');
         } catch (e) {
           console.error('demo create', describeError(e));
         }
       }
     }
-    active = new Set([...busy, ...inRound].filter((a) => isDemo.has(a))).size;
     return reply(200, { message: actions.length ? 'Done.' : 'Nothing this time.', actions, active });
   } catch (e) {
     console.error(e);

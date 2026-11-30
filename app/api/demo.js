@@ -13584,6 +13584,8 @@ var PER_TX_HOUSE = 15;
 var busyUntil3 = 0;
 var lastRunAt = 0;
 var enabledCache = { at: 0, on: true };
+var lastCreateAt = 0;
+var createGapMs = 0;
 var active = 0;
 var SYSTEM_PROGRAM = address("11111111111111111111111111111111");
 var reply = (status, body) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -13592,6 +13594,8 @@ var chance = (p) => Math.random() < p;
 var ROUND_BETS = [0.05, 0.1, 0.15, 0.2, 0.25].map(sol);
 var randomBet = () => chance(0.7) ? pick(ROUND_BETS) : (MIN_BET * 10n + BigInt(Math.floor(Math.random() * Number((MAX_BET - MIN_BET) * 10n + 1n)))) * 1000000n;
 var ageMs = (b) => Date.now() - Number(b.battleId / 1000n);
+var joinAfterMs = (b) => 9e4 + Number(b.battleId % 61n) * 1e3;
+var between = (a, b) => a + Math.random() * (b - a);
 var chunks = (xs, n) => Array.from({ length: Math.ceil(xs.length / n) }, (_, i) => xs.slice(i * n, i * n + n));
 async function demoWallets(houseKey) {
   const out = [];
@@ -13737,8 +13741,8 @@ async function POST3() {
       }
     }
     const oldest = demoOpen[0];
-    const joinIt = oldest && (demoOpen.length >= MAX_OPEN ? chance(0.6) : demoOpen.length >= 2 && ageMs(oldest) > 6e4 && chance(0.5));
-    if (joinIt) {
+    const newestAge = demoOpen.length ? ageMs(demoOpen[demoOpen.length - 1]) : Infinity;
+    if (oldest && ageMs(oldest) > joinAfterMs(oldest)) {
       const who = demos.filter((d) => d.address !== oldest.creator && !busy.has(d.address) && canBet(d, oldest.amount));
       if (who.length) {
         const d = pick(who);
@@ -13750,7 +13754,7 @@ async function POST3() {
           console.error("demo join", describeError(e7));
         }
       }
-    } else if (demoOpen.length < MAX_OPEN && (demoOpen.length < 2 || chance(0.4))) {
+    } else if (demoOpen.length < MAX_OPEN && Date.now() - lastCreateAt > createGapMs && newestAge > (demoOpen.length < 2 ? 2e4 : 45e3)) {
       const amount = randomBet();
       const who = free(amount);
       if (who.length) {
@@ -13758,13 +13762,14 @@ async function POST3() {
         try {
           const { ix } = await buildCreate(d, amount, chance(0.5) ? 0 : 1);
           await (await clientFor(d)).sendTransaction([ix]);
+          lastCreateAt = Date.now();
+          createGapMs = demoOpen.length + 1 < 2 ? between(2e4, 4e4) : between(45e3, 1e5);
           actions.push("flip-create");
         } catch (e7) {
           console.error("demo create", describeError(e7));
         }
       }
     }
-    active = new Set([...busy, ...inRound].filter((a) => isDemo.has(a))).size;
     return reply(200, { message: actions.length ? "Done." : "Nothing this time.", actions, active });
   } catch (e7) {
     console.error(e7);
