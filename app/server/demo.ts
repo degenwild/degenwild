@@ -76,7 +76,8 @@ const pick = <T>(xs: readonly T[]): T => xs[Math.floor(Math.random() * xs.length
 const chance = (p: number) => Math.random() < p;
 const ROUND_BETS = [0.05, 0.1, 0.15, 0.2, 0.25].map(sol);
 /** A bet between 0.05 and 0.25 SOL: 70% a round amount (0.05, 0.10, ... 0.25), 30% any other cent amount (like 0.13). */
-const randomBet = () => (chance(0.7) ? pick(ROUND_BETS) : (MIN_BET + BigInt(Math.floor(Math.random() * Number(MAX_BET - MIN_BET + 1n)))) * 10_000_000n);
+const randomBet = (): bigint =>
+  chance(0.7) ? pick(ROUND_BETS) : (MIN_BET + BigInt(Math.floor(Math.random() * Number(MAX_BET - MIN_BET + 1n)))) * 10_000_000n;
 /** battleId = Date.now() * 1000 + rand (see buildCreate), so it tells when the battle was opened. */
 const ageMs = (b: BattleView) => Date.now() - Number(b.battleId / 1000n);
 /** How long a demo battle waits before another demo wallet joins it: 90 to 150 s, fixed per battle. */
