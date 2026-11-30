@@ -1,6 +1,6 @@
 # FAQ
 
-> We want you to be able to check everything yourself. Every stake, flip, spin and payout is a public Solana transaction, and the program's code is open source. If something isn't answered here, ask us on X: [@DegenWild](https://x.com/DegenWild).
+> We want you to be able to check everything yourself. Every stake, flip, spin and payout is a public Solana transaction, and every finished game has a **Verify fairness** button. If something isn't answered here, ask us on X: [@DegenWild](https://x.com/DegenWild).
 
 ## The basics
 
@@ -81,6 +81,7 @@ It's simple maths you can redo yourself:
 No. The outcome comes from ORAO's random number and the rules above, enforced by the program. The program has no function that lets anyone, including us, choose a result or withdraw players' escrow: it only pays the winner, or refunds the players.
 
 ### How can I check a game myself?
+- Every finished game has a **Verify fairness** button: it re-checks ORAO's signatures and recalculates the winner in your browser, straight from Solana.
 - Every game has a **Replay**, and every payout links to its transaction on Solana Explorer.
 - On the explorer you can see the stakes going into escrow, the randomness request, ORAO's fulfilled random number and the payout.
 - The program runs on Solana, so every one of its transactions is public. Look it up on Solana Explorer by its Program ID: `6Gv48CrXyPgqNtJsPgAW95ynm6CvbvjkB5x2p3ru2dYV`.
