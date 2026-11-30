@@ -9,6 +9,10 @@ import { Modal } from '../components/Modal';
 import { Avatar } from './Avatar';
 
 /** Shown while a wallet request is open; Solana transactions expire after roughly a minute. */
+/** DegenWild's program only exists on devnet: a wallet left on mainnet can't simulate (Phantom shows "Request blocked"). */
+export const DEVNET_WALLET_HINT =
+  'DegenWild runs on Solana devnet. In Phantom: Settings → Developer Settings → turn on Testnet Mode → Solana Devnet (other wallets: switch the network to devnet). Or press "Try it free" for a ready-made demo wallet.';
+
 export function WalletWaitPill({ since }: { since: number }) {
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
@@ -192,6 +196,12 @@ export function WalletDialog({ onClose, onDemo }: { onClose: () => void; onDemo?
             </button>
           ))}
         </div>
+      )}
+      {CLUSTER !== 'mainnet' && wallets.length > 0 && (
+        <p className="devnet-hint">
+          <b>Using your own wallet?</b> DegenWild runs on Solana <b>devnet</b>. In Phantom: <b>Settings → Developer Settings → Testnet Mode → Solana Devnet</b> (other
+          wallets: switch the network to devnet). Otherwise your wallet can't check our transactions and may block them.
+        </p>
       )}
       {error != null && <p className="dialog-error">{describeError(error)}</p>}
       <p className="dialog-muted">

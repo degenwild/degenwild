@@ -29,7 +29,7 @@ import { play } from './sound';
 import { SoundToggle } from './components/SoundToggle';
 import { SIDE_NAME, type Side, fmtSol, parseSol, short, timeAgo, type Names } from './format';
 import { BattleRow } from './components/BattleRow';
-import { WalletWaitPill, WalletButton, ProfileDialog, WalletDialog } from './components/wallet';
+import { DEVNET_WALLET_HINT, WalletWaitPill, WalletButton, ProfileDialog, WalletDialog } from './components/wallet';
 import { HowDialog } from './components/Modal';
 import { LaunchBanner } from './components/LaunchBanner';
 import { type BurnerClient, DEMO_ENABLED, burnerClient, callHouse, demoIdle, forgetBurner, loadBurner, requestDemoSol, returnDemoSol, touchDemo } from './burner';
@@ -92,7 +92,8 @@ function useToast() {
   const show = useCallback((text: string, link?: string) => {
     setMsg({ text, link });
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setMsg(null), link ? 7000 : 4000);
+    // Longer messages stay longer (about 60 ms per character, up to 15 s), so hints can be read.
+    timer.current = window.setTimeout(() => setMsg(null), Math.min(15_000, Math.max(link ? 7000 : 4000, text.length * 60)));
   }, []);
   return { msg, show };
 }
@@ -237,6 +238,17 @@ export default function App() {
     setPresenceWallet(me ? (isDemo ? 'demo' : 'wallet') : 'none');
     if (me) recordWallet(me, isDemo);
   }, [me, isDemo]);
+  // Own wallet on devnet: remind once per session to switch the wallet to devnet (mainnet mode blocks our transactions).
+  useEffect(() => {
+    if (!me || isDemo || CLUSTER === 'mainnet') return;
+    try {
+      if (sessionStorage.getItem('dw-devnet-hint')) return;
+      sessionStorage.setItem('dw-devnet-hint', '1');
+    } catch {
+      /* storage blocked: show it anyway */
+    }
+    toast.show(DEVNET_WALLET_HINT);
+  }, [me, isDemo]); // eslint-disable-line react-hooks/exhaustive-deps
   const signer = connected?.signer ?? demo?.kp ?? null;
   const solPrice = useSolPrice();
 
@@ -365,7 +377,8 @@ export default function App() {
         }
       } catch (e) {
         console.error(e);
-        toast.show(describeError(e));
+        // An own wallet still on mainnet can't simulate our devnet transactions: say how to switch.
+        toast.show(connected && CLUSTER !== 'mainnet' ? `${describeError(e)} ${DEVNET_WALLET_HINT}` : describeError(e));
         return false;
       } finally {
         setBusy(null);

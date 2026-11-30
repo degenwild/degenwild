@@ -1712,3 +1712,7 @@ html.look-v2 .race-rule{border-radius:2px}
 .demo-table a:hover{text-decoration:underline}
 .demo-table .pos,.demo-bar .pos{color:#4ade80}
 .demo-table .neg,.demo-bar .neg{color:#ff5a63}
+
+/* Wallet dialog: devnet reminder for own wallets */
+.devnet-hint{margin:10px 0 0;padding:9px 11px;border:1px solid #4d3326;border-radius:6px;background:#160f0d;color:#d8c8c8;font-size:12px;line-height:1.5}
+.devnet-hint b{color:#fff}

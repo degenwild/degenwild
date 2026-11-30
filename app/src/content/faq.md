@@ -140,6 +140,9 @@ We check the top 25 before every payout.
 ### Is it safe to connect my wallet?
 Connecting only shares your public address. Your wallet asks you to approve **every** transaction, and DegenWild never sees your keys. We never ask for your seed phrase. Always check you're on **{{DOMAIN}}**.
 
+### My wallet says "Request blocked" or "This dApp could be malicious". Why?
+DegenWild runs on Solana **devnet**, but most wallets are set to mainnet by default. On mainnet our program doesn't exist yet, so your wallet can't check what the transaction will do and blocks it to be safe. Switch your wallet to devnet: in **Phantom**, go to **Settings → Developer Settings**, turn on **Testnet Mode** and pick **Solana Devnet**. In other wallets, switch the network to devnet. Or press **"Try it free"** to play with a ready-made demo wallet, no setup needed.
+
 ### My wallet shows a warning about the site. Why?
 Wallets like Phantom flag new or unreviewed websites. DegenWild's domain is new, and we're working on getting it reviewed. If you see a warning, double-check the address is exactly {{DOMAIN}}.
 
