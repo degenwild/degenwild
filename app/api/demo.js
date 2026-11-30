@@ -13590,6 +13590,7 @@ var jpLone = { round: -1n, since: 0, wait: 0 };
 var lastCreateAt = 0;
 var createGapMs = 0;
 var active = 0;
+var activeAt = 0;
 var ACTIVE_WINDOW_MS = 20 * 6e4;
 var SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 var SYSTEM_PROGRAM = address("11111111111111111111111111111111");
@@ -13713,7 +13714,13 @@ async function POST3() {
   if (/mainnet/i.test(RPC_URL4)) return reply(403, { message: "Devnet only." });
   if (!await enabled()) return reply(200, { message: "Demo players are off.", actions: ["off"], active: 0 });
   if (Date.now() < busyUntil3 || Date.now() - lastRunAt < MIN_GAP_MS) {
-    if (!active) active = await recordActivity([]) ?? 0;
+    if (Date.now() - activeAt > 3e4) {
+      const n = await recordActivity([]);
+      if (n !== null) {
+        active = n;
+        activeAt = Date.now();
+      }
+    }
     return reply(200, { message: "Resting.", actions: ["rest"], active });
   }
   busyUntil3 = Date.now() + 4e4;
@@ -13859,7 +13866,9 @@ async function POST3() {
     async function finish() {
       const inGame = [.../* @__PURE__ */ new Set([...busy, ...inRound, ...acted])].filter((a) => isDemo.has(a));
       for (const b of battles) if (b.status === 2 /* RandomnessPending */ && isDemo.has(b.creator)) inGame.push(b.creator);
-      active = await recordActivity([...new Set(inGame)]) ?? inGame.length;
+      const n = await recordActivity([...new Set(inGame)]);
+      active = n ?? inGame.length;
+      if (n !== null) activeAt = Date.now();
       return reply(200, { message: actions.length ? "Done." : "Nothing this time.", actions, active });
     }
   } catch (e7) {

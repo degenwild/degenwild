@@ -67,6 +67,7 @@ let lastCreateAt = 0;
 let createGapMs = 0;
 /** Demo wallets that played in the last ACTIVE_WINDOW_MS (public.demo_activity): the chat counts them as online. */
 let active = 0;
+let activeAt = 0; // when `active` was last read from the shared table
 const ACTIVE_WINDOW_MS = 20 * 60_000;
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
@@ -217,7 +218,14 @@ export async function POST(): Promise<Response> {
   if (/mainnet/i.test(RPC_URL)) return reply(403, { message: 'Devnet only.' });
   if (!(await enabled())) return reply(200, { message: 'Demo players are off.', actions: ['off'], active: 0 });
   if (Date.now() < busyUntil || Date.now() - lastRunAt < MIN_GAP_MS) {
-    if (!active) active = (await recordActivity([])) ?? 0; // fresh instance: read the shared count instead of saying 0
+    // Several instances run at once: one that hasn't done a pass lately re-reads the shared count instead of a stale one.
+    if (Date.now() - activeAt > 30_000) {
+      const n = await recordActivity([]);
+      if (n !== null) {
+        active = n;
+        activeAt = Date.now();
+      }
+    }
     return reply(200, { message: 'Resting.', actions: ['rest'], active });
   }
   busyUntil = Date.now() + 40_000;
@@ -393,7 +401,9 @@ export async function POST(): Promise<Response> {
     async function finish() {
       const inGame = [...new Set([...busy, ...inRound, ...acted])].filter((a) => isDemo.has(a));
       for (const b of battles) if (b.status === BattleStatus.RandomnessPending && isDemo.has(b.creator)) inGame.push(b.creator);
-      active = (await recordActivity([...new Set(inGame)])) ?? inGame.length;
+      const n = await recordActivity([...new Set(inGame)]);
+      active = n ?? inGame.length;
+      if (n !== null) activeAt = Date.now();
       return reply(200, { message: actions.length ? 'Done.' : 'Nothing this time.', actions, active });
     }
   } catch (e) {
