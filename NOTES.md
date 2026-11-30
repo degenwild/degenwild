@@ -107,6 +107,14 @@ Brand is written **DegenWild** (one word), **DEGENWILD** in all-caps spots.
 - `brand/launch/` (not in git): discord-announcements.md, twitter-drafts.md, degenwild-trailer.mp4 and -discord.mp4.
   X account @DegenWild was empty on 2026-11-26 (no bio, no posts). Nothing has been posted anywhere.
 
+## Share on X with the card (2026-11-30)
+"Post on X" (components/WinCard.tsx) opens X with "won X SOL on a coinflip battle at https://<site>/w/<payout tx>".
+`/w/:tx` -> `/api/win` (vercel.json rewrite, server/win.ts): HTML with og:/twitter: summary_large_image tags, then redirects
+people to the home page. The image is `/api/card?tx=` (server/card.ts): satori + @resvg/resvg-js (external in build:api),
+1200x630, drawn from the payout transaction on-chain (server/winData.ts parses the settle event; jackpot chance from the
+round's entries; username via fetchAllUsernames), fonts fetched as TTF from Google Fonts, cached immutable. Without a known
+payout tx the old flow stays (copy card to clipboard + intent). @vercel/og did not work in our ESM functions (needs require/__dirname).
+
 ## Demo players (devnet, 2026-11-30)
 `server/demo.ts` -> `/api/demo`: 30 automated wallets (keys = sha256("degenwild-demo-v1:i:" + house key bytes), no extra env).
 Real players' open battles get joined after 20-60 s (demo wallet up to 0.28 SOL, else Degen Bot up to 1 SOL).
