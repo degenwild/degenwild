@@ -31,5 +31,11 @@
       "path": "/api/sweep",
       "schedule": "0 0 */3 * *"
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/w/:tx",
+      "destination": "/api/win?tx=:tx"
+    }
   ]
 }

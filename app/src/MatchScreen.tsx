@@ -192,7 +192,7 @@ export function MatchScreen(props: {
               <div className="match-claimed">✓ Winnings sent to your wallet</div>
             )}
             {iWon && me && (
-              <ShareWin data={{ game: 'coinflip', name: props.nameOf(me), amount: pot, chance: 50, landed: SIDE[coin] }} />
+              <ShareWin data={{ game: 'coinflip', name: props.nameOf(me), amount: pot, chance: 50, landed: SIDE[coin], tx: props.payoutTx }} />
             )}
             {winner && (
               <div className="match-receipt">

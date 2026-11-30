@@ -642,7 +642,7 @@ export function JackpotPage(props: {
               {phase === 'result' && result && me && result.winner === me && (
                 <ShareWin
                   className="jp-share"
-                  data={{ game: 'jackpot', name: names.get(me) ?? short(me), amount: result.total, chance: winnerChance, round: result.roundId }}
+                  data={{ game: 'jackpot', name: names.get(me) ?? short(me), amount: result.total, chance: winnerChance, round: result.roundId, tx: payoutTx ?? undefined }}
                 />
               )}
               {phase === 'result' && result && (

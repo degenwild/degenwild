@@ -15,6 +15,8 @@ export type WinCardData = {
   landed?: 'HEADS' | 'TAILS';
   /** SOL price in USD, for the "≈ $…" line under the amount. */
   solUsd?: number;
+  /** Payout transaction: when known, "Post on X" links the share page (/w/<tx>) and X shows the card itself. */
+  tx?: string;
 };
 
 const W = 1200;
@@ -190,7 +192,16 @@ function postText(d: WinCardData) {
   const amt = amountText(d.amount);
   return d.game === 'jackpot'
     ? `hit the DegenWild jackpot for ${amt} SOL on a ${chanceText(d.chance)}% chance`
-    : `won ${amt} SOL on a coinflip at DegenWild`;
+    : `won ${amt} SOL on a coinflip battle at DegenWild`;
+}
+/** Share page for this win: X reads its card tags and shows the win card under the post (server/win.ts). */
+const shareUrl = (d: WinCardData) => (d.tx ? `${location.origin}/w/${d.tx}` : null);
+/** Post text when the share page carries the card: the link goes right after "at". */
+function postTextWithLink(d: WinCardData, url: string) {
+  const amt = amountText(d.amount);
+  return d.game === 'jackpot'
+    ? `hit the jackpot for ${amt} SOL on a ${chanceText(d.chance)}% chance at ${url}`
+    : `won ${amt} SOL on a coinflip battle at ${url}`;
 }
 
 /** "Share win" button that opens the card preview with Post on X / Copy / Download. */
@@ -252,15 +263,22 @@ function ShareDialog({ data: raw, onClose }: { data: WinCardData; onClose: () =>
     }
   };
   const post = async () => {
+    const link = shareUrl(data);
     // Phones: the share sheet can hand the image straight to the X app.
     const f = blob ? new File([blob], file(), { type: 'image/png' }) : null;
     if (f && navigator.canShare?.({ files: [f] }) && /Mobi|Android|iPhone/i.test(navigator.userAgent)) {
       try {
-        await navigator.share({ files: [f], text: postText(data) });
+        await navigator.share({ files: [f], text: link ? postTextWithLink(data, link) : postText(data) });
         return;
       } catch {
         /* cancelled: fall through to the web intent */
       }
+    }
+    // The payout is known: link the share page, X shows the card under the post by itself.
+    if (link) {
+      setNote('X shows your win card under the post.');
+      window.open(`https://x.com/intent/post?text=${encodeURIComponent(postTextWithLink(data, link))}`, '_blank', 'noopener,noreferrer');
+      return;
     }
     // Desktop: X's web intent can't take an image, so put it on the clipboard first.
     const copied = await copy();

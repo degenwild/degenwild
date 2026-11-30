@@ -204,7 +204,7 @@ export function JackpotReplay(props: { result: JackpotResult; me?: Address; name
           </span>
         </div>
         {done && win && props.me && r.winner === props.me && (
-          <ShareWin data={{ game: 'jackpot', name: props.nameOf(r.winner), amount: r.total, chance: win.chance, round: r.roundId }} />
+          <ShareWin data={{ game: 'jackpot', name: props.nameOf(r.winner), amount: r.total, chance: win.chance, round: r.roundId, tx: r.signature }} />
         )}
       </div>
 
