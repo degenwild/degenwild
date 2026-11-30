@@ -119,6 +119,13 @@ added to the chat "online" pill (admin breakdown stays real visitors only). So: 
 Switch: #admin "Demo players" card (site_settings.demo_players, admin-signed, live within 30 s); the card also lists all 30
 wallets with balance, games, wins, wagered, won, net (GET /api/demo + full history). Refuses on a mainnet RPC.
 The 3.5% fee is charged on-chain like any game (no exemption without a program change); it lands in the treasury.
+Runs 24/7: Supabase pg_cron job `demo-players` POSTs https://www.degenwild.app/api/demo every 20 s (migration 0007), on
+top of the visitors' pokes. Pacing follows `intensity()` (UTC time-of-day curve + slow drift, 0.2-1): 1-4 open flips,
+jackpot breaks 20-90 s / level, round sizes 2-10 scaled by level; Degen Bot joins ~1/3 of demo flips.
+Fees: #admin Demo players card has "Send fees to house wallet" (update_treasury, admin Phantom signs) so devnet fees flow
+back to the house; switch back before/at mainnet (mainnet program init sets its own treasury anyway).
+Watch the private RPC (Helius) credit use: ~4k demo passes/day, each ~10-20 RPC calls.
+At launch: #admin switch OFF, then `select cron.unschedule('demo-players');` in Supabase.
 Disclosed in the FAQ ("Are all players on devnet real?"). MUST stay off / be removed for mainnet. Local test: `scripts/demo-check.mts`.
 Visitor "Try it free" wallets: if unused for 24 h, their SOL goes back to the house on the next visit (burner.ts demoIdle).
 
