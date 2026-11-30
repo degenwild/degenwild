@@ -1,19 +1,20 @@
-// Vercel function: devnet demo players. A handful of automated wallets play coinflips and the Degen jackpot
-// so a visitor sees the arena working. Devnet only (disclosed in the FAQ); switched off with DEMO_PLAYERS=0.
+// Vercel function: devnet demo players. 30 automated wallets keep the arena busy so a visitor sees it working:
+// 2 to 4 open coinflips at all times and a jackpot round that never stops. Devnet only, disclosed in the FAQ,
+// switched on/off from #admin (site_settings.demo_players) and refused on a mainnet RPC.
 //
-// Open pages call this every ~20 s. Each call does at most ONE thing, chosen from the on-chain state:
-//   - top up a demo wallet that runs low (from the house wallet),
-//   - open a coinflip (at most MAX_OPEN demo battles at a time, so there's always one for a visitor to join),
-//   - join an older demo coinflip with another demo wallet, then settle it,
-//   - start, join or fill a Degen jackpot round (so the wheel spins, also for a real player who is alone).
-// Each demo wallet floats ~0.4 SOL: topped up from the house when low, winnings above 0.8 SOL go back to the house.
-// So the SOL is reused; only the 3.5% fee leaves (to the treasury, as for any game).
+// Open pages POST every ~15 s. Each call:
+//   1. keeps the books: every demo wallet holds FLOAT SOL. Winnings above it go straight back to the house,
+//      wallets that lost are topped up from the house (batched, a few transactions at most),
+//   2. moves due demo games along (jackpot draw/payout, coinflip payouts) via the existing keepers,
+//   3. does up to two game actions: one for the jackpot, one for coinflips. Bets are 0.05 to 0.25 SOL: mostly round amounts, sometimes odd ones.
+// The 3.5% fee is taken by the program like on any game and lands in the platform treasury.
 //
-// The wallets are derived from the house secret (no extra keys to manage) and appear as plain addresses.
+// The wallets are derived from the house key (no extra secrets) and appear as plain addresses.
 //
-//   POST /api/demo      -> { message, action }
+//   POST /api/demo   -> { message, actions, active }   (active = demo wallets in a game, shown as online in chat)
+//   GET  /api/demo   -> { enabled, house, float, wallets: [{ address, lamports }] }   (public, for #admin stats)
 //
-// Env: FAUCET_SECRET_KEY (house wallet), FAUCET_RPC_URL (private devnet RPC), DEMO_PLAYERS ("0" = off).
+// Env: FAUCET_SECRET_KEY (house wallet), FAUCET_RPC_URL (private devnet RPC).
 import {
   AccountRole,
   type Address,
@@ -28,59 +29,54 @@ import {
 } from '@solana/kit';
 import { solanaRpc } from '@solana/kit-plugin-rpc';
 import { signer } from '@solana/kit-plugin-signer';
-import {
-  type BattleView,
-  buildCreate,
-  buildEnterJackpot,
-  buildJoin,
-  buildSettle,
-  describeError,
-  fetchAllBattles,
-  fetchBattle,
-  fetchJackpot,
-  fetchRandomness,
-} from '../src/chain.ts';
+import { type BattleView, buildCreate, buildEnterJackpot, buildJoin, describeError, fetchAllBattles, fetchJackpot } from '../src/chain.ts';
 import { BattleStatus, JackpotStatus } from '../src/generated/index.ts';
 import { POST as jackpotKeeper } from './jackpot.ts';
 import { POST as settleKeeper } from './settle.ts';
 
 const RPC_URL = process.env.FAUCET_RPC_URL ?? 'https://api.devnet.solana.com';
-const WALLETS = 8;
+const SUPABASE_URL = 'https://qotqwwthqdkarnvymxfy.supabase.co'; // = src/chat.ts
+const SUPABASE_KEY = 'sb_publishable_h_Lw-h0OKGHDLhu9LvpVSA_VOX4jurl'; // public read key, = src/chat.ts
+
+export const DEMO_WALLETS = 30;
 const SOL = 1_000_000_000n;
 const sol = (n: number) => BigInt(Math.round(n * 1e9));
-/** Top a demo wallet up to TOP_UP_TO when it falls below LOW; send anything above HIGH back to the house
- *  (down to TOP_UP_TO), so the SOL keeps circulating. The house always keeps HOUSE_KEEP. */
-const LOW = sol(0.15);
-const TOP_UP_TO = sol(0.4);
-const HIGH = sol(0.8);
+/** Every demo wallet holds FLOAT. Below NEED it gets topped back up; above FLOAT + DUST the rest goes to the house. */
+const FLOAT = sol(0.3);
+const NEED = sol(0.27); // biggest bet (0.25) + room for fees and rent
+const DUST = sol(0.005);
 const HOUSE_KEEP = 6n * SOL;
-/** Room for fees + rent on top of a stake. */
-const SPARE = sol(0.02);
-const MAX_OPEN = 2;
+const MIN_BET = 5n; // in 0.01 SOL
+const MAX_BET = 25n;
+const MAX_OPEN = 4;
 const JACKPOT_MAX_PLAYERS = 30;
-const COINFLIP_STAKES = [0.05, 0.05, 0.05, 0.1, 0.1, 0.1, 0.15, 0.2].map(sol);
-const JACKPOT_STAKES = [0.05, 0.05, 0.08, 0.1, 0.12, 0.15].map(sol);
-/** One action per instance at most this often; pages poll every ~20 s. */
-const MIN_GAP_MS = 12_000;
+/** One pass per instance at most this often; pages poll every ~15 s. */
+const MIN_GAP_MS = 10_000;
+const PER_TX_SIGNED = 8; // transfers signed by demo wallets per transaction (signatures take space)
+const PER_TX_HOUSE = 15; // transfers from the house per transaction
 let busyUntil = 0;
-let lastActionAt = 0;
+let lastRunAt = 0;
+let enabledCache = { at: 0, on: true };
+/** Demo wallets in a game at the last pass (open battle, flip in progress, jackpot round): the chat counts them as online. */
+let active = 0;
 
 const SYSTEM_PROGRAM = address('11111111111111111111111111111111');
-const json = (status: number, message: string, action = 'none') =>
-  new Response(JSON.stringify({ message, action }), {
-    status,
-    headers: { 'content-type': 'application/json', 'cache-control': 'no-store' },
-  });
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const reply = (status: number, body: object) =>
+  new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const pick = <T>(xs: readonly T[]): T => xs[Math.floor(Math.random() * xs.length)];
 const chance = (p: number) => Math.random() < p;
+const ROUND_BETS = [0.05, 0.1, 0.15, 0.2, 0.25].map(sol);
+/** A bet between 0.05 and 0.25 SOL: 70% a round amount (0.05, 0.10, ... 0.25), 30% anything in between (like 0.137). */
+const randomBet = () =>
+  chance(0.7) ? pick(ROUND_BETS) : (MIN_BET * 10n + BigInt(Math.floor(Math.random() * Number((MAX_BET - MIN_BET) * 10n + 1n)))) * 1_000_000n;
 /** battleId = Date.now() * 1000 + rand (see buildCreate), so it tells when the battle was opened. */
 const ageMs = (b: BattleView) => Date.now() - Number(b.battleId / 1000n);
+const chunks = <T>(xs: T[], n: number) => Array.from({ length: Math.ceil(xs.length / n) }, (_, i) => xs.slice(i * n, i * n + n));
 
-/** Demo wallet i: a fixed key derived from the house secret, so the addresses stay the same. */
-async function demoWallets(houseKey: Uint8Array): Promise<KeyPairSigner[]> {
+/** Demo wallet i: a fixed key derived from the house key, so the addresses never change. */
+export async function demoWallets(houseKey: Uint8Array): Promise<KeyPairSigner[]> {
   const out: KeyPairSigner[] = [];
-  for (let i = 0; i < WALLETS; i++) {
+  for (let i = 0; i < DEMO_WALLETS; i++) {
     const tag = new TextEncoder().encode(`degenwild-demo-v1:${i}:`);
     const seed = new Uint8Array(await crypto.subtle.digest('SHA-256', new Uint8Array([...tag, ...houseKey])));
     out.push(await createKeyPairSignerFromPrivateKeyBytes(seed));
@@ -104,127 +100,178 @@ function transferIx(from: KeyPairSigner, to: Address, lamports: bigint): Instruc
 
 const clientFor = (s: KeyPairSigner) => createClient().use(signer(s)).use(solanaRpc({ rpcUrl: RPC_URL, transactionConfig: { version: 0 } }));
 
-export async function POST(): Promise<Response> {
-  if (/mainnet/i.test(RPC_URL)) return json(403, 'Devnet only.');
-  if (process.env.DEMO_PLAYERS === '0') return json(200, 'Demo players are off.', 'off');
-  const secret = process.env.FAUCET_SECRET_KEY;
-  if (!secret) return json(503, 'Not set up.');
-  if (Date.now() < busyUntil || Date.now() - lastActionAt < MIN_GAP_MS) return json(200, 'Resting.', 'rest');
-  busyUntil = Date.now() + 30_000;
-
+/** The #admin switch (public.site_settings.demo_players), re-read every 30 s. Defaults to on if unreadable. */
+async function enabled(): Promise<boolean> {
+  if (Date.now() - enabledCache.at < 30_000) return enabledCache.on;
   try {
-    const houseKey = new Uint8Array(JSON.parse(secret) as number[]);
-    const house = await createKeyPairSignerFromBytes(houseKey);
-    const hc = await clientFor(house);
-    const demos = await demoWallets(houseKey);
-    const isDemo = new Set<string>(demos.map((d) => d.address));
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/site_settings?id=eq.1&select=demo_players`, { headers: { apikey: SUPABASE_KEY } });
+    const [row] = (await r.json()) as { demo_players?: boolean }[];
+    enabledCache = { at: Date.now(), on: row?.demo_players !== false };
+  } catch {
+    enabledCache = { at: Date.now(), on: enabledCache.on };
+  }
+  return enabledCache.on;
+}
 
-    const { value: accs } = await hc.rpc
-      .getMultipleAccounts([house.address, ...demos.map((d) => d.address)], { commitment: 'confirmed', encoding: 'base64' })
-      .send();
-    const houseBal = accs[0]?.lamports ?? 0n;
-    const bal = new Map(demos.map((d, i) => [d.address as string, accs[i + 1]?.lamports ?? 0n]));
+async function setup() {
+  const secret = process.env.FAUCET_SECRET_KEY;
+  if (!secret) return null;
+  const houseKey = new Uint8Array(JSON.parse(secret) as number[]);
+  const house = await createKeyPairSignerFromBytes(houseKey);
+  return { house, demos: await demoWallets(houseKey) };
+}
 
-    // 1. Winnings above HIGH go back to the house, so only a small float stays in the demo wallets.
-    const rich = demos.find((d) => (bal.get(d.address) ?? 0n) > HIGH);
-    if (rich) {
-      await (await clientFor(rich)).sendTransaction([transferIx(rich, house.address, (bal.get(rich.address) ?? 0n) - TOP_UP_TO)]);
-      lastActionAt = Date.now();
-      return json(200, 'A demo wallet sent its winnings back to the house.', 'return');
-    }
-    // Keep the demo wallets playable (wins and losses mostly cancel out, the fee slowly drains them).
-    const low = demos.find((d) => (bal.get(d.address) ?? 0n) < LOW);
-    if (low && houseBal > HOUSE_KEEP + TOP_UP_TO) {
-      await hc.sendTransaction([transferIx(house, low.address, TOP_UP_TO - (bal.get(low.address) ?? 0n))]);
-      lastActionAt = Date.now();
-      return json(200, 'Topped up a demo wallet.', 'topup');
-    }
-    const canPay = (d: KeyPairSigner, amount: bigint) => (bal.get(d.address) ?? 0n) >= amount + SPARE;
+async function balances(rpc: Awaited<ReturnType<typeof clientFor>>['rpc'], addrs: Address[]): Promise<bigint[]> {
+  const out: bigint[] = [];
+  for (const part of chunks(addrs, 100)) {
+    const { value } = await rpc.getMultipleAccounts(part, { commitment: 'confirmed', encoding: 'base64' }).send();
+    out.push(...value.map((a) => a?.lamports ?? 0n));
+  }
+  return out;
+}
 
-    const [battles, jp] = await Promise.all([fetchAllBattles(hc.rpc), fetchJackpot(hc.rpc, 'degen')]);
-    const demoOpen = battles
-      .filter((b) => b.status === BattleStatus.Open && isDemo.has(b.creator))
-      .sort((a, b) => Number(a.battleId - b.battleId)); // oldest first
-    const busy = new Set<string>(demoOpen.map((b) => b.creator));
-    const round = jp.round;
-    const inRound = new Set<string>(round?.entries.map((e) => e.player) ?? []);
-
-    // Keep demo games moving even when nobody has the Jackpot page open (that page normally pokes the keepers).
-    const nowS = BigInt(Math.floor(Date.now() / 1000));
-    const roundDue = round && (round.status !== JackpotStatus.Open || (round.countdownEnd > 0n && nowS >= round.countdownEnd));
-    const flipDue = battles.some((b) => b.status === BattleStatus.RandomnessPending && (isDemo.has(b.creator) || (b.opponent.__option === 'Some' && isDemo.has(b.opponent.value))));
-    if (roundDue || flipDue) {
-      await Promise.allSettled([roundDue ? jackpotKeeper() : null, flipDue ? settleKeeper() : null]);
-      if (roundDue) return json(200, 'Moved the jackpot along.', 'keeper');
-    }
-
-    // 2. Jackpot first: a lone player (real or demo) shouldn't wait for nobody.
-    if (jp.state) {
-      const now = BigInt(Math.floor(Date.now() / 1000));
-      const open = round && round.status === JackpotStatus.Open && round.entries.length < JACKPOT_MAX_PLAYERS;
-      const timeLeft = round && round.countdownEnd > 0n ? round.countdownEnd - now : null;
-      const demoCount = round ? round.entries.filter((e) => isDemo.has(e.player)).length : 0;
-      let wantJoin = false;
-      if (open && round.entries.length === 1) wantJoin = chance(0.6); // get the wheel spinning
-      else if (open && timeLeft !== null && timeLeft > 15n && demoCount < 4) wantJoin = chance(0.3); // a few more players
-      else if (!round) wantJoin = chance(0.2); // start a new round now and then
-      if (wantJoin) {
-        const amount = pick(JACKPOT_STAKES);
-        const who = demos.filter((d) => !inRound.has(d.address) && canPay(d, amount));
-        if (who.length) {
-          const d = pick(who);
-          const roundId = round ? round.roundId : jp.state.currentRound;
-          await (await clientFor(d)).sendTransaction([await buildEnterJackpot(d, amount, roundId, 'degen')]);
-          lastActionAt = Date.now();
-          return json(200, round ? 'A demo player joined the jackpot.' : 'A demo player started a jackpot round.', 'jackpot');
-        }
-      }
-    }
-
-    // 3. Coinflip: join an older demo battle (keep one open for visitors), or open a new one.
-    const oldest = demoOpen[0];
-    if (oldest && (demoOpen.length >= MAX_OPEN ? chance(0.5) : ageMs(oldest) > 150_000 && chance(0.4))) {
-      const who = demos.filter((d) => d.address !== oldest.creator && !busy.has(d.address) && canPay(d, oldest.amount));
-      if (who.length) {
-        const d = pick(who);
-        const dc = await clientFor(d);
-        await dc.sendTransaction([await buildJoin(dc.rpc, d, oldest)]);
-        lastActionAt = Date.now();
-        // Wait for the fair result, then pay out (the settle keeper catches it otherwise).
-        for (let i = 0; i < 8; i++) {
-          await sleep(2000);
-          try {
-            if ((await fetchRandomness(dc.rpc, oldest.randomnessAccount)).state !== 'fulfilled') continue;
-            const fresh = await fetchBattle(dc.rpc, oldest.address);
-            if (fresh && fresh.status === BattleStatus.RandomnessPending) await dc.sendTransaction([await buildSettle(dc.rpc, fresh)]);
-          } catch {
-            continue;
-          }
-          break;
-        }
-        return json(200, 'A demo player joined a coinflip.', 'join');
-      }
-    }
-    if (demoOpen.length < MAX_OPEN && chance(0.45)) {
-      const amount = pick(COINFLIP_STAKES);
-      const who = demos.filter((d) => !busy.has(d.address) && canPay(d, amount));
-      if (who.length) {
-        const d = pick(who);
-        const { ix } = await buildCreate(d, amount, chance(0.5) ? 0 : 1);
-        await (await clientFor(d)).sendTransaction([ix]);
-        lastActionAt = Date.now();
-        return json(200, 'A demo player opened a coinflip.', 'create');
-      }
-    }
-    return json(200, 'Nothing this time.', 'none');
+export async function GET(): Promise<Response> {
+  try {
+    const s = await setup();
+    if (!s) return reply(503, { error: 'Not set up.' });
+    const c = await clientFor(s.house);
+    const bals = await balances(c.rpc, s.demos.map((d) => d.address));
+    return reply(200, {
+      enabled: await enabled(),
+      devnet: !/mainnet/i.test(RPC_URL),
+      house: s.house.address,
+      float: Number(FLOAT),
+      wallets: s.demos.map((d, i) => ({ address: d.address, lamports: Number(bals[i]) })),
+    });
   } catch (e) {
-    console.error(e);
-    return json(200, describeError(e), 'error');
-  } finally {
-    busyUntil = 0;
+    return reply(500, { error: describeError(e) });
   }
 }
 
-export function GET(): Response {
-  return json(405, 'POST to let the demo players act.');
+export async function POST(): Promise<Response> {
+  if (/mainnet/i.test(RPC_URL)) return reply(403, { message: 'Devnet only.' });
+  if (!(await enabled())) return reply(200, { message: 'Demo players are off.', actions: ['off'], active: 0 });
+  if (Date.now() < busyUntil || Date.now() - lastRunAt < MIN_GAP_MS) return reply(200, { message: 'Resting.', actions: ['rest'], active });
+  busyUntil = Date.now() + 40_000;
+  lastRunAt = Date.now();
+  const actions: string[] = [];
+
+  try {
+    const s = await setup();
+    if (!s) return reply(503, { message: 'Not set up.' });
+    const { house, demos } = s;
+    const hc = await clientFor(house);
+    const isDemo = new Set<string>(demos.map((d) => d.address));
+
+    // 1. Books: winnings back to the house, losers topped up (batched).
+    const [houseBal, ...bals] = await balances(hc.rpc, [house.address, ...demos.map((d) => d.address)]);
+    const bal = new Map(demos.map((d, i) => [d.address as string, bals[i]]));
+    const rich = demos.filter((d) => bal.get(d.address)! > FLOAT + DUST);
+    for (const part of chunks(rich, PER_TX_SIGNED)) {
+      try {
+        await hc.sendTransaction(part.map((d) => transferIx(d, house.address, bal.get(d.address)! - FLOAT)));
+        part.forEach((d) => bal.set(d.address, FLOAT));
+        actions.push(`returned:${part.length}`);
+      } catch (e) {
+        console.error('demo return', describeError(e));
+      }
+    }
+    const poor = demos.filter((d) => bal.get(d.address)! < NEED);
+    let spare = houseBal - HOUSE_KEEP;
+    for (const part of chunks(poor, PER_TX_HOUSE)) {
+      const need = part.reduce((n, d) => n + (FLOAT - bal.get(d.address)!), 0n);
+      if (spare < need) break;
+      try {
+        await hc.sendTransaction(part.map((d) => transferIx(house, d.address, FLOAT - bal.get(d.address)!)));
+        part.forEach((d) => bal.set(d.address, FLOAT));
+        spare -= need;
+        actions.push(`topped:${part.length}`);
+      } catch (e) {
+        console.error('demo top-up', describeError(e));
+      }
+    }
+    const canBet = (d: KeyPairSigner, amount: bigint) => bal.get(d.address)! >= amount + sol(0.02);
+
+    const [battles, jp] = await Promise.all([fetchAllBattles(hc.rpc), fetchJackpot(hc.rpc, 'degen')]);
+    const round = jp.round;
+    const nowS = BigInt(Math.floor(Date.now() / 1000));
+
+    // 2. Move due games along (normally the Jackpot page and players' pages do this).
+    const roundDue = !!round && (round.status !== JackpotStatus.Open || (round.countdownEnd > 0n && nowS >= round.countdownEnd));
+    const flipDue = battles.some((b) => b.status === BattleStatus.RandomnessPending);
+    if (roundDue || flipDue) {
+      await Promise.allSettled([roundDue ? jackpotKeeper() : null, flipDue ? settleKeeper() : null]);
+      actions.push('keeper');
+    }
+
+    // Wallets already in a game sit this one out (one open battle or one jackpot entry each).
+    const demoOpen = battles.filter((b) => b.status === BattleStatus.Open && isDemo.has(b.creator)).sort((a, b) => Number(a.battleId - b.battleId));
+    const busy = new Set<string>(demoOpen.map((b) => b.creator));
+    for (const b of battles) if (b.status === BattleStatus.RandomnessPending && b.opponent.__option === 'Some') busy.add(b.opponent.value);
+    const inRound = new Set<string>(round?.entries.map((e) => e.player) ?? []);
+    active = new Set([...busy, ...inRound].filter((a) => isDemo.has(a))).size;
+    const free = (amount: bigint) => demos.filter((d) => !busy.has(d.address) && !inRound.has(d.address) && canBet(d, amount));
+
+    // 3a. Jackpot: always a round going. Start one, get the countdown running, add a few more players.
+    if (jp.state && !roundDue) {
+      const open = !!round && round.status === JackpotStatus.Open && round.entries.length < JACKPOT_MAX_PLAYERS;
+      const timeLeft = round && round.countdownEnd > 0n ? round.countdownEnd - nowS : null;
+      const demoCount = round ? round.entries.filter((e) => isDemo.has(e.player)).length : 0;
+      const want =
+        !round || // no round: start one right away
+        (open && round.entries.length < 2) || // one player waiting: start the countdown
+        (open && timeLeft !== null && timeLeft > 10n && demoCount < 7 && chance(0.55)); // a few more players
+      if (want) {
+        const amount = randomBet();
+        const who = free(amount);
+        if (who.length) {
+          const d = pick(who);
+          try {
+            await (await clientFor(d)).sendTransaction([await buildEnterJackpot(d, amount, round ? round.roundId : jp.state.currentRound, 'degen')]);
+            busy.add(d.address);
+            actions.push(round ? 'jackpot-join' : 'jackpot-start');
+          } catch (e) {
+            console.error('demo jackpot', describeError(e));
+          }
+        }
+      }
+    }
+
+    // 3b. Coinflips: keep 2 to 4 demo battles open; older ones get joined (by another demo wallet).
+    const oldest = demoOpen[0];
+    const joinIt = oldest && (demoOpen.length >= MAX_OPEN ? chance(0.6) : demoOpen.length >= 2 && ageMs(oldest) > 60_000 && chance(0.5));
+    if (joinIt) {
+      const who = demos.filter((d) => d.address !== oldest.creator && !busy.has(d.address) && canBet(d, oldest.amount));
+      if (who.length) {
+        const d = pick(who);
+        try {
+          const dc = await clientFor(d);
+          await dc.sendTransaction([await buildJoin(dc.rpc, d, oldest)]);
+          actions.push('flip-join'); // paid out by the settle keeper on a following call
+        } catch (e) {
+          console.error('demo join', describeError(e));
+        }
+      }
+    } else if (demoOpen.length < MAX_OPEN && (demoOpen.length < 2 || chance(0.4))) {
+      const amount = randomBet();
+      const who = free(amount);
+      if (who.length) {
+        const d = pick(who);
+        try {
+          const { ix } = await buildCreate(d, amount, chance(0.5) ? 0 : 1);
+          await (await clientFor(d)).sendTransaction([ix]);
+          actions.push('flip-create');
+        } catch (e) {
+          console.error('demo create', describeError(e));
+        }
+      }
+    }
+    active = new Set([...busy, ...inRound].filter((a) => isDemo.has(a))).size;
+    return reply(200, { message: actions.length ? 'Done.' : 'Nothing this time.', actions, active });
+  } catch (e) {
+    console.error(e);
+    return reply(200, { message: describeError(e), actions, active });
+  } finally {
+    busyUntil = 0;
+  }
 }

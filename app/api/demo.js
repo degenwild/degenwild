@@ -8494,29 +8494,29 @@ function isNonRpcPropertyName(propertyName) {
 }
 var BIGINT_VALUE_OBJECT_PATTERN = /^(-?)(\d+)(?:[eE]\+?(\d+))?$/;
 var MAX_BIGINT_DIGITS = 1e3;
-function parseJsonWithBigInts(json4) {
-  return JSON.parse(wrapIntegersInBigIntValueObject(json4), (_, value) => {
+function parseJsonWithBigInts(json3) {
+  return JSON.parse(wrapIntegersInBigIntValueObject(json3), (_, value) => {
     return isBigIntValueObject(value) ? unwrapBigIntValueObject(value) : value;
   });
 }
-function wrapIntegersInBigIntValueObject(json4) {
+function wrapIntegersInBigIntValueObject(json3) {
   const out = [];
   let inQuote = false;
-  for (let ii = 0; ii < json4.length; ii++) {
+  for (let ii = 0; ii < json3.length; ii++) {
     let isEscaped = false;
-    if (json4[ii] === "\\") {
-      out.push(json4[ii++]);
+    if (json3[ii] === "\\") {
+      out.push(json3[ii++]);
       isEscaped = !isEscaped;
     }
-    if (json4[ii] === '"') {
-      out.push(json4[ii]);
+    if (json3[ii] === '"') {
+      out.push(json3[ii]);
       if (!isEscaped) {
         inQuote = !inQuote;
       }
       continue;
     }
     if (!inQuote) {
-      const consumedNumber = consumeNumber(json4, ii);
+      const consumedNumber = consumeNumber(json3, ii);
       if (consumedNumber?.length) {
         ii += consumedNumber.length - 1;
         if (consumedNumber.match(/\.|[eE]-/)) {
@@ -8527,16 +8527,16 @@ function wrapIntegersInBigIntValueObject(json4) {
         continue;
       }
     }
-    out.push(json4[ii]);
+    out.push(json3[ii]);
   }
   return out.join("");
 }
-function consumeNumber(json4, ii) {
+function consumeNumber(json3, ii) {
   const JSON_NUMBER_REGEX = /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/;
-  if (!json4[ii]?.match(/[-\d]/)) {
+  if (!json3[ii]?.match(/[-\d]/)) {
     return null;
   }
-  const numberMatch = json4.slice(ii).match(JSON_NUMBER_REGEX);
+  const numberMatch = json3.slice(ii).match(JSON_NUMBER_REGEX);
   return numberMatch ? numberMatch[0] : null;
 }
 function wrapBigIntValueObject(value) {
@@ -9146,7 +9146,7 @@ function getTreeWalkerRequestTransformer(visitors, initialState) {
   };
 }
 function getTreeWalkerResponseTransformer(visitors, initialState) {
-  return (json4) => getTreeWalker(visitors)(json4, initialState);
+  return (json3) => getTreeWalker(visitors)(json3, initialState);
 }
 function getIntegerOverflowRequestTransformer(onIntegerOverflow) {
   return (request) => {
@@ -9241,7 +9241,7 @@ function getBigIntUpcastResponseTransformer(allowedNumericKeyPaths) {
   return getTreeWalkerResponseTransformer([getBigIntUpcastVisitor(allowedNumericKeyPaths)], { keyPath: [] });
 }
 function getResultResponseTransformer() {
-  return (json4) => json4.result;
+  return (json3) => json3.result;
 }
 var jsonParsedTokenAccountsConfigs = [
   // parsed Token/Token22 token account
@@ -9312,8 +9312,8 @@ function getSimulateTransactionAllowedNumericKeypaths() {
   ];
 }
 function getThrowSolanaErrorResponseTransformer() {
-  return (json4, request) => {
-    const jsonRpcResponse = json4;
+  return (json3, request) => {
+    const jsonRpcResponse = json3;
     if ("error" in jsonRpcResponse) {
       const { error } = jsonRpcResponse;
       const isSendTransactionPreflightFailure = error && typeof error === "object" && "code" in error && (error.code === -32002 || error.code === -32002n);
@@ -13172,15 +13172,6 @@ async function fetchAllBattles(rpc) {
   }
   return out.sort((a, b) => Number(b.battleId - a.battleId));
 }
-async function fetchBattle(rpc, battle) {
-  const acc = await fetchEncodedAccount(rpc, battle, { commitment: "confirmed" });
-  if (!acc.exists || acc.programAddress !== DEGENWILD_PROGRAM_ADDRESS) return null;
-  try {
-    return { ...getBattleDecoder().decode(acc.data), address: battle };
-  } catch {
-    return null;
-  }
-}
 async function fetchOraoNetwork(rpc) {
   const [networkState] = await getProgramDerivedAddress({
     programAddress: ORAO_VRF_PROGRAM,
@@ -13574,33 +13565,37 @@ async function POST2() {
 
 // server/demo.ts
 var RPC_URL4 = process.env.FAUCET_RPC_URL ?? "https://api.devnet.solana.com";
-var WALLETS = 8;
+var SUPABASE_URL = "https://qotqwwthqdkarnvymxfy.supabase.co";
+var SUPABASE_KEY = "sb_publishable_h_Lw-h0OKGHDLhu9LvpVSA_VOX4jurl";
+var DEMO_WALLETS = 30;
 var SOL = 1000000000n;
 var sol = (n) => BigInt(Math.round(n * 1e9));
-var LOW = sol(0.15);
-var TOP_UP_TO = sol(0.4);
-var HIGH = sol(0.8);
+var FLOAT = sol(0.3);
+var NEED = sol(0.27);
+var DUST = sol(5e-3);
 var HOUSE_KEEP = 6n * SOL;
-var SPARE = sol(0.02);
-var MAX_OPEN = 2;
+var MIN_BET = 5n;
+var MAX_BET = 25n;
+var MAX_OPEN = 4;
 var JACKPOT_MAX_PLAYERS = 30;
-var COINFLIP_STAKES = [0.05, 0.05, 0.05, 0.1, 0.1, 0.1, 0.15, 0.2].map(sol);
-var JACKPOT_STAKES = [0.05, 0.05, 0.08, 0.1, 0.12, 0.15].map(sol);
-var MIN_GAP_MS = 12e3;
+var MIN_GAP_MS = 1e4;
+var PER_TX_SIGNED = 8;
+var PER_TX_HOUSE = 15;
 var busyUntil3 = 0;
-var lastActionAt = 0;
+var lastRunAt = 0;
+var enabledCache = { at: 0, on: true };
+var active = 0;
 var SYSTEM_PROGRAM = address("11111111111111111111111111111111");
-var json3 = (status, message, action = "none") => new Response(JSON.stringify({ message, action }), {
-  status,
-  headers: { "content-type": "application/json", "cache-control": "no-store" }
-});
-var sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+var reply = (status, body) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 var pick = (xs) => xs[Math.floor(Math.random() * xs.length)];
 var chance = (p) => Math.random() < p;
+var ROUND_BETS = [0.05, 0.1, 0.15, 0.2, 0.25].map(sol);
+var randomBet = () => chance(0.7) ? pick(ROUND_BETS) : (MIN_BET * 10n + BigInt(Math.floor(Math.random() * Number((MAX_BET - MIN_BET) * 10n + 1n)))) * 1000000n;
 var ageMs = (b) => Date.now() - Number(b.battleId / 1000n);
+var chunks = (xs, n) => Array.from({ length: Math.ceil(xs.length / n) }, (_, i) => xs.slice(i * n, i * n + n));
 async function demoWallets(houseKey) {
   const out = [];
-  for (let i = 0; i < WALLETS; i++) {
+  for (let i = 0; i < DEMO_WALLETS; i++) {
     const tag = new TextEncoder().encode(`degenwild-demo-v1:${i}:`);
     const seed = new Uint8Array(await crypto.subtle.digest("SHA-256", new Uint8Array([...tag, ...houseKey])));
     out.push(await createKeyPairSignerFromPrivateKeyBytes(seed));
@@ -13621,113 +13616,166 @@ function transferIx(from, to, lamports2) {
   };
 }
 var clientFor = (s3) => createClient().use(signer(s3)).use(solanaRpc({ rpcUrl: RPC_URL4, transactionConfig: { version: 0 } }));
-async function POST3() {
-  if (/mainnet/i.test(RPC_URL4)) return json3(403, "Devnet only.");
-  if (process.env.DEMO_PLAYERS === "0") return json3(200, "Demo players are off.", "off");
-  const secret = process.env.FAUCET_SECRET_KEY;
-  if (!secret) return json3(503, "Not set up.");
-  if (Date.now() < busyUntil3 || Date.now() - lastActionAt < MIN_GAP_MS) return json3(200, "Resting.", "rest");
-  busyUntil3 = Date.now() + 3e4;
+async function enabled() {
+  if (Date.now() - enabledCache.at < 3e4) return enabledCache.on;
   try {
-    const houseKey = new Uint8Array(JSON.parse(secret));
-    const house = await createKeyPairSignerFromBytes(houseKey);
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/site_settings?id=eq.1&select=demo_players`, { headers: { apikey: SUPABASE_KEY } });
+    const [row] = await r.json();
+    enabledCache = { at: Date.now(), on: row?.demo_players !== false };
+  } catch {
+    enabledCache = { at: Date.now(), on: enabledCache.on };
+  }
+  return enabledCache.on;
+}
+async function setup() {
+  const secret = process.env.FAUCET_SECRET_KEY;
+  if (!secret) return null;
+  const houseKey = new Uint8Array(JSON.parse(secret));
+  const house = await createKeyPairSignerFromBytes(houseKey);
+  return { house, demos: await demoWallets(houseKey) };
+}
+async function balances(rpc, addrs) {
+  const out = [];
+  for (const part of chunks(addrs, 100)) {
+    const { value } = await rpc.getMultipleAccounts(part, { commitment: "confirmed", encoding: "base64" }).send();
+    out.push(...value.map((a) => a?.lamports ?? 0n));
+  }
+  return out;
+}
+async function GET() {
+  try {
+    const s3 = await setup();
+    if (!s3) return reply(503, { error: "Not set up." });
+    const c = await clientFor(s3.house);
+    const bals = await balances(c.rpc, s3.demos.map((d) => d.address));
+    return reply(200, {
+      enabled: await enabled(),
+      devnet: !/mainnet/i.test(RPC_URL4),
+      house: s3.house.address,
+      float: Number(FLOAT),
+      wallets: s3.demos.map((d, i) => ({ address: d.address, lamports: Number(bals[i]) }))
+    });
+  } catch (e7) {
+    return reply(500, { error: describeError(e7) });
+  }
+}
+async function POST3() {
+  if (/mainnet/i.test(RPC_URL4)) return reply(403, { message: "Devnet only." });
+  if (!await enabled()) return reply(200, { message: "Demo players are off.", actions: ["off"], active: 0 });
+  if (Date.now() < busyUntil3 || Date.now() - lastRunAt < MIN_GAP_MS) return reply(200, { message: "Resting.", actions: ["rest"], active });
+  busyUntil3 = Date.now() + 4e4;
+  lastRunAt = Date.now();
+  const actions = [];
+  try {
+    const s3 = await setup();
+    if (!s3) return reply(503, { message: "Not set up." });
+    const { house, demos } = s3;
     const hc = await clientFor(house);
-    const demos = await demoWallets(houseKey);
     const isDemo = new Set(demos.map((d) => d.address));
-    const { value: accs } = await hc.rpc.getMultipleAccounts([house.address, ...demos.map((d) => d.address)], { commitment: "confirmed", encoding: "base64" }).send();
-    const houseBal = accs[0]?.lamports ?? 0n;
-    const bal = new Map(demos.map((d, i) => [d.address, accs[i + 1]?.lamports ?? 0n]));
-    const rich = demos.find((d) => (bal.get(d.address) ?? 0n) > HIGH);
-    if (rich) {
-      await (await clientFor(rich)).sendTransaction([transferIx(rich, house.address, (bal.get(rich.address) ?? 0n) - TOP_UP_TO)]);
-      lastActionAt = Date.now();
-      return json3(200, "A demo wallet sent its winnings back to the house.", "return");
+    const [houseBal, ...bals] = await balances(hc.rpc, [house.address, ...demos.map((d) => d.address)]);
+    const bal = new Map(demos.map((d, i) => [d.address, bals[i]]));
+    const rich = demos.filter((d) => bal.get(d.address) > FLOAT + DUST);
+    for (const part of chunks(rich, PER_TX_SIGNED)) {
+      try {
+        await hc.sendTransaction(part.map((d) => transferIx(d, house.address, bal.get(d.address) - FLOAT)));
+        part.forEach((d) => bal.set(d.address, FLOAT));
+        actions.push(`returned:${part.length}`);
+      } catch (e7) {
+        console.error("demo return", describeError(e7));
+      }
     }
-    const low = demos.find((d) => (bal.get(d.address) ?? 0n) < LOW);
-    if (low && houseBal > HOUSE_KEEP + TOP_UP_TO) {
-      await hc.sendTransaction([transferIx(house, low.address, TOP_UP_TO - (bal.get(low.address) ?? 0n))]);
-      lastActionAt = Date.now();
-      return json3(200, "Topped up a demo wallet.", "topup");
+    const poor = demos.filter((d) => bal.get(d.address) < NEED);
+    let spare = houseBal - HOUSE_KEEP;
+    for (const part of chunks(poor, PER_TX_HOUSE)) {
+      const need = part.reduce((n, d) => n + (FLOAT - bal.get(d.address)), 0n);
+      if (spare < need) break;
+      try {
+        await hc.sendTransaction(part.map((d) => transferIx(house, d.address, FLOAT - bal.get(d.address))));
+        part.forEach((d) => bal.set(d.address, FLOAT));
+        spare -= need;
+        actions.push(`topped:${part.length}`);
+      } catch (e7) {
+        console.error("demo top-up", describeError(e7));
+      }
     }
-    const canPay = (d, amount) => (bal.get(d.address) ?? 0n) >= amount + SPARE;
+    const canBet = (d, amount) => bal.get(d.address) >= amount + sol(0.02);
     const [battles, jp] = await Promise.all([fetchAllBattles(hc.rpc), fetchJackpot(hc.rpc, "degen")]);
-    const demoOpen = battles.filter((b) => b.status === 0 /* Open */ && isDemo.has(b.creator)).sort((a, b) => Number(a.battleId - b.battleId));
-    const busy = new Set(demoOpen.map((b) => b.creator));
     const round = jp.round;
-    const inRound = new Set(round?.entries.map((e7) => e7.player) ?? []);
     const nowS = BigInt(Math.floor(Date.now() / 1e3));
-    const roundDue = round && (round.status !== 0 /* Open */ || round.countdownEnd > 0n && nowS >= round.countdownEnd);
-    const flipDue = battles.some((b) => b.status === 2 /* RandomnessPending */ && (isDemo.has(b.creator) || b.opponent.__option === "Some" && isDemo.has(b.opponent.value)));
+    const roundDue = !!round && (round.status !== 0 /* Open */ || round.countdownEnd > 0n && nowS >= round.countdownEnd);
+    const flipDue = battles.some((b) => b.status === 2 /* RandomnessPending */);
     if (roundDue || flipDue) {
       await Promise.allSettled([roundDue ? POST() : null, flipDue ? POST2() : null]);
-      if (roundDue) return json3(200, "Moved the jackpot along.", "keeper");
+      actions.push("keeper");
     }
-    if (jp.state) {
-      const now = BigInt(Math.floor(Date.now() / 1e3));
-      const open = round && round.status === 0 /* Open */ && round.entries.length < JACKPOT_MAX_PLAYERS;
-      const timeLeft = round && round.countdownEnd > 0n ? round.countdownEnd - now : null;
+    const demoOpen = battles.filter((b) => b.status === 0 /* Open */ && isDemo.has(b.creator)).sort((a, b) => Number(a.battleId - b.battleId));
+    const busy = new Set(demoOpen.map((b) => b.creator));
+    for (const b of battles) if (b.status === 2 /* RandomnessPending */ && b.opponent.__option === "Some") busy.add(b.opponent.value);
+    const inRound = new Set(round?.entries.map((e7) => e7.player) ?? []);
+    active = new Set([...busy, ...inRound].filter((a) => isDemo.has(a))).size;
+    const free = (amount) => demos.filter((d) => !busy.has(d.address) && !inRound.has(d.address) && canBet(d, amount));
+    if (jp.state && !roundDue) {
+      const open = !!round && round.status === 0 /* Open */ && round.entries.length < JACKPOT_MAX_PLAYERS;
+      const timeLeft = round && round.countdownEnd > 0n ? round.countdownEnd - nowS : null;
       const demoCount = round ? round.entries.filter((e7) => isDemo.has(e7.player)).length : 0;
-      let wantJoin = false;
-      if (open && round.entries.length === 1) wantJoin = chance(0.6);
-      else if (open && timeLeft !== null && timeLeft > 15n && demoCount < 4) wantJoin = chance(0.3);
-      else if (!round) wantJoin = chance(0.2);
-      if (wantJoin) {
-        const amount = pick(JACKPOT_STAKES);
-        const who = demos.filter((d) => !inRound.has(d.address) && canPay(d, amount));
+      const want = !round || // no round: start one right away
+      open && round.entries.length < 2 || // one player waiting: start the countdown
+      open && timeLeft !== null && timeLeft > 10n && demoCount < 7 && chance(0.55);
+      if (want) {
+        const amount = randomBet();
+        const who = free(amount);
         if (who.length) {
           const d = pick(who);
-          const roundId = round ? round.roundId : jp.state.currentRound;
-          await (await clientFor(d)).sendTransaction([await buildEnterJackpot(d, amount, roundId, "degen")]);
-          lastActionAt = Date.now();
-          return json3(200, round ? "A demo player joined the jackpot." : "A demo player started a jackpot round.", "jackpot");
+          try {
+            await (await clientFor(d)).sendTransaction([await buildEnterJackpot(d, amount, round ? round.roundId : jp.state.currentRound, "degen")]);
+            busy.add(d.address);
+            actions.push(round ? "jackpot-join" : "jackpot-start");
+          } catch (e7) {
+            console.error("demo jackpot", describeError(e7));
+          }
         }
       }
     }
     const oldest = demoOpen[0];
-    if (oldest && (demoOpen.length >= MAX_OPEN ? chance(0.5) : ageMs(oldest) > 15e4 && chance(0.4))) {
-      const who = demos.filter((d) => d.address !== oldest.creator && !busy.has(d.address) && canPay(d, oldest.amount));
+    const joinIt = oldest && (demoOpen.length >= MAX_OPEN ? chance(0.6) : demoOpen.length >= 2 && ageMs(oldest) > 6e4 && chance(0.5));
+    if (joinIt) {
+      const who = demos.filter((d) => d.address !== oldest.creator && !busy.has(d.address) && canBet(d, oldest.amount));
       if (who.length) {
         const d = pick(who);
-        const dc = await clientFor(d);
-        await dc.sendTransaction([await buildJoin(dc.rpc, d, oldest)]);
-        lastActionAt = Date.now();
-        for (let i = 0; i < 8; i++) {
-          await sleep(2e3);
-          try {
-            if ((await fetchRandomness(dc.rpc, oldest.randomnessAccount)).state !== "fulfilled") continue;
-            const fresh = await fetchBattle(dc.rpc, oldest.address);
-            if (fresh && fresh.status === 2 /* RandomnessPending */) await dc.sendTransaction([await buildSettle(dc.rpc, fresh)]);
-          } catch {
-            continue;
-          }
-          break;
+        try {
+          const dc = await clientFor(d);
+          await dc.sendTransaction([await buildJoin(dc.rpc, d, oldest)]);
+          actions.push("flip-join");
+        } catch (e7) {
+          console.error("demo join", describeError(e7));
         }
-        return json3(200, "A demo player joined a coinflip.", "join");
       }
-    }
-    if (demoOpen.length < MAX_OPEN && chance(0.45)) {
-      const amount = pick(COINFLIP_STAKES);
-      const who = demos.filter((d) => !busy.has(d.address) && canPay(d, amount));
+    } else if (demoOpen.length < MAX_OPEN && (demoOpen.length < 2 || chance(0.4))) {
+      const amount = randomBet();
+      const who = free(amount);
       if (who.length) {
         const d = pick(who);
-        const { ix } = await buildCreate(d, amount, chance(0.5) ? 0 : 1);
-        await (await clientFor(d)).sendTransaction([ix]);
-        lastActionAt = Date.now();
-        return json3(200, "A demo player opened a coinflip.", "create");
+        try {
+          const { ix } = await buildCreate(d, amount, chance(0.5) ? 0 : 1);
+          await (await clientFor(d)).sendTransaction([ix]);
+          actions.push("flip-create");
+        } catch (e7) {
+          console.error("demo create", describeError(e7));
+        }
       }
     }
-    return json3(200, "Nothing this time.", "none");
+    active = new Set([...busy, ...inRound].filter((a) => isDemo.has(a))).size;
+    return reply(200, { message: actions.length ? "Done." : "Nothing this time.", actions, active });
   } catch (e7) {
     console.error(e7);
-    return json3(200, describeError(e7), "error");
+    return reply(200, { message: describeError(e7), actions, active });
   } finally {
     busyUntil3 = 0;
   }
 }
-function GET() {
-  return json3(405, "POST to let the demo players act.");
-}
 export {
+  DEMO_WALLETS,
   GET,
-  POST3 as POST
+  POST3 as POST,
+  demoWallets
 };

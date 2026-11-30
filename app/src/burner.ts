@@ -40,6 +40,26 @@ export async function loadBurner(create: boolean): Promise<KeyPairSigner | null>
   return createKeyPairSignerFromPrivateKeyBytes(seed);
 }
 
+/** When the demo wallet was last used on this device. After DEMO_IDLE_MS away, its play money goes back to the house. */
+const SEEN_KEY = 'degenwild:demo-wallet-seen';
+export const DEMO_IDLE_MS = 24 * 60 * 60_000;
+export function touchDemo() {
+  try {
+    localStorage.setItem(SEEN_KEY, String(Date.now()));
+  } catch {
+    /* ignore */
+  }
+}
+/** True when the demo wallet hasn't been used for DEMO_IDLE_MS (or never stamped: wallets from before this existed). */
+export function demoIdle(): boolean {
+  try {
+    const t = Number(localStorage.getItem(SEEN_KEY) ?? 0);
+    return Date.now() - t > DEMO_IDLE_MS;
+  } catch {
+    return false;
+  }
+}
+
 export function forgetBurner() {
   try {
     localStorage.removeItem(KEY);

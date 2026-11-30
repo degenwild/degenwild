@@ -5,7 +5,7 @@ import { client, clientV0 } from './client';
 import { CLUSTER, HOUSE_NAME, HOUSE_WALLET, MAX_STAKE_LAMPORTS, MIN_STAKE_LAMPORTS, PLATFORM_ADMIN, POLL_MS, explorerTx } from './config';
 
 const SETTLE_URL: string = import.meta.env?.VITE_SETTLE_URL ?? '/api/settle';
-/** Devnet demo players (server/demo.ts): open pages nudge them every ~20 s. Only where the API exists (deployed site). */
+/** Devnet demo players (server/demo.ts): open pages nudge them every ~15 s. Only where the API exists (deployed site). */
 const DEMO_URL: string = import.meta.env?.VITE_DEMO_URL ?? '/api/demo';
 const DEMO_POKE =
   CLUSTER === 'devnet' &&
@@ -17,7 +17,7 @@ import { BattleStatus } from './generated';
 import { MatchScreen } from './MatchScreen';
 import { ChatPanel } from './components/ChatPanel';
 import { QuickAmounts } from './components/QuickAmounts';
-import { recordWallet, setPresenceWallet } from './chat';
+import { recordWallet, setDemoActive, setPresenceWallet } from './chat';
 import { JackpotPage } from './components/JackpotPage';
 import { Welcome, shouldShowWelcome } from './components/Welcome';
 import { Coin } from './components/Coin';
@@ -32,7 +32,7 @@ import { BattleRow } from './components/BattleRow';
 import { WalletWaitPill, WalletButton, ProfileDialog, WalletDialog } from './components/wallet';
 import { HowDialog } from './components/Modal';
 import { LaunchBanner } from './components/LaunchBanner';
-import { type BurnerClient, DEMO_ENABLED, burnerClient, callHouse, forgetBurner, loadBurner, requestDemoSol, returnDemoSol } from './burner';
+import { type BurnerClient, DEMO_ENABLED, burnerClient, callHouse, demoIdle, forgetBurner, loadBurner, requestDemoSol, returnDemoSol, touchDemo } from './burner';
 import { HolderPerksStrip } from './components/HolderPerks';
 import { News, newsUnseen } from './components/News';
 import { fmtUsd, useSolPrice } from './price';
@@ -179,10 +179,14 @@ export default function App() {
   useEffect(() => {
     if (!DEMO_POKE) return;
     const poke = () => {
-      if (document.visibilityState === 'visible') void fetch(DEMO_URL, { method: 'POST' }).catch(() => {});
+      if (document.visibilityState !== 'visible') return;
+      void fetch(DEMO_URL, { method: 'POST' })
+        .then((r) => r.json())
+        .then((j: { active?: number }) => typeof j.active === 'number' && setDemoActive(j.active))
+        .catch(() => {});
     };
     const first = window.setTimeout(poke, 3000);
-    const id = window.setInterval(poke, 20_000);
+    const id = window.setInterval(poke, 15_000);
     return () => {
       window.clearTimeout(first);
       window.clearInterval(id);
@@ -237,8 +241,18 @@ export default function App() {
   const solPrice = useSolPrice();
 
   useEffect(() => {
-    // Restore a demo wallet from an earlier visit.
-    void loadBurner(false).then(async (kp) => kp && setBurner({ kp, client: await burnerClient(kp) }));
+    // Restore a demo wallet from an earlier visit. Away for a day or more: its play money goes back to the house
+    // first (the faucet refills it when they play again), so abandoned demo wallets don't drain the faucet.
+    void loadBurner(false).then(async (kp) => {
+      if (!kp) return;
+      const bc = await burnerClient(kp);
+      if (demoIdle()) await returnDemoSol(kp, bc, HOUSE_WALLET).catch(() => 0n);
+      touchDemo();
+      setBurner({ kp, client: bc });
+    });
+    // Keep the stamp fresh while the tab stays open.
+    const id = window.setInterval(() => loadBurner(false).then((kp) => kp && touchDemo()), 30 * 60_000);
+    return () => window.clearInterval(id);
   }, []);
 
   // -------------------------------------------------------- polling chain state
@@ -387,6 +401,7 @@ export default function App() {
   const startDemo = useCallback(async () => {
     setWalletOpen(false);
     const kp = (await loadBurner(true))!;
+    touchDemo();
     setBurner({ kp, client: await burnerClient(kp) });
     const { value } = await client.rpc.getBalance(kp.address, { commitment: 'confirmed' }).send();
     if (value < DEMO_LOW) await fundDemo(kp.address);

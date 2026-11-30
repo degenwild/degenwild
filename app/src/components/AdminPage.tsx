@@ -1,7 +1,7 @@
 import { type Address, createSolanaRpc, isAddress } from '@solana/kit';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { client } from '../client';
-import { HOUSE_NAME, HOUSE_WALLET, PLATFORM_ADMIN, explorerTx } from '../config';
+import { CLUSTER, HOUSE_NAME, HOUSE_WALLET, PLATFORM_ADMIN, explorerTx } from '../config';
 import { fetchAllBattles, fetchJackpot, fetchTreasury } from '../chain';
 import { BattleStatus } from '../generated';
 import { type GameResult, type JackpotResult } from '../history';
@@ -11,6 +11,7 @@ import { fmtUsd, useSolPrice } from '../price';
 import { type WalletStats, fetchWalletStats, useOnlineBreakdown } from '../chat';
 import { HolderFeeAdmin } from './HolderFeeAdmin';
 import { LaunchControl } from './LaunchControl';
+import { DemoPlayersAdmin } from './DemoPlayersAdmin';
 import type { Instruction, TransactionSigner } from '@solana/kit';
 
 /**
@@ -552,6 +553,8 @@ export function AdminPage({
       </div>
 
       <LaunchControl admin={admin} />
+
+      {CLUSTER !== 'mainnet' && <DemoPlayersAdmin admin={admin} history={cache} />}
 
       {admin && <HolderFeeAdmin admin={admin} run={run} />}
 

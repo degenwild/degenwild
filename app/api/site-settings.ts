@@ -1,6 +1,6 @@
 // Vercel function: the owner changes live site settings from #admin (no redeploy).
 //   POST /api/site-settings  { text, signature }
-// `text` is "DegenWild admin settings\n" + JSON { wild_mint?, creator_wallet?, domain?, ts }, signed with the
+// `text` is "DegenWild admin settings\n" + JSON { wild_mint?, creator_wallet?, domain?, demo_players?, ts }, signed with the
 // platform admin wallet (Phantom). We check the signature, the signer and the time (5 min), validate every field,
 // then update the single public.site_settings row with the service role key. Anyone can READ that row.
 //
@@ -45,7 +45,7 @@ export async function POST(req: Request): Promise<Response> {
   }
   if (typeof s.ts !== 'number' || Math.abs(Date.now() - s.ts) > MAX_AGE_MS) return reply(400, { error: 'Signature expired, try again.' });
 
-  const patch: Record<string, string | null> = {};
+  const patch: Record<string, string | boolean | null> = {};
   for (const k of ['wild_mint', 'creator_wallet'] as const) {
     if (!(k in s)) continue;
     const v = s[k] === '' || s[k] === null ? null : String(s[k]).trim();
@@ -56,6 +56,10 @@ export async function POST(req: Request): Promise<Response> {
     const v = s.domain === '' || s.domain === null ? null : String(s.domain).trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
     if (v !== null && !DOMAIN.test(v)) return reply(400, { error: 'Not a valid domain (like degenwild.com).' });
     patch.domain = v;
+  }
+  if ('demo_players' in s) {
+    if (typeof s.demo_players !== 'boolean') return reply(400, { error: 'demo_players must be true or false.' });
+    patch.demo_players = s.demo_players;
   }
   if (!Object.keys(patch).length) return reply(400, { error: 'Nothing to change.' });
 

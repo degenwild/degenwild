@@ -94,6 +94,15 @@ export async function fetchWalletStats(): Promise<WalletStats | null> {
 }
 
 /** Number of people with the site open right now (0 until connected). */
+/** Devnet demo players currently in a game (reported by /api/demo); they count as online in the chat pill. */
+let demoActive = 0;
+export function setDemoActive(n: number) {
+  if (!Number.isFinite(n) || n === demoActive) return;
+  demoActive = Math.max(0, Math.min(50, Math.round(n)));
+  listeners.forEach((l) => l());
+}
+
+/** Visitors online + demo players in a game (the admin breakdown shows only real visitors). */
 export function useOnlineCount(): number {
   return useSyncExternalStore(
     (cb) => {
@@ -101,7 +110,7 @@ export function useOnlineCount(): number {
       listeners.add(cb);
       return () => listeners.delete(cb);
     },
-    () => online,
+    () => online + demoActive,
   );
 }
 

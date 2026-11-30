@@ -1695,3 +1695,19 @@ html.look-v2 .race-rule{border-radius:2px}
 .verify-raw summary{cursor:pointer}
 .verify-raw code{font-family:ui-monospace,Menlo,monospace;overflow-wrap:anywhere;color:#cbbcbc}
 .verify-note{margin:8px 0 0;color:#8e8181;font-size:11px}
+
+/* #admin: demo players card */
+.demo-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.demo-bar b{color:#fff}
+.demo-state{font:800 13px Inter,sans-serif;letter-spacing:.06em;padding:5px 10px;border-radius:2px}
+.demo-state.on{background:#12301b;border:1px solid #2f8a47;color:#9ff0b7}
+.demo-state.off{background:#2a1013;border:1px solid #ff303866;color:#ffb3b6}
+.demo-table-wrap{max-height:420px;overflow:auto;border:1px solid #2a2526;border-radius:2px}
+.demo-table{width:100%;border-collapse:collapse;font:500 12px Inter,sans-serif;font-variant-numeric:tabular-nums}
+.demo-table th{position:sticky;top:0;background:#141112;color:#8e8181;font-weight:700;text-align:right;padding:7px 10px;border-bottom:1px solid #2a2526}
+.demo-table td{text-align:right;padding:6px 10px;border-bottom:1px solid #1c1819;color:#e8dcdc}
+.demo-table th:nth-child(-n+2),.demo-table td:nth-child(-n+2){text-align:left}
+.demo-table a{color:#ff8a8f;font-family:ui-monospace,Menlo,monospace;text-decoration:none}
+.demo-table a:hover{text-decoration:underline}
+.demo-table .pos,.demo-bar .pos{color:#4ade80}
+.demo-table .neg,.demo-bar .neg{color:#ff5a63}

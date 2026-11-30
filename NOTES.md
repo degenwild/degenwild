@@ -19,7 +19,8 @@ Plan: domain degenwild.app LIVE since 2026-11-30 (DNS + #admin Apply done, Disco
    https://github.com/degenwild/degenwild.git` (Claude's attempt was blocked).
 6c. Commits must use the GitHub no-reply email (repo-local git config: 172362855+degenwild@users.noreply.github.com),
     or Vercel blocks deploys from the private repo ("commit author email is not valid").
-6b. Repo is PRIVATE since 2026-11-28 (GitHub Pages copy degenwild.github.io went off with it). No repo links on the site; don't re-add.
+6b. Repo PUBLIC again since 2026-11-30 (owner needs it for the Solana faucet); make it private again right before the
+    $WILD launch (`gh repo edit degenwild/degenwild --visibility private --accept-visibility-change-consequences`). No repo links on the site.
 7. Owner preferences: commit + push to master when done; plain win cards; amounts BEFORE fees; sounds on by default;
    no fear wording (no upgrade-key / "memecoin, not an investment" lines); $WILD is never a betting currency
    (rewards + future $WILD-only modes); keep the Degen jackpot wheel exactly as it is (shine is Whale-only).
@@ -107,13 +108,17 @@ Brand is written **DegenWild** (one word), **DEGENWILD** in all-caps spots.
   X account @DegenWild was empty on 2026-11-26 (no bio, no posts). Nothing has been posted anywhere.
 
 ## Demo players (devnet, 2026-11-30)
-`server/demo.ts` -> `/api/demo`: 8 automated wallets (keys derived from the house key bytes: sha256("degenwild-demo-v1:i:"+key),
-no extra env) open/join coinflips (0.05-0.2 SOL, max 2 open demo battles, joins older ones and settles) and enter the Degen
-jackpot (0.05-0.15 SOL; joins a lone player's round so the wheel spins). One action per call, >= 12 s apart per instance;
-open pages POST every 20 s (App.tsx `DEMO_POKE`, deployed site only). Also runs the jackpot/settle keepers when a demo
-round/flip is due. Float: top up to 0.4 SOL below 0.15 (house keeps 6 SOL), winnings above 0.8 go back to the house.
-Disclosed in the FAQ ("Are all players on devnet real?"). Off: Vercel env DEMO_PLAYERS=0; refuses on mainnet RPC.
-MUST be removed/kept off for mainnet. Test locally: `scripts/demo-check.mts`.
+`server/demo.ts` -> `/api/demo`: 30 automated wallets (keys = sha256("degenwild-demo-v1:i:" + house key bytes), no extra env).
+Keeps 2-4 open demo coinflips (max 4) and a Degen jackpot round always running; bets 0.05-0.25 SOL (70% round amounts).
+Every call: books first (each wallet holds 0.3 SOL: anything above goes back to the house right away, losers topped up,
+batched; house keeps 6 SOL), runs the jackpot/settle keepers when due, then <= 1 jackpot + 1 coinflip action.
+Open pages POST every 15 s (App.tsx `DEMO_POKE`, deployed site only) and get `active` back = demo wallets in a game,
+added to the chat "online" pill (admin breakdown stays real visitors only). So: activity only while someone has the site open.
+Switch: #admin "Demo players" card (site_settings.demo_players, admin-signed, live within 30 s); the card also lists all 30
+wallets with balance, games, wins, wagered, won, net (GET /api/demo + full history). Refuses on a mainnet RPC.
+The 3.5% fee is charged on-chain like any game (no exemption without a program change); it lands in the treasury.
+Disclosed in the FAQ ("Are all players on devnet real?"). MUST stay off / be removed for mainnet. Local test: `scripts/demo-check.mts`.
+Visitor "Try it free" wallets: if unused for 24 h, their SOL goes back to the house on the next visit (burner.ts demoIdle).
 
 ## Verify fairness / provably fair (2026-11-28)
 Button in the coinflip result + jackpot replay (`components/VerifyFairness.tsx`, logic in `src/verify.ts`), runs in the
