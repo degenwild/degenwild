@@ -13596,7 +13596,7 @@ var reply = (status, body) => new Response(JSON.stringify(body), { status, heade
 var pick = (xs) => xs[Math.floor(Math.random() * xs.length)];
 var chance = (p) => Math.random() < p;
 var ROUND_BETS = [0.05, 0.1, 0.15, 0.2, 0.25].map(sol);
-var randomBet = () => chance(0.7) ? pick(ROUND_BETS) : (MIN_BET * 10n + BigInt(Math.floor(Math.random() * Number((MAX_BET - MIN_BET) * 10n + 1n)))) * 1000000n;
+var randomBet = () => chance(0.7) ? pick(ROUND_BETS) : (MIN_BET + BigInt(Math.floor(Math.random() * Number(MAX_BET - MIN_BET + 1n)))) * 10000000n;
 var ageMs = (b) => Date.now() - Number(b.battleId / 1000n);
 var joinAfterMs = (b) => 9e4 + Number(b.battleId % 61n) * 1e3;
 var between = (a, b) => a + Math.random() * (b - a);

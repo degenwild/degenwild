@@ -7,7 +7,7 @@
 //      wallets that lost are topped up from the house (batched, a few transactions at most),
 //   2. moves due demo games along (jackpot draw/payout, coinflip payouts) via the existing keepers,
 //   3. does up to two game actions: one for the jackpot, one for coinflips (about 1 in 3 demo flips is joined by
-//      Degen Bot, the house wallet, instead of another demo wallet). Bets are 0.05 to 0.25 SOL: mostly round amounts, sometimes odd ones.
+//      Degen Bot, the house wallet, instead of another demo wallet). Bets are 0.05 to 0.25 SOL: mostly round amounts, sometimes odd cents (2 decimals max).
 // The 3.5% fee is taken by the program like on any game and lands in the platform treasury.
 //
 // The wallets are derived from the house key (no extra secrets) and appear as plain addresses.
@@ -75,9 +75,8 @@ const reply = (status: number, body: object) =>
 const pick = <T>(xs: readonly T[]): T => xs[Math.floor(Math.random() * xs.length)];
 const chance = (p: number) => Math.random() < p;
 const ROUND_BETS = [0.05, 0.1, 0.15, 0.2, 0.25].map(sol);
-/** A bet between 0.05 and 0.25 SOL: 70% a round amount (0.05, 0.10, ... 0.25), 30% anything in between (like 0.137). */
-const randomBet = () =>
-  chance(0.7) ? pick(ROUND_BETS) : (MIN_BET * 10n + BigInt(Math.floor(Math.random() * Number((MAX_BET - MIN_BET) * 10n + 1n)))) * 1_000_000n;
+/** A bet between 0.05 and 0.25 SOL: 70% a round amount (0.05, 0.10, ... 0.25), 30% any other cent amount (like 0.13). */
+const randomBet = () => (chance(0.7) ? pick(ROUND_BETS) : (MIN_BET + BigInt(Math.floor(Math.random() * Number(MAX_BET - MIN_BET + 1n)))) * 10_000_000n);
 /** battleId = Date.now() * 1000 + rand (see buildCreate), so it tells when the battle was opened. */
 const ageMs = (b: BattleView) => Date.now() - Number(b.battleId / 1000n);
 /** How long a demo battle waits before another demo wallet joins it: 90 to 150 s, fixed per battle. */
