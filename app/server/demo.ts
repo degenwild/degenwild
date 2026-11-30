@@ -213,7 +213,10 @@ export async function GET(): Promise<Response> {
 export async function POST(): Promise<Response> {
   if (/mainnet/i.test(RPC_URL)) return reply(403, { message: 'Devnet only.' });
   if (!(await enabled())) return reply(200, { message: 'Demo players are off.', actions: ['off'], active: 0 });
-  if (Date.now() < busyUntil || Date.now() - lastRunAt < MIN_GAP_MS) return reply(200, { message: 'Resting.', actions: ['rest'], active });
+  if (Date.now() < busyUntil || Date.now() - lastRunAt < MIN_GAP_MS) {
+    if (!active) active = (await recordActivity([])) ?? 0; // fresh instance: read the shared count instead of saying 0
+    return reply(200, { message: 'Resting.', actions: ['rest'], active });
+  }
   busyUntil = Date.now() + 40_000;
   lastRunAt = Date.now();
   const actions: string[] = [];

@@ -13710,7 +13710,10 @@ async function GET() {
 async function POST3() {
   if (/mainnet/i.test(RPC_URL4)) return reply(403, { message: "Devnet only." });
   if (!await enabled()) return reply(200, { message: "Demo players are off.", actions: ["off"], active: 0 });
-  if (Date.now() < busyUntil3 || Date.now() - lastRunAt < MIN_GAP_MS) return reply(200, { message: "Resting.", actions: ["rest"], active });
+  if (Date.now() < busyUntil3 || Date.now() - lastRunAt < MIN_GAP_MS) {
+    if (!active) active = await recordActivity([]) ?? 0;
+    return reply(200, { message: "Resting.", actions: ["rest"], active });
+  }
   busyUntil3 = Date.now() + 4e4;
   lastRunAt = Date.now();
   const actions = [];
