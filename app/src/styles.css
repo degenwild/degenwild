@@ -1716,3 +1716,11 @@ html.look-v2 .race-rule{border-radius:2px}
 /* Wallet dialog: devnet reminder for own wallets */
 .devnet-hint{margin:10px 0 0;padding:9px 11px;border:1px solid #4d3326;border-radius:6px;background:#160f0d;color:#d8c8c8;font-size:12px;line-height:1.5}
 .devnet-hint b{color:#fff}
+.top-table th:nth-child(3),.top-table td:nth-child(3){text-align:left}
+.demo-table th.sortable{cursor:pointer;user-select:none}
+.demo-table th.sortable:hover{color:#fff}
+.demo-table th.sortable.on{color:#ff8a8f}
+.demo-table th.sortable.on::after{content:' ▼';font-size:9px}
+.wallet-tag{display:inline-block;padding:2px 7px;border-radius:3px;font-size:10px;font-weight:800;letter-spacing:.04em}
+.wallet-tag.real{background:#12301b;color:#9ff0b7;border:1px solid #2f8a47}
+.wallet-tag.demo{background:#1d1718;color:#a99a9b;border:1px solid #3a2f30}

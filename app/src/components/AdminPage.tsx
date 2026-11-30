@@ -11,7 +11,7 @@ import { fmtUsd, useSolPrice } from '../price';
 import { type WalletStats, fetchWalletStats, useOnlineBreakdown } from '../chat';
 import { HolderFeeAdmin } from './HolderFeeAdmin';
 import { LaunchControl } from './LaunchControl';
-import { DemoPlayersAdmin } from './DemoPlayersAdmin';
+import { DemoPlayersAdmin, TopWalletsAdmin } from './DemoPlayersAdmin';
 import type { Instruction, TransactionSigner } from '@solana/kit';
 
 /**
@@ -555,6 +555,8 @@ export function AdminPage({
       <LaunchControl admin={admin} />
 
       {CLUSTER !== 'mainnet' && <DemoPlayersAdmin admin={admin} history={cache} treasury={live?.treasury ?? null} run={run} />}
+
+      <TopWalletsAdmin history={cache} name={name} />
 
       {admin && <HolderFeeAdmin admin={admin} run={run} />}
 

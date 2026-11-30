@@ -1,7 +1,8 @@
 // #admin: devnet demo players (server/demo.ts). On/off switch (admin-signed, live in ~30 s) and per-wallet stats:
 // balance from /api/demo, games / wins / wagered / net from the full game history.
+// Also TopWalletsAdmin: the 50 biggest wallets of all time (real players and demo wallets, tagged).
 import { type Address, type Instruction, type TransactionSigner } from '@solana/kit';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { signText } from '../chat';
 import { buildUpdateTreasury } from '../chain';
 import { HOUSE_NAME, HOUSE_WALLET, PLATFORM_ADMIN, explorerAddress } from '../config';
@@ -17,30 +18,66 @@ const sol = (l: bigint) => `${l < 0n ? '-' : ''}${fmtSol(l < 0n ? -l : l, 3)}`;
 
 type Run = (label: string, build: () => Promise<Instruction> | Instruction, success: string) => Promise<boolean>;
 
+/** /api/demo (wallet list + balances), shared by both cards and refreshed every 30 s. */
+let demoInfo: { info: DemoInfo | null; err: string | null } = { info: null, err: null };
+let demoTimer: number | undefined;
+const demoListeners = new Set<() => void>();
+async function loadDemoInfo() {
+  try {
+    const r = await fetch(DEMO_URL);
+    const j = (await r.json()) as DemoInfo & { error?: string };
+    if (!r.ok) throw new Error(j.error ?? `Error ${r.status}`);
+    demoInfo = { info: j, err: null };
+  } catch (e) {
+    demoInfo = { info: demoInfo.info, err: e instanceof Error ? e.message : 'Could not load the demo wallets.' };
+  }
+  demoListeners.forEach((l) => l());
+}
+function useDemoInfo() {
+  const [, bump] = useState(0);
+  useEffect(() => {
+    const l = () => bump((n) => n + 1);
+    demoListeners.add(l);
+    if (demoListeners.size === 1) {
+      void loadDemoInfo();
+      demoTimer = window.setInterval(loadDemoInfo, 30_000);
+    }
+    return () => {
+      demoListeners.delete(l);
+      if (!demoListeners.size) window.clearInterval(demoTimer);
+    };
+  }, []);
+  return demoInfo;
+}
+
+/** Fees each wallet paid: half a coinflip's fee (both stake the same), its stake's share of a jackpot round's fee. */
+function feesByWallet(history: FullHistory, only?: Set<string>, since = 0) {
+  const per = new Map<string, bigint>();
+  let recent = 0n;
+  const add = (p: string, f: bigint, t: number | null) => {
+    if ((only && !only.has(p)) || f <= 0n) return;
+    per.set(p, (per.get(p) ?? 0n) + f);
+    if (t !== null && t >= since) recent += f;
+  };
+  for (const g of history.games) {
+    if (g.kind !== 'settled') continue;
+    add(g.creator, g.fee / 2n, g.blockTime);
+    add(g.opponent, g.fee / 2n, g.blockTime);
+  }
+  const rounds = jackpotStakes(history);
+  for (const j of history.jackpots) {
+    if (j.total <= 0n) continue;
+    for (const [p, amount] of rounds.get(j.round) ?? []) add(p, (j.fee * amount) / j.total, j.blockTime);
+  }
+  return { per, recent };
+}
+
 export function DemoPlayersAdmin({ admin, history, treasury, run }: { admin: TransactionSigner | null; history: FullHistory; treasury: string | null; run: Run }) {
   const settings = useSiteSettings();
   const on = settings.demo_players !== false;
-  const [info, setInfo] = useState<DemoInfo | null>(null);
-  const [err, setErr] = useState<string | null>(null);
+  const { info, err } = useDemoInfo();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-
-  const load = useCallback(async () => {
-    try {
-      const r = await fetch(DEMO_URL);
-      const j = (await r.json()) as DemoInfo & { error?: string };
-      if (!r.ok) throw new Error(j.error ?? `Error ${r.status}`);
-      setInfo(j);
-      setErr(null);
-    } catch (e) {
-      setErr(e instanceof Error ? e.message : 'Could not load the demo wallets.');
-    }
-  }, []);
-  useEffect(() => {
-    void load();
-    const id = window.setInterval(load, 30_000);
-    return () => window.clearInterval(id);
-  }, [load]);
 
   const toggle = async () => {
     if (!admin) return setMsg({ ok: false, text: 'Connect the admin wallet first.' });
@@ -61,29 +98,10 @@ export function DemoPlayersAdmin({ admin, history, treasury, run }: { admin: Tra
     }
   };
 
-  // Fees paid by each demo wallet: half the fee of a coinflip (both stake the same), and its stake's share of a
-  // jackpot round's fee. Also the total over the last 24 h.
+  // Fees paid by each demo wallet, and in total over the last 24 h.
   const fees = useMemo(() => {
-    const demo = new Set(info?.wallets.map((w) => w.address) ?? []);
-    const per = new Map<string, bigint>();
-    let day = 0n;
-    const since = Date.now() / 1000 - 86_400;
-    const add = (p: string, f: bigint, t: number | null) => {
-      if (!demo.has(p) || f <= 0n) return;
-      per.set(p, (per.get(p) ?? 0n) + f);
-      if (t !== null && t >= since) day += f;
-    };
-    for (const g of history.games) {
-      if (g.kind !== 'settled') continue;
-      add(g.creator, g.fee / 2n, g.blockTime);
-      add(g.opponent, g.fee / 2n, g.blockTime);
-    }
-    const rounds = jackpotStakes(history);
-    for (const j of history.jackpots) {
-      if (j.total <= 0n) continue;
-      for (const [p, amount] of rounds.get(j.round) ?? []) add(p, (j.fee * amount) / j.total, j.blockTime);
-    }
-    return { per, day };
+    const f = feesByWallet(history, new Set(info?.wallets.map((w) => w.address) ?? []), Date.now() / 1000 - 86_400);
+    return { per: f.per, day: f.recent };
   }, [info, history]);
 
   const rows = useMemo(() => {
@@ -107,7 +125,7 @@ export function DemoPlayersAdmin({ admin, history, treasury, run }: { admin: Tra
       <div className="lc-head">
         <h2>Demo players</h2>
         <span className="adm-muted">
-          {info ? info.wallets.length : 30} automated devnet wallets keep coinflips and the jackpot busy (bets 0.05 to 0.25 SOL). Each holds {info ? fmtSol(BigInt(info.float), 2) : '0.3'} SOL: wins go straight back to the house wallet, losers get topped up. They only play while someone has the site open.
+          {info ? info.wallets.length : 30} automated devnet wallets keep coinflips and the jackpot busy (bets 0.05 to 0.25 SOL). Each holds {info ? fmtSol(BigInt(info.float), 2) : '0.3'} SOL: wins go straight back to the house wallet, losers get topped up. They play around the clock (Supabase calls them every 20 s), busier in the evening (UTC), quieter at night.
         </span>
       </div>
       {msg && <div className={`lc-msg ${msg.ok ? 'ok' : 'bad'}`}>{msg.text}</div>}
@@ -182,6 +200,99 @@ export function DemoPlayersAdmin({ admin, history, treasury, run }: { admin: Tra
               <tr>
                 <td colSpan={9} className="adm-muted">
                   {err ? 'Not available.' : 'Loading…'}
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+type SortKey = 'wagered' | 'games' | 'won' | 'fee' | 'net';
+const SORTS: { key: SortKey; label: string }[] = [
+  { key: 'games', label: 'Games' },
+  { key: 'wagered', label: 'Wagered' },
+  { key: 'won', label: 'Won' },
+  { key: 'fee', label: 'Fees' },
+  { key: 'net', label: 'Net' },
+];
+
+/** The 50 biggest wallets of all time (Degen Bot left out), real players and demo wallets tagged. Click a column to sort. */
+export function TopWalletsAdmin({ history, name }: { history: FullHistory; name: (a: string) => string }) {
+  const { info } = useDemoInfo();
+  const [sort, setSort] = useState<SortKey>('wagered');
+  const demo = useMemo(() => new Set(info?.wallets.map((w) => w.address) ?? []), [info]);
+  const all = useMemo(() => {
+    const fees = feesByWallet(history).per;
+    return rankWagers(wagersOf(history)).map((t) => ({
+      address: t.player as string,
+      games: t.games,
+      wins: t.wins,
+      wagered: t.total,
+      won: t.won,
+      fee: fees.get(t.player) ?? 0n,
+      net: t.won - t.total,
+    }));
+  }, [history]);
+  const rows = useMemo(() => {
+    const v = (r: (typeof all)[number]) => (sort === 'games' ? BigInt(r.games) : r[sort]);
+    return [...all].sort((a, b) => (v(b) > v(a) ? 1 : v(b) < v(a) ? -1 : 0)).slice(0, 50);
+  }, [all, sort]);
+  const real = all.filter((r) => !demo.has(r.address));
+
+  return (
+    <section className="panel adm-card lc">
+      <div className="lc-head">
+        <h2>Top 50 wallets (all time)</h2>
+        <span className="adm-muted">
+          Every wallet that played, ranked by {SORTS.find((x) => x.key === sort)?.label.toLowerCase()} (click a column to sort). Degen Bot is left out. {all.length.toLocaleString()} wallets in total,{' '}
+          {real.length.toLocaleString()} of them real players.
+        </span>
+      </div>
+      <div className="demo-table-wrap">
+        <table className="demo-table top-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Wallet</th>
+              <th>Type</th>
+              {SORTS.slice(0, 1).map((x) => (
+                <th key={x.key} className={`sortable ${sort === x.key ? 'on' : ''}`} onClick={() => setSort(x.key)}>
+                  {x.label}
+                </th>
+              ))}
+              <th>Wins</th>
+              {SORTS.slice(1).map((x) => (
+                <th key={x.key} className={`sortable ${sort === x.key ? 'on' : ''}`} onClick={() => setSort(x.key)}>
+                  {x.label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr key={r.address}>
+                <td>{i + 1}</td>
+                <td>
+                  <a href={explorerAddress(r.address)} target="_blank" rel="noreferrer" title={r.address}>
+                    {name(r.address)}
+                  </a>
+                </td>
+                <td>{demo.has(r.address) ? <span className="wallet-tag demo">Demo</span> : <span className="wallet-tag real">Player</span>}</td>
+                <td>{r.games}</td>
+                <td>{r.games ? `${r.wins} (${Math.round((r.wins / r.games) * 100)}%)` : '–'}</td>
+                <td>{sol(r.wagered)}</td>
+                <td>{sol(r.won)}</td>
+                <td>{sol(r.fee)}</td>
+                <td className={r.net < 0n ? 'neg' : r.net > 0n ? 'pos' : ''}>{sol(r.net)}</td>
+              </tr>
+            ))}
+            {!rows.length && (
+              <tr>
+                <td colSpan={9} className="adm-muted">
+                  Reading the game history…
                 </td>
               </tr>
             )}
