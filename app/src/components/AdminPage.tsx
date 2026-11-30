@@ -417,6 +417,16 @@ function PnlChart({ pts }: { pts: number[] }) {
 
 // ---------------------------------------------------------------- page
 
+type AdminTab = 'overview' | 'launch' | 'demo' | 'players' | 'wallets';
+/** The dashboard is split into these sections (one shows at a time; the choice is remembered on this device). */
+const ADMIN_TABS: { key: AdminTab; icon: string; label: string; sub: string }[] = [
+  { key: 'overview', icon: '📊', label: 'Overview', sub: 'Fees, volume, activity' },
+  { key: 'launch', icon: '🚀', label: 'Launch & $WILD', sub: 'Domain, coin, holder fee' },
+  ...(CLUSTER !== 'mainnet' ? [{ key: 'demo' as AdminTab, icon: '🤖', label: 'Demo players', sub: 'Bots, fees, switch' }] : []),
+  { key: 'players', icon: '👥', label: 'Players', sub: 'Top wallets, audience, jackpot' },
+  { key: 'wallets', icon: '💰', label: 'Wallets', sub: 'Balances, Degen Bot' },
+];
+
 export function AdminPage({
   names,
   admin,
@@ -442,6 +452,22 @@ export function AdminPage({
   const online = useOnlineBreakdown();
   const ws = useWalletStats();
   const { data: cache, scanning, error, refresh, rescan } = useFullHistory();
+  const [tab, setTab] = useState<AdminTab>(() => {
+    try {
+      const t = localStorage.getItem('dw-admin-tab') as AdminTab | null;
+      return t && ADMIN_TABS.some((x) => x.key === t) ? t : 'overview';
+    } catch {
+      return 'overview';
+    }
+  });
+  const pickTab = (t: AdminTab) => {
+    setTab(t);
+    try {
+      localStorage.setItem('dw-admin-tab', t);
+    } catch {
+      /* storage blocked */
+    }
+  };
   const s = useStats(cache.games, cache.jackpots);
   const name = (a: string) => (a === HOUSE_WALLET ? HOUSE_NAME : names.get(a as Address) ?? short(a));
 
@@ -514,282 +540,310 @@ export function AdminPage({
         );
       })}
 
-      {/* ---- money at a glance ---- */}
-      <div className="adm-top">
-        <div className="adm-hero-fig panel">
-          <div className="adm-label">Fees earned, all time</div>
-          <div className="adm-big">
-            <span>◎</span>
-            {sol(totalFees, 3)}
-          </div>
-          <div className="adm-sub">
-            <Usd lamports={totalFees} />
-          </div>
-          {totalFees > 0n && (
-            <>
-              <div className="adm-seg" role="img" aria-label={`Coinflip ${feeShare}%, Jackpot ${(100 - feeShare).toFixed(1)}%`}>
-                <i style={{ width: `${feeShare}%`, background: COL_FLIP }} />
-                <i style={{ width: `${100 - feeShare}%`, background: COL_JP }} />
-              </div>
-              <div className="adm-legend">
-                <span>
-                  <i style={{ background: COL_FLIP }} />
-                  Coinflip <b>{sol(s.fees, 3)}</b>
-                </span>
-                <span>
-                  <i style={{ background: COL_JP }} />
-                  Jackpot <b>{sol(s.jp.fees, 3)}</b>
-                </span>
-              </div>
-            </>
-          )}
-        </div>
-        <div className="adm-tiles">
-          <Tile label="Volume" value={<>◎ {sol(s.volume + s.jp.volume)}</>} sub="coinflip + jackpot" good={s.day.vol > 0n ? `+${sol(s.day.vol)} today ` : undefined} />
-          <Tile label="Games played" value={s.games.toLocaleString()} sub={`${s.jp.rounds} jackpot rounds`} good={s.day.n ? `+${s.day.n} today ` : undefined} />
-          <Tile label="Players" value={s.players.toLocaleString()} sub={Number.isFinite(s.first) ? `since ${new Date(s.first * 1000).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}` : 'all time'} />
-          <Tile label="Open battles" value={live ? live.open : '…'} sub={live ? (live.open ? `◎ ${sol(live.openStake)} waiting` : 'lobby is empty') : ''} />
-        </div>
-      </div>
+      <nav className="adm-tabs" aria-label="Admin sections">
+        {ADMIN_TABS.map((t) => (
+          <button key={t.key} className={`adm-tab ${tab === t.key ? 'on' : ''}`} onClick={() => pickTab(t.key)}>
+            <span className="adm-tab-icon" aria-hidden="true">{t.icon}</span>
+            <b>{t.label}</b>
+            <small>{t.sub}</small>
+          </button>
+        ))}
+      </nav>
 
-      <LaunchControl admin={admin} />
-
-      {CLUSTER !== 'mainnet' && <DemoPlayersAdmin admin={admin} history={cache} treasury={live?.treasury ?? null} run={run} />}
-
-      <TopWalletsAdmin history={cache} name={name} />
-
-      {admin && <HolderFeeAdmin admin={admin} run={run} />}
-
-      {/* ---- audience ---- */}
-      <section className="panel adm-card adm-people">
-        <div className="adm-live">
-          <span className="adm-live-dot" />
-          <div>
-            <div className="adm-label">Online now</div>
-            <div className="adm-mid">{online.visitors}</div>
-            <div className="adm-sub">visitors with the site open</div>
-          </div>
-        </div>
-        <div>
-          <div className="adm-label">Wallets online</div>
-          <div className="adm-mid">{online.wallets + online.demo}</div>
-          <div className="adm-sub">
-            {online.wallets} real · {online.demo} demo
-          </div>
-        </div>
-        <div>
-          <div className="adm-label">Wallets connected, all time</div>
-          <div className="adm-mid">{ws ? ws.total + ws.demo : '…'}</div>
-          <div className="adm-sub">{ws ? `${ws.total} real · ${ws.demo} demo` : 'loading'}</div>
-        </div>
-        <div>
-          <div className="adm-label">New wallets</div>
-          <div className="adm-mid">{ws ? ws.new_24h : '…'}</div>
-          <div className="adm-sub">{ws ? `today · ${ws.new_7d} this week` : ''}</div>
-        </div>
-        <div>
-          <div className="adm-label">Active wallets</div>
-          <div className="adm-mid">{ws ? ws.active_24h : '…'}</div>
-          <div className="adm-sub">{ws ? `today · ${ws.active_7d} this week` : ''}</div>
-        </div>
-      </section>
-
-      {/* ---- activity ---- */}
-      <section className="panel adm-card">
-        <SectionHead title="Games per day">
-          <div className="adm-legend">
-            <span>
-              <i style={{ background: COL_FLIP }} />
-              Coinflip
-            </span>
-            <span>
-              <i style={{ background: COL_JP }} />
-              Jackpot
-            </span>
-            <span className="adm-muted">last 14 days</span>
-          </div>
-        </SectionHead>
-        <DailyChart days={s.daily} />
-      </section>
-
-      <div className="adm-split">
-        {/* ---- wallets ---- */}
-        <section className="panel adm-card">
-          <SectionHead title="Wallets">
-            <span className="adm-muted">{at ? `updated ${timeAgo(at / 1000) || 'just now'}` : 'loading'}</span>
-            <button className="adm-btn ghost sm" onClick={() => void reload()}>
-              Reload
-            </button>
-          </SectionHead>
-          <div className="adm-wallets">
-            {wallets.map((w) => {
-              const v = bal[`${w.net}:${w.address}`];
-              const h = health(w, v);
-              const frac = h && typeof v === 'bigint' ? Math.min(1, toSol(v) / (toSol(w.warnBelow!) * 2)) : 0;
-              return (
-                <div className={`adm-wallet ${h ?? ''}`} key={`${w.net}:${w.address}`}>
-                  <div className="adm-wallet-top">
-                    <div className="adm-wallet-name">
-                      <b>{w.label}</b>
-                      <span>
-                        <a href={explorerAddr(w.address, w.net)} target="_blank" rel="noreferrer">
-                          {short(w.address)}
-                        </a>
-                        <span className={`adm-net ${w.net}`}>{w.net}</span>
-                        {h && <span className={`adm-pill ${h}`}>{HEALTH_LABEL[h]}</span>}
-                      </span>
-                    </div>
-                    <div className="adm-wallet-bal">
-                      {v === undefined ? '…' : v === 'error' ? <span className="adm-muted">unavailable</span> : <>◎ {sol(v, 3)}</>}
-                      {typeof v === 'bigint' && w.net === 'mainnet' && (
-                        <small>
-                          <Usd lamports={v} />
-                        </small>
-                      )}
-                    </div>
-                    {!w.fixed && (
-                      <button className="adm-x" onClick={() => remove(w)} aria-label={`Stop tracking ${w.label}`} title="Stop tracking">
-                        ×
-                      </button>
-                    )}
-                  </div>
-                  {h && (
-                    <div className="adm-meter" title={`Warns below ${fmtSol(w.warnBelow!)} SOL`}>
-                      <i className={h} style={{ width: `${Math.max(2, frac * 100)}%` }} />
-                      <em style={{ left: '50%' }} />
-                    </div>
-                  )}
+      {tab === 'overview' && (
+        <>
+        {/* ---- money at a glance ---- */}
+        <div className="adm-top">
+          <div className="adm-hero-fig panel">
+            <div className="adm-label">Fees earned, all time</div>
+            <div className="adm-big">
+              <span>◎</span>
+              {sol(totalFees, 3)}
+            </div>
+            <div className="adm-sub">
+              <Usd lamports={totalFees} />
+            </div>
+            {totalFees > 0n && (
+              <>
+                <div className="adm-seg" role="img" aria-label={`Coinflip ${feeShare}%, Jackpot ${(100 - feeShare).toFixed(1)}%`}>
+                  <i style={{ width: `${feeShare}%`, background: COL_FLIP }} />
+                  <i style={{ width: `${100 - feeShare}%`, background: COL_JP }} />
                 </div>
-              );
-            })}
-          </div>
-          <form className="adm-add" onSubmit={add}>
-            <input value={addr} onChange={(e) => setAddr(e.target.value)} placeholder="Add a wallet address" spellCheck={false} aria-label="Wallet address" />
-            <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Label" maxLength={24} aria-label="Label" />
-            <select value={net} onChange={(e) => setNet(e.target.value as Net)} aria-label="Network">
-              <option value="mainnet">Mainnet</option>
-              <option value="devnet">Devnet</option>
-            </select>
-            <button className="adm-btn" disabled={!addrOk || dupe}>
-              Track
-            </button>
-          </form>
-          <div className="adm-hint">{addr && !addrOk ? 'Not a valid Solana address.' : dupe ? 'Already tracked.' : 'Saved only in this browser, never in the site code. The line marks the warning level.'}</div>
-        </section>
-
-        {/* ---- Degen Bot ---- */}
-        <section className="panel adm-card">
-          <SectionHead title={HOUSE_NAME}>
-            <span className="adm-muted">{s.house.games} games</span>
-          </SectionHead>
-          <div className="adm-bot">
-            <div>
-              <div className="adm-label">Profit / loss</div>
-              <div className={`adm-mid ${s.house.pnl >= 0n ? 'pos' : 'neg'}`}>
-                {s.house.pnl >= 0n ? '+' : ''}
-                {sol(s.house.pnl, 3)} <small>SOL</small>
-              </div>
-            </div>
-            <div>
-              <div className="adm-label">Win rate</div>
-              <div className="adm-mid">{s.house.games ? `${winRate.toFixed(0)}%` : '—'}</div>
-              <div className="adm-meter thin" title="50% is a fair coin">
-                <i className="neutral" style={{ width: `${winRate}%` }} />
-                <em style={{ left: '50%' }} />
-              </div>
-              <div className="adm-sub">
-                {s.house.wins} won · {s.house.games - s.house.wins} lost
-              </div>
-            </div>
-          </div>
-          <PnlChart pts={s.pnlLine} />
-        </section>
-      </div>
-
-      <div className="adm-split">
-        {/* ---- jackpot ---- */}
-        <section className="panel adm-card">
-          <SectionHead title="Jackpot" />
-          <div className="adm-jp-now">
-            <div>
-              <div className="adm-label">In the pot now</div>
-              <div className="adm-mid gold">◎ {live ? sol(live.jpTotal) : '…'}</div>
-            </div>
-            <div className="adm-jp-players">
-              {live ? (
-                <>
-                  <b>{live.jpPlayers}</b> player{live.jpPlayers === 1 ? '' : 's'}
-                  {live.jpRound !== null && <span>round #{live.jpRound.toString()}</span>}
-                </>
-              ) : (
-                '…'
-              )}
-            </div>
-          </div>
-          <div className="adm-facts">
-            <div>
-              <span>Rounds</span>
-              <b>{s.jp.rounds}</b>
-            </div>
-            <div>
-              <span>Volume</span>
-              <b>◎ {sol(s.jp.volume)}</b>
-            </div>
-            <div>
-              <span>Biggest pot</span>
-              <b>◎ {sol(s.jp.biggest)}</b>
-            </div>
-            <div>
-              <span>Avg players</span>
-              <b>{s.jp.rounds ? (s.jp.players / s.jp.rounds).toFixed(1) : '—'}</b>
-            </div>
-          </div>
-        </section>
-
-        {/* ---- top players ---- */}
-        <section className="panel adm-card">
-          <SectionHead title="Top players">
-            <span className="adm-muted">SOL staked in coinflips</span>
-          </SectionHead>
-          {s.top.length === 0 ? (
-            <div className="adm-empty">{scanning ? 'Reading history…' : 'No games yet.'}</div>
-          ) : (
-            <div className="adm-bars">
-              {s.top.map(([a, p], i) => (
-                <div key={a} className="adm-bar-row" title={`${p.games} games, ${p.wins} won`}>
-                  <span className="adm-rank">{i + 1}</span>
-                  <span className="adm-name">{name(a)}</span>
-                  <span className="adm-bar">
-                    <i style={{ width: `${Math.max(3, (toSol(p.volume) / toSol(topMax)) * 100)}%` }} />
+                <div className="adm-legend">
+                  <span>
+                    <i style={{ background: COL_FLIP }} />
+                    Coinflip <b>{sol(s.fees, 3)}</b>
                   </span>
-                  <b>◎ {sol(p.volume)}</b>
+                  <span>
+                    <i style={{ background: COL_JP }} />
+                    Jackpot <b>{sol(s.jp.fees, 3)}</b>
+                  </span>
                 </div>
+              </>
+            )}
+          </div>
+          <div className="adm-tiles">
+            <Tile label="Volume" value={<>◎ {sol(s.volume + s.jp.volume)}</>} sub="coinflip + jackpot" good={s.day.vol > 0n ? `+${sol(s.day.vol)} today ` : undefined} />
+            <Tile label="Games played" value={s.games.toLocaleString()} sub={`${s.jp.rounds} jackpot rounds`} good={s.day.n ? `+${s.day.n} today ` : undefined} />
+            <Tile label="Players" value={s.players.toLocaleString()} sub={Number.isFinite(s.first) ? `since ${new Date(s.first * 1000).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}` : 'all time'} />
+            <Tile label="Open battles" value={live ? live.open : '…'} sub={live ? (live.open ? `◎ ${sol(live.openStake)} waiting` : 'lobby is empty') : ''} />
+          </div>
+        </div>
+
+        {/* ---- activity ---- */}
+        <section className="panel adm-card">
+          <SectionHead title="Games per day">
+            <div className="adm-legend">
+              <span>
+                <i style={{ background: COL_FLIP }} />
+                Coinflip
+              </span>
+              <span>
+                <i style={{ background: COL_JP }} />
+                Jackpot
+              </span>
+              <span className="adm-muted">last 14 days</span>
+            </div>
+          </SectionHead>
+          <DailyChart days={s.daily} />
+        </section>
+
+
+        {/* ---- recent ---- */}
+        <section className="panel adm-card">
+          <SectionHead title="Recent activity" />
+          {s.recent.length === 0 ? (
+            <div className="adm-empty">{scanning ? 'Reading history…' : 'Nothing yet.'}</div>
+          ) : (
+            <div className="adm-feed">
+              {s.recent.map((r) => (
+                <a key={`${r.sig}-${r.kind}`} className="adm-feed-row" href={explorerTx(r.sig)} target="_blank" rel="noreferrer">
+                  <span className={`adm-kind ${r.kind}`}>{r.kind === 'flip' ? 'Coinflip' : r.kind === 'jackpot' ? 'Jackpot' : 'Refund'}</span>
+                  <span className="adm-name">
+                    {name(r.who)} <span className="adm-muted">{r.kind === 'refund' ? 'refunded' : 'won'}</span>
+                  </span>
+                  <b>◎ {sol(r.amt)}</b>
+                  <span className="adm-muted adm-when">{timeAgo(r.t) || '—'}</span>
+                </a>
               ))}
             </div>
           )}
         </section>
-      </div>
+        </>
+      )}
 
-      {/* ---- recent ---- */}
-      <section className="panel adm-card">
-        <SectionHead title="Recent activity" />
-        {s.recent.length === 0 ? (
-          <div className="adm-empty">{scanning ? 'Reading history…' : 'Nothing yet.'}</div>
-        ) : (
-          <div className="adm-feed">
-            {s.recent.map((r) => (
-              <a key={`${r.sig}-${r.kind}`} className="adm-feed-row" href={explorerTx(r.sig)} target="_blank" rel="noreferrer">
-                <span className={`adm-kind ${r.kind}`}>{r.kind === 'flip' ? 'Coinflip' : r.kind === 'jackpot' ? 'Jackpot' : 'Refund'}</span>
-                <span className="adm-name">
-                  {name(r.who)} <span className="adm-muted">{r.kind === 'refund' ? 'refunded' : 'won'}</span>
-                </span>
-                <b>◎ {sol(r.amt)}</b>
-                <span className="adm-muted adm-when">{timeAgo(r.t) || '—'}</span>
-              </a>
-            ))}
+      {tab === 'launch' && (
+        <>
+        <LaunchControl admin={admin} />
+
+        {admin && <HolderFeeAdmin admin={admin} run={run} />}
+        </>
+      )}
+
+      {tab === 'demo' && CLUSTER !== 'mainnet' && <DemoPlayersAdmin admin={admin} history={cache} treasury={live?.treasury ?? null} run={run} />}
+
+      {tab === 'players' && (
+        <>
+        <TopWalletsAdmin history={cache} name={name} />
+
+        {/* ---- audience ---- */}
+        <section className="panel adm-card adm-people">
+          <div className="adm-live">
+            <span className="adm-live-dot" />
+            <div>
+              <div className="adm-label">Online now</div>
+              <div className="adm-mid">{online.visitors}</div>
+              <div className="adm-sub">visitors with the site open</div>
+            </div>
           </div>
-        )}
-      </section>
+          <div>
+            <div className="adm-label">Wallets online</div>
+            <div className="adm-mid">{online.wallets + online.demo}</div>
+            <div className="adm-sub">
+              {online.wallets} real · {online.demo} demo
+            </div>
+          </div>
+          <div>
+            <div className="adm-label">Wallets connected, all time</div>
+            <div className="adm-mid">{ws ? ws.total + ws.demo : '…'}</div>
+            <div className="adm-sub">{ws ? `${ws.total} real · ${ws.demo} demo` : 'loading'}</div>
+          </div>
+          <div>
+            <div className="adm-label">New wallets</div>
+            <div className="adm-mid">{ws ? ws.new_24h : '…'}</div>
+            <div className="adm-sub">{ws ? `today · ${ws.new_7d} this week` : ''}</div>
+          </div>
+          <div>
+            <div className="adm-label">Active wallets</div>
+            <div className="adm-mid">{ws ? ws.active_24h : '…'}</div>
+            <div className="adm-sub">{ws ? `today · ${ws.active_7d} this week` : ''}</div>
+          </div>
+        </section>
+
+
+        <div className="adm-split">
+          {/* ---- jackpot ---- */}
+          <section className="panel adm-card">
+            <SectionHead title="Jackpot" />
+            <div className="adm-jp-now">
+              <div>
+                <div className="adm-label">In the pot now</div>
+                <div className="adm-mid gold">◎ {live ? sol(live.jpTotal) : '…'}</div>
+              </div>
+              <div className="adm-jp-players">
+                {live ? (
+                  <>
+                    <b>{live.jpPlayers}</b> player{live.jpPlayers === 1 ? '' : 's'}
+                    {live.jpRound !== null && <span>round #{live.jpRound.toString()}</span>}
+                  </>
+                ) : (
+                  '…'
+                )}
+              </div>
+            </div>
+            <div className="adm-facts">
+              <div>
+                <span>Rounds</span>
+                <b>{s.jp.rounds}</b>
+              </div>
+              <div>
+                <span>Volume</span>
+                <b>◎ {sol(s.jp.volume)}</b>
+              </div>
+              <div>
+                <span>Biggest pot</span>
+                <b>◎ {sol(s.jp.biggest)}</b>
+              </div>
+              <div>
+                <span>Avg players</span>
+                <b>{s.jp.rounds ? (s.jp.players / s.jp.rounds).toFixed(1) : '—'}</b>
+              </div>
+            </div>
+          </section>
+
+          {/* ---- top players ---- */}
+          <section className="panel adm-card">
+            <SectionHead title="Top players">
+              <span className="adm-muted">SOL staked in coinflips</span>
+            </SectionHead>
+            {s.top.length === 0 ? (
+              <div className="adm-empty">{scanning ? 'Reading history…' : 'No games yet.'}</div>
+            ) : (
+              <div className="adm-bars">
+                {s.top.map(([a, p], i) => (
+                  <div key={a} className="adm-bar-row" title={`${p.games} games, ${p.wins} won`}>
+                    <span className="adm-rank">{i + 1}</span>
+                    <span className="adm-name">{name(a)}</span>
+                    <span className="adm-bar">
+                      <i style={{ width: `${Math.max(3, (toSol(p.volume) / toSol(topMax)) * 100)}%` }} />
+                    </span>
+                    <b>◎ {sol(p.volume)}</b>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        </div>
+        </>
+      )}
+
+      {tab === 'wallets' && (
+        <>
+        <div className="adm-split">
+          {/* ---- wallets ---- */}
+          <section className="panel adm-card">
+            <SectionHead title="Wallets">
+              <span className="adm-muted">{at ? `updated ${timeAgo(at / 1000) || 'just now'}` : 'loading'}</span>
+              <button className="adm-btn ghost sm" onClick={() => void reload()}>
+                Reload
+              </button>
+            </SectionHead>
+            <div className="adm-wallets">
+              {wallets.map((w) => {
+                const v = bal[`${w.net}:${w.address}`];
+                const h = health(w, v);
+                const frac = h && typeof v === 'bigint' ? Math.min(1, toSol(v) / (toSol(w.warnBelow!) * 2)) : 0;
+                return (
+                  <div className={`adm-wallet ${h ?? ''}`} key={`${w.net}:${w.address}`}>
+                    <div className="adm-wallet-top">
+                      <div className="adm-wallet-name">
+                        <b>{w.label}</b>
+                        <span>
+                          <a href={explorerAddr(w.address, w.net)} target="_blank" rel="noreferrer">
+                            {short(w.address)}
+                          </a>
+                          <span className={`adm-net ${w.net}`}>{w.net}</span>
+                          {h && <span className={`adm-pill ${h}`}>{HEALTH_LABEL[h]}</span>}
+                        </span>
+                      </div>
+                      <div className="adm-wallet-bal">
+                        {v === undefined ? '…' : v === 'error' ? <span className="adm-muted">unavailable</span> : <>◎ {sol(v, 3)}</>}
+                        {typeof v === 'bigint' && w.net === 'mainnet' && (
+                          <small>
+                            <Usd lamports={v} />
+                          </small>
+                        )}
+                      </div>
+                      {!w.fixed && (
+                        <button className="adm-x" onClick={() => remove(w)} aria-label={`Stop tracking ${w.label}`} title="Stop tracking">
+                          ×
+                        </button>
+                      )}
+                    </div>
+                    {h && (
+                      <div className="adm-meter" title={`Warns below ${fmtSol(w.warnBelow!)} SOL`}>
+                        <i className={h} style={{ width: `${Math.max(2, frac * 100)}%` }} />
+                        <em style={{ left: '50%' }} />
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+            <form className="adm-add" onSubmit={add}>
+              <input value={addr} onChange={(e) => setAddr(e.target.value)} placeholder="Add a wallet address" spellCheck={false} aria-label="Wallet address" />
+              <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Label" maxLength={24} aria-label="Label" />
+              <select value={net} onChange={(e) => setNet(e.target.value as Net)} aria-label="Network">
+                <option value="mainnet">Mainnet</option>
+                <option value="devnet">Devnet</option>
+              </select>
+              <button className="adm-btn" disabled={!addrOk || dupe}>
+                Track
+              </button>
+            </form>
+            <div className="adm-hint">{addr && !addrOk ? 'Not a valid Solana address.' : dupe ? 'Already tracked.' : 'Saved only in this browser, never in the site code. The line marks the warning level.'}</div>
+          </section>
+
+          {/* ---- Degen Bot ---- */}
+          <section className="panel adm-card">
+            <SectionHead title={HOUSE_NAME}>
+              <span className="adm-muted">{s.house.games} games</span>
+            </SectionHead>
+            <div className="adm-bot">
+              <div>
+                <div className="adm-label">Profit / loss</div>
+                <div className={`adm-mid ${s.house.pnl >= 0n ? 'pos' : 'neg'}`}>
+                  {s.house.pnl >= 0n ? '+' : ''}
+                  {sol(s.house.pnl, 3)} <small>SOL</small>
+                </div>
+              </div>
+              <div>
+                <div className="adm-label">Win rate</div>
+                <div className="adm-mid">{s.house.games ? `${winRate.toFixed(0)}%` : '—'}</div>
+                <div className="adm-meter thin" title="50% is a fair coin">
+                  <i className="neutral" style={{ width: `${winRate}%` }} />
+                  <em style={{ left: '50%' }} />
+                </div>
+                <div className="adm-sub">
+                  {s.house.wins} won · {s.house.games - s.house.wins} lost
+                </div>
+              </div>
+            </div>
+            <PnlChart pts={s.pnlLine} />
+          </section>
+        </div>
+        </>
+      )}
     </div>
   );
 }

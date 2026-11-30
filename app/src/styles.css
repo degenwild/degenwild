@@ -1724,3 +1724,14 @@ html.look-v2 .race-rule{border-radius:2px}
 .wallet-tag{display:inline-block;padding:2px 7px;border-radius:3px;font-size:10px;font-weight:800;letter-spacing:.04em}
 .wallet-tag.real{background:#12301b;color:#9ff0b7;border:1px solid #2f8a47}
 .wallet-tag.demo{background:#1d1718;color:#a99a9b;border:1px solid #3a2f30}
+
+/* #admin: section tabs (big icon tiles) */
+.adm-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:0 0 16px}
+.adm-tab{display:grid;justify-items:start;gap:3px;padding:16px 16px 14px;border:1px solid #2a2526;border-radius:8px;background:#0e0c0c;color:#d8c8c8;text-align:left;cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s}
+.adm-tab:hover{border-color:#5a2a2e;background:#140f10}
+.adm-tab.on{border-color:#ff3038;background:linear-gradient(180deg,#2a0d10,#140b0c);box-shadow:0 0 18px #ff303833}
+.adm-tab-icon{font-size:30px;line-height:1;margin-bottom:6px}
+.adm-tab b{font:800 18px 'Barlow Condensed',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#fff}
+.adm-tab small{font:500 11px Inter,sans-serif;color:#8e8181}
+.adm-tab.on small{color:#ffb3b6}
+@media(max-width:760px){.adm-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.adm-tab{padding:12px}.adm-tab-icon{font-size:24px}}
