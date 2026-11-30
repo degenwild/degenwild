@@ -50,6 +50,7 @@ const HOUSE_KEEP = 6n * SOL;
 const MIN_BET = 5n; // in 0.01 SOL
 const MAX_BET = 25n;
 const MAX_OPEN = 4; // at rush hour; fewer when it's quiet
+const HOUSE_JOIN_MAX = SOL; // Degen Bot joins real players' battles up to 1 SOL (same limit as the Play house button)
 const JACKPOT_MAX_PLAYERS = 30;
 /** One pass per instance at most this often; pages poll every ~15 s. */
 const MIN_GAP_MS = 10_000;
@@ -83,6 +84,8 @@ const ageMs = (b: BattleView) => Date.now() - Number(b.battleId / 1000n);
 /** How long a demo battle waits before another demo wallet joins it: 90 to 150 s, fixed per battle. */
 const joinAfterMs = (b: BattleView) => 90_000 + Number(b.battleId % 61n) * 1000;
 const between = (a: number, b: number) => a + Math.random() * (b - a);
+/** A real player's battle gets joined after 20-60 s, fixed per battle. */
+const realJoinAfterMs = (b: BattleView) => 20_000 + Number(b.battleId % 41n) * 1000;
 /** How many players a jackpot round fills up to, fixed per round so every server instance agrees:
  *  2 (30%), 3 (25%), 4 (15%), 5-6 (15%), 7-10 (15%). Real players come on top. */
 /**
@@ -306,6 +309,32 @@ export async function POST(): Promise<Response> {
           }
         }
       }
+    }
+
+    // 3b0. A real player's open battle gets an opponent after a random 20-60 s: a demo wallet for stakes up to its float,
+    // Degen Bot (the house) for bigger ones up to HOUSE_JOIN_MAX. Bigger than that waits for a real player.
+    const realOpen = battles
+      .filter((b) => b.status === BattleStatus.Open && !isDemo.has(b.creator) && b.creator !== house.address && b.amount <= HOUSE_JOIN_MAX)
+      .filter((b) => ageMs(b) > realJoinAfterMs(b))
+      .sort((a, b) => Number(a.battleId - b.battleId));
+    const target = realOpen[0];
+    if (target) {
+      const who = demos.filter((d) => !busy.has(d.address) && canBet(d, target.amount));
+      try {
+        if (who.length) {
+          const d = pick(who);
+          const dc = await clientFor(d);
+          await dc.sendTransaction([await buildJoin(dc.rpc, d, target)]);
+          acted.add(d.address);
+          actions.push('flip-join-player');
+        } else if (houseBal > HOUSE_KEEP + target.amount) {
+          await hc.sendTransaction([await buildJoin(hc.rpc, house, target)]);
+          actions.push('flip-house-player');
+        }
+      } catch (e) {
+        console.error('demo join player', describeError(e));
+      }
+      return finish();
     }
 
     // 3b. Coinflips: keep 2 to 4 demo battles open. One waits 90-150 s before another demo wallet joins it,

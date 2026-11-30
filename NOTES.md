@@ -109,6 +109,7 @@ Brand is written **DegenWild** (one word), **DEGENWILD** in all-caps spots.
 
 ## Demo players (devnet, 2026-11-30)
 `server/demo.ts` -> `/api/demo`: 30 automated wallets (keys = sha256("degenwild-demo-v1:i:" + house key bytes), no extra env).
+Real players' open battles get joined after 20-60 s (demo wallet up to 0.28 SOL, else Degen Bot up to 1 SOL).
 Keeps 2-4 open demo coinflips (max 4; joined after 90-150 s, new ones spaced 20-100 s, sides 50/50) and a Degen
 jackpot round always running; bets 0.05-0.25 SOL (70% round amounts, else any 0.01 step).
 Every call: books first (each wallet holds 0.3 SOL: anything above goes back to the house right away, losers topped up,

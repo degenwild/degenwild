@@ -13577,6 +13577,7 @@ var HOUSE_KEEP = 6n * SOL;
 var MIN_BET = 5n;
 var MAX_BET = 25n;
 var MAX_OPEN = 4;
+var HOUSE_JOIN_MAX = SOL;
 var JACKPOT_MAX_PLAYERS = 30;
 var MIN_GAP_MS = 1e4;
 var PER_TX_SIGNED = 8;
@@ -13600,6 +13601,7 @@ var randomBet = () => chance(0.7) ? pick(ROUND_BETS) : (MIN_BET + BigInt(Math.fl
 var ageMs = (b) => Date.now() - Number(b.battleId / 1000n);
 var joinAfterMs = (b) => 9e4 + Number(b.battleId % 61n) * 1e3;
 var between = (a, b) => a + Math.random() * (b - a);
+var realJoinAfterMs = (b) => 2e4 + Number(b.battleId % 41n) * 1e3;
 var HOURLY = [0.55, 0.45, 0.35, 0.3, 0.25, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.9, 1, 1, 1, 0.95, 0.85, 0.7];
 function intensity(now = Date.now()) {
   const h = now / 36e5 % 24;
@@ -13788,6 +13790,26 @@ async function POST3() {
           }
         }
       }
+    }
+    const realOpen = battles.filter((b) => b.status === 0 /* Open */ && !isDemo.has(b.creator) && b.creator !== house.address && b.amount <= HOUSE_JOIN_MAX).filter((b) => ageMs(b) > realJoinAfterMs(b)).sort((a, b) => Number(a.battleId - b.battleId));
+    const target = realOpen[0];
+    if (target) {
+      const who = demos.filter((d) => !busy.has(d.address) && canBet(d, target.amount));
+      try {
+        if (who.length) {
+          const d = pick(who);
+          const dc = await clientFor(d);
+          await dc.sendTransaction([await buildJoin(dc.rpc, d, target)]);
+          acted.add(d.address);
+          actions.push("flip-join-player");
+        } else if (houseBal > HOUSE_KEEP + target.amount) {
+          await hc.sendTransaction([await buildJoin(hc.rpc, house, target)]);
+          actions.push("flip-house-player");
+        }
+      } catch (e7) {
+        console.error("demo join player", describeError(e7));
+      }
+      return finish();
     }
     const oldest = demoOpen[0];
     const newestAge = demoOpen.length ? ageMs(demoOpen[demoOpen.length - 1]) : Infinity;
