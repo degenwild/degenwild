@@ -11,7 +11,7 @@
 //
 // The wallets are derived from the house key (no extra secrets) and appear as plain addresses.
 //
-//   POST /api/demo   -> { message, actions, active }   (active = demo wallets in a game, shown as online in chat)
+//   POST /api/demo   -> { message, actions, active }   (active = demo wallets that played in the last 20 min, shown as online in chat)
 //   GET  /api/demo   -> { enabled, house, float, wallets: [{ address, lamports }] }   (public, for #admin stats)
 //
 // Env: FAUCET_SECRET_KEY (house wallet), FAUCET_RPC_URL (private devnet RPC).
@@ -60,8 +60,10 @@ let enabledCache = { at: 0, on: true };
 /** When this instance last opened a demo coinflip, and how long to wait before the next one. */
 let lastCreateAt = 0;
 let createGapMs = 0;
-/** Demo wallets in a game at the last pass (open battle, flip in progress, jackpot round): the chat counts them as online. */
+/** Demo wallets that played in the last ACTIVE_WINDOW_MS (public.demo_activity): the chat counts them as online. */
 let active = 0;
+const ACTIVE_WINDOW_MS = 20 * 60_000;
+const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 const SYSTEM_PROGRAM = address('11111111111111111111111111111111');
 const reply = (status: number, body: object) =>
@@ -117,6 +119,28 @@ async function enabled(): Promise<boolean> {
     enabledCache = { at: Date.now(), on: enabledCache.on };
   }
   return enabledCache.on;
+}
+
+/** Stamp these demo wallets as active now, then count the ones active in the last 20 min. Null if unavailable. */
+async function recordActivity(addrs: string[]): Promise<number | null> {
+  if (!SERVICE_KEY) return null;
+  const h = { apikey: SERVICE_KEY, authorization: `Bearer ${SERVICE_KEY}`, 'content-type': 'application/json' };
+  try {
+    if (addrs.length) {
+      const now = new Date().toISOString();
+      await fetch(`${SUPABASE_URL}/rest/v1/demo_activity`, {
+        method: 'POST',
+        headers: { ...h, prefer: 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify(addrs.map((address) => ({ address, last_at: now }))),
+      });
+    }
+    const since = new Date(Date.now() - ACTIVE_WINDOW_MS).toISOString();
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/demo_activity?select=address&last_at=gte.${encodeURIComponent(since)}`, { headers: h });
+    if (!r.ok) return null;
+    return ((await r.json()) as unknown[]).length;
+  } catch {
+    return null;
+  }
 }
 
 async function setup() {
@@ -213,9 +237,9 @@ export async function POST(): Promise<Response> {
     // Wallets already in a game sit this one out (one open battle or one jackpot entry each).
     const demoOpen = battles.filter((b) => b.status === BattleStatus.Open && isDemo.has(b.creator)).sort((a, b) => Number(a.battleId - b.battleId));
     const busy = new Set<string>(demoOpen.map((b) => b.creator));
+    const acted = new Set<string>();
     for (const b of battles) if (b.status === BattleStatus.RandomnessPending && b.opponent.__option === 'Some') busy.add(b.opponent.value);
     const inRound = new Set<string>(round?.entries.map((e) => e.player) ?? []);
-    active = new Set([...busy, ...inRound].filter((a) => isDemo.has(a))).size;
     const free = (amount: bigint) => demos.filter((d) => !busy.has(d.address) && !inRound.has(d.address) && canBet(d, amount));
 
     // 3a. Jackpot: always a round going. Start one, get the countdown running, add a few more players.
@@ -235,6 +259,7 @@ export async function POST(): Promise<Response> {
           try {
             await (await clientFor(d)).sendTransaction([await buildEnterJackpot(d, amount, round ? round.roundId : jp.state.currentRound, 'degen')]);
             busy.add(d.address);
+            acted.add(d.address);
             actions.push(round ? 'jackpot-join' : 'jackpot-start');
           } catch (e) {
             console.error('demo jackpot', describeError(e));
@@ -254,6 +279,7 @@ export async function POST(): Promise<Response> {
         try {
           const dc = await clientFor(d);
           await dc.sendTransaction([await buildJoin(dc.rpc, d, oldest)]);
+          acted.add(d.address);
           actions.push('flip-join'); // paid out by the settle keeper on a following call
         } catch (e) {
           console.error('demo join', describeError(e));
@@ -268,6 +294,7 @@ export async function POST(): Promise<Response> {
           const { ix } = await buildCreate(d, amount, chance(0.5) ? 0 : 1); // Heads or Tails, 50/50
           await (await clientFor(d)).sendTransaction([ix]);
           lastCreateAt = Date.now();
+          acted.add(d.address);
           createGapMs = demoOpen.length + 1 < 2 ? between(20_000, 40_000) : between(45_000, 100_000);
           actions.push('flip-create');
         } catch (e) {
@@ -275,6 +302,10 @@ export async function POST(): Promise<Response> {
         }
       }
     }
+    // Online count for the chat: everyone in a game now or who just played is stamped, then the last 20 min are counted.
+    const inGame = [...new Set([...busy, ...inRound, ...acted])].filter((a) => isDemo.has(a));
+    for (const b of battles) if (b.status === BattleStatus.RandomnessPending && isDemo.has(b.creator)) inGame.push(b.creator);
+    active = (await recordActivity([...new Set(inGame)])) ?? inGame.length;
     return reply(200, { message: actions.length ? 'Done.' : 'Nothing this time.', actions, active });
   } catch (e) {
     console.error(e);

@@ -13587,6 +13587,8 @@ var enabledCache = { at: 0, on: true };
 var lastCreateAt = 0;
 var createGapMs = 0;
 var active = 0;
+var ACTIVE_WINDOW_MS = 20 * 6e4;
+var SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 var SYSTEM_PROGRAM = address("11111111111111111111111111111111");
 var reply = (status, body) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 var pick = (xs) => xs[Math.floor(Math.random() * xs.length)];
@@ -13630,6 +13632,26 @@ async function enabled() {
     enabledCache = { at: Date.now(), on: enabledCache.on };
   }
   return enabledCache.on;
+}
+async function recordActivity(addrs) {
+  if (!SERVICE_KEY) return null;
+  const h = { apikey: SERVICE_KEY, authorization: `Bearer ${SERVICE_KEY}`, "content-type": "application/json" };
+  try {
+    if (addrs.length) {
+      const now = (/* @__PURE__ */ new Date()).toISOString();
+      await fetch(`${SUPABASE_URL}/rest/v1/demo_activity`, {
+        method: "POST",
+        headers: { ...h, prefer: "resolution=merge-duplicates,return=minimal" },
+        body: JSON.stringify(addrs.map((address2) => ({ address: address2, last_at: now })))
+      });
+    }
+    const since = new Date(Date.now() - ACTIVE_WINDOW_MS).toISOString();
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/demo_activity?select=address&last_at=gte.${encodeURIComponent(since)}`, { headers: h });
+    if (!r.ok) return null;
+    return (await r.json()).length;
+  } catch {
+    return null;
+  }
 }
 async function setup() {
   const secret = process.env.FAUCET_SECRET_KEY;
@@ -13714,9 +13736,9 @@ async function POST3() {
     }
     const demoOpen = battles.filter((b) => b.status === 0 /* Open */ && isDemo.has(b.creator)).sort((a, b) => Number(a.battleId - b.battleId));
     const busy = new Set(demoOpen.map((b) => b.creator));
+    const acted = /* @__PURE__ */ new Set();
     for (const b of battles) if (b.status === 2 /* RandomnessPending */ && b.opponent.__option === "Some") busy.add(b.opponent.value);
     const inRound = new Set(round?.entries.map((e7) => e7.player) ?? []);
-    active = new Set([...busy, ...inRound].filter((a) => isDemo.has(a))).size;
     const free = (amount) => demos.filter((d) => !busy.has(d.address) && !inRound.has(d.address) && canBet(d, amount));
     if (jp.state && !roundDue) {
       const open = !!round && round.status === 0 /* Open */ && round.entries.length < JACKPOT_MAX_PLAYERS;
@@ -13733,6 +13755,7 @@ async function POST3() {
           try {
             await (await clientFor(d)).sendTransaction([await buildEnterJackpot(d, amount, round ? round.roundId : jp.state.currentRound, "degen")]);
             busy.add(d.address);
+            acted.add(d.address);
             actions.push(round ? "jackpot-join" : "jackpot-start");
           } catch (e7) {
             console.error("demo jackpot", describeError(e7));
@@ -13749,6 +13772,7 @@ async function POST3() {
         try {
           const dc = await clientFor(d);
           await dc.sendTransaction([await buildJoin(dc.rpc, d, oldest)]);
+          acted.add(d.address);
           actions.push("flip-join");
         } catch (e7) {
           console.error("demo join", describeError(e7));
@@ -13763,6 +13787,7 @@ async function POST3() {
           const { ix } = await buildCreate(d, amount, chance(0.5) ? 0 : 1);
           await (await clientFor(d)).sendTransaction([ix]);
           lastCreateAt = Date.now();
+          acted.add(d.address);
           createGapMs = demoOpen.length + 1 < 2 ? between(2e4, 4e4) : between(45e3, 1e5);
           actions.push("flip-create");
         } catch (e7) {
@@ -13770,6 +13795,9 @@ async function POST3() {
         }
       }
     }
+    const inGame = [.../* @__PURE__ */ new Set([...busy, ...inRound, ...acted])].filter((a) => isDemo.has(a));
+    for (const b of battles) if (b.status === 2 /* RandomnessPending */ && isDemo.has(b.creator)) inGame.push(b.creator);
+    active = await recordActivity([...new Set(inGame)]) ?? inGame.length;
     return reply(200, { message: actions.length ? "Done." : "Nothing this time.", actions, active });
   } catch (e7) {
     console.error(e7);

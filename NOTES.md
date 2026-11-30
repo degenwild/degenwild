@@ -113,7 +113,8 @@ Keeps 2-4 open demo coinflips (max 4; joined after 90-150 s, new ones spaced 20-
 jackpot round always running; bets 0.05-0.25 SOL (70% round amounts).
 Every call: books first (each wallet holds 0.3 SOL: anything above goes back to the house right away, losers topped up,
 batched; house keeps 6 SOL), runs the jackpot/settle keepers when due, then <= 1 jackpot + 1 coinflip action.
-Open pages POST every 15 s (App.tsx `DEMO_POKE`, deployed site only) and get `active` back = demo wallets in a game,
+Open pages POST every 15 s (App.tsx `DEMO_POKE`, deployed site only) and get `active` back = demo wallets that played in
+the last 20 min (public.demo_activity, stamped each pass via the service role key; falls back to "in a game now"),
 added to the chat "online" pill (admin breakdown stays real visitors only). So: activity only while someone has the site open.
 Switch: #admin "Demo players" card (site_settings.demo_players, admin-signed, live within 30 s); the card also lists all 30
 wallets with balance, games, wins, wagered, won, net (GET /api/demo + full history). Refuses on a mainnet RPC.
