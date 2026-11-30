@@ -8,15 +8,15 @@
 - [ ] First race starts when the coin goes live (placeholder: Sat 28 Nov 18:00 UTC). Send Claude the contract address and Claude sets the exact start time.
 
 ## 2. Domain day (domain: degenwild.app)
-- [ ] Buy the domain.
-- [ ] Vercel → Project → Settings → Domains → add the domain and www; set the DNS records Vercel shows at your registrar; wait for "Valid configuration".
-- [ ] Open the site on the new domain: page loads, chat sign-in works, Previous strip + Recent games load.
-- [ ] On this page: type the domain under "Domain" → Apply (FAQ and the copy-ready posts use it; chat + history allow it).
+- [x] Buy the domain.
+- [x] Vercel → Project → Settings → Domains → add the domain and www; set the DNS records Vercel shows at your registrar; wait for "Valid configuration".
+- [ ] Open the site on the new domain: page loads, chat sign-in works, Previous strip + Recent games load. (Claude checked: HTTPS + redirect to www work, chat + history accept the domain; sign-in still to try.)
+- [x] On this page: type the domain under "Domain" → Apply (FAQ and the copy-ready posts use it; chat + history allow it).
 - [ ] Optional: Vercel → Domains → set degenwild.vercel.app to redirect to the new domain (old links keep working).
 - [ ] X: Edit profile → Website = the new domain.
 - [x] Discord: edit #official-links (site link) and any pinned post with the old link: done by Claude on 28 Nov (#welcome, #announcements, #official-links, #wild-info now link degenwild.app).
 - [ ] Phantom: new domains show "not reviewed yet" for a few days; add the new domain to the Phantom request if it's still open.
-- [ ] Tell Claude the domain (degenwild.app: Discord drafts switched; X, Phantom request, NOTES still to do), so the links in the repo docs, launch drafts and NOTES get updated.
+- [x] Tell Claude the domain (degenwild.app: Discord, X drafts, Phantom request, NOTES all switched), so the links in the repo docs, launch drafts and NOTES get updated.
 
 ## 3. Launch day (Sat ~18:00 UTC)
 - [ ] Earlier that day: post the teaser (Discord #announcements + X).

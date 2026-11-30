@@ -3,7 +3,7 @@
 Last updated 2026-11-25. Read this first in a new session.
 
 ## Open items (2026-11-27, pick up here)
-Plan (moved 2026-11-28: owner buys degenwild.app later; domain setting cleared until then): domain switch, launch $WILD on pump.fun Sat 28 Nov ~18:00 UTC. The full step-by-step plan lives on
+Plan: domain degenwild.app LIVE since 2026-11-30 (DNS + #admin Apply done, Discord links switched); next: launch $WILD on pump.fun Sat 28 Nov ~18:00 UTC. The full step-by-step plan lives on
 #admin → Launch control → Checklist (app/src/content/launch-checklist.md). Owner gives Claude the contract address once live.
 0. Owner setup still needed: Vercel env SUPABASE_SERVICE_ROLE_KEY (powers #admin Apply buttons) + CRON_SECRET (treasury
    sweep), redeploy. Supabase functions `chat` + `history-sync` DEPLOYED 2026-11-28 by Claude via the Supabase MCP. Send brand/launch/phantom-review-request.md as an issue on github.com/phantom/blocklist.
@@ -41,7 +41,7 @@ Brand is written **DegenWild** (one word), **DEGENWILD** in all-caps spots.
 ## Deployed (devnet only)
 - Program `6Gv48CrXyPgqNtJsPgAW95ynm6CvbvjkB5x2p3ru2dYV` on **devnet**. Upgrade authority: CLI wallet `6CsG…6GmU`.
 - Platform admin + fee treasury: Phantom `4VUJ…fx7b` (username "degen"). Platform config initialized on devnet.
-- Site: **https://degenwild.vercel.app** (Vercel, auto-deploys every push to `master`, root `app`).
+- Site: **https://degenwild.app** (bought 2026-11-30; apex 308 → www.degenwild.app; also degenwild.vercel.app). Vercel, auto-deploys every push to `master`, root `app`.
   Also a copy on GitHub Pages (`gh-pages` branch, ddd00001.github.io/degenwild), built with `npm run build:pages`.
 - Public builds use the **public devnet RPC, no API key**. Never bundle the Helius key into a public build.
 - GitHub: `degenwild/degenwild` (account renamed from ddd00001 on 2026-11-27). `master` == `orao-vrf-integration` at the time of writing.

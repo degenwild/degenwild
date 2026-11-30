@@ -57,4 +57,4 @@ export const wildMintOf = (s: SiteSettings) => s.wild_mint || WILD_MINT || '';
 /** pump.fun page of the coin, derived from the contract address. */
 export const pumpUrlOf = (s: SiteSettings) => (wildMintOf(s) ? `https://pump.fun/coin/${wildMintOf(s)}` : '');
 /** The public domain to show people: the live setting, else the address the site is open on. */
-export const domainOf = (s: SiteSettings) => s.domain || (typeof location !== 'undefined' ? location.host : 'degenwild.vercel.app');
+export const domainOf = (s: SiteSettings) => s.domain || (typeof location !== 'undefined' ? location.host : 'degenwild.app');
