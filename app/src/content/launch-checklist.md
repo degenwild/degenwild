@@ -44,7 +44,7 @@
 ## 6. Mainnet: servers (Claude)
 - [ ] Vercel env: mainnet RPC URLs; build with VITE_CLUSTER=mainnet.
 - [ ] Remove the devnet-only guards in the keepers (jackpot, settle, house, RPC proxy).
-- [ ] Switch off the free-SOL faucet and the demo wallet on mainnet.
+- [ ] Switch off the free-SOL faucet, the demo wallet and the demo players (`/api/demo`, FAQ entry) on mainnet.
 - [ ] Start a fresh mainnet history copy in Supabase.
 
 ## 7. Mainnet: site text (Claude)

@@ -5,6 +5,13 @@ import { client, clientV0 } from './client';
 import { CLUSTER, HOUSE_NAME, HOUSE_WALLET, MAX_STAKE_LAMPORTS, MIN_STAKE_LAMPORTS, PLATFORM_ADMIN, POLL_MS, explorerTx } from './config';
 
 const SETTLE_URL: string = import.meta.env?.VITE_SETTLE_URL ?? '/api/settle';
+/** Devnet demo players (server/demo.ts): open pages nudge them every ~20 s. Only where the API exists (deployed site). */
+const DEMO_URL: string = import.meta.env?.VITE_DEMO_URL ?? '/api/demo';
+const DEMO_POKE =
+  CLUSTER === 'devnet' &&
+  !import.meta.env?.VITE_PAGES &&
+  typeof location !== 'undefined' &&
+  (!!import.meta.env?.VITE_DEMO_URL || !/^(localhost|127\.0\.0\.1)$/.test(location.hostname));
 import { type BattleView, type JackpotMode, type Randomness, buildCancel, buildChangeUsername, buildCreate, buildCreateProfile, buildDeleteProfile, buildEnterJackpot, buildInitPlatform, buildJoin, buildLeaveJackpot, buildRefund, buildSettle, describeError, isExpiredError, fetchAllBattles, fetchAllUsernames, fetchRandomness, fetchTreasury, opponentOf, payoutFor, refundDeadline, winnerOf } from './chain';
 import { BattleStatus } from './generated';
 import { MatchScreen } from './MatchScreen';
@@ -168,6 +175,19 @@ export default function App() {
   );
   const history = useRef(new GameHistory(client.rpc));
   const lastSettlePoke = useRef(0);
+  // Devnet demo players: a light nudge while the tab is visible; the server decides whether anything happens.
+  useEffect(() => {
+    if (!DEMO_POKE) return;
+    const poke = () => {
+      if (document.visibilityState === 'visible') void fetch(DEMO_URL, { method: 'POST' }).catch(() => {});
+    };
+    const first = window.setTimeout(poke, 3000);
+    const id = window.setInterval(poke, 20_000);
+    return () => {
+      window.clearTimeout(first);
+      window.clearInterval(id);
+    };
+  }, []);
   const pollTick = useRef(0);
   const [slot, setSlot] = useState<bigint>(0n);
   const [balance, setBalance] = useState<bigint | null>(null);

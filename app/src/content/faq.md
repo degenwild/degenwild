@@ -15,6 +15,9 @@ You play against other players, not against us. The only exception is Degen Bot,
 ### Is this real money?
 Not yet. DegenWild currently runs on Solana **devnet**, where SOL is free play money with no value. You can try everything with the free demo wallet. Real SOL (mainnet) comes later, once the program has been fully checked and tested (see "Has the code been audited?" below).
 
+### Are all players on devnet real?
+No. While DegenWild is on devnet, some games are played by automated demo wallets to show how the arena works. They'll be switched off on mainnet.
+
 ### Who can play?
 Only adults: you must be **18 or older** and allowed to play games of chance where you live. That's your responsibility to check. You confirm you're 18+ when you connect a wallet.
 

@@ -106,6 +106,15 @@ Brand is written **DegenWild** (one word), **DEGENWILD** in all-caps spots.
 - `brand/launch/` (not in git): discord-announcements.md, twitter-drafts.md, degenwild-trailer.mp4 and -discord.mp4.
   X account @DegenWild was empty on 2026-11-26 (no bio, no posts). Nothing has been posted anywhere.
 
+## Demo players (devnet, 2026-11-30)
+`server/demo.ts` -> `/api/demo`: 8 automated wallets (keys derived from the house key bytes: sha256("degenwild-demo-v1:i:"+key),
+no extra env) open/join coinflips (0.05-0.2 SOL, max 2 open demo battles, joins older ones and settles) and enter the Degen
+jackpot (0.05-0.15 SOL; joins a lone player's round so the wheel spins). One action per call, >= 12 s apart per instance;
+open pages POST every 20 s (App.tsx `DEMO_POKE`, deployed site only). Also runs the jackpot/settle keepers when a demo
+round/flip is due. Float: top up to 0.4 SOL below 0.15 (house keeps 6 SOL), winnings above 0.8 go back to the house.
+Disclosed in the FAQ ("Are all players on devnet real?"). Off: Vercel env DEMO_PLAYERS=0; refuses on mainnet RPC.
+MUST be removed/kept off for mainnet. Test locally: `scripts/demo-check.mts`.
+
 ## Verify fairness / provably fair (2026-11-28)
 Button in the coinflip result + jackpot replay (`components/VerifyFairness.tsx`, logic in `src/verify.ts`), runs in the
 browser on on-chain data only (works with a private repo). Checks: seed re-derived from the game (join_battle /
