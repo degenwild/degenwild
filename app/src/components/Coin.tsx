@@ -1,19 +1,10 @@
 const BASE = import.meta.env.BASE_URL;
-/** Full face art (the 3D flip coin) and a high-contrast, zoomed-in icon for small coins (rows, strips, buttons). */
+/** Face art: the same engraved monkey / tail coin everywhere (flip, rows, strips, buttons). */
 const FACE = [`${BASE}coin/heads.webp`, `${BASE}coin/tails.webp`];
-const ICON = [`${BASE}coin/heads-sm.webp`, `${BASE}coin/tails-sm.webp`];
 
-/** One coin face: gold monkey (heads) or silver tail (tails), engraved. `detailed` = the full face with lettering. */
-export function Coin({ side, detailed = false }: { side: 0 | 1; detailed?: boolean }) {
-  return (
-    <img
-      className="coin-svg"
-      src={(detailed ? FACE : ICON)[side]}
-      alt={side === 0 ? 'Heads' : 'Tails'}
-      draggable={false}
-      decoding="async"
-    />
-  );
+/** One coin face: gold monkey (heads) or silver tail (tails). `detailed` is kept for callers. */
+export function Coin({ side }: { side: 0 | 1; detailed?: boolean }) {
+  return <img className="coin-svg" src={FACE[side]} alt={side === 0 ? 'Heads' : 'Tails'} draggable={false} decoding="async" />;
 }
 
 const EDGE_LAYERS = 18;
