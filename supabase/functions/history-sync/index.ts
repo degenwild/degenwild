@@ -6,7 +6,9 @@ import { createClient } from 'npm:@supabase/supabase-js@2';
 import bs58 from 'npm:bs58@6';
 
 const PROGRAM = '6Gv48CrXyPgqNtJsPgAW95ynm6CvbvjkB5x2p3ru2dYV';
-const RPC = Deno.env.get('HISTORY_RPC_URL') ?? 'https://api.devnet.solana.com';
+// Default: the site's own RPC proxy (Vercel /api/rpc -> private Helius; the key stays on Vercel). The free public devnet
+// RPC throttled so hard that a night's backlog took hours to catch up.
+const RPC = Deno.env.get('HISTORY_RPC_URL') ?? 'https://www.degenwild.app/api/rpc';
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
 const MIN_GAP_S = 15;
 const LOCK_S = 140; // longer than one run can take (time budget + one page); the platform stops a run at 150s
