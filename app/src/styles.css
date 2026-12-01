@@ -833,12 +833,6 @@ a.jp-winner-tx:hover{color:#fff}
 /* Edge slices stacked through the thickness; edge-on they read as a solid reeded metal band. */
 .coin-edge{position:absolute;inset:1.5%;border-radius:50%;transform:translateZ(calc(var(--coin-t) * var(--z)));background:linear-gradient(90deg,#4a3209 0%,#a87a22 18%,#f4cf6a 50%,#a87a22 82%,#4a3209 100%)}
 .coin-edge:nth-child(odd){background:linear-gradient(90deg,#3d2a08 0%,#94691c 18%,#e2b955 50%,#94691c 82%,#3d2a08 100%)}
-.coin-edge.silver{background:linear-gradient(90deg,#2c2f34 0%,#8d939c 18%,#f1f3f6 50%,#8d939c 82%,#2c2f34 100%)}
-.coin-edge.silver:nth-child(odd){background:linear-gradient(90deg,#23262a 0%,#767c85 18%,#d9dde3 50%,#767c85 82%,#23262a 100%)}
-/* New face art (gold ape / silver tail): red glow like the brand art */
-.coin3d .coin-face .coin-svg{filter:drop-shadow(0 10px 22px #000c) drop-shadow(0 0 18px #ff2a1f66)}
-.coin3d-wrap.tossing .coin-face .coin-svg{filter:drop-shadow(0 10px 22px #000c) drop-shadow(0 0 30px #ff2a1fa0)}
-img.coin-svg{object-fit:contain;user-select:none;-webkit-user-drag:none}
 /* Faces catch the light as the coin turns */
 .coin3d .coin-face::after{content:"";position:absolute;inset:4%;border-radius:50%;background:linear-gradient(115deg,transparent 30%,#ffffff55 46%,transparent 60%);background-size:260% 260%;background-position:100% 100%;opacity:0;pointer-events:none;mix-blend-mode:screen}
 .coin3d-wrap.tossing .coin-face::after{opacity:1;animation:coin-sheen .45s linear infinite}
