@@ -1,9 +1,19 @@
-/** Face artwork (public/coin/*.webp, cut from the DegenWild coin design): heads = gold ape, tails = silver tail. */
-const FACE = [`${import.meta.env.BASE_URL}coin/heads.webp`, `${import.meta.env.BASE_URL}coin/tails.webp`];
+const BASE = import.meta.env.BASE_URL;
+/** Full face art (the 3D flip coin) and a high-contrast, zoomed-in icon for small coins (rows, strips, buttons). */
+const FACE = [`${BASE}coin/heads.webp`, `${BASE}coin/tails.webp`];
+const ICON = [`${BASE}coin/heads-sm.webp`, `${BASE}coin/tails-sm.webp`];
 
-/** One coin face. `detailed` is kept for callers; the artwork already carries the lettering. */
-export function Coin({ side }: { side: 0 | 1; detailed?: boolean }) {
-  return <img className="coin-svg" src={FACE[side]} alt={side === 0 ? 'Heads' : 'Tails'} draggable={false} decoding="async" />;
+/** One coin face: gold monkey (heads) or silver tail (tails), engraved. `detailed` = the full face with lettering. */
+export function Coin({ side, detailed = false }: { side: 0 | 1; detailed?: boolean }) {
+  return (
+    <img
+      className="coin-svg"
+      src={(detailed ? FACE : ICON)[side]}
+      alt={side === 0 ? 'Heads' : 'Tails'}
+      draggable={false}
+      decoding="async"
+    />
+  );
 }
 
 const EDGE_LAYERS = 18;
