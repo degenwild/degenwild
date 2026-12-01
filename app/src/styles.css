@@ -1859,3 +1859,17 @@ html.look-v2 .race-rule{border-radius:2px}
   .app-shell .jp-players li .avatar-svg{width:40px;height:40px}
   .app-shell .jp-chance-pill{font-size:12.5px}
 }
+/* Jackpot (two-column layout): the side column (Enter + Players) is as tall as the wheel panel; Players takes the rest */
+@media(min-width:1401px){
+  .jp-grid{align-items:stretch}
+  .jp-side{grid-template-rows:auto minmax(0,1fr);contain:size}
+  .jp-players{height:auto;min-height:0}
+}
+/* Wager race: text uses the card's width instead of a 560px column; empty standings fill their column */
+@media(min-width:1100px){
+  .race-intro,.race-rule{max-width:960px}
+  .race-intro{font-size:14.5px;line-height:1.6}
+  .race-board-wrap{align-self:stretch}
+  .race-board-wrap>.race-board:has(.race-empty){flex:1}
+  .race-board .race-empty{flex:1;display:grid!important;place-items:center}
+}
