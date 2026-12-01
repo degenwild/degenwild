@@ -1935,5 +1935,7 @@ img.coin-svg.coin-silver{box-shadow:0 1.5px 0 #9aa1ab,0 3px 0 #4e545c,0 4px 7px 
 .logo-sparks i{position:absolute;left:50%;top:50%;width:12px;height:2px;margin:-1px -6px;border-radius:2px;background:#ff5a4a;box-shadow:0 0 6px 1px #ff2a1f,0 0 14px 2px #ff202b66;opacity:0;animation:logo-spark 1.6s cubic-bezier(.2,.7,.4,1) infinite}
 .logo-sparks i:nth-child(3n){animation-duration:2.2s;background:#ff8a6a}
 .logo-sparks i:nth-child(4n){width:4px;height:4px;margin:-2px;border-radius:50%}
-@keyframes logo-spark{0%{opacity:0;transform:rotate(var(--a)) translateX(30cqw) scaleX(.4)}15%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateX(62cqw) scaleX(1.2)}}
+@keyframes logo-spark{0%{opacity:0;transform:rotate(var(--a)) translateX(42cqw) scaleX(.4)}15%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateX(80cqw) scaleX(1.2)}}
 @media(prefers-reduced-motion:reduce){.logo-sparks{display:none}}
+/* demo reel coin a touch smaller so 'Flipping…' never overlaps it */
+.reel-stage .reel-flip{width:90px;height:90px}
