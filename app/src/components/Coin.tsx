@@ -27,7 +27,7 @@ const SPARKS = [8, 37, 61, 94, 118, 149, 172, 203, 229, 254, 283, 311, 338, 22, 
 export function Coin3D({ angle, durationMs, idle, tossing }: { angle: number; durationMs?: number; idle?: boolean; tossing?: boolean }) {
   return (
     <div
-      className={`coin3d-wrap ${idle ? 'idle' : ''} ${tossing ? 'tossing' : ''}`}
+      className={`coin3d-wrap ${idle ? 'idle' : ''} ${tossing ? 'tossing' : ''} ${angle !== 0 && !tossing && !idle ? 'landed' : ''}`}
       style={{ ['--toss-ms' as string]: `${durationMs ?? 0}ms` }}
     >
       <div className="coin-shadow" aria-hidden="true" />
@@ -36,25 +36,28 @@ export function Coin3D({ angle, durationMs, idle, tossing }: { angle: number; du
           <i key={i} style={{ ['--a' as string]: `${a}deg`, animationDelay: `${((i * 7) % SPARKS.length) * 0.11}s` }} />
         ))}
       </div>
-      <div
-        className="coin3d"
-        style={{
-          transform: `rotateX(${angle}deg)`,
-          transition: durationMs ? `transform ${durationMs}ms cubic-bezier(.3,.5,.25,1)` : 'none',
-        }}
-      >
-        {Array.from({ length: EDGE_LAYERS }, (_, i) => (
-          <div
-            key={i}
-            className={`coin-edge ${i < EDGE_LAYERS / 2 ? 'silver' : ''}`}
-            style={{ ['--z' as string]: (i / (EDGE_LAYERS - 1) - 0.5).toFixed(3) }}
-          />
-        ))}
-        <div className="coin-face heads">
-          <Coin side={0} detailed />
-        </div>
-        <div className="coin-face tails">
-          <Coin side={1} detailed />
+      {/* tilt layer: after landing the coin rests slightly tipped so its edge (thickness) shows */}
+      <div className="coin3d-tilt">
+        <div
+          className="coin3d"
+          style={{
+            transform: `rotateX(${angle}deg)`,
+            transition: durationMs ? `transform ${durationMs}ms cubic-bezier(.3,.5,.25,1)` : 'none',
+          }}
+        >
+          {Array.from({ length: EDGE_LAYERS }, (_, i) => (
+            <div
+              key={i}
+              className={`coin-edge ${i < EDGE_LAYERS / 2 ? 'silver' : ''}`}
+              style={{ ['--z' as string]: (i / (EDGE_LAYERS - 1) - 0.5).toFixed(3) }}
+            />
+          ))}
+          <div className="coin-face heads">
+            <Coin side={0} detailed />
+          </div>
+          <div className="coin-face tails">
+            <Coin side={1} detailed />
+          </div>
         </div>
       </div>
     </div>

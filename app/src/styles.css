@@ -1947,3 +1947,7 @@ img.coin-svg.coin-silver{box-shadow:0 1.5px 0 #9aa1ab,0 3px 0 #4e545c,0 4px 7px 
 .match-win-row:has(>.match-claimed:only-child){grid-template-columns:1fr}
 /* Welcome demo: the target battle lights up only once the cursor gets there (cursor glide is .9s) */
 .stage-move .reel-row.target,.stage-move .reel-row.target .reel-join{transition-delay:.8s}
+/* Landed coin rests a little tipped back and turned, so its gold/silver edge shows */
+.coin3d-tilt{position:relative;width:100%;height:100%;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.3,1)}
+.coin3d-wrap.landed .coin3d-tilt{transform:rotateX(22deg) rotateY(-16deg)}
+@media(prefers-reduced-motion:reduce){.coin3d-tilt{transition:none}}
