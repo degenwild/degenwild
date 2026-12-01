@@ -188,11 +188,11 @@ export function MatchScreen(props: {
             <div className={`match-outcome ${iWon || !playing ? 'win' : 'loss'}`}>
               {iWon ? `YOU WON ${props.fmtSol(pot)} SOL` : playing ? 'YOU LOST' : `${winner ? props.nameOf(winner) : '?'} WON ${props.fmtSol(pot)} SOL`}
             </div>
-            {iWon && props.claimed && !props.replay && (
-              <div className="match-claimed">✓ Winnings sent to your wallet</div>
-            )}
             {iWon && me && (
-              <ShareWin data={{ game: 'coinflip', name: props.nameOf(me), amount: pot, chance: 50, landed: SIDE[coin], tx: props.payoutTx }} />
+              <div className="match-win-row">
+                {props.claimed && !props.replay && <div className="match-claimed">✓ Paid to your wallet</div>}
+                <ShareWin data={{ game: 'coinflip', name: props.nameOf(me), amount: pot, chance: 50, landed: SIDE[coin], tx: props.payoutTx }} />
+              </div>
             )}
             {winner && (
               <div className="match-receipt">
