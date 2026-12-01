@@ -150,6 +150,12 @@ export function JackpotReplay(props: { result: JackpotResult; me?: Address; name
           </g>
           <WheelHub shine={r.mode === 'whale'} />
 
+          <WheelSheen />
+          <WheelPointer />
+        </svg>
+        {/* Hub text on its own still layer: the wheel svg is redrawn every frame while spinning, and the small
+            text drawn inside it could jitter by a pixel on some GPUs. */}
+        <svg viewBox="0 0 400 400" className="jp-hub-layer" aria-hidden="true">
           {phase !== 'countdown' && (
             <>
               <text x={C} y={C - 36} className="jp-hub-label">
@@ -175,8 +181,6 @@ export function JackpotReplay(props: { result: JackpotResult; me?: Address; name
               </text>
             </>
           )}
-          <WheelSheen />
-          <WheelPointer />
         </svg>
         {phase === 'countdown' && (
           <div className="jp-replay-count" key={count}>

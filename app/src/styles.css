@@ -1951,3 +1951,5 @@ img.coin-svg.coin-silver{box-shadow:0 1.5px 0 #9aa1ab,0 3px 0 #4e545c,0 4px 7px 
 .coin3d-tilt{position:relative;width:100%;height:100%;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.8,.3,1)}
 .coin3d-wrap.landed .coin3d-tilt{transform:rotateX(22deg) rotateY(-16deg)}
 @media(prefers-reduced-motion:reduce){.coin3d-tilt{transition:none}}
+/* Replay wheel: hub text sits on a separate, never-redrawn layer above the spinning wheel */
+.jp-replay-wheel .jp-hub-layer{position:absolute;left:0;top:0;width:100%;height:auto;display:block;pointer-events:none;overflow:visible;will-change:transform;transform:translateZ(0)}
