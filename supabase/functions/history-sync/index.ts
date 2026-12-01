@@ -87,10 +87,10 @@ async function readTx(s: Sig) {
 async function store(list: Sig[]) {
   const ok = list.filter((s) => s.err === null);
   const rows = [];
-  for (let i = 0; i < ok.length; i += 2) {
-    const got = await Promise.all(ok.slice(i, i + 2).map((s) => readTx(s)));
+  for (let i = 0; i < ok.length; i += 5) {
+    const got = await Promise.all(ok.slice(i, i + 5).map((s) => readTx(s)));
     rows.push(...got.filter((r) => r !== null));
-    await sleep(250);
+    await sleep(150);
   }
   if (rows.length) {
     const { error } = await db.from('chain_tx').upsert(rows, { onConflict: 'signature' });
@@ -112,26 +112,47 @@ async function sync() {
   if (!got?.length) return { skipped: 'busy' };
 
   const t0 = Date.now();
-  let { newest, oldest, done } = got[0] as { newest: string | null; oldest: string | null; done: boolean };
+  let { newest, oldest, done, gap_before, gap_until } = got[0] as {
+    newest: string | null;
+    oldest: string | null;
+    done: boolean;
+    gap_before: string | null;
+    gap_until: string | null;
+  };
   let added = 0;
+  const save = (extra: Record<string, unknown> = {}) =>
+    db.from('chain_sync').update({ newest, oldest, done, gap_before, gap_until, ...extra }).eq('id', 1);
   try {
-    // 1. Newer than what we have.
-    if (newest) {
-      const fresh: Sig[] = [];
-      let before: string | undefined;
-      for (;;) {
-        const page = await sigs({ until: newest, before });
-        fresh.push(...page);
-        if (page.length < 100) break;
-        before = page[page.length - 1].signature;
+    // 1. A backlog from a quiet spell: fill it backwards, from gap_before down to gap_until, saving progress.
+    while (gap_before && gap_until && Date.now() - t0 < BUDGET_MS) {
+      const page = await sigs({ before: gap_before, until: gap_until, limit: BACKFILL_PAGE });
+      if (page.length) {
+        await store(page);
+        added += page.length;
+        gap_before = page[page.length - 1].signature;
       }
-      if (fresh.length) {
-        await store(fresh);
-        newest = fresh[0].signature;
-        added += fresh.length;
+      if (page.length < BACKFILL_PAGE) gap_before = gap_until = null; // reached the old newest: gap closed
+      await save();
+    }
+    // 2. Newer than what we have. One page normally covers it; if it's full there are more: those become the gap.
+    if (newest && !gap_before && Date.now() - t0 < BUDGET_MS) {
+      const page = await sigs({ until: newest, limit: BACKFILL_PAGE });
+      if (page.length) {
+        await store(page);
+        added += page.length;
+        if (page.length >= BACKFILL_PAGE) {
+          gap_before = page[page.length - 1].signature;
+          gap_until = newest;
+        }
+        newest = page[0].signature;
+        await save();
       }
     }
-    // 2. Older, back to the start, within the time budget.
+    if (gap_before) {
+      await save({ locked_until: null }); // no synced_at: still catching up, the next call carries on at once
+      return { added, done, catchingUp: true };
+    }
+    // 3. Older, back to the start, within the time budget.
     while (!done && Date.now() - t0 < BUDGET_MS) {
       const page = await sigs({ before: oldest ?? undefined, limit: BACKFILL_PAGE });
       if (page.length) {
@@ -141,12 +162,12 @@ async function sync() {
         added += page.length;
       }
       done = page.length < BACKFILL_PAGE;
-      await db.from('chain_sync').update({ newest, oldest, done }).eq('id', 1);
+      await save();
     }
-    await db.from('chain_sync').update({ newest, oldest, done, synced_at: new Date().toISOString(), locked_until: null }).eq('id', 1);
+    await save({ synced_at: new Date().toISOString(), locked_until: null });
     return { added, done };
   } catch (e) {
-    await db.from('chain_sync').update({ newest, oldest, done, locked_until: null }).eq('id', 1);
+    await save({ locked_until: null });
     throw e;
   }
 }
