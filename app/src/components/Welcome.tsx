@@ -3,6 +3,9 @@ import { Coin, Coin3D } from './Coin';
 import { Embers } from './Embers';
 import { Avatar } from './Avatar';
 import { C, R_IN, R_OUT, SEGMENTS, arc, polar } from './JackpotPage';
+
+// Directions (degrees) of the red sparks around the logo on the first slide, uneven on purpose.
+const LOGO_SPARKS = [6, 31, 58, 84, 107, 133, 161, 188, 214, 239, 266, 292, 317, 343, 20, 250];
 import { VaultGlass, VaultLiquid, WheelBezel, WheelDefs, WheelHub, WheelPointer, WheelShading, WheelSheen } from './WheelFrame';
 
 const SEEN_KEY = 'dw-welcome-seen';
@@ -68,7 +71,14 @@ export function Welcome({ onClose }: { onClose: () => void }) {
         {slide === 0 && (
           <>
             <div className="welcome-art">
-              <img className="welcome-logo" src={`${import.meta.env.BASE_URL}degenwild-logo-t.png`} alt="DegenWild" />
+              <div className="welcome-logo-wrap">
+                <div className="logo-sparks" aria-hidden="true">
+                  {LOGO_SPARKS.map((a, i) => (
+                    <i key={i} style={{ ['--a' as string]: `${a}deg`, animationDelay: `${((i * 5) % LOGO_SPARKS.length) * 0.19}s` }} />
+                  ))}
+                </div>
+                <img className="welcome-logo" src={`${import.meta.env.BASE_URL}degenwild-logo-t.png`} alt="DegenWild" />
+              </div>
               <div className="chain" aria-hidden="true">
                 {['STAKE', 'FLIP', 'PAYOUT'].map((label, i) => (
                   <div className="chain-block" style={{ animationDelay: `${0.5 + i * 0.45}s` }} key={label}>
