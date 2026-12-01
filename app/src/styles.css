@@ -1746,3 +1746,40 @@ html.look-v2 .race-rule{border-radius:2px}
 @keyframes smoke-drift{from{background-position:0 0}to{background-position:600px -600px}}
 @keyframes smoke-drift-2{from{background-position:0 0}to{background-position:-900px -900px}}
 @media(prefers-reduced-motion:reduce){.match-dialog::before,.match-dialog::after{animation:none}}
+
+/* ---- Coin realism: thicker reeded edge, slower toss with tilt + depth, ground shadow, constant shine, sparks ---- */
+.coin3d-wrap{--coin-t:14px;container-type:inline-size}
+.coin-edge{background-image:repeating-linear-gradient(90deg,#0000 0 2px,#0000004d 2px 3px),linear-gradient(90deg,#4a3209 0%,#a87a22 18%,#f4cf6a 50%,#a87a22 82%,#4a3209 100%)}
+.coin-edge:nth-child(odd){background-image:repeating-linear-gradient(90deg,#0000 0 2px,#00000059 2px 3px),linear-gradient(90deg,#3d2a08 0%,#94691c 18%,#e2b955 50%,#94691c 82%,#3d2a08 100%)}
+.coin-edge.silver{background-image:repeating-linear-gradient(90deg,#0000 0 2px,#0000004d 2px 3px),linear-gradient(90deg,#2c2f34 0%,#8d939c 18%,#f1f3f6 50%,#8d939c 82%,#2c2f34 100%)}
+.coin-edge.silver:nth-child(odd){background-image:repeating-linear-gradient(90deg,#0000 0 2px,#00000059 2px 3px),linear-gradient(90deg,#23262a 0%,#767c85 18%,#d9dde3 50%,#767c85 82%,#23262a 100%)}
+/* shine sweeps across the face every few seconds, not only mid-flip */
+.coin3d .coin-face::after{opacity:1;animation:coin-sheen-idle 4.2s ease-in-out infinite}
+@keyframes coin-sheen-idle{0%,55%{background-position:100% 100%}85%,100%{background-position:-60% -60%}}
+.coin3d-wrap.tossing .coin-face::after{animation:coin-sheen .6s linear infinite}
+/* toss: up toward the camera, tilting on the way, then a small bounce on landing */
+@keyframes coin-toss{
+  0%{transform:translateY(0) scale(1) rotateY(0) rotateZ(0)}
+  28%{transform:translateY(-48px) scale(1.24) rotateY(-24deg) rotateZ(-7deg)}
+  58%{transform:translateY(-26px) scale(1.14) rotateY(16deg) rotateZ(5deg)}
+  84%{transform:translateY(2px) scale(.98) rotateY(-5deg) rotateZ(-1.5deg)}
+  91%{transform:translateY(-6px) scale(1.01) rotateY(2deg) rotateZ(.5deg)}
+  100%{transform:translateY(0) scale(1) rotateY(0) rotateZ(0)}}
+/* ground shadow: shrinks and fades while the coin is in the air */
+.coin-shadow{position:absolute;left:14%;right:14%;bottom:-16px;height:16px;border-radius:50%;background:radial-gradient(closest-side,#000000d9,#0000);pointer-events:none}
+.coin3d-wrap.tossing .coin-shadow{animation:coin-shadow var(--toss-ms,3400ms) cubic-bezier(.25,.6,.3,1) both}
+@keyframes coin-shadow{0%,100%{transform:none;opacity:1}28%{transform:translateY(40px) scale(.5);opacity:.35}58%{transform:translateY(22px) scale(.65);opacity:.5}84%{transform:none;opacity:1}91%{transform:translateY(5px) scale(.9);opacity:.85}}
+/* sparks: a few twinkles at rest, streaks flying off while it flips */
+.coin-sparks{position:absolute;inset:0;pointer-events:none}
+.coin-sparks i{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#fff1c2;box-shadow:0 0 6px 2px #ffbe4a,0 0 14px 3px #ff9d1a66;opacity:0;animation:spark-twinkle 3.4s ease-out infinite}
+.coin-sparks i:nth-child(3n){animation-duration:4.6s}
+.coin-sparks i:nth-child(4n){background:#ffffff;box-shadow:0 0 6px 2px #d9e3ff,0 0 12px 3px #ffffff55}
+@keyframes spark-twinkle{0%{opacity:0;transform:rotate(var(--a)) translateX(46cqw) scale(.2)}12%{opacity:.9;transform:rotate(var(--a)) translateX(52cqw) scale(1)}35%,100%{opacity:0;transform:rotate(var(--a)) translateX(62cqw) scale(.3)}}
+.coin3d-wrap.tossing .coin-sparks i{width:12px;height:2px;margin:-1px -6px;border-radius:2px;animation:spark-burst .8s cubic-bezier(.2,.7,.4,1) infinite}
+.coin3d-wrap.tossing .coin-sparks i:nth-child(3n){animation-duration:1.05s}
+@keyframes spark-burst{0%{opacity:0;transform:rotate(var(--a)) translateX(40cqw) scaleX(.4)}15%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateX(95cqw) scaleX(1.3)}}
+@media(prefers-reduced-motion:reduce){.coin-sparks{display:none}.coin3d .coin-face::after{animation:none;opacity:0}}
+@media(min-width:1100px){.rm-next-grid{grid-template-columns:repeat(3,1fr)}}
+/* Jackpot: keep the wheel (+ status line) centered in its panel; the jagged frame draws ~15px outside the wheel box */
+.jp-stage{justify-content:center}
+.jp-stage .jp-wheel-wrap{margin:20px 0 6px}

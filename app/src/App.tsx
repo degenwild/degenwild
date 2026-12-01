@@ -936,7 +936,7 @@ export default function App() {
               // Landed side of recent coinflips, newest first (same filter as Recent games).
               const prev = results
                 .filter((r): r is Extract<GameResult, { kind: 'settled' }> => r.kind === 'settled' && released(r.signature) && r.battle !== match?.address)
-                .slice(0, 30);
+                .slice(0, 90); // enough to fill the bar on wide screens; the overflow is clipped
               return prev.length === 0 ? null : (
                 <div className="prev-flips" aria-label="Previous coinflip results, newest first">
                   <span className="prev-label">Previous</span>

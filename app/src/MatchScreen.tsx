@@ -17,7 +17,7 @@ type Phase = 'open' | 'waiting' | 'countdown' | 'flip' | 'result';
 const titleCase = (s: string) => s.charAt(0) + s.slice(1).toLowerCase();
 const SIDE = ['HEADS', 'TAILS'] as const;
 const FLIP_MS = 3400;
-const SPINS = 5;
+const SPINS = 4;
 
 /**
  * Full-screen battle pop-up. Works for players and spectators:

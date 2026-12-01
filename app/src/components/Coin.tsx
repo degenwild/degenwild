@@ -6,7 +6,9 @@ export function Coin({ side }: { side: 0 | 1; detailed?: boolean }) {
   return <img className="coin-svg" src={FACE[side]} alt={side === 0 ? 'Heads' : 'Tails'} draggable={false} decoding="async" />;
 }
 
-const EDGE_LAYERS = 14;
+const EDGE_LAYERS = 18;
+// Spark directions around the coin (degrees), uneven on purpose.
+const SPARKS = [8, 37, 61, 94, 118, 149, 172, 203, 229, 254, 283, 311, 338, 22, 197];
 
 /**
  * A coin with real thickness: two faces plus stacked edge slices, flipped end over end (rotateX).
@@ -19,11 +21,17 @@ export function Coin3D({ angle, durationMs, idle, tossing }: { angle: number; du
       className={`coin3d-wrap ${idle ? 'idle' : ''} ${tossing ? 'tossing' : ''}`}
       style={{ ['--toss-ms' as string]: `${durationMs ?? 0}ms` }}
     >
+      <div className="coin-shadow" aria-hidden="true" />
+      <div className="coin-sparks" aria-hidden="true">
+        {SPARKS.map((a, i) => (
+          <i key={i} style={{ ['--a' as string]: `${a}deg`, animationDelay: `${((i * 7) % SPARKS.length) * 0.11}s` }} />
+        ))}
+      </div>
       <div
         className="coin3d"
         style={{
           transform: `rotateX(${angle}deg)`,
-          transition: durationMs ? `transform ${durationMs}ms cubic-bezier(.15,.7,.2,1)` : 'none',
+          transition: durationMs ? `transform ${durationMs}ms cubic-bezier(.3,.5,.25,1)` : 'none',
         }}
       >
         {Array.from({ length: EDGE_LAYERS }, (_, i) => (
