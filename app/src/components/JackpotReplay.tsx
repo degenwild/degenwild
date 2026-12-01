@@ -10,7 +10,6 @@ import { Avatar } from './Avatar';
 import { Embers } from './Embers';
 import { WheelBezel, WheelDefs, WheelHub, WheelPointer, WheelShading, WheelSheen, VaultLiquid, VaultGlass } from './WheelFrame';
 import { C, R_IN, R_OUT, SEGMENTS, arc, pct, polar, ring, usd } from './JackpotPage';
-import { ShareWin } from './WinCard';
 import { play } from '../sound';
 import { verifyJackpot } from '../verify';
 import { VerifyFairness } from './VerifyFairness';
@@ -203,9 +202,6 @@ export function JackpotReplay(props: { result: JackpotResult; me?: Address; name
             {solUsd ? ` (≈ ${usd(r.total, solUsd)})` : ''} with a {win ? win.chance.toFixed(2) : '?'}% chance
           </span>
         </div>
-        {done && win && props.me && r.winner === props.me && (
-          <ShareWin data={{ game: 'jackpot', name: props.nameOf(r.winner), amount: r.total, chance: win.chance, round: r.roundId, tx: r.signature }} />
-        )}
       </div>
 
       <ul className="jp-replay-players">

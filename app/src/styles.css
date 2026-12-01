@@ -1939,3 +1939,9 @@ img.coin-svg.coin-silver{box-shadow:0 1.5px 0 #9aa1ab,0 3px 0 #4e545c,0 4px 7px 
 @media(prefers-reduced-motion:reduce){.logo-sparks{display:none}}
 /* demo reel coin a touch smaller so 'Flipping…' never overlaps it */
 .reel-stage .reel-flip{width:90px;height:90px}
+/* Verify fairness report inside the battle pop-up: compact, scrolls inside its box, so the pop-up keeps its size */
+.match-dialog .verify.open{max-height:210px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#2f8a47 transparent;text-align:left}
+/* safety net: the pop-up never grows past the screen */
+.match-dialog{max-height:calc(100dvh - 24px)}
+.match-dialog:has(.verify.open){overflow-y:auto;scrollbar-width:thin;scrollbar-color:#3a2729 transparent}
+.match-win-row:has(>.match-claimed:only-child){grid-template-columns:1fr}

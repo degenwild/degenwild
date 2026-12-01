@@ -14,7 +14,6 @@ import { WheelBezel, WheelDefs, WheelHub, WheelPointer, WheelShading, WheelSheen
 import { fmtUsd, useSolPrice } from '../price';
 import { crossedMilestone, jackpotTier } from '../visualTiers';
 import { play } from '../sound';
-import { ShareWin } from './WinCard';
 import { pollWhileVisible } from '../visible';
 
 /** Per pot, keep in sync with programs/degenwild/src/constants.rs. Degen Mode is the original jackpot. */
@@ -640,12 +639,6 @@ export function JackpotPage(props: {
             )}
             <div className="jp-status">
               {status}
-              {phase === 'result' && result && me && result.winner === me && (
-                <ShareWin
-                  className="jp-share"
-                  data={{ game: 'jackpot', name: names.get(me) ?? short(me), amount: result.total, chance: winnerChance, round: result.roundId, tx: payoutTx ?? undefined }}
-                />
-              )}
               {phase === 'result' && result && (
                 <span className="jp-status-tx">
                   {payoutTx ? (

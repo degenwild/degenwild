@@ -4,7 +4,6 @@ import { type BattleView, type Randomness, opponentOf, payoutFor } from './chain
 import { HOUSE_MAX_LAMPORTS, explorerTx } from './config';
 import { Coin, Coin3D } from './components/Coin';
 import { play } from './sound';
-import { ShareWin } from './components/WinCard';
 import { Embers } from './components/Embers';
 import { Amount } from './components/Amount';
 import { Avatar } from './components/Avatar';
@@ -188,10 +187,9 @@ export function MatchScreen(props: {
             <div className={`match-outcome ${iWon || !playing ? 'win' : 'loss'}`}>
               {iWon ? `YOU WON ${props.fmtSol(pot)} SOL` : playing ? 'YOU LOST' : `${winner ? props.nameOf(winner) : '?'} WON ${props.fmtSol(pot)} SOL`}
             </div>
-            {iWon && me && (
+            {iWon && props.claimed && !props.replay && (
               <div className="match-win-row">
-                {props.claimed && !props.replay && <div className="match-claimed">✓ Paid to your wallet</div>}
-                <ShareWin data={{ game: 'coinflip', name: props.nameOf(me), amount: pot, chance: 50, landed: SIDE[coin], tx: props.payoutTx }} />
+                <div className="match-claimed">✓ Winnings paid to your wallet</div>
               </div>
             )}
             {winner && (
