@@ -5,15 +5,13 @@ Last updated 2026-12-01. Read this first in a new session.
 ## Open items (2026-12-01 evening, pick up here)
 Domain degenwild.app LIVE. $WILD launch on pump.fun planned **Wed 2 Dec ~20:00 UTC**; mainnet switch probably the day after.
 Full launch steps: #admin → Launch & $WILD → Checklist (app/src/content/launch-checklist.md).
-0. FIRST: check the history sync caught up. `select count(*) from chain_tx` (was 747 at 21:46 UTC 1 Dec, backlog of ~1,000
-   overnight demo games ≈ a few thousand tx) and `select gap_before from chain_sync` (null = caught up). history-sync v8 now
-   reads via https://www.degenwild.app/api/rpc (private Helius) instead of the throttled public RPC; pg_cron `history-sync`
-   calls it every 30 s. If still slow: check net._http_response (runs saying "busy" = one run holds the lock; LOCK_S 140).
-   Until caught up, #admin "Fees earned" / Top Wagers / Top 50 undercount (real overnight fees ≈ 10.56 SOL).
+0. History sync: CAUGHT UP 21:49 UTC 1 Dec (2,888 tx, gap closed) via history-sync v8 + private RPC proxy, pg_cron every
+   30 s. If it ever lags: net._http_response ("busy" = another run holds the lock; LOCK_S 140).
 1. Demo players are OFF (owner, 1 Dec). Owner turns them ON midday 2 Dec before launch. Fee treasury now = HOUSE wallet
    (owner signed update_treasury 1 Dec), so demo fees no longer drain the house. Float ~9.15 SOL stays in the 30 demo wallets.
 2. Owner topped up the house manually from admin/vault (1 Dec). Sweep (keep 20 SOL, rest -> vault 6ADg…EtZ15) runs again
    4 Dec 00:00 UTC; owner wants it kept for mainnet. If still on devnet then and the house > 20, it moves the surplus again.
+2b. House wallet 37.46 SOL (1 Dec 21:49): the 4 Dec sweep would move ~17 SOL to the vault if still on devnet.
 3. Coin live: #admin → Coin (contract address + creator wallet) → Apply. Owner sends Claude the CA + go-live time: set
    `firstRace.start` in config.ts to that time (placeholder Wed 2 Dec 20:00 UTC), rebuild, push. Verify the creator-rewards
    tracker against the real coin. $WILD holder fee (2.5% for 1M $WILD) needs the real mint in #admin, switch on at mainnet.

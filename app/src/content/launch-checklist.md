@@ -4,7 +4,7 @@
 - [x] Vercel → Settings → Environment Variables: add **SUPABASE_SERVICE_ROLE_KEY** (Supabase → Project Settings → API → service_role) and redeploy. This powers the Apply buttons on this page.
 - [x] Vercel: add **CRON_SECRET** (any long random text) and redeploy. This switches on the 72 h treasury sweep (all above 20 SOL → treasury 6ADg…EtZ15).
 - [x] Deploy the two updated Supabase functions (`chat`, `history-sync`): done by Claude on 28 Nov. Chat + history accept the new domain, and history records Whale entries.
-- [ ] Send the Phantom unblock request (brand/launch/phantom-review-request.md) as a GitHub issue on phantom/blocklist.
+- [ ] Phantom "domain is new" warning (devnet mode): should clear by itself by ~7 Dec. If not, send the request (brand/launch/phantom-review-request.md) as a GitHub issue on phantom/blocklist.
 - [ ] First race starts when the coin goes live (placeholder: Wed 2 Dec 20:00 UTC). Send Claude the contract address and Claude sets the exact start time.
 
 ## 2. Domain day (domain: degenwild.app)
@@ -12,13 +12,16 @@
 - [x] Vercel → Project → Settings → Domains → add the domain and www; set the DNS records Vercel shows at your registrar; wait for "Valid configuration".
 - [ ] Open the site on the new domain: page loads, chat sign-in works, Previous strip + Recent games load. (Claude checked: HTTPS + redirect to www work, chat + history accept the domain; sign-in still to try.)
 - [x] On this page: type the domain under "Domain" → Apply (FAQ and the copy-ready posts use it; chat + history allow it).
-- [ ] Optional: Vercel → Domains → set degenwild.vercel.app to redirect to the new domain (old links keep working).
+- [x] Optional: Vercel → Domains → set degenwild.vercel.app to redirect to the new domain (old links keep working). Claude checked 1 Dec: it redirects to www.degenwild.app.
 - [ ] X: Edit profile → Website = the new domain.
 - [x] Discord: edit #official-links (site link) and any pinned post with the old link: done by Claude on 28 Nov (#welcome, #announcements, #official-links, #wild-info now link degenwild.app).
 - [ ] Phantom: new domains show "not reviewed yet" for a few days; add the new domain to the Phantom request if it's still open.
 - [x] Tell Claude the domain (degenwild.app: Discord, X drafts, Phantom request, NOTES all switched), so the links in the repo docs, launch drafts and NOTES get updated.
 
 ## 3. Launch day (Wed 2 Dec ~20:00 UTC)
+- [ ] Midday: switch the demo players back ON (they are off since 1 Dec).
+- [ ] Decide the race prize pool (fixed SOL amount) before the race starts; tell Claude so the race card shows it.
+- [ ] Right before launch: make the GitHub repo private (Claude can do it with `gh repo edit`).
 - [ ] Earlier that day: post the teaser (Discord #announcements + X).
 - [ ] Create $WILD on pump.fun from the creator wallet; your dev buy (~0.13 SOL ≈ 4.6M $WILD at the start of the curve).
 - [ ] Copy the contract address → paste it here under "Coin" with the creator wallet → Apply. The banner turns LIVE + Buy, the $WILD leaderboard and the rewards tracker switch on.
@@ -44,7 +47,8 @@
 ## 6. Mainnet: servers (Claude)
 - [ ] Vercel env: mainnet RPC URLs; build with VITE_CLUSTER=mainnet.
 - [ ] Remove the devnet-only guards in the keepers (jackpot, settle, house, RPC proxy).
-- [ ] Switch off the free-SOL faucet, the demo wallet and the demo players (`/api/demo`, FAQ entry) on mainnet.
+- [ ] Switch off the free-SOL faucet, the demo wallet and the demo players (`/api/demo`, FAQ entry, and remove the Supabase `demo-players` cron job) on mainnet.
+- [ ] Fee treasury: on devnet it is the house wallet (since 1 Dec); on mainnet set it to the real treasury wallet.
 - [ ] Start a fresh mainnet history copy in Supabase.
 
 ## 7. Mainnet: site text (Claude)
