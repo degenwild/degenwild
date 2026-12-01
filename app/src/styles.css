@@ -833,6 +833,12 @@ a.jp-winner-tx:hover{color:#fff}
 /* Edge slices stacked through the thickness; edge-on they read as a solid reeded metal band. */
 .coin-edge{position:absolute;inset:1.5%;border-radius:50%;transform:translateZ(calc(var(--coin-t) * var(--z)));background:linear-gradient(90deg,#4a3209 0%,#a87a22 18%,#f4cf6a 50%,#a87a22 82%,#4a3209 100%)}
 .coin-edge:nth-child(odd){background:linear-gradient(90deg,#3d2a08 0%,#94691c 18%,#e2b955 50%,#94691c 82%,#3d2a08 100%)}
+.coin-edge.silver{background:linear-gradient(90deg,#2c2f34 0%,#8d939c 18%,#f1f3f6 50%,#8d939c 82%,#2c2f34 100%)}
+.coin-edge.silver:nth-child(odd){background:linear-gradient(90deg,#23262a 0%,#767c85 18%,#d9dde3 50%,#767c85 82%,#23262a 100%)}
+/* New face art (gold ape / silver tail): red glow like the brand art */
+.coin3d .coin-face .coin-svg{filter:drop-shadow(0 10px 22px #000c) drop-shadow(0 0 18px #ff2a1f66)}
+.coin3d-wrap.tossing .coin-face .coin-svg{filter:drop-shadow(0 10px 22px #000c) drop-shadow(0 0 30px #ff2a1fa0)}
+img.coin-svg{object-fit:contain;user-select:none;-webkit-user-drag:none}
 /* Faces catch the light as the coin turns */
 .coin3d .coin-face::after{content:"";position:absolute;inset:4%;border-radius:50%;background:linear-gradient(115deg,transparent 30%,#ffffff55 46%,transparent 60%);background-size:260% 260%;background-position:100% 100%;opacity:0;pointer-events:none;mix-blend-mode:screen}
 .coin3d-wrap.tossing .coin-face::after{opacity:1;animation:coin-sheen .45s linear infinite}
@@ -1735,3 +1741,11 @@ html.look-v2 .race-rule{border-radius:2px}
 .adm-tab small{font:500 11px Inter,sans-serif;color:#8e8181}
 .adm-tab.on small{color:#ffb3b6}
 @media(max-width:760px){.adm-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.adm-tab{padding:12px}.adm-tab-icon{font-size:24px}}
+
+/* Battle pop-up: drifting red smoke (SVG noise) behind the content, over a dark red-black base like the coin art */
+.match-dialog{isolation:isolate;background:radial-gradient(ellipse at 50% 38%,#2a0a0d 0%,#120707 50%,#070505 100%)}
+.match-dialog::before,.match-dialog::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='s' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .011' numOctaves='5' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .85  0 0 0 0 .08  0 0 0 0 .07  1.9 0 0 0 -.78'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23s%29'/%3E%3C/svg%3E");background-size:600px 600px;opacity:.38;mix-blend-mode:screen;animation:smoke-drift 38s linear infinite}
+.match-dialog::after{background-size:900px 900px;opacity:.24;animation:smoke-drift-2 62s linear infinite;-webkit-mask-image:radial-gradient(ellipse at 50% 100%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse at 50% 100%,#000 20%,transparent 75%)}
+@keyframes smoke-drift{from{background-position:0 0}to{background-position:600px -600px}}
+@keyframes smoke-drift-2{from{background-position:0 0}to{background-position:-900px -900px}}
+@media(prefers-reduced-motion:reduce){.match-dialog::before,.match-dialog::after{animation:none}}
