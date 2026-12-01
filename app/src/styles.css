@@ -1953,3 +1953,14 @@ img.coin-svg.coin-silver{box-shadow:0 1.5px 0 #9aa1ab,0 3px 0 #4e545c,0 4px 7px 
 @media(prefers-reduced-motion:reduce){.coin3d-tilt{transition:none}}
 /* Replay wheel: hub text sits on a separate, never-redrawn layer above the spinning wheel */
 .jp-replay-wheel .jp-hub-layer{position:absolute;left:0;top:0;width:100%;height:auto;display:block;pointer-events:none;overflow:visible;will-change:transform;transform:translateZ(0)}
+/* Create coinflip v2: big idle coin + side buttons on the left, stake + create on the right */
+.create-controls.create-v2{display:grid;grid-template-columns:minmax(260px,380px) minmax(0,1fr);gap:28px;align-items:center}
+.create-v2 .choice-group{display:flex;flex-direction:column;align-items:stretch}
+.side-picker{display:flex;flex-direction:column;align-items:center;gap:14px;padding:6px 0 0}
+.side-picker-stage{width:100%;height:190px;display:grid;place-items:center;perspective:900px}
+.side-picker-stage .coin3d-wrap{width:150px;height:150px}
+.side-picker .side-choices{width:100%}
+.create-right{display:flex;flex-direction:column;gap:14px;min-width:0}
+.create-v2 .create-btn{width:100%;margin:0}
+@media(min-width:1600px){.side-picker-stage{height:220px}.side-picker-stage .coin3d-wrap{width:170px;height:170px}}
+@media(max-width:860px){.create-controls.create-v2{grid-template-columns:1fr;gap:18px}.side-picker-stage{height:170px}.side-picker-stage .coin3d-wrap{width:130px;height:130px}}

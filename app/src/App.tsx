@@ -21,6 +21,7 @@ import { recordWallet, setDemoActive, setPresenceWallet } from './chat';
 import { JackpotPage } from './components/JackpotPage';
 import { Welcome, shouldShowWelcome } from './components/Welcome';
 import { Coin } from './components/Coin';
+import { SidePicker } from './components/SidePicker';
 import { Amount } from './components/Amount';
 import { PriceSource } from './components/PriceSource';
 import { type GameResult, type JackpotResult, GameHistory, resultToBattle } from './history';
@@ -932,31 +933,6 @@ export default function App() {
 
             <div className="lobby-split">
             <div className="lobby-main">
-            {(() => {
-              // Landed side of recent coinflips, newest first (same filter as Recent games).
-              const prev = results
-                .filter((r): r is Extract<GameResult, { kind: 'settled' }> => r.kind === 'settled' && released(r.signature) && r.battle !== match?.address)
-                .slice(0, 90); // enough to fill the bar on wide screens; the overflow is clipped
-              return prev.length === 0 ? null : (
-                <div className="prev-flips" aria-label="Previous coinflip results, newest first">
-                  <span className="prev-label">Previous</span>
-                  <div className="prev-coins">
-                    {prev.map((r) => (
-                      <button
-                        key={r.signature}
-                        type="button"
-                        className="prev-coin"
-                        title={`${r.coin ? 'Tails' : 'Heads'} · ${timeAgo(r.blockTime)} · click to replay`}
-                        aria-label={`Replay: landed ${r.coin ? 'Tails' : 'Heads'}, ${timeAgo(r.blockTime)}`}
-                        onClick={() => replay(resultToBattle(r))}
-                      >
-                        <Coin side={r.coin} />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              );
-            })()}
             <section className="create-panel panel">
               <div className="section-top">
                 <div>
@@ -964,23 +940,12 @@ export default function App() {
                   <h2>Create coinflip</h2>
                 </div>
               </div>
-              <div className="create-controls">
+              <div className="create-controls create-v2">
                 <div className="choice-group">
                   <label>Choose your side</label>
-                  <div className="side-choices" role="group" aria-label="Choose coin side">
-                    {([0, 1] as const).map((s) => (
-                      <button
-                        key={s}
-                        type="button"
-                        className={`side-choice ${side === s ? 'selected' : ''}`}
-                        onClick={() => setSide(s)}
-                      >
-                        <span className="coin-mini" aria-hidden="true"><Coin side={s} /></span>
-                        {s === 0 ? 'Heads' : 'Tails'}
-                      </button>
-                    ))}
-                  </div>
+                  <SidePicker side={side} onPick={setSide} />
                 </div>
+                <div className="create-right">
                 <div className="amount-group">
                   <label htmlFor="bet-amount">Your stake</label>
                   <div className={`amount-input ${stakeError ? 'invalid' : ''}`}>
@@ -999,6 +964,7 @@ export default function App() {
                   {busy === 'create' ? (demo ? 'Creating…' : 'Confirm in wallet…') : me ? 'Create coinflip' : 'Connect to create'}{' '}
                   <span>↗</span>
                 </button>
+                </div>
               </div>
               <div className="panel-foot">
                 <span className="info-dot">i</span>
