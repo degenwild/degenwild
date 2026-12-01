@@ -1846,17 +1846,17 @@ html.look-v2 .race-rule{border-radius:2px}
   /* quick stake chips (coinflip + jackpot) */
   .app-shell .quick-amounts button{min-height:38px;font-size:14px}
   /* jackpot */
-  .app-shell .jp-stage .jp-wheel-wrap{width:min(100%,560px)}
-  .app-shell .jp-status{font-size:26px}
-  .app-shell .jp-enter,.app-shell .jp-players{padding:26px}
-  .app-shell .jp-enter h2,.app-shell .jp-players h2{font-size:32px}
-  .app-shell .jp-enter .amount-input{height:58px}
-  .app-shell .jp-enter .amount-input input{font-size:22px}
+  .app-shell .jp-stage .jp-wheel-wrap{width:min(100%,460px)}
+  .app-shell .jp-status{font-size:23px}
+  .app-shell .jp-enter,.app-shell .jp-players{padding:22px}
+  .app-shell .jp-enter h2,.app-shell .jp-players h2{font-size:28px}
+  .app-shell .jp-enter .amount-input{height:50px}
+  .app-shell .jp-enter .amount-input input{font-size:19px}
   .app-shell .jp-enter .sol-symbol{font-size:24px}
-  .app-shell .jp-enter-btn{height:58px;font-size:20px}
+  .app-shell .jp-enter-btn{height:50px;font-size:17px}
   .app-shell .jp-mychance,.app-shell .jp-hint,.app-shell .jp-empty-text{font-size:14px}
-  .app-shell .jp-players li{grid-template-columns:4px 40px minmax(0,1fr) auto 74px;gap:12px;padding:11px 14px;font-size:15px}
-  .app-shell .jp-players li .avatar-svg{width:40px;height:40px}
+  .app-shell .jp-players li{grid-template-columns:4px 34px minmax(0,1fr) auto 68px;gap:10px;padding:9px 12px;font-size:14px}
+  .app-shell .jp-players li .avatar-svg{width:34px;height:34px}
   .app-shell .jp-chance-pill{font-size:12.5px}
 }
 /* Jackpot (two-column layout): the side column (Enter + Players) is as tall as the wheel panel; Players takes the rest */
