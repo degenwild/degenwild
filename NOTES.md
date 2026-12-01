@@ -115,6 +115,15 @@ people to the home page. The image is `/api/card?tx=` (server/card.ts): satori +
 round's entries; username via fetchAllUsernames), fonts fetched as TTF from Google Fonts, cached immutable. Without a known
 payout tx the old flow stays (copy card to clipboard + intent). @vercel/og did not work in our ESM functions (needs require/__dirname).
 
+## History sync + money audit (2026-12-01)
+history-sync (Supabase function) used to run only when visitors' pages poked it; after a quiet night it could never catch
+up (it re-read the whole backlog every run). Now: a backlog is filled backwards in 25-tx chunks (chain_sync.gap_before /
+gap_until, progress saved) and pg_cron job `history-sync` calls it every 30 s (migration 0009).
+Overnight 30 Nov -> 1 Dec the demo bots played ~1,000 games (~300 SOL pots); +10.56 SOL fees went to the admin Phantom
+(treasury not switched to house). The 3-day sweep (days 1,4,7.. 00:00 UTC, needs CRON_SECRET) moved 18.51 SOL house ->
+vault 6ADg on 1 Dec. Owner wants it kept: house keeps 20 SOL, rest to the vault. The sweep can't refill the house (vault key
+is not on a server). Demo players switched OFF by the owner on 1 Dec; their float (~9.15 SOL) is still in the 30 wallets.
+
 ## Demo players (devnet, 2026-11-30)
 `server/demo.ts` -> `/api/demo`: 30 automated wallets (keys = sha256("degenwild-demo-v1:i:" + house key bytes), no extra env).
 Real players' open battles get joined after 20-60 s (demo wallet up to 0.28 SOL, else Degen Bot up to 1 SOL).
