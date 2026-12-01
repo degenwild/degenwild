@@ -1,26 +1,30 @@
 # DegenWild: handoff notes
 
-Last updated 2026-11-25. Read this first in a new session.
+Last updated 2026-12-01. Read this first in a new session.
 
-## Open items (2026-11-27, pick up here)
-Plan: domain degenwild.app LIVE since 2026-11-30 (DNS + #admin Apply done, Discord links switched); next: $WILD launch on pump.fun, planned Wed 2 Dec ~20:00 UTC. The full step-by-step plan lives on
-#admin → Launch control → Checklist (app/src/content/launch-checklist.md). Owner gives Claude the contract address once live.
-0. Owner setup still needed: Vercel env SUPABASE_SERVICE_ROLE_KEY (powers #admin Apply buttons) + CRON_SECRET (treasury
-   sweep), redeploy. Supabase functions `chat` + `history-sync` DEPLOYED 2026-11-28 by Claude via the Supabase MCP. Send brand/launch/phantom-review-request.md as an issue on github.com/phantom/blocklist.
-1. Domain day: owner adds it in Vercel, then #admin → Domain → Apply. Claude then updates links in brand/launch drafts + NOTES.
-2. Coin live: #admin → Coin (contract address + creator wallet) → Apply = banner LIVE+Buy, leaderboard, rewards tracker.
-   Verify the creator-rewards tracker against the real coin (pump.fun creator vault PDA, untested on a real coin).
-3. First wager race starts when the coin goes live. Placeholder Wed 2 Dec 20:00 UTC (config `firstRace.start`); when the
-   owner sends the contract address, set it to the actual go-live time (18:00 or 19:00 UTC), rebuild, push.
-4. Race prize pool still TBA (fixed SOL amount, owner decides). Race pays top 25 (20/12/10, 4% ×7, 2% ×15).
-5. Mainnet when ~6 SOL on hand (~3.1 SOL spent). Degen Bot also plays on mainnet (house bankroll; sweep keeps 20 SOL).
-   Fees go to the on-chain fee treasury = admin Phantom 4VUJ…fx7b (house wallet is separate; sweep -> 6ADg…EtZ15).
-6. Git remote still points at the old repo URL (works via redirect): `git remote set-url origin
-   https://github.com/degenwild/degenwild.git` (Claude's attempt was blocked).
-6c. Commits must use the GitHub no-reply email (repo-local git config: 172362855+degenwild@users.noreply.github.com),
-    or Vercel blocks deploys from the private repo ("commit author email is not valid").
-6b. Repo PUBLIC again since 2026-11-30 (owner needs it for the Solana faucet); make it private again right before the
-    $WILD launch (`gh repo edit degenwild/degenwild --visibility private --accept-visibility-change-consequences`). No repo links on the site.
+## Open items (2026-12-01 evening, pick up here)
+Domain degenwild.app LIVE. $WILD launch on pump.fun planned **Wed 2 Dec ~20:00 UTC**; mainnet switch probably the day after.
+Full launch steps: #admin → Launch & $WILD → Checklist (app/src/content/launch-checklist.md).
+0. FIRST: check the history sync caught up. `select count(*) from chain_tx` (was 747 at 21:46 UTC 1 Dec, backlog of ~1,000
+   overnight demo games ≈ a few thousand tx) and `select gap_before from chain_sync` (null = caught up). history-sync v8 now
+   reads via https://www.degenwild.app/api/rpc (private Helius) instead of the throttled public RPC; pg_cron `history-sync`
+   calls it every 30 s. If still slow: check net._http_response (runs saying "busy" = one run holds the lock; LOCK_S 140).
+   Until caught up, #admin "Fees earned" / Top Wagers / Top 50 undercount (real overnight fees ≈ 10.56 SOL).
+1. Demo players are OFF (owner, 1 Dec). Owner turns them ON midday 2 Dec before launch. Fee treasury now = HOUSE wallet
+   (owner signed update_treasury 1 Dec), so demo fees no longer drain the house. Float ~9.15 SOL stays in the 30 demo wallets.
+2. Owner topped up the house manually from admin/vault (1 Dec). Sweep (keep 20 SOL, rest -> vault 6ADg…EtZ15) runs again
+   4 Dec 00:00 UTC; owner wants it kept for mainnet. If still on devnet then and the house > 20, it moves the surplus again.
+3. Coin live: #admin → Coin (contract address + creator wallet) → Apply. Owner sends Claude the CA + go-live time: set
+   `firstRace.start` in config.ts to that time (placeholder Wed 2 Dec 20:00 UTC), rebuild, push. Verify the creator-rewards
+   tracker against the real coin. $WILD holder fee (2.5% for 1M $WILD) needs the real mint in #admin, switch on at mainnet.
+4. At mainnet: demo players OFF + `select cron.unschedule('demo-players');`, fee treasury -> real treasury (program init),
+   faucet/demo wallet off, mainnet RPC (Helius paid plan, owner OK with ~$50/mo), house funded with real SOL.
+5. Race prize pool still TBA (fixed SOL amount, owner decides). Race pays top 25 (20/12/10, 4% ×7, 2% ×15).
+6. Repo is PUBLIC (owner needs it for the Solana faucet); make it private right before the launch
+   (`gh repo edit degenwild/degenwild --visibility private --accept-visibility-change-consequences`). Commits must use the
+   GitHub no-reply email (repo-local git config) or Vercel blocks deploys. Git remote still old URL (works via redirect).
+6b. Phantom: in mainnet mode it blocks our devnet tx (expected); in devnet mode "domain is new" should clear by ~7 Dec,
+   else send the review form (answers drafted in chat; brand/launch/phantom-review-request.md).
 7. Owner preferences: commit + push to master when done; plain win cards; amounts BEFORE fees; sounds on by default;
    no fear wording (no upgrade-key / "memecoin, not an investment" lines); $WILD is never a betting currency
    (rewards + future $WILD-only modes); keep the Degen jackpot wheel exactly as it is (shine is Whale-only).
