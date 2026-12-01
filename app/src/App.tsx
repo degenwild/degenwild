@@ -22,6 +22,7 @@ import { JackpotPage } from './components/JackpotPage';
 import { Welcome, shouldShowWelcome } from './components/Welcome';
 import { Coin } from './components/Coin';
 import { SidePicker } from './components/SidePicker';
+import { Embers } from './components/Embers';
 import { Amount } from './components/Amount';
 import { PriceSource } from './components/PriceSource';
 import { type GameResult, type JackpotResult, GameHistory, resultToBattle } from './history';
@@ -936,6 +937,8 @@ export default function App() {
             <div className="lobby-split">
             <div className="lobby-main">
             <section className="create-panel panel">
+              <div className="smoke-layer" aria-hidden="true" />
+              <Embers count={12} />
               <div className="section-top">
                 <div>
                   <div className="eyebrow">START A MATCH</div>

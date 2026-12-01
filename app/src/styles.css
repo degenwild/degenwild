@@ -1741,7 +1741,7 @@ html.look-v2 .race-rule{border-radius:2px}
 
 /* Battle pop-up: drifting red smoke (SVG noise) behind the content, over a dark red-black base like the coin art */
 .match-dialog{isolation:isolate;background:radial-gradient(ellipse at 50% 38%,#2a0a0d 0%,#120707 50%,#070505 100%)}
-.match-dialog::before,.match-dialog::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='s' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .011' numOctaves='5' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .85  0 0 0 0 .08  0 0 0 0 .07  1.9 0 0 0 -.78'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23s%29'/%3E%3C/svg%3E");background-size:600px 600px;opacity:.05;mix-blend-mode:screen;animation:smoke-drift 38s linear infinite}
+.match-dialog::before,.match-dialog::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='s' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .011' numOctaves='5' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55  0 0 0 0 .52  0 0 0 0 .52  1.9 0 0 0 -.78'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23s%29'/%3E%3C/svg%3E");background-size:600px 600px;opacity:.035;mix-blend-mode:screen;animation:smoke-drift 38s linear infinite}
 .match-dialog::after{background-size:900px 900px;opacity:0;animation:smoke-drift-2 62s linear infinite;-webkit-mask-image:radial-gradient(ellipse at 50% 100%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse at 50% 100%,#000 20%,transparent 75%)}
 @keyframes smoke-drift{from{background-position:0 0}to{background-position:600px -600px}}
 @keyframes smoke-drift-2{from{background-position:0 0}to{background-position:-900px -900px}}
@@ -1983,3 +1983,9 @@ img.coin-svg.coin-silver{box-shadow:0 1.5px 0 #9aa1ab,0 3px 0 #4e545c,0 4px 7px 
 .coin3d .coin-edge,.coin3d .coin-edge:nth-child(odd){background:linear-gradient(90deg,#000a 0%,#0000 22%,#fff2 50%,#0000 78%,#000a 100%),repeating-linear-gradient(90deg,#0000 0 2px,#00000059 2px 3px),var(--edge-gold) center/100% 100%}
 .coin3d .coin-edge.silver,.coin3d .coin-edge.silver:nth-child(odd){background:linear-gradient(90deg,#000a 0%,#0000 22%,#fff2 50%,#0000 78%,#000a 100%),repeating-linear-gradient(90deg,#0000 0 2px,#00000059 2px 3px),var(--edge-silver) center/100% 100%}
 .coin3d .coin-edge:nth-child(odd){filter:brightness(.88)}
+
+/* Create coinflip panel: the same faint smoke + red sparks as the battle pop-up, behind the content */
+.create-panel{position:relative;overflow:hidden;isolation:isolate}
+.create-panel .smoke-layer{position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='s' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .011' numOctaves='5' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55  0 0 0 0 .52  0 0 0 0 .52  1.9 0 0 0 -.78'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23s%29'/%3E%3C/svg%3E");background-size:600px 600px;opacity:.035;mix-blend-mode:screen;animation:smoke-drift 38s linear infinite}
+.create-panel .embers{z-index:-1}
+@media(prefers-reduced-motion:reduce){.create-panel .smoke-layer{animation:none}}
