@@ -1791,3 +1791,71 @@ html.look-v2 .race-rule{border-radius:2px}
 .match-dialog .verify{width:100%;max-width:var(--result-w);margin:8px auto 0}
 .match-dialog .verify-btn{width:100%;height:38px}
 .match-dialog .match-actions .primary-btn,.match-dialog .double-down-btn{max-width:var(--result-w)}
+/* ---- Wide screens (1600px+): bigger content inside the same widgets ---- */
+@media(min-width:1600px){
+  .app-shell .hero.slim>p,.app-shell .hero.slim .hero-intro p{font-size:16px!important}
+  .app-shell .hero.slim .trust-badges span{font-size:13.5px}
+  .app-shell .sidebar .nav-link{font-size:16px!important;padding:16px 12px}
+  .app-shell .page-kicker{font-size:12px}
+  .app-shell .hp-strip{font-size:15px;padding:14px 20px}
+  .app-shell .hp-tag{font-size:12px}
+  .app-shell .hp-link{font-size:14px;padding:8px 14px}
+  .app-shell .hp-soon{font-size:12.5px}
+  .app-shell .nav-label,.app-shell .eyebrow{font-size:11.5px}
+  .app-shell .section-top h2,.app-shell .lobby-heading h2,.app-shell .jackpot-card h2{font-size:34px}
+  .app-shell .count-pill{min-width:28px;height:26px;font-size:15px}
+  /* previous strip */
+  .app-shell .prev-flips{padding:11px 16px;gap:16px}
+  .app-shell .prev-label{font-size:13.5px}
+  .app-shell .prev-coins{gap:6px}
+  .app-shell .prev-coin{width:30px;height:30px}
+  .app-shell .prev-coin:first-child{width:36px;height:36px}
+  /* create panel */
+  .app-shell .create-panel .eyebrow{font-size:12.5px}
+  .app-shell .create-panel .side-choice{height:58px;font-size:19px}
+  .app-shell .side-choice .coin-mini{width:30px;height:30px}
+  .app-shell .create-panel .amount-input{height:58px}
+  .app-shell .create-panel .amount-input input{font-size:22px}
+  .app-shell .create-panel .sol-symbol{font-size:24px}
+  .app-shell .amount-group button{min-height:36px;font-size:13.5px}
+  .app-shell .create-panel .create-btn{height:58px;font-size:20px}
+  .app-shell .panel-foot{font-size:12.5px}
+  /* battle rows */
+  .app-shell .battle-row{padding-top:20px;padding-bottom:20px}
+  .app-shell .battle-row .row-coin{width:48px;height:48px}
+  .app-shell .battle-row .player{gap:14px}
+  .app-shell .battle-row .player b{font-size:17px}
+  .app-shell .battle-row .player small{font-size:13px;margin-top:5px}
+  .app-shell .battle-row .versus{font-size:17px}
+  .app-shell .battle-row .pot-val{font-size:44px}
+  .app-shell .battle-row .pot-tag{font-size:12px}
+  .app-shell .battle-row .battle-meta small,.app-shell .battle-row .battle-meta>span:last-child{font-size:12px}
+  .app-shell .battle-row button{min-height:50px;font-size:16px}
+  .app-shell .battle-row .join-small{flex-basis:130px}
+  /* recent games / recent jackpots */
+  .app-shell .recent-row{grid-template-columns:40px minmax(0,1fr) auto auto;gap:16px;padding:13px 16px;font-size:15px}
+  .app-shell .recent-coin{width:36px;height:36px}
+  .app-shell .recent-row .avatar-svg{width:36px;height:36px}
+  .app-shell .recent-time{font-size:13px}
+  .app-shell .replay-btn{font-size:14px;min-height:40px;padding:0 14px}
+  /* chat */
+  .app-shell .chat-msg p{font-size:15px}
+  .app-shell .chat-meta{font-size:12.5px}
+  .app-shell .chat-msg .avatar-svg{width:34px;height:34px}
+  .app-shell .chat-form input,.app-shell .chat-form textarea{font-size:15px}
+  /* quick stake chips (coinflip + jackpot) */
+  .app-shell .quick-amounts button{min-height:38px;font-size:14px}
+  /* jackpot */
+  .app-shell .jp-stage .jp-wheel-wrap{width:min(100%,560px)}
+  .app-shell .jp-status{font-size:26px}
+  .app-shell .jp-enter,.app-shell .jp-players{padding:26px}
+  .app-shell .jp-enter h2,.app-shell .jp-players h2{font-size:32px}
+  .app-shell .jp-enter .amount-input{height:58px}
+  .app-shell .jp-enter .amount-input input{font-size:22px}
+  .app-shell .jp-enter .sol-symbol{font-size:24px}
+  .app-shell .jp-enter-btn{height:58px;font-size:20px}
+  .app-shell .jp-mychance,.app-shell .jp-hint,.app-shell .jp-empty-text{font-size:14px}
+  .app-shell .jp-players li{grid-template-columns:4px 40px minmax(0,1fr) auto 74px;gap:12px;padding:11px 14px;font-size:15px}
+  .app-shell .jp-players li .avatar-svg{width:40px;height:40px}
+  .app-shell .jp-chance-pill{font-size:12.5px}
+}
