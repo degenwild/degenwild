@@ -1873,3 +1873,41 @@ html.look-v2 .race-rule{border-radius:2px}
   .race-board-wrap>.race-board:has(.race-empty){flex:1}
   .race-board .race-empty{flex:1;display:grid!important;place-items:center}
 }
+/* empty race standings: one centered line, not a squeezed first column */
+.race-board .race-empty{grid-template-columns:1fr!important}
+/* ---- Wide screens (1600px+): wagers, race, leaderboard, roadmap ---- */
+@media(min-width:1600px){
+  .app-shell .lb-intro{font-size:17px}
+  .app-shell .lb-row{font-size:15.5px;padding-top:14px;padding-bottom:14px}
+  .app-shell .lb-head{font-size:11px}
+  .app-shell .lb-rank,.app-shell .tw-rank{font-size:22px}
+  .app-shell .lb-foot{font-size:13px}
+  .app-shell .lb-empty{font-size:15px}
+  .app-shell .tw-name{font-size:16px}
+  .app-shell .tw-bar{height:8px}
+  .app-shell .tw-player .avatar-svg{width:36px;height:36px}
+  .app-shell .tw-legend{font-size:14px}
+  .app-shell .tw-seg button{font-size:13.5px;padding:8px 14px}
+  .app-shell .tw-card{padding:32px 22px 22px;gap:10px}
+  .app-shell .tw-card .avatar-svg{width:64px;height:64px}
+  .app-shell .tw-card-name{font-size:18px}
+  .app-shell .tw-card-total{font-size:42px}
+  .app-shell .place-1 .tw-card-total{font-size:52px}
+  .app-shell .tw-card-facts,.app-shell .tw-card-games{font-size:13.5px}
+  .app-shell .race-eyebrow{font-size:12px}
+  .app-shell .race-intro{font-size:16px}
+  .app-shell .race-rule{font-size:14.5px}
+  .app-shell .race-pool span{font-size:11.5px}
+  .app-shell .race-pool b{font-size:48px}
+  .app-shell .race-pool small{font-size:13px}
+  .app-shell .race-tiers{font-size:15px}
+  .app-shell .race-tiers th{font-size:11px}
+  .app-shell .race-tiers td{padding:10px 12px}
+  .app-shell .race-name{font-size:16px}
+  .app-shell .race-amt{font-size:16px}
+  .app-shell .race-empty{font-size:15px}
+  .app-shell .race-foot{font-size:13px}
+  .app-shell .rm-next-item{font-size:16px;padding:18px}
+  .app-shell .rm-body{font-size:16px}
+  .app-shell .rm-card h2,.app-shell .rm-timeline-section h2{font-size:32px}
+}
