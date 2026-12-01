@@ -36,6 +36,7 @@ import { type BurnerClient, DEMO_ENABLED, burnerClient, callHouse, demoIdle, for
 import { HolderPerksStrip } from './components/HolderPerks';
 import { News, newsUnseen } from './components/News';
 import { fmtUsd, useSolPrice } from './price';
+import { pollWhileVisible } from './visible';
 
 /** Below this the demo wallet can't cover a minimum stake plus fees. */
 const DEMO_LOW = 60_000_000n;
@@ -334,14 +335,12 @@ export default function App() {
 
   useEffect(() => {
     void refresh();
-    const id = window.setInterval(() => void refresh(), POLL_MS);
-    return () => window.clearInterval(id);
+    return pollWhileVisible(refresh, POLL_MS);
   }, [refresh]);
 
   useEffect(() => {
     void refreshBalance();
-    const id = window.setInterval(() => void refreshBalance(), POLL_MS * 2);
-    return () => window.clearInterval(id);
+    return pollWhileVisible(refreshBalance, POLL_MS * 2);
   }, [refreshBalance]);
 
   // -------------------------------------------------------- sending

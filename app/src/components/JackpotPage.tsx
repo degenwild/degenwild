@@ -15,6 +15,7 @@ import { fmtUsd, useSolPrice } from '../price';
 import { crossedMilestone, jackpotTier } from '../visualTiers';
 import { play } from '../sound';
 import { ShareWin } from './WinCard';
+import { pollWhileVisible } from '../visible';
 
 /** Per pot, keep in sync with programs/degenwild/src/constants.rs. Degen Mode is the original jackpot. */
 /** 2500000000n -> "2.5", 50000000000n -> "50": SOL without trailing zeros. */
@@ -167,10 +168,10 @@ export function JackpotPage(props: {
 
   useEffect(() => {
     void refresh();
-    const id = window.setInterval(() => void refresh(), POLL_MS);
+    const stopPoll = pollWhileVisible(refresh, POLL_MS);
     const tick = window.setInterval(() => setNow(Date.now()), 250);
     return () => {
-      window.clearInterval(id);
+      stopPoll();
       window.clearInterval(tick);
     };
   }, [refresh]);

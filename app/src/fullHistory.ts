@@ -269,7 +269,9 @@ export function useFullHistory(opts: { delayMs?: number } = {}) {
     // Widgets on every page wait a moment so the lobby's own reads go first.
     const start = window.setTimeout(() => {
       void refreshHistory();
-      if (!timer) timer = window.setInterval(() => void refreshHistory(), POLL_MS);
+      if (!timer) timer = window.setInterval(() => {
+        if (document.visibilityState === 'visible') void refreshHistory();
+      }, POLL_MS);
     }, opts.delayMs ?? 0);
     return () => {
       window.clearTimeout(start);

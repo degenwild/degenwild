@@ -11,6 +11,7 @@ const PROGRAM = '6Gv48CrXyPgqNtJsPgAW95ynm6CvbvjkB5x2p3ru2dYV';
 const RPC = Deno.env.get('HISTORY_RPC_URL') ?? 'https://www.degenwild.app/api/rpc';
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
 const MIN_GAP_S = 15;
+const IDLE_GAP_S = 60; // after a run that found nothing new, wait this long (private-RPC credits)
 const LOCK_S = 140; // longer than one run can take (time budget + one page); the platform stops a run at 150s
 const BUDGET_MS = 60_000; // stop backfilling after this; the next call carries on
 const BACKFILL_PAGE = 25; // small pages: progress is saved after each one
@@ -104,6 +105,7 @@ async function sync() {
   const now = new Date();
   const { data: st } = await db.from('chain_sync').select('*').eq('id', 1).single();
   if (st?.synced_at && now.getTime() - Date.parse(st.synced_at) < MIN_GAP_S * 1000) return { skipped: 'fresh' };
+  if (st?.idle_until && now.getTime() < Date.parse(st.idle_until)) return { skipped: 'idle' };
   // Take the lock (only if free or expired).
   const { data: got } = await db
     .from('chain_sync')
@@ -166,7 +168,8 @@ async function sync() {
       done = page.length < BACKFILL_PAGE;
       await save();
     }
-    await save({ synced_at: new Date().toISOString(), locked_until: null });
+    const idle_until = added === 0 ? new Date(Date.now() + (IDLE_GAP_S - 5) * 1000).toISOString() : null;
+    await save({ synced_at: new Date().toISOString(), locked_until: null, idle_until });
     return { added, done };
   } catch (e) {
     await save({ locked_until: null });

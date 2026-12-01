@@ -13,6 +13,7 @@ import { HolderFeeAdmin } from './HolderFeeAdmin';
 import { LaunchControl } from './LaunchControl';
 import { DemoPlayersAdmin, TopWalletsAdmin } from './DemoPlayersAdmin';
 import type { Instruction, TransactionSigner } from '@solana/kit';
+import { pollWhileVisible } from '../visible';
 
 /**
  * Owner-only dashboard (#admin). App only renders it while PLATFORM_ADMIN is the connected wallet.
@@ -87,8 +88,7 @@ function useBalances(wallets: Tracked[]) {
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     void load();
-    const id = window.setInterval(() => void load(), BALANCE_MS);
-    return () => window.clearInterval(id);
+    return pollWhileVisible(load, BALANCE_MS);
   }, [load]);
   return { bal, at, reload: load };
 }
@@ -118,10 +118,10 @@ function useLive() {
       }
     };
     void load();
-    const id = window.setInterval(load, LIVE_MS);
+    const stopPoll = pollWhileVisible(load, LIVE_MS);
     return () => {
       stop = true;
-      window.clearInterval(id);
+      stopPoll();
     };
   }, []);
   return live;
@@ -136,10 +136,10 @@ function useWalletStats() {
       if (!stop && s) setStats(s);
     };
     void load();
-    const id = window.setInterval(load, LIVE_MS);
+    const stopPoll = pollWhileVisible(load, LIVE_MS);
     return () => {
       stop = true;
-      window.clearInterval(id);
+      stopPoll();
     };
   }, []);
   return stats;
