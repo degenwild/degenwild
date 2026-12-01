@@ -1964,3 +1964,18 @@ img.coin-svg.coin-silver{box-shadow:0 1.5px 0 #9aa1ab,0 3px 0 #4e545c,0 4px 7px 
 .create-v2 .create-btn{width:100%;margin:0}
 @media(min-width:1600px){.side-picker-stage{height:220px}.side-picker-stage .coin3d-wrap{width:170px;height:170px}}
 @media(max-width:860px){.create-controls.create-v2{grid-template-columns:1fr;gap:18px}.side-picker-stage{height:170px}.side-picker-stage .coin3d-wrap{width:130px;height:130px}}
+/* Create v2 right column: compact, centred, with a row of match facts */
+.create-v2 .create-right{width:100%;max-width:620px;justify-self:center;gap:12px}
+.create-v2 .amount-input{height:50px}
+.create-v2 .amount-input input{font-size:19px}
+.create-v2 .create-btn{height:50px}
+.app-shell .create-panel .create-v2 .amount-input{height:50px}
+.app-shell .create-panel .create-v2 .amount-input input{font-size:20px}
+.app-shell .create-panel .create-v2 .create-btn{height:52px;font-size:18px}
+.create-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.create-facts>div{padding:10px 12px;border:1px solid #2a2020;border-radius:8px;background:#0e0b0b;display:flex;flex-direction:column;gap:3px}
+.create-facts small{font:800 10px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8e8181}
+.create-facts b{font:800 18px 'Barlow Condensed',sans-serif;letter-spacing:.04em;color:#fff;text-transform:uppercase}
+.create-facts b.muted{color:#6f6464}
+.create-v2 .create-btn:disabled{filter:grayscale(.5);opacity:.6;cursor:not-allowed}
+@media(min-width:1600px){.create-facts small{font-size:11px}.create-facts b{font-size:21px}}

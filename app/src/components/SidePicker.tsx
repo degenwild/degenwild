@@ -7,21 +7,29 @@ const TOSS_MS = 1400;
  * Create-coinflip side picker: a big 3D coin that idles until you pick a side, then tosses and lands on it
  * (same coin and toss as the battle pop-up), with Heads / Tails buttons underneath.
  */
-export function SidePicker({ side, onPick }: { side: 0 | 1; onPick: (s: 0 | 1) => void }) {
+export function SidePicker({ side, onPick }: { side: 0 | 1 | null; onPick: (s: 0 | 1) => void }) {
   const [picked, setPicked] = useState(false);
   const [angle, setAngle] = useState(0);
   const [tossing, setTossing] = useState(false);
   const timer = useRef(0);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
+  const raf = useRef(0);
+  useEffect(() => () => cancelAnimationFrame(raf.current), []);
   const pick = (s: 0 | 1) => {
     onPick(s);
     setPicked(true);
-    // a few full turns forward from where it is, ending on the chosen face (heads = 0°, tails = 180°)
-    setAngle((a) => Math.ceil((a + 1) / 360) * 360 + 360 * 3 + (s === 1 ? 180 : 0));
+    // Turn the transition on first (and drop the idle spin), then set the target a frame later so the
+    // flip always animates: a few full turns forward, ending on the chosen face (heads 0°, tails 180°).
     setTossing(true);
     window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setTossing(false), TOSS_MS);
+    cancelAnimationFrame(raf.current);
+    raf.current = requestAnimationFrame(() => {
+      raf.current = requestAnimationFrame(() => {
+        setAngle((a) => Math.ceil((a + 1) / 360) * 360 + 360 * 3 + (s === 1 ? 180 : 0));
+        timer.current = window.setTimeout(() => setTossing(false), TOSS_MS);
+      });
+    });
   };
 
   return (

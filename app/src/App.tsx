@@ -147,7 +147,7 @@ export default function App() {
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
-  const [side, setSide] = useState<Side>(0);
+  const [side, setSide] = useState<Side | null>(null); // nothing picked until the player chooses
   const [stakeInput, setStakeInput] = useState('0.1');
   const [battles, setBattles] = useState<BattleView[]>([]);
   const [randomness, setRandomness] = useState<Record<string, Randomness>>({});
@@ -642,10 +642,12 @@ export default function App() {
   const onCreate = () => {
     if (stakeError || stake === null) return toast.show(stakeError ?? 'Invalid stake.');
     if (!signer) return setWalletOpen(true);
+    if (side === null) return toast.show('Pick heads or tails first.');
+    const s = side;
     void send(
       'create',
-      async () => (await buildCreate(signer, stake, side)).ix,
-      `Coinflip created: ${fmtSol(stake)} SOL on ${SIDE_NAME[side]}.`,
+      async () => (await buildCreate(signer, stake, s)).ix,
+      `Coinflip created: ${fmtSol(stake)} SOL on ${SIDE_NAME[s]}.`,
     ).then((ok) => ok && play('flipCreated'));
   };
 
@@ -960,8 +962,26 @@ export default function App() {
                   </div>
                   <QuickAmounts value={stakeInput} onChange={setStakeInput} />
                 </div>
-                <button className="primary-btn create-btn" onClick={onCreate} disabled={busy !== null || !!stakeError}>
-                  {busy === 'create' ? (demo ? 'Creating…' : 'Confirm in wallet…') : me ? 'Create coinflip' : 'Connect to create'}{' '}
+                <div className="create-facts" aria-label="Match details">
+                  <div>
+                    <small>Pot</small>
+                    <b>{stake !== null && !stakeError ? `${fmtSol(payoutFor(stake).pot)} SOL` : '—'}</b>
+                  </div>
+                  <div>
+                    <small>Chance</small>
+                    <b>50 / 50</b>
+                  </div>
+                  <div>
+                    <small>Your side</small>
+                    <b className={side === null ? 'muted' : ''}>{side === null ? 'Pick one' : SIDE_NAME[side]}</b>
+                  </div>
+                </div>
+                <button
+                  className="primary-btn create-btn"
+                  onClick={onCreate}
+                  disabled={busy !== null || !!stakeError || (!!me && side === null)}
+                >
+                  {busy === 'create' ? (demo ? 'Creating…' : 'Confirm in wallet…') : !me ? 'Connect to create' : side === null ? 'Pick a side' : 'Create coinflip'}{' '}
                   <span>↗</span>
                 </button>
                 </div>
