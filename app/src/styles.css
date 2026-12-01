@@ -1911,3 +1911,7 @@ html.look-v2 .race-rule{border-radius:2px}
   .app-shell .rm-body{font-size:16px}
   .app-shell .rm-card h2,.app-shell .rm-timeline-section h2{font-size:32px}
 }
+/* Top bar (breadcrumb, what's new, sound, balance, wallet) stays pinned at the top while scrolling; the launch banner scrolls away */
+@media(min-width:761px){
+  .topbar{position:sticky;top:0;z-index:40;background:var(--bg);box-shadow:0 10px 18px -12px #000}
+}

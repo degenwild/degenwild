@@ -42,7 +42,10 @@ export function ChatPanel(props: {
       const startTop = el.parentElement!.getBoundingClientRect().top + window.scrollY;
       const height = Math.max(360, window.innerHeight - startTop - 16);
       el.style.height = `${height}px`;
-      el.style.top = '16px';
+      // Stick just below the pinned top bar (wallet, sound…) when it is sticky.
+      const bar = document.querySelector<HTMLElement>('.topbar');
+      const barH = bar && getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0;
+      el.style.top = `${barH + 16}px`;
     };
     fit();
     window.addEventListener('resize', fit);
