@@ -28,7 +28,12 @@ export function Coin3D({ angle, durationMs, idle, tossing }: { angle: number; du
   return (
     <div
       className={`coin3d-wrap ${idle ? 'idle' : ''} ${tossing ? 'tossing' : ''} ${angle !== 0 && !tossing && !idle ? 'landed' : ''}`}
-      style={{ ['--toss-ms' as string]: `${durationMs ?? 0}ms` }}
+      style={{
+        ['--toss-ms' as string]: `${durationMs ?? 0}ms`,
+        // the rim art of each face, reused as the texture of the coin's edge (thickness)
+        ['--edge-gold' as string]: `url(${FACE[0]})`,
+        ['--edge-silver' as string]: `url(${FACE[1]})`,
+      }}
     >
       <div className="coin-shadow" aria-hidden="true" />
       <div className="coin-sparks" aria-hidden="true">

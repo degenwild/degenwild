@@ -1979,3 +1979,7 @@ img.coin-svg.coin-silver{box-shadow:0 1.5px 0 #9aa1ab,0 3px 0 #4e545c,0 4px 7px 
 .create-facts b.muted{color:#6f6464}
 .create-v2 .create-btn:disabled{filter:grayscale(.5);opacity:.6;cursor:not-allowed}
 @media(min-width:1600px){.create-facts small{font-size:11px}.create-facts b{font-size:21px}}
+/* 3D coin edge: same metal texture as the rim on the face art (+ reeding grooves + round shading) */
+.coin3d .coin-edge,.coin3d .coin-edge:nth-child(odd){background:linear-gradient(90deg,#000a 0%,#0000 22%,#fff2 50%,#0000 78%,#000a 100%),repeating-linear-gradient(90deg,#0000 0 2px,#00000059 2px 3px),var(--edge-gold) center/100% 100%}
+.coin3d .coin-edge.silver,.coin3d .coin-edge.silver:nth-child(odd){background:linear-gradient(90deg,#000a 0%,#0000 22%,#fff2 50%,#0000 78%,#000a 100%),repeating-linear-gradient(90deg,#0000 0 2px,#00000059 2px 3px),var(--edge-silver) center/100% 100%}
+.coin3d .coin-edge:nth-child(odd){filter:brightness(.88)}
