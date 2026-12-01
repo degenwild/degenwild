@@ -1821,17 +1821,17 @@ html.look-v2 .race-rule{border-radius:2px}
   .app-shell .create-panel .create-btn{height:58px;font-size:20px}
   .app-shell .panel-foot{font-size:12.5px}
   /* battle rows */
-  .app-shell .battle-row{padding-top:20px;padding-bottom:20px}
-  .app-shell .battle-row .row-coin{width:48px;height:48px}
+  .app-shell .battle-row{padding-top:13px;padding-bottom:13px}
+  .app-shell .battle-row .row-coin{width:40px;height:40px}
   .app-shell .battle-row .player{gap:14px}
-  .app-shell .battle-row .player b{font-size:17px}
-  .app-shell .battle-row .player small{font-size:13px;margin-top:5px}
-  .app-shell .battle-row .versus{font-size:17px}
-  .app-shell .battle-row .pot-val{font-size:44px}
+  .app-shell .battle-row .player b{font-size:15.5px}
+  .app-shell .battle-row .player small{font-size:12.5px;margin-top:4px}
+  .app-shell .battle-row .versus{font-size:15px}
+  .app-shell .battle-row .pot-val{font-size:34px}
   .app-shell .battle-row .pot-tag{font-size:12px}
   .app-shell .battle-row .battle-meta small,.app-shell .battle-row .battle-meta>span:last-child{font-size:12px}
-  .app-shell .battle-row button{min-height:50px;font-size:16px}
-  .app-shell .battle-row .join-small{flex-basis:130px}
+  .app-shell .battle-row button{min-height:42px;font-size:14.5px}
+  .app-shell .battle-row .join-small{flex-basis:118px}
   /* recent games / recent jackpots */
   .app-shell .recent-row{grid-template-columns:40px minmax(0,1fr) auto auto;gap:16px;padding:13px 16px;font-size:15px}
   .app-shell .recent-coin{width:36px;height:36px}
@@ -1915,3 +1915,9 @@ html.look-v2 .race-rule{border-radius:2px}
 @media(min-width:761px){
   .topbar{position:sticky;top:0;z-index:40;background:var(--bg);box-shadow:0 10px 18px -12px #000}
 }
+
+/* Small flat coins (rows, strips, buttons, pop-up seats): a metal edge underneath + soft shadow, so they read as thick coins */
+img.coin-svg{border-radius:50%}
+img.coin-svg.coin-gold{box-shadow:0 1.5px 0 #b07a1e,0 3px 0 #6e4a0c,0 4px 7px #000c,inset 0 0 0 1px #0000}
+img.coin-svg.coin-silver{box-shadow:0 1.5px 0 #9aa1ab,0 3px 0 #4e545c,0 4px 7px #000c}
+.coin3d img.coin-svg{box-shadow:none}

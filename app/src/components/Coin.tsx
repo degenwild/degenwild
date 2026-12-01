@@ -4,7 +4,15 @@ const FACE = [`${BASE}coin/heads.webp`, `${BASE}coin/tails.webp`];
 
 /** One coin face: gold monkey (heads) or silver tail (tails). `detailed` is kept for callers. */
 export function Coin({ side }: { side: 0 | 1; detailed?: boolean }) {
-  return <img className="coin-svg" src={FACE[side]} alt={side === 0 ? 'Heads' : 'Tails'} draggable={false} decoding="async" />;
+  return (
+    <img
+      className={`coin-svg ${side === 0 ? 'coin-gold' : 'coin-silver'}`}
+      src={FACE[side]}
+      alt={side === 0 ? 'Heads' : 'Tails'}
+      draggable={false}
+      decoding="async"
+    />
+  );
 }
 
 const EDGE_LAYERS = 18;
