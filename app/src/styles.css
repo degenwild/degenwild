@@ -1945,3 +1945,5 @@ img.coin-svg.coin-silver{box-shadow:0 1.5px 0 #9aa1ab,0 3px 0 #4e545c,0 4px 7px 
 .match-dialog{max-height:calc(100dvh - 24px)}
 .match-dialog:has(.verify.open){overflow-y:auto;scrollbar-width:thin;scrollbar-color:#3a2729 transparent}
 .match-win-row:has(>.match-claimed:only-child){grid-template-columns:1fr}
+/* Welcome demo: the target battle lights up only once the cursor gets there (cursor glide is .9s) */
+.stage-move .reel-row.target,.stage-move .reel-row.target .reel-join{transition-delay:.8s}

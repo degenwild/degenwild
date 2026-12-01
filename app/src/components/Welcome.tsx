@@ -264,7 +264,7 @@ function DemoReel() {
                 </div>
               ) : (
                 <div className="reel-flip">
-                  <Coin3D angle={spun ? 360 * 5 + 180 : 0} durationMs={spun ? 2000 : undefined} tossing={spun && stage === 'flip'} />
+                  <Coin3D angle={spun ? 360 * 5 + 180 : 0} durationMs={spun ? 2000 : undefined} idle={stage === 'match'} tossing={spun && stage === 'flip'} />
                   {stage === 'win' && (
                     <div className="burst">
                       {Array.from({ length: 12 }, (_, n) => (
