@@ -24,7 +24,7 @@ rmSync(join(OUT, 'frames'), { recursive: true, force: true });
 mkdirSync(join(OUT, 'frames'), { recursive: true });
 
 const browser = await chromium.launch();
-const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
+const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: Number(process.env.DSF ?? 2) });
 await ctx.addInitScript(`localStorage.setItem('dw-welcome-seen','1');localStorage.setItem('dw-news-seen','2026-11-holder-perks');window.__TK_WARP=1;window.__TK_SITE_BACKDROP=true;`);
 await ctx.addInitScript({ content: readFileSync(join(here, 'warp.js'), 'utf8') });
 const page = await ctx.newPage();
@@ -67,7 +67,7 @@ cdp.on('Page.screencastFrame', async ({ data, metadata, sessionId }) => {
 const roll = async (on) => {
   if (on === rolling) return;
   rolling = on;
-  if (on) await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, maxWidth: 1920, maxHeight: 1080, everyNthFrame: 1 });
+  if (on) await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 95, maxWidth: 1920, maxHeight: 1080, everyNthFrame: 1 });
   else await cdp.send('Page.stopScreencast');
 };
 const flush = async (stopped) => {
