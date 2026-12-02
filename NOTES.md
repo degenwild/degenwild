@@ -19,8 +19,8 @@ Full launch steps: #admin → Launch & $WILD → Checklist (app/src/content/laun
 4. At mainnet: demo players OFF + `select cron.unschedule('demo-players');`, fee treasury -> real treasury (program init),
    faucet/demo wallet off, mainnet RPC (Helius paid plan, owner OK with ~$50/mo), house funded with real SOL.
 5. Race prize pool still TBA (fixed SOL amount, owner decides). Race pays top 25 (20/12/10, 4% ×7, 2% ×15).
-6. Repo is PUBLIC (owner needs it for the Solana faucet); make it private right before the launch
-   (`gh repo edit degenwild/degenwild --visibility private --accept-visibility-change-consequences`). Commits must use the
+6. Repo made PRIVATE on 2 Dec (owner's request). It was public for the Solana faucet's GitHub sign-in; make it public
+   again if devnet SOL from faucet.solana.com is needed. Commits must use the
    GitHub no-reply email (repo-local git config) or Vercel blocks deploys. Git remote still old URL (works via redirect).
 6b. Phantom: in mainnet mode it blocks our devnet tx (expected); in devnet mode "domain is new" should clear by ~7 Dec,
    else send the review form (answers drafted in chat; brand/launch/phantom-review-request.md).
