@@ -3,6 +3,7 @@
 Last updated 2026-12-01. Read this first in a new session.
 
 ## Open items (2026-12-01 evening, pick up here)
+**IN PROGRESS (2 Dec): 3D jackpot page (owner-approved rigged ape + wheel GLBs). Full handoff: `.claude-preview/HANDOFF_3D_JACKPOT.md` (git-ignored, local).** The rejected vector ape (JackpotApe.tsx, ff7351f) is still live until the 3D version replaces it.
 Domain degenwild.app LIVE. $WILD launch on pump.fun planned **Wed 2 Dec ~20:00 UTC**; mainnet switch probably the day after.
 Full launch steps: #admin → Launch & $WILD → Checklist (app/src/content/launch-checklist.md).
 0. History sync: CAUGHT UP 21:49 UTC 1 Dec (2,888 tx, gap closed) via history-sync v8 + private RPC proxy, pg_cron every

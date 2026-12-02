@@ -21,3 +21,6 @@ id.json
 # Private keys
 *.pem
 *.key
+
+# local 3D/preview working files (large GLBs, renders)
+.claude-preview/
