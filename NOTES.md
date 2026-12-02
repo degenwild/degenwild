@@ -4,7 +4,7 @@ Last updated 2026-12-01. Read this first in a new session.
 
 ## Open items (2026-12-01 evening, pick up here)
 **Jackpot page:** the ape mascot (SVG rig, painted scene, art-sheet layers, 3D attempt) was REMOVED on 2 Dec at the owner's request. The jackpot page is back to its pre-ape state (as of commit 4de6f84): plain wheel, its own pointer, the panels. Don't bring the ape back unless asked.
-Domain degenwild.app LIVE. $WILD launch on pump.fun planned **Wed 2 Dec ~20:00 UTC**; mainnet switch probably the day after.
+Domain degenwild.app LIVE. $WILD launch on pump.fun locked for **Thu 3 Dec 20:00 UTC** (owner, 2 Dec). Mainnet stays blocked until legal advice (see Decisions). Posts: brand/launch/launch-posts.md.
 Full launch steps: #admin → Launch & $WILD → Checklist (app/src/content/launch-checklist.md).
 0. History sync: CAUGHT UP 21:49 UTC 1 Dec (2,888 tx, gap closed) via history-sync v8 + private RPC proxy, pg_cron every
    30 s. If it ever lags: net._http_response ("busy" = another run holds the lock; LOCK_S 140).
@@ -13,7 +13,7 @@ Full launch steps: #admin → Launch & $WILD → Checklist (app/src/content/laun
 2. Owner topped up the house manually from admin/vault (1 Dec). The 3-day house -> vault sweep was REMOVED on 2 Dec
    (owner's request): nothing moves SOL out of the house wallet automatically any more.
 3. Coin live: #admin → Coin (contract address + creator wallet) → Apply. Owner sends Claude the CA + go-live time: set
-   `firstRace.start` in config.ts to that time (placeholder Wed 2 Dec 20:00 UTC), rebuild, push. Verify the creator-rewards
+   `firstRace.start` in config.ts to that time (set to Thu 3 Dec 20:00 UTC), rebuild, push. Verify the creator-rewards
    tracker against the real coin. $WILD holder fee (2.5% for 1M $WILD) needs the real mint in #admin, switch on at mainnet.
 4. At mainnet: demo players OFF + `select cron.unschedule('demo-players');`, fee treasury -> real treasury (program init),
    faucet/demo wallet off, mainnet RPC (Helius paid plan, owner OK with ~$50/mo), house funded with real SOL.
