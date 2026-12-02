@@ -474,17 +474,18 @@ export function JackpotPage(props: {
       </div>
       <div className="jp-ape-wrap">
       {art && (
-        <>
-          <img className="jp-art-bg" src={`${ART}jp-art.webp`} alt="" aria-hidden="true" draggable={false} />
-          <div
-            className={`jp-art-glow ${phase}`}
-            style={{ ['--win' as string]: winnerSeg?.color ?? '#ffd166', ['--jp-i' as string]: tier.intensity.toFixed(3) } as React.CSSProperties}
-            aria-hidden="true"
-          />
-          {/* the ape's pointing finger is the wheel's pointer: these hands sit on top of the live wheel / panel */}
-          <img className="jp-art-hand jp-art-hand-wheel" src={`${ART}jp-hand-wheel.png`} alt="" aria-hidden="true" draggable={false} />
-          <img className="jp-art-hand jp-art-hand-panel" src={`${ART}jp-hand-panel.png`} alt="" aria-hidden="true" draggable={false} />
-        </>
+        // Layered DegenWild scene (back to front): glow, smoke, ape body, machine, [live wheel], pointing arm,
+        // [real panels], gripping hand. The arm's finger is the wheel's pointer.
+        <div className={`jp-art-scene ${phase}`} aria-hidden="true" style={{ ['--win' as string]: winnerSeg?.color ?? '#ffd166', ['--jp-i' as string]: tier.intensity.toFixed(3) } as React.CSSProperties}>
+          <div className="jp-art-bg" />
+          <div className={`jp-art-glow ${phase}`} />
+          <img className="jp-art-smoke left" src={`${ART}jp-smoke.webp`} alt="" draggable={false} />
+          <img className="jp-art-smoke" src={`${ART}jp-smoke.webp`} alt="" draggable={false} />
+          <img className="jp-art-body" src={`${ART}jp-ape-body.webp`} alt="" draggable={false} />
+          <img className="jp-art-machine" src={`${ART}jp-machine.webp`} alt="" draggable={false} />
+          <img className="jp-art-arm" src={`${ART}jp-ape-arm.webp`} alt="" draggable={false} />
+          <img className="jp-art-grip" src={`${ART}jp-ape-grip.webp`} alt="" draggable={false} />
+        </div>
       )}
       <div className="jp-grid">
         <section

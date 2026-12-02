@@ -3,7 +3,7 @@
 Last updated 2026-12-01. Read this first in a new session.
 
 ## Open items (2026-12-01 evening, pick up here)
-**Jackpot page, wide layout (≥1401px):** the owner's painted mockup is the scene (`app/public/jackpot/jp-art.webp`, 1467×941 art units, baked UI text erased). The live SVG wheel sits in the machine's face (CSS in `cqw` art units, end of styles.css), the ape's pointing finger is the wheel pointer (top), and the two hands are cut-out overlays (`jp-hand-wheel.png` over the wheel, `jp-hand-panel.png` over the real Enter panel). Narrower screens keep the plain SVG wheel. The 3D GLB route was dropped (model quality). The owner has a layer sheet (separate arm, body, empty wheel, smoke) that could replace the cut-outs and allow animation.
+**Jackpot page, wide layout (≥1401px):** a layered scene from the owner's art sheet (`Ape Casino Wheel Overlay Assets.png`, cut into `app/public/jackpot/*.webp`). Layers, back to front: CSS glow, smoke, ape body, machine, the live SVG wheel (its segments, avatars, pot and timer sit in the machine's face), the pointing arm (its finger is the wheel's pointer, at the top), the real Enter and Players panels, then the gripping hand. Positions are in `cqw` art units (1467 wide), in the CSS at the end of styles.css. CSS animations: the ape breathes and bounces on a win, and the arm pushes while the wheel spins and holds still while it lands. Narrower screens keep the plain SVG wheel.
 Domain degenwild.app LIVE. $WILD launch on pump.fun planned **Wed 2 Dec ~20:00 UTC**; mainnet switch probably the day after.
 Full launch steps: #admin → Launch & $WILD → Checklist (app/src/content/launch-checklist.md).
 0. History sync: CAUGHT UP 21:49 UTC 1 Dec (2,888 tx, gap closed) via history-sync v8 + private RPC proxy, pg_cron every
