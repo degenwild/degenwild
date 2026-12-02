@@ -1020,47 +1020,6 @@ export default function App() {
               </section>
             )}
 
-            {me && myHistory.length > 0 && (
-              <details className="lobby-section history">
-                <summary className="lobby-heading">
-                  <div>
-                    <div className="eyebrow">PAST MATCHES</div>
-                    <h2>
-                      History <span className="count-pill">{myHistory.length}</span>
-                      <span className="history-toggle" aria-hidden="true">▾</span>
-                    </h2>
-                  </div>
-                </summary>
-                <div className="battle-list">
-                  {historyShown.map((b) => (
-                    <BattleRow
-                      names={names}
-                      key={b.address}
-                      b={b}
-                      me={me}
-                      slot={slot}
-                      rnd={randomness[b.address]}
-                      busy={busy}
-                      onReplay={() => replay(b)}
-                      onView={() => watch(b)}
-                      onCancel={() =>
-                        void send(`cancel:${b.address}`, () => buildCancel(signer!, b), 'Battle cancelled, stake refunded.')
-                      }
-                      onHouse={DEMO_ENABLED ? () => void playHouse(b) : undefined}
-                      onSettle={() =>
-                        void send(`settle:${b.address}`, () => buildSettle(client.rpc, b), `You won the ${fmtSol(payoutFor(b.amount).pot)} SOL pot. Paid to your wallet.`)
-                      }
-                      onRefund={() =>
-                        void send(`refund:${b.address}`, () => buildRefund(b), `Refunded: ${fmtSol(b.amount)} SOL back to each player.`)
-                      }
-                    />
-                  ))}
-                </div>
-                {historyPages > 1 && (
-                  <Pager page={Math.min(historyPage, historyPages)} pages={historyPages} onPage={setHistoryPage} />
-                )}
-              </details>
-            )}
 
               <section className="lobby-section">
                 <div className="lobby-heading">
@@ -1107,6 +1066,48 @@ export default function App() {
                   )}
                 </div>
               </section>
+
+            {me && myHistory.length > 0 && (
+              <details className="lobby-section history">
+                <summary className="lobby-heading">
+                  <div>
+                    <div className="eyebrow">PAST MATCHES</div>
+                    <h2>
+                      History <span className="count-pill">{myHistory.length}</span>
+                      <span className="history-toggle" aria-hidden="true">▾</span>
+                    </h2>
+                  </div>
+                </summary>
+                <div className="battle-list">
+                  {historyShown.map((b) => (
+                    <BattleRow
+                      names={names}
+                      key={b.address}
+                      b={b}
+                      me={me}
+                      slot={slot}
+                      rnd={randomness[b.address]}
+                      busy={busy}
+                      onReplay={() => replay(b)}
+                      onView={() => watch(b)}
+                      onCancel={() =>
+                        void send(`cancel:${b.address}`, () => buildCancel(signer!, b), 'Battle cancelled, stake refunded.')
+                      }
+                      onHouse={DEMO_ENABLED ? () => void playHouse(b) : undefined}
+                      onSettle={() =>
+                        void send(`settle:${b.address}`, () => buildSettle(client.rpc, b), `You won the ${fmtSol(payoutFor(b.amount).pot)} SOL pot. Paid to your wallet.`)
+                      }
+                      onRefund={() =>
+                        void send(`refund:${b.address}`, () => buildRefund(b), `Refunded: ${fmtSol(b.amount)} SOL back to each player.`)
+                      }
+                    />
+                  ))}
+                </div>
+                {historyPages > 1 && (
+                  <Pager page={Math.min(historyPage, historyPages)} pages={historyPages} onPage={setHistoryPage} />
+                )}
+              </details>
+            )}
 
             <section className="lobby-section">
               <div className="lobby-heading">
