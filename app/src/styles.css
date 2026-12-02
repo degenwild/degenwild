@@ -1989,53 +1989,33 @@ img.coin-svg.coin-silver{box-shadow:0 1.5px 0 #9aa1ab,0 3px 0 #4e545c,0 4px 7px 
 .create-panel .smoke-layer{position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='s' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .011' numOctaves='5' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55  0 0 0 0 .52  0 0 0 0 .52  1.9 0 0 0 -.78'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23s%29'/%3E%3C/svg%3E");background-size:600px 600px;opacity:.035;mix-blend-mode:screen;animation:smoke-drift 38s linear infinite}
 .create-panel .embers{z-index:-1}
 @media(prefers-reduced-motion:reduce){.create-panel .smoke-layer{animation:none}}
-/* ---- Jackpot, two-column layout: the layered DegenWild scene (owner's art, 1467 art units wide).
-   Back to front: glow, smoke, ape body, machine, live SVG wheel, pointing arm, real panels, gripping hand.
-   The arm's finger is the wheel's pointer (top). Machine hub centre = (445,560). ---- */
+/* ---- Jackpot, two-column layout: the DegenWild ape rises from behind the wheel + Enter panels (ApeScene.tsx).
+   Body + glow behind the panels, pointing arm over the wheel (its finger is the pointer), gripping hand over the
+   Enter panel. Positions come from the DOM (inline styles); this file only does layering + motion. ---- */
 .jp-ape-wrap{position:relative}
 @media(min-width:1401px){
-  .jp-page.jp-art{container-type:inline-size;position:relative}
-  .jp-art .jp-modes{position:absolute;left:calc(24 * (100cqw / 1467));top:calc(30 * (100cqw / 1467));z-index:5;margin:0}
-  .jp-art .jp-ape-wrap{padding-top:calc(400 * (100cqw / 1467));min-height:calc(960 * (100cqw / 1467));box-sizing:border-box}
-  .jp-art-scene{position:absolute;left:0;top:0;width:100%;height:calc(960 * (100cqw / 1467));pointer-events:none;user-select:none}
-  .jp-art-scene>*{position:absolute;display:block;height:auto}
-  .jp-art-bg{inset:0;width:100%;height:100%!important;background:radial-gradient(ellipse 30% 42% at 30% 58%,rgba(170,10,20,.55),transparent 70%),radial-gradient(ellipse 28% 30% at 44% 18%,rgba(140,14,18,.35),transparent 70%),repeating-conic-gradient(from 200deg at 42% 30%,transparent 0 7deg,rgba(255,40,40,.05) 8deg,transparent 10deg 19deg);-webkit-mask-image:linear-gradient(to bottom,#000 80%,transparent);mask-image:linear-gradient(to bottom,#000 80%,transparent)}
-  .jp-art-smoke{left:calc(300 * (100cqw / 1467));top:calc(650 * (100cqw / 1467));width:calc(755 * (100cqw / 1467));opacity:.85}
-  .jp-art-smoke.left{left:calc(-90 * (100cqw / 1467));top:calc(700 * (100cqw / 1467));width:calc(560 * (100cqw / 1467));transform:scaleX(-1);opacity:.7}
-  .jp-art-body{left:calc(226 * (100cqw / 1467));top:0;width:calc(812 * (100cqw / 1467));-webkit-mask-image:linear-gradient(to bottom,#000 72%,transparent 87%),linear-gradient(to right,transparent 66%,#000 69%);mask-image:linear-gradient(to bottom,#000 72%,transparent 87%),linear-gradient(to right,transparent 66%,#000 69%);-webkit-mask-composite:source-over;mask-composite:add}
-  .jp-art-machine{left:calc(98 * (100cqw / 1467));top:calc(260 * (100cqw / 1467));width:calc(670 * (100cqw / 1467))}
-  .jp-art-arm{left:calc(245 * (100cqw / 1467));top:calc(155 * (100cqw / 1467));width:calc(221 * (100cqw / 1467));z-index:3;transform-origin:85% 10%}
-  .jp-art-grip{left:calc(821 * (100cqw / 1467));top:calc(365.5 * (100cqw / 1467));width:calc(216.75 * (100cqw / 1467));z-index:4}
-  .jp-art-glow{left:calc(85 * (100cqw / 1467));top:calc(200 * (100cqw / 1467));width:calc(720 * (100cqw / 1467));height:calc(720 * (100cqw / 1467))!important;border-radius:50%;mix-blend-mode:screen;background:radial-gradient(circle,transparent 38%,rgba(255,30,36,calc(.12 + .28 * var(--jp-i,0))) 50%,transparent 68%)}
-  .jp-art-glow.spinning,.jp-art-glow.landing{animation:jp-art-pulse .45s ease-in-out infinite alternate}
-  .jp-art-glow.result{background:radial-gradient(circle,transparent 36%,color-mix(in srgb,var(--win) 60%,transparent) 50%,transparent 68%);animation:jp-art-pulse 1.2s ease-in-out infinite alternate}
-  /* the ape: breathing; on a win he bounces. Body + gripping hand always move together. */
-  .jp-art-body,.jp-art-grip{animation:jp-ape-breathe 3.6s ease-in-out infinite alternate}
-  .jp-art-scene.result .jp-art-body,.jp-art-scene.result .jp-art-grip{animation:jp-ape-cheer .42s ease-in-out 4 alternate}
-  /* the pointing arm: idle hover; pushes the wheel while it spins; holds still (it is the pointer) while landing */
-  .jp-art-arm{animation:jp-arm-idle 2.8s ease-in-out infinite alternate}
-  .jp-art-scene.spinning .jp-art-arm{animation:jp-arm-push 1.1s ease-in-out infinite}
-  .jp-art-scene.landing .jp-art-arm{animation:none}
-  .jp-art-scene.result .jp-art-arm{animation:jp-arm-tap .3s ease-in-out 4 alternate}
-  @keyframes jp-art-pulse{from{opacity:.55}to{opacity:1}}
-  @keyframes jp-ape-breathe{from{transform:translateY(0)}to{transform:translateY(calc(-4 * (100cqw / 1467)))}}
-  @keyframes jp-ape-cheer{from{transform:translateY(0)}to{transform:translateY(calc(-14 * (100cqw / 1467)))}}
-  @keyframes jp-arm-idle{from{transform:translate(0,0) rotate(0deg)}to{transform:translate(calc(1 * (100cqw / 1467)),calc(-4 * (100cqw / 1467))) rotate(-1.2deg)}}
-  @keyframes jp-arm-push{0%{transform:translate(0,calc(-6 * (100cqw / 1467)))}30%{transform:translate(calc(2 * (100cqw / 1467)),calc(5 * (100cqw / 1467)))}60%{transform:translate(calc(14 * (100cqw / 1467)),calc(3 * (100cqw / 1467))) rotate(2deg)}100%{transform:translate(0,calc(-6 * (100cqw / 1467)))}}
-  @keyframes jp-arm-tap{from{transform:translate(0,0)}to{transform:translate(0,calc(6 * (100cqw / 1467)))}}
-  @media(prefers-reduced-motion:reduce){.jp-art-scene>*{animation:none!important}}
-  .jp-art .jp-grid{display:block}
-  .jp-art .jp-side{position:relative;z-index:2;margin-left:calc(785 * (100cqw / 1467));width:calc(640 * (100cqw / 1467));contain:none;grid-template-rows:none}
-  .jp-art .jp-stage.panel{position:absolute;left:0;top:0;width:100%;height:calc(960 * (100cqw / 1467));padding:0;display:block;background:none;border:0;box-shadow:none;overflow:visible}
-  .jp-art .jp-stage::before,.jp-art .jp-stage::after{display:none}
-  .jp-art .jp-stage .jp-wheel-wrap{position:absolute;left:calc(185 * (100cqw / 1467));top:calc(300 * (100cqw / 1467));width:calc(520 * (100cqw / 1467));margin:0}
-  .jp-art .jp-wheel{filter:none;clip-path:circle(40.9% at 50% 50%)}
-  .jp-art .jp-stage .jp-frame,.jp-art .jp-stage .jp-vault,.jp-art .jp-stage .jp-glass,.jp-art .jp-stage .jp-sheen,.jp-art .jp-stage .jp-pointer-g,.jp-art .jp-stage .jp-hub-plate,.jp-art .jp-stage .jp-frame-band.hub,.jp-art .jp-stage .jp-frame-gloss,.jp-art .jp-stage .jp-hub{display:none}
-  .jp-art .jp-stage .jp-seg{fill-opacity:1}
-  .jp-art .jp-stage .jp-seg.dim{opacity:1;filter:brightness(.32) saturate(.7)}
-  .jp-art .jp-stage .jp-ring-bg{fill:#0a0606}
-  .jp-art .jp-usd-corner{left:calc(675 * (100cqw / 1467));top:calc(292 * (100cqw / 1467));right:auto;min-width:calc(98 * (100cqw / 1467));box-sizing:border-box;background:#0c0808;border-color:#3a2a2a;z-index:3}
-  .jp-art .jp-stage .jp-status{position:absolute;left:calc(265 * (100cqw / 1467));top:calc(556 * (100cqw / 1467));transform:translate(-50%,-50%);margin:0;min-height:0;min-width:calc(210 * (100cqw / 1467));height:calc(52 * (100cqw / 1467));box-sizing:border-box;padding:0 12px;display:flex;align-items:center;justify-content:center;white-space:nowrap;background:#0b0707;border-radius:3px;font-size:calc(29 * (100cqw / 1467));letter-spacing:.02em;text-shadow:0 2px 0 #000,0 0 10px #000}
-  .jp-art .jp-stage.spinning .jp-status,.jp-art .jp-stage.landing .jp-status{font-size:calc(20 * (100cqw / 1467))}
-  .jp-art .jp-stage .jp-status-tx{position:absolute;top:calc(100% + 10px);left:50%;transform:translateX(-50%);font-size:12px;text-shadow:none}
+  .jp-art .jp-ape-wrap{padding-top:290px}
+  .jp-art .jp-ape-wrap>.jp-grid{position:relative;z-index:1}
+  .jp-ape-scene{position:absolute;inset:0;pointer-events:none;user-select:none}
+  .jp-ape-scene>*{position:absolute;display:block;height:auto}
+  .jp-ape-glow{z-index:0;border-radius:50%;background:radial-gradient(circle,rgba(255,40,40,calc(.30 + .25 * var(--jp-i,0))) 0%,rgba(200,10,20,.16) 38%,transparent 68%);filter:blur(6px)}
+  .jp-ape-body{z-index:0;filter:drop-shadow(0 0 18px rgba(255,30,40,.35));-webkit-mask-image:linear-gradient(to bottom,#000 80%,transparent 88%),linear-gradient(to right,transparent 66%,#000 69%);mask-image:linear-gradient(to bottom,#000 80%,transparent 88%),linear-gradient(to right,transparent 66%,#000 69%);mask-composite:add}
+  .jp-ape-arm{z-index:3;filter:drop-shadow(0 14px 18px rgba(0,0,0,.6))}
+  .jp-ape-arm img{display:block;width:100%;height:auto}
+  .jp-ape-grip{z-index:4;filter:drop-shadow(0 6px 8px rgba(0,0,0,.55))}
+  /* light streaks whipping round the rim: only while the wheel spins / lands */
+  .jp-art .jp-stage .jp-wheel-wrap{isolation:isolate}
+  .jp-swirl{position:absolute;inset:-9%;border-radius:50%;pointer-events:none;z-index:0;mix-blend-mode:screen;opacity:0;transition:opacity .5s;
+    background:conic-gradient(from 0deg,transparent 0deg,rgba(255,40,40,.0) 20deg,rgba(255,60,50,.9) 70deg,rgba(255,235,220,.95) 84deg,transparent 92deg,transparent 150deg,rgba(255,40,40,.0) 170deg,rgba(255,50,40,.8) 230deg,rgba(255,220,200,.9) 246deg,transparent 254deg,transparent 300deg,rgba(255,80,40,.7) 340deg,transparent 356deg);
+    -webkit-mask-image:radial-gradient(circle,transparent 41%,#000 44%,#000 47%,transparent 50%);mask-image:radial-gradient(circle,transparent 41%,#000 44%,#000 47%,transparent 50%);
+    filter:blur(1.5px) drop-shadow(0 0 10px rgba(255,40,40,.9))}
+  .jp-swirl::after{content:"";position:absolute;inset:3%;border-radius:50%;background:conic-gradient(from 120deg,transparent 0deg,rgba(255,40,40,.7) 50deg,rgba(255,255,255,.8) 60deg,transparent 66deg,transparent 200deg,rgba(255,60,40,.6) 260deg,rgba(255,240,230,.7) 270deg,transparent 276deg);-webkit-mask-image:radial-gradient(circle,transparent 44%,#000 46%,#000 48%,transparent 50%);mask-image:radial-gradient(circle,transparent 44%,#000 46%,#000 48%,transparent 50%)}
+  .jp-swirl.spinning,.jp-swirl.landing{opacity:1;animation:jp-swirl .45s linear infinite}
+  .jp-swirl.spinning::after,.jp-swirl.landing::after{animation:jp-swirl .6s linear infinite reverse}
+  @keyframes jp-swirl{to{transform:rotate(360deg)}}
+  .jp-art .jp-stage .jp-wheel{position:relative;z-index:1}
+  /* the finger is the pointer: hide the SVG claw */
+  .jp-art .jp-stage .jp-pointer-g{display:none}
+  .jp-ape-scene.result .jp-ape-glow{background:radial-gradient(circle,color-mix(in srgb,var(--win) 55%,transparent) 0%,transparent 66%)}
+  @media(prefers-reduced-motion:reduce){.jp-swirl,.jp-swirl::after{animation:none!important}}
 }
