@@ -9,7 +9,7 @@
 - [x] House wallet sweep removed (2 Dec): nothing moves SOL out of the house automatically any more.
 
 ## 2. Today (Wed 2 Dec)
-- [ ] Post the day-before teaser in Discord #announcements and on X (brand/launch/discord-announcements.md, post 1).
+- [ ] Showcase video: Claude re-records it once the demo players are on (busy lobby), cuts it to your Pixabay track, then post it (brand/launch/launch-posts.md, D2 + X2).
 - [ ] X: Edit profile → Website = degenwild.app; bio + banner set.
 - [ ] Decide the launch time (placeholder Thu 3 Dec 20:00 UTC) and tell Claude.
 - [ ] Decide the first race prize pool (fixed SOL amount) and tell Claude, so the race card shows it.
@@ -18,7 +18,7 @@
 
 ## 3. Launch day, before the coin (Thu 3 Dec)
 - [ ] Midday: switch the demo players back ON (#admin → Demo players).
-- [ ] Afternoon: post the new teaser video (Discord #announcements + X).
+- [ ] Afternoon: post the showcase video (Discord #announcements + X).
 - [ ] Open the site once more: lobby, a coinflip vs Degen Bot, a jackpot round, chat sign-in.
 - [ ] Phantom "domain is new" warning: if still shown, send brand/launch/phantom-review-request.md as a GitHub issue on phantom/blocklist.
 

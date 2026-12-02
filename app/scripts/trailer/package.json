@@ -10,7 +10,9 @@
     "record:v3": "LD_LIBRARY_PATH=$HOME/.cache/ms-playwright/libs/root/usr/lib/x86_64-linux-gnu node record-v3.mjs out3",
     "edit:v3": "node edit-v3.mjs out3 ../../../brand/launch",
     "record:v2": "LD_LIBRARY_PATH=$HOME/.cache/ms-playwright/libs/root/usr/lib/x86_64-linux-gnu node record.mjs out",
-    "edit:v2": "node edit.mjs out"
+    "edit:v2": "node edit.mjs out",
+    "record:v5": "LD_LIBRARY_PATH=$HOME/.cache/ms-playwright/libs/root/usr/lib/x86_64-linux-gnu node record-v5.mjs out5",
+    "edit:v5": "node edit-v5.mjs out5 ../../../brand/launch"
   },
   "devDependencies": {
     "ffmpeg-static": "^5.2.0",
