@@ -1985,10 +1985,10 @@ img.coin-svg.coin-silver{box-shadow:0 1.5px 0 #9aa1ab,0 3px 0 #4e545c,0 4px 7px 
 @media(prefers-reduced-motion:reduce){.create-panel .smoke-layer{animation:none}}
 /* Create coinflip, compact one-row layout: coin + stacked sides | stake + button. */
 @media(min-width:861px){
-  .create-controls.create-v2{grid-template-columns:auto minmax(0,1fr);gap:40px;align-items:center;margin-top:14px}
+  .create-controls.create-v2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;margin-top:14px}
   .create-v2 .side-picker{flex-direction:row;align-items:center;gap:16px;padding:0}
-  .create-v2 .side-picker-stage,.create-v2 .side-picker-stage{width:140px;height:140px;flex:none}
-  .create-v2 .side-picker-stage .coin3d-wrap{width:118px;height:118px}
-  .create-v2 .side-picker .side-choices{grid-template-columns:1fr;width:180px}
+  .create-v2 .side-picker-stage{width:156px;height:150px;flex:none}
+  .create-v2 .side-picker-stage .coin3d-wrap{width:130px;height:130px}
+  .create-v2 .side-picker .side-choices{grid-template-columns:1fr;flex:1;min-width:0;width:auto}
   .create-v2 .create-right{max-width:none;justify-self:stretch}
 }
