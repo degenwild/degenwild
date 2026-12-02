@@ -10,7 +10,7 @@ type Phase = 'live' | 'spinning' | 'landing' | 'result';
 const ART = (import.meta.env?.BASE_URL ?? '/') + 'jackpot/';
 
 // Art-sheet pixel coordinates of the layers.
-const BODY = { w: 955, handX: 840, bottom: 455, shoulder: [70, 270] as const, head: [480, 150] as const };
+const BODY = { w: 955, handX: 840, bottom: 455, elbow: [237, 232] as const, head: [480, 150] as const };
 const GRIP = { x: 700, y: 430, w: 255 }; // the gripping hand, cut from the body below its flat bottom edge
 const ARM = { w: 260, cuff: [215, 55] as const, tip: [235, 300] as const };
 /** SVG wheel (viewBox 400): the fingertip touches the top segment just inside its outer edge (R_OUT = 182), above
@@ -36,28 +36,30 @@ function measure(wrap: HTMLElement, wheel: HTMLElement, panel: HTMLElement): Geo
   const cy = sr.top - W.top + sr.height / 2;
   const pl = pr.left - W.left;
   const pt = pr.top - W.top;
-  const k = 0.8 * (sr.width / 460); // ape scale follows the wheel size
+  // Ape scale follows the wheel size, capped so his cap stays below the top of the page view (not under the top bar).
+  const view = (wrap.closest('.view') ?? wrap).getBoundingClientRect().top - W.top;
+  const k = Math.max(0.4, Math.min(0.8 * (sr.width / 460), (pt + 12 - (view + 8)) / BODY.bottom));
 
   // Body: the gripping hand sits on the panel's top edge; the body's flat bottom hides just below that edge.
-  const hx = pl + Math.min(pr.width * 0.42, 240);
+  const hx = pl + Math.min(pr.width * 0.3, 170);
   const bx = hx - BODY.handX * k;
   const by = pt + 12 - BODY.bottom * k;
 
-  // Arm: fingertip on the wheel top, rotated about the tip so the cuff swings towards the shoulder.
+  // Arm: its cuff stays glued in the sleeve (pivot), it turns/stretches so the fingertip lands on the wheel top.
   const T = [cx, cy - TIP_R * s];
-  const S = [bx + BODY.shoulder[0] * k, by + BODY.shoulder[1] * k];
+  const S = [bx + BODY.elbow[0] * k, by + BODY.elbow[1] * k];
   const dx = T[0] - S[0],
     dy = T[1] - S[1];
   const ax = ARM.tip[0] - ARM.cuff[0],
     ay = ARM.tip[1] - ARM.cuff[1];
-  const sa = Math.max(0.8 * k, Math.min(1.3 * k, Math.hypot(dx, dy) / Math.hypot(ax, ay)));
+  const sa = Math.max(0.75 * k, Math.min(1.5 * k, Math.hypot(dx, dy) / Math.hypot(ax, ay)));
   const deg = ((Math.atan2(dy, dx) - Math.atan2(ay, ax)) * 180) / Math.PI;
-  const rot = Math.max(-40, Math.min(40, deg));
+  const rot = Math.max(-60, Math.min(60, deg));
 
   return {
     body: { x: bx, y: by, w: BODY.w * k },
     grip: { x: bx + GRIP.x * k, y: by + GRIP.y * k, w: GRIP.w * k },
-    arm: { x: T[0] - ARM.tip[0] * sa, y: T[1] - ARM.tip[1] * sa, w: ARM.w * sa, rot, ox: ARM.tip[0] * sa, oy: ARM.tip[1] * sa },
+    arm: { x: S[0] - ARM.cuff[0] * sa, y: S[1] - ARM.cuff[1] * sa, w: ARM.w * sa, rot, ox: ARM.cuff[0] * sa, oy: ARM.cuff[1] * sa },
     glow: { x: bx + BODY.head[0] * k, y: by + BODY.head[1] * k, r: 420 * k },
   };
 }
