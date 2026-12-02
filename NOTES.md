@@ -3,7 +3,7 @@
 Last updated 2026-12-01. Read this first in a new session.
 
 ## Open items (2026-12-01 evening, pick up here)
-**IN PROGRESS (2 Dec): 3D jackpot page (owner-approved rigged ape + wheel GLBs). Full handoff: `.claude-preview/HANDOFF_3D_JACKPOT.md` (git-ignored, local).** The rejected vector ape (JackpotApe.tsx, ff7351f) is still live until the 3D version replaces it.
+**Jackpot page, wide layout (≥1401px):** the owner's painted mockup is the scene (`app/public/jackpot/jp-art.webp`, 1467×941 art units, baked UI text erased). The live SVG wheel sits in the machine's face (CSS in `cqw` art units, end of styles.css), the ape's pointing finger is the wheel pointer (top), and the two hands are cut-out overlays (`jp-hand-wheel.png` over the wheel, `jp-hand-panel.png` over the real Enter panel). Narrower screens keep the plain SVG wheel. The 3D GLB route was dropped (model quality). The owner has a layer sheet (separate arm, body, empty wheel, smoke) that could replace the cut-outs and allow animation.
 Domain degenwild.app LIVE. $WILD launch on pump.fun planned **Wed 2 Dec ~20:00 UTC**; mainnet switch probably the day after.
 Full launch steps: #admin → Launch & $WILD → Checklist (app/src/content/launch-checklist.md).
 0. History sync: CAUGHT UP 21:49 UTC 1 Dec (2,888 tx, gap closed) via history-sync v8 + private RPC proxy, pg_cron every

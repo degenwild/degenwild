@@ -1189,7 +1189,7 @@ export default function App() {
               </div>
             </section>
             <HolderPerksStrip onRace={goRace} />
-            <div className="lobby-split">
+            {/* no chat on the jackpot page: the ape + wheel scene uses the full width */}
             <div className="lobby-main">
             <JackpotPage
               key={jackpotMode}
@@ -1210,8 +1210,6 @@ export default function App() {
               recent={releasedJackpots}
               allRecent={jackpotResults}
             />
-            </div>
-            <ChatPanel me={me} signer={signer} names={names} onConnect={() => setWalletOpen(true)} />
             </div>
           </section>
         ) : view === 'faq' ? (
