@@ -1,63 +1,61 @@
 # Launch checklist
 
-## 1. Now (before domain day)
-- [x] Vercel → Settings → Environment Variables: add **SUPABASE_SERVICE_ROLE_KEY** (Supabase → Project Settings → API → service_role) and redeploy. This powers the Apply buttons on this page.
-- [x] Deploy the two updated Supabase functions (`chat`, `history-sync`): done by Claude on 28 Nov. Chat + history accept the new domain, and history records Whale entries.
-- [ ] Phantom "domain is new" warning (devnet mode): should clear by itself by ~7 Dec. If not, send the request (brand/launch/phantom-review-request.md) as a GitHub issue on phantom/blocklist.
-- [ ] First race starts when the coin goes live (placeholder: Wed 2 Dec 20:00 UTC). Send Claude the contract address and Claude sets the exact start time.
+## 1. Done
+- [x] Vercel env SUPABASE_SERVICE_ROLE_KEY set (powers the Apply buttons on this page).
+- [x] Supabase functions `chat` + `history-sync` deployed for the new domain.
+- [x] Domain degenwild.app live (www + apex redirect, degenwild.vercel.app redirects too) and applied under "Domain".
+- [x] Discord links switched to degenwild.app (#welcome, #announcements, #official-links, #wild-info).
+- [x] GitHub repo private (2 Dec).
+- [x] House wallet sweep removed (2 Dec): nothing moves SOL out of the house automatically any more.
 
-## 2. Domain day (domain: degenwild.app)
-- [x] Buy the domain.
-- [x] Vercel → Project → Settings → Domains → add the domain and www; set the DNS records Vercel shows at your registrar; wait for "Valid configuration".
-- [ ] Open the site on the new domain: page loads, chat sign-in works, Previous strip + Recent games load. (Claude checked: HTTPS + redirect to www work, chat + history accept the domain; sign-in still to try.)
-- [x] On this page: type the domain under "Domain" → Apply (FAQ and the copy-ready posts use it; chat + history allow it).
-- [x] Optional: Vercel → Domains → set degenwild.vercel.app to redirect to the new domain (old links keep working). Claude checked 1 Dec: it redirects to www.degenwild.app.
-- [ ] X: Edit profile → Website = the new domain.
-- [x] Discord: edit #official-links (site link) and any pinned post with the old link: done by Claude on 28 Nov (#welcome, #announcements, #official-links, #wild-info now link degenwild.app).
-- [ ] Phantom: new domains show "not reviewed yet" for a few days; add the new domain to the Phantom request if it's still open.
-- [x] Tell Claude the domain (degenwild.app: Discord, X drafts, Phantom request, NOTES all switched), so the links in the repo docs, launch drafts and NOTES get updated.
+## 2. Today (Wed 2 Dec)
+- [ ] Post the day-before teaser in Discord #announcements and on X (brand/launch/discord-announcements.md, post 1).
+- [ ] X: Edit profile → Website = degenwild.app; bio + banner set.
+- [ ] Decide the launch time (placeholder Thu 3 Dec 20:00 UTC) and tell Claude.
+- [ ] Decide the first race prize pool (fixed SOL amount) and tell Claude, so the race card shows it.
+- [ ] Creator wallet funded: dev buy (~0.13 SOL) + pump.fun creation fee + a little for fees.
+- [ ] Optional: Vercel → delete the unused env vars CRON_SECRET, SWEEP_TO, SWEEP_RESERVE_SOL.
 
-## 3. Launch day (Wed 2 Dec ~20:00 UTC)
-- [ ] Midday: switch the demo players back ON (they are off since 1 Dec).
-- [ ] Decide the race prize pool (fixed SOL amount) before the race starts; tell Claude so the race card shows it.
-- [ ] Right before launch: make the GitHub repo private (Claude can do it with `gh repo edit`).
-- [ ] Earlier that day: post the teaser (Discord #announcements + X).
-- [ ] Create $WILD on pump.fun from the creator wallet; your dev buy (~0.13 SOL ≈ 4.6M $WILD at the start of the curve).
-- [ ] Copy the contract address → paste it here under "Coin" with the creator wallet → Apply. The banner turns LIVE + Buy, the $WILD leaderboard and the rewards tracker switch on.
+## 3. Launch day, before the coin (Thu 3 Dec)
+- [ ] Midday: switch the demo players back ON (#admin → Demo players).
+- [ ] Afternoon: post the new teaser video (Discord #announcements + X).
+- [ ] Open the site once more: lobby, a coinflip vs Degen Bot, a jackpot round, chat sign-in.
+- [ ] Phantom "domain is new" warning: if still shown, send brand/launch/phantom-review-request.md as a GitHub issue on phantom/blocklist.
+
+## 4. Launch minute
+- [ ] Create $WILD on pump.fun from the creator wallet, with your dev buy.
+- [ ] Copy the contract address → paste it here under "Coin" with the creator wallet → Apply. Banner turns LIVE + Buy, $WILD leaderboard + rewards tracker switch on.
+- [ ] Send Claude the contract address + exact go-live time: Claude sets the race start and checks the tracker.
+- [ ] Discord: contract address in #official-links FIRST, then the launch post in #announcements.
+- [ ] X: launch post + thread, pin it.
+
+## 5. First hour after launch
 - [ ] Check the site: banner Buy link opens the right coin; #leaderboard shows holders within a minute.
-- [ ] Discord: contract address in #official-links FIRST, then the launch post in #announcements (copy below), edit #wild-info, add the FAQ entries, hype message in #arena.
-- [ ] X: launch post + thread, pin it, post the teaser video.
-- [ ] Pin the official contract address everywhere; warn about fake addresses.
-- [ ] Claim creator rewards on pump.fun now and then (they land in the creator wallet; the tracker shows what's unclaimed).
+- [ ] Discord: edit #wild-info, add the FAQ entries, hype message in #arena.
+- [ ] Pin the official contract address everywhere; warn about fake addresses and DMs.
+- [ ] Reply to every early post and buyer on X for the first hours.
 
-## 4. Mainnet: money needed
-- [ ] ~6 SOL in the deploy wallet at deploy time: ~3.05 SOL stays in the program account for good, ~3 SOL temporary upload buffer comes back right after.
-- [ ] ~0.05 SOL for setting up the platform, Degen + Whale jackpot and holder-fee accounts.
-- [ ] Degen Bot bankroll in the house wallet + a little for jackpot draws and payouts.
-- [ ] A paid mainnet RPC plan (Helius or similar).
+## 6. First week
+- [ ] Claim creator rewards on pump.fun now and then (the tracker shows what's unclaimed).
+- [ ] Daily: one clip or win of the day on X, leaderboard shout-out in Discord.
+- [ ] Race ends Mon 7 Dec 00:00 UTC: post the final standings.
 
-## 5. Mainnet: program and security (with Claude)
-- [ ] Final review of every money path + all program tests passing.
-- [ ] Decide who holds the upgrade key (a safe offline wallet, or a multisig such as Squads).
-- [ ] Deploy the program to mainnet (same program ID) with ~100 KB headroom for updates.
-- [ ] Initialize the platform (fee treasury wallet), the Degen jackpot and the Whale jackpot.
-- [ ] Holder fee: set it up with the REAL $WILD mint, minimum 1,000,000 $WILD, fee 2.5%, enabled.
+## 7. Mainnet: blocked until legal is clear
+- [ ] Legal: real-money games of chance need a licence where you and your players are (Switzerland: BGS Art. 130). Get written advice from a lawyer, or run through a licensed operator, BEFORE anything below.
+- [ ] Security review of every money path + all program tests passing.
+- [ ] Upgrade key in a safe wallet or a Squads multisig.
 
-## 6. Mainnet: servers (Claude)
-- [ ] Vercel env: mainnet RPC URLs; build with VITE_CLUSTER=mainnet.
-- [ ] Remove the devnet-only guards in the keepers (jackpot, settle, house, RPC proxy).
-- [ ] Switch off the free-SOL faucet, the demo wallet and the demo players (`/api/demo`, FAQ entry, and remove the Supabase `demo-players` cron job) on mainnet.
-- [ ] Fee treasury: on devnet it is the house wallet (since 1 Dec); on mainnet set it to the real treasury wallet.
-- [ ] Start a fresh mainnet history copy in Supabase.
+## 8. Mainnet: money needed (when unblocked)
+- [ ] ~6.2 SOL in the deploy wallet at deploy time: ~3.1 SOL stays in the program account, ~3 SOL upload buffer comes back right after.
+- [ ] ~0.05 SOL to set up the platform, Degen + Whale jackpot and holder-fee accounts.
+- [ ] House wallet (Degen Bot) bankroll: 10-20 SOL (it joins battles up to 1 SOL and pays jackpot draws).
+- [ ] Paid mainnet RPC (Helius, ~$50/month).
 
-## 7. Mainnet: site text (Claude)
-- [ ] FAQ: "Is this real money?", every devnet mention, demo wallet, holder fee + wager race now active.
-- [ ] Roadmap: Mainnet launch → LIVE; "Coinflip / Jackpot on devnet" → mainnet.
-- [ ] Banner: remove "ARENA: DEVNET · Free play money".
-- [ ] Holder strip: remove "Starts on mainnet"; race card: payouts active + the prize pool amount.
-- [ ] Welcome slides and How it works: devnet wording.
-
-## 8. Mainnet: go live
-- [ ] Small real test: 0.05 SOL coinflip vs Degen Bot, one Degen + one Whale jackpot round, fee arrives in the treasury.
+## 9. Mainnet: switch (Claude prepares, you approve each step)
+- [ ] Deploy the program to mainnet (same program ID) with ~100 KB headroom.
+- [ ] Initialize platform (real fee treasury), Degen + Whale jackpots, holder fee (REAL $WILD mint, 1M min, 2.5%).
+- [ ] Vercel: mainnet RPC + VITE_CLUSTER=mainnet; keeper devnet guards lifted.
+- [ ] Off on mainnet: faucet, "Try it free" demo wallet, demo players (+ `select cron.unschedule('demo-players');`).
+- [ ] Site text: FAQ, Roadmap, banner, holder strip, welcome slides, How it works (all devnet wording).
+- [ ] Small real test: 0.05 SOL coinflip vs Degen Bot, one Degen + one Whale round, fee lands in the treasury.
 - [ ] Announce on Discord + X.
-- [ ] Real-money games of chance can need a licence where your players live: check with a lawyer before mainnet.

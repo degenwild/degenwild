@@ -67,8 +67,8 @@ export const HOLDER_PERKS = {
   raceCapPerOpponentSol: 10,
   /** Weekly race prize pool in SOL. */
   racePoolSol: null as number | null,
-  /** The first race is longer: from the $WILD launch (placeholder Wed 2 Dec 20:00 UTC; set to the exact time the coin goes live) until Monday 7 Dec 00:00 UTC. After that, weekly Mon 00:00 UTC. */
-  firstRace: { start: Date.UTC(2026, 11, 2, 20), end: Date.UTC(2026, 11, 7) },
+  /** The first race is longer: from the $WILD launch (placeholder Thu 3 Dec 20:00 UTC; set to the exact time the coin goes live) until Monday 7 Dec 00:00 UTC. After that, weekly Mon 00:00 UTC. */
+  firstRace: { start: Date.UTC(2026, 11, 3, 20), end: Date.UTC(2026, 11, 7) },
   /** Prize per player by place, in percent of the pool. Tiers must add up to 100%. */
   raceTiers: [
     { from: 1, to: 1, pct: 20 },
