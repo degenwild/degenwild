@@ -965,12 +965,26 @@ export default function App() {
                   </div>
                   <QuickAmounts value={stakeInput} onChange={setStakeInput} />
                 </div>
+                <div className="create-facts" aria-label="Match details">
+                  <div>
+                    <small>Pot</small>
+                    <b>{stake !== null && !stakeError ? `${fmtSol(payoutFor(stake).pot)} SOL` : '—'}</b>
+                  </div>
+                  <div>
+                    <small>Chance</small>
+                    <b>50 / 50</b>
+                  </div>
+                  <div>
+                    <small>Your side</small>
+                    <b className={side === null ? 'muted' : ''}>{side === null ? 'Pick one' : SIDE_NAME[side]}</b>
+                  </div>
+                </div>
                 <button
                   className="primary-btn create-btn"
                   onClick={onCreate}
                   disabled={busy !== null || !!stakeError || (!!me && side === null)}
                 >
-                  {busy === 'create' ? (demo ? 'Creating…' : 'Confirm in wallet…') : !me ? 'Connect to create' : side === null ? 'Pick a side' : `Flip ${SIDE_NAME[side]}`}{' '}
+                  {busy === 'create' ? (demo ? 'Creating…' : 'Confirm in wallet…') : !me ? 'Connect to create' : side === null ? 'Pick a side' : 'Create coinflip'}{' '}
                   <span>↗</span>
                 </button>
                 </div>
@@ -978,7 +992,8 @@ export default function App() {
               <div className="panel-foot">
                 <span className="info-dot">i</span>
                 {stakeError ??
-                  `Stakes ${fmtSol(MIN_STAKE_LAMPORTS)}–${fmtSol(MAX_STAKE_LAMPORTS, 0)} SOL`}
+                  (stake !== null &&
+                    `Win the ${fmtSol(payoutFor(stake).pot)} SOL pot · stakes ${fmtSol(MIN_STAKE_LAMPORTS)}–${fmtSol(MAX_STAKE_LAMPORTS, 0)} SOL`)}
               </div>
             </section>
 

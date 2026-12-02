@@ -1972,7 +1972,13 @@ img.coin-svg.coin-silver{box-shadow:0 1.5px 0 #9aa1ab,0 3px 0 #4e545c,0 4px 7px 
 .app-shell .create-panel .create-v2 .amount-input{height:50px}
 .app-shell .create-panel .create-v2 .amount-input input{font-size:20px}
 .app-shell .create-panel .create-v2 .create-btn{height:52px;font-size:18px}
+.create-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.create-facts>div{padding:10px 12px;border:1px solid #2a2020;border-radius:8px;background:#0e0b0b;display:flex;flex-direction:column;gap:3px}
+.create-facts small{font:800 10px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8e8181}
+.create-facts b{font:800 18px 'Barlow Condensed',sans-serif;letter-spacing:.04em;color:#fff;text-transform:uppercase}
+.create-facts b.muted{color:#6f6464}
 .create-v2 .create-btn:disabled{filter:grayscale(.5);opacity:.6;cursor:not-allowed}
+@media(min-width:1600px){.create-facts small{font-size:11px}.create-facts b{font-size:21px}}
 /* 3D coin edge: same metal texture as the rim on the face art (+ reeding grooves + round shading) */
 .coin3d .coin-edge,.coin3d .coin-edge:nth-child(odd){background:linear-gradient(90deg,#000a 0%,#0000 22%,#fff2 50%,#0000 78%,#000a 100%),repeating-linear-gradient(90deg,#0000 0 2px,#00000059 2px 3px),var(--edge-gold) center/100% 100%}
 .coin3d .coin-edge.silver,.coin3d .coin-edge.silver:nth-child(odd){background:linear-gradient(90deg,#000a 0%,#0000 22%,#fff2 50%,#0000 78%,#000a 100%),repeating-linear-gradient(90deg,#0000 0 2px,#00000059 2px 3px),var(--edge-silver) center/100% 100%}
@@ -1983,12 +1989,3 @@ img.coin-svg.coin-silver{box-shadow:0 1.5px 0 #9aa1ab,0 3px 0 #4e545c,0 4px 7px 
 .create-panel .smoke-layer{position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='s' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .011' numOctaves='5' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55  0 0 0 0 .52  0 0 0 0 .52  1.9 0 0 0 -.78'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23s%29'/%3E%3C/svg%3E");background-size:600px 600px;opacity:.035;mix-blend-mode:screen;animation:smoke-drift 38s linear infinite}
 .create-panel .embers{z-index:-1}
 @media(prefers-reduced-motion:reduce){.create-panel .smoke-layer{animation:none}}
-/* Create coinflip, compact one-row layout: coin + stacked sides | stake + button. */
-@media(min-width:861px){
-  .create-controls.create-v2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;margin-top:14px}
-  .create-v2 .side-picker{flex-direction:row;align-items:center;gap:16px;padding:0}
-  .create-v2 .side-picker-stage{width:156px;height:150px;flex:none}
-  .create-v2 .side-picker-stage .coin3d-wrap{width:130px;height:130px}
-  .create-v2 .side-picker .side-choices{grid-template-columns:1fr;flex:1;min-width:0;width:auto}
-  .create-v2 .create-right{max-width:none;justify-self:stretch}
-}
