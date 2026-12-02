@@ -2,7 +2,6 @@
 
 ## 1. Now (before domain day)
 - [x] Vercel → Settings → Environment Variables: add **SUPABASE_SERVICE_ROLE_KEY** (Supabase → Project Settings → API → service_role) and redeploy. This powers the Apply buttons on this page.
-- [x] Vercel: add **CRON_SECRET** (any long random text) and redeploy. This switches on the 72 h treasury sweep (all above 20 SOL → treasury 6ADg…EtZ15).
 - [x] Deploy the two updated Supabase functions (`chat`, `history-sync`): done by Claude on 28 Nov. Chat + history accept the new domain, and history records Whale entries.
 - [ ] Phantom "domain is new" warning (devnet mode): should clear by itself by ~7 Dec. If not, send the request (brand/launch/phantom-review-request.md) as a GitHub issue on phantom/blocklist.
 - [ ] First race starts when the coin goes live (placeholder: Wed 2 Dec 20:00 UTC). Send Claude the contract address and Claude sets the exact start time.
@@ -34,7 +33,7 @@
 ## 4. Mainnet: money needed
 - [ ] ~6 SOL in the deploy wallet at deploy time: ~3.05 SOL stays in the program account for good, ~3 SOL temporary upload buffer comes back right after.
 - [ ] ~0.05 SOL for setting up the platform, Degen + Whale jackpot and holder-fee accounts.
-- [ ] Degen Bot bankroll in the house wallet (the sweep keeps 20 SOL there) + a little for jackpot draws and payouts.
+- [ ] Degen Bot bankroll in the house wallet + a little for jackpot draws and payouts.
 - [ ] A paid mainnet RPC plan (Helius or similar).
 
 ## 5. Mainnet: program and security (with Claude)
@@ -59,6 +58,6 @@
 - [ ] Welcome slides and How it works: devnet wording.
 
 ## 8. Mainnet: go live
-- [ ] Small real test: 0.05 SOL coinflip vs Degen Bot, one Degen + one Whale jackpot round, fee arrives in the treasury, sweep dry run (`/api/sweep?dry=1`).
+- [ ] Small real test: 0.05 SOL coinflip vs Degen Bot, one Degen + one Whale jackpot round, fee arrives in the treasury.
 - [ ] Announce on Discord + X.
 - [ ] Real-money games of chance can need a licence where your players live: check with a lawyer before mainnet.

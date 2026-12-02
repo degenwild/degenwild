@@ -10,9 +10,8 @@ Full launch steps: #admin → Launch & $WILD → Checklist (app/src/content/laun
    30 s. If it ever lags: net._http_response ("busy" = another run holds the lock; LOCK_S 140).
 1. Demo players are OFF (owner, 1 Dec). Owner turns them ON midday 2 Dec before launch. Fee treasury now = HOUSE wallet
    (owner signed update_treasury 1 Dec), so demo fees no longer drain the house. Float ~9.15 SOL stays in the 30 demo wallets.
-2. Owner topped up the house manually from admin/vault (1 Dec). Sweep (keep 20 SOL, rest -> vault 6ADg…EtZ15) runs again
-   4 Dec 00:00 UTC; owner wants it kept for mainnet. If still on devnet then and the house > 20, it moves the surplus again.
-2b. House wallet 37.46 SOL (1 Dec 21:49): the 4 Dec sweep would move ~17 SOL to the vault if still on devnet.
+2. Owner topped up the house manually from admin/vault (1 Dec). The 3-day house -> vault sweep was REMOVED on 2 Dec
+   (owner's request): nothing moves SOL out of the house wallet automatically any more.
 3. Coin live: #admin → Coin (contract address + creator wallet) → Apply. Owner sends Claude the CA + go-live time: set
    `firstRace.start` in config.ts to that time (placeholder Wed 2 Dec 20:00 UTC), rebuild, push. Verify the creator-rewards
    tracker against the real coin. $WILD holder fee (2.5% for 1M $WILD) needs the real mint in #admin, switch on at mainnet.
@@ -124,7 +123,7 @@ up (it re-read the whole backlog every run). Now: a backlog is filled backwards 
 gap_until, progress saved) and pg_cron job `history-sync` calls it every 30 s (migration 0009).
 Overnight 30 Nov -> 1 Dec the demo bots played ~1,000 games (~300 SOL pots); +10.56 SOL fees went to the admin Phantom
 (treasury not switched to house). The 3-day sweep (days 1,4,7.. 00:00 UTC, needs CRON_SECRET) moved 18.51 SOL house ->
-vault 6ADg on 1 Dec. Owner wants it kept: house keeps 20 SOL, rest to the vault. The sweep can't refill the house (vault key
+vault 6ADg on 1 Dec (sweep since removed, 2 Dec). The sweep could't refill the house (vault key
 is not on a server). Demo players switched OFF by the owner on 1 Dec; their float (~9.15 SOL) is still in the 30 wallets.
 
 ## Demo players (devnet, 2026-11-30)
@@ -190,13 +189,9 @@ enter/leave instructions (Whale replays showed an empty wheel). UI not yet click
 - Local dev only: `?adminpreview#admin` shows the admin page without the admin wallet (not in production builds).
 - QA 2026-11-27: Playwright crawl of every page + pop-up, desktop + 390 px: 0 errors, 0 failed requests, no overflow.
 
-## Treasury sweep (2026-11-27)
-- `app/server/sweep.ts` -> `api/sweep.js` (build:api). Vercel Cron (`vercel.json`): `0 0 */3 * *` (every 3 days, 00:00 UTC;
-  the gap shortens at month ends). Sends everything above SWEEP_RESERVE_SOL (default 20) from the house wallet (Degen Bot,
-  key on Vercel) to the external treasury 6ADgKCNLhXRdqaiHwLoRjheUEkKvpXwJj1d1hEhtEZ15 (SWEEP_TO), which no program or server
-  references for anything else. Needs Vercel env CRON_SECRET (owner sets it); without it the endpoint refuses (503).
-  `?dry=1` with the same auth reports what it would send. Platform FEES are separate: they go to the on-chain treasury
-  (admin Phantom 4VUJ…fx7b), not the house wallet.
+## Treasury sweep (REMOVED 2026-12-02)
+The Vercel cron that sent everything above 20 SOL from the house wallet to 6ADg…EtZ15 every 3 days (server/sweep.ts,
+api/sweep.js, `crons` in vercel.json) was deleted at the owner's request. Platform fees still go to the on-chain treasury.
 
 ## FAQ + 18+ (2026-11-27)
 - #faq page from app/src/content/faq.md (## group / ### question, collapsible), small link at the sidebar bottom + phone nav.

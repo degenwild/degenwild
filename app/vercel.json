@@ -26,12 +26,6 @@
       ]
     }
   ],
-  "crons": [
-    {
-      "path": "/api/sweep",
-      "schedule": "0 0 */3 * *"
-    }
-  ],
   "rewrites": [
     {
       "source": "/w/:tx",
