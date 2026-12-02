@@ -14,6 +14,7 @@ import { WheelBezel, WheelDefs, WheelHub, WheelPointer, WheelShading, WheelSheen
 import { fmtUsd, useSolPrice } from '../price';
 import { crossedMilestone, jackpotTier } from '../visualTiers';
 import { play } from '../sound';
+import { JackpotApe } from './JackpotApe';
 import { pollWhileVisible } from '../visible';
 
 /** Per pot, keep in sync with programs/degenwild/src/constants.rs. Degen Mode is the original jackpot. */
@@ -131,6 +132,7 @@ export function JackpotPage(props: {
   };
   const [rot, setRot] = useState(0);
   const [phase, setPhase] = useState<'live' | 'spinning' | 'landing' | 'result'>('live');
+  const apeWrap = useRef<HTMLDivElement>(null);
   const [result, setResult] = useState<Result | null>(null);
   const snapshot = useRef<Snapshot | null>(null);
   const rotRef = useRef(0);
@@ -457,6 +459,7 @@ export function JackpotPage(props: {
           </button>
         ))}
       </div>
+      <div className="jp-ape-wrap" ref={apeWrap}>
       <div className="jp-grid">
         <section
           className={`jp-stage panel ${phase} jp-tier-${tier.tier} ${cdStage}`}
@@ -741,6 +744,8 @@ export function JackpotPage(props: {
           </section>
 
         </aside>
+      </div>
+        <JackpotApe phase={phase} wrapRef={apeWrap} />
       </div>
 
       <section className="lobby-section jp-history">
