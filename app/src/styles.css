@@ -1972,15 +1972,7 @@ img.coin-svg.coin-silver{box-shadow:0 1.5px 0 #9aa1ab,0 3px 0 #4e545c,0 4px 7px 
 .app-shell .create-panel .create-v2 .amount-input{height:50px}
 .app-shell .create-panel .create-v2 .amount-input input{font-size:20px}
 .app-shell .create-panel .create-v2 .create-btn{height:52px;font-size:18px}
-.create-win{position:relative;display:flex;align-items:baseline;gap:12px;padding:12px 16px 12px 18px;border-radius:8px;background:linear-gradient(90deg,#f5b8270f,transparent 70%);border:1px solid #f5b82726;overflow:hidden}
-.create-win::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:3px;border-radius:2px;background:#f5b827;box-shadow:0 0 12px #f5b82799}
-.create-win small{font:800 11px Inter,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#9b8d8d;align-self:center}
-.create-win b{margin-left:auto;font:800 30px/1 'Barlow Condensed',sans-serif;letter-spacing:.02em;color:#ffd35a;text-shadow:0 0 18px #f5b82755;font-variant-numeric:tabular-nums}
-.create-win b i{font-style:normal;font-size:15px;margin-left:6px;color:#c9a64a;letter-spacing:.08em}
-.create-win span{font:600 13px Inter,sans-serif;color:#8e8181;font-variant-numeric:tabular-nums}
-.create-win.off{border-color:#2a2020;background:#0e0b0b}.create-win.off::before{background:#3a2c2c;box-shadow:none}.create-win.off b{color:#6f6464;text-shadow:none}
 .create-v2 .create-btn:disabled{filter:grayscale(.5);opacity:.6;cursor:not-allowed}
-@media(min-width:1600px){.create-win b{font-size:34px}}
 /* 3D coin edge: same metal texture as the rim on the face art (+ reeding grooves + round shading) */
 .coin3d .coin-edge,.coin3d .coin-edge:nth-child(odd){background:linear-gradient(90deg,#000a 0%,#0000 22%,#fff2 50%,#0000 78%,#000a 100%),repeating-linear-gradient(90deg,#0000 0 2px,#00000059 2px 3px),var(--edge-gold) center/100% 100%}
 .coin3d .coin-edge.silver,.coin3d .coin-edge.silver:nth-child(odd){background:linear-gradient(90deg,#000a 0%,#0000 22%,#fff2 50%,#0000 78%,#000a 100%),repeating-linear-gradient(90deg,#0000 0 2px,#00000059 2px 3px),var(--edge-silver) center/100% 100%}

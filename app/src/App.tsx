@@ -965,16 +965,6 @@ export default function App() {
                   </div>
                   <QuickAmounts value={stakeInput} onChange={setStakeInput} />
                 </div>
-                <div className={`create-win ${stake === null || stakeError ? 'off' : ''}`} aria-label="Pot to win">
-                  <small>To win</small>
-                  <b>
-                    {stake !== null && !stakeError ? fmtSol(payoutFor(stake).pot) : '—'}
-                    <i>SOL</i>
-                  </b>
-                  {solPrice && stake !== null && !stakeError ? (
-                    <span>≈ {fmtUsd((Number(payoutFor(stake).pot) / 1e9) * solPrice.usd)}</span>
-                  ) : null}
-                </div>
                 <button
                   className="primary-btn create-btn"
                   onClick={onCreate}
@@ -988,7 +978,7 @@ export default function App() {
               <div className="panel-foot">
                 <span className="info-dot">i</span>
                 {stakeError ??
-                  `50/50 · winner takes the pot · stakes ${fmtSol(MIN_STAKE_LAMPORTS)}–${fmtSol(MAX_STAKE_LAMPORTS, 0)} SOL`}
+                  `Stakes ${fmtSol(MIN_STAKE_LAMPORTS)}–${fmtSol(MAX_STAKE_LAMPORTS, 0)} SOL`}
               </div>
             </section>
 
