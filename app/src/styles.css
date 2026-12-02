@@ -1994,15 +1994,17 @@ img.coin-svg.coin-silver{box-shadow:0 1.5px 0 #9aa1ab,0 3px 0 #4e545c,0 4px 7px 
    Enter panel. Positions come from the DOM (inline styles); this file only does layering + motion. ---- */
 .jp-ape-wrap{position:relative}
 @media(min-width:1401px){
-  .jp-art .jp-ape-wrap{padding-top:290px}
-  .jp-art .jp-ape-wrap>.jp-grid{position:relative;z-index:1}
+  /* panels line up with the chat; the ape rises in front of the header + holder strip above */
+  .jp-page.jp-art{position:relative}
+  .jp-art .jp-modes{position:absolute;left:14px;top:14px;z-index:4;margin:0}
+  .jp-art .jp-ape-wrap>.jp-grid{position:relative;z-index:3}
   .jp-ape-scene{position:absolute;inset:0;pointer-events:none;user-select:none}
   .jp-ape-scene>*{position:absolute;display:block;height:auto}
-  .jp-ape-glow{z-index:0;border-radius:50%;background:radial-gradient(circle,rgba(255,40,40,calc(.30 + .25 * var(--jp-i,0))) 0%,rgba(200,10,20,.16) 38%,transparent 68%);filter:blur(6px)}
-  .jp-ape-body{z-index:0;filter:drop-shadow(0 0 18px rgba(255,30,40,.35));-webkit-mask-image:linear-gradient(to bottom,#000 80%,transparent 88%),linear-gradient(to right,transparent 66%,#000 69%);mask-image:linear-gradient(to bottom,#000 80%,transparent 88%),linear-gradient(to right,transparent 66%,#000 69%);mask-composite:add}
-  .jp-ape-arm{z-index:3;filter:drop-shadow(0 14px 18px rgba(0,0,0,.6))}
+  .jp-ape-glow{z-index:2;border-radius:50%;background:radial-gradient(circle,rgba(255,40,40,calc(.30 + .25 * var(--jp-i,0))) 0%,rgba(200,10,20,.16) 38%,transparent 68%);filter:blur(6px)}
+  .jp-ape-body{z-index:2;-webkit-mask-image:linear-gradient(to bottom,#000 80%,transparent 88%),linear-gradient(to right,transparent 66%,#000 69%);mask-image:linear-gradient(to bottom,#000 80%,transparent 88%),linear-gradient(to right,transparent 66%,#000 69%);mask-composite:add}
+  .jp-ape-arm{z-index:5;filter:drop-shadow(0 14px 18px rgba(0,0,0,.6))}
   .jp-ape-arm img{display:block;width:100%;height:auto}
-  .jp-ape-grip{z-index:4;filter:drop-shadow(0 6px 8px rgba(0,0,0,.55))}
+  .jp-ape-grip{z-index:6;filter:drop-shadow(0 6px 8px rgba(0,0,0,.55))}
   /* light streaks whipping round the rim: only while the wheel spins / lands */
   .jp-art .jp-stage .jp-wheel-wrap{isolation:isolate}
   .jp-swirl{position:absolute;inset:-9%;border-radius:50%;pointer-events:none;z-index:0;mix-blend-mode:screen;opacity:0;transition:opacity .5s;

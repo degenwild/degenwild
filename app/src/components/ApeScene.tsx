@@ -13,9 +13,9 @@ const ART = (import.meta.env?.BASE_URL ?? '/') + 'jackpot/';
 const BODY = { w: 955, handX: 840, bottom: 455, shoulder: [70, 270] as const, head: [480, 150] as const };
 const GRIP = { x: 700, y: 430, w: 255 }; // the gripping hand, cut from the body below its flat bottom edge
 const ARM = { w: 260, cuff: [215, 55] as const, tip: [235, 300] as const };
-/** SVG wheel (viewBox 400): the fingertip rests on the outer rim (R_OUT = 182), above the segments, so the hand
- *  never covers the winner's avatar at the top. */
-const TIP_R = 192;
+/** SVG wheel (viewBox 400): the fingertip touches the top segment just inside its outer edge (R_OUT = 182), above
+ *  the avatars (centre radius 139, up to 23 tall), so it points at the winner without covering their avatar. */
+const TIP_R = 170;
 
 type Geo = {
   body: { x: number; y: number; w: number };
