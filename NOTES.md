@@ -3,7 +3,7 @@
 Last updated 2026-12-01. Read this first in a new session.
 
 ## Open items (2026-12-01 evening, pick up here)
-**Jackpot page, wide layout (≥1401px):** the original SVG wheel, panels and chat are kept. The DegenWild ape from the owner's art sheet (`Ape Casino Wheel Overlay Assets.png`, cut into `app/public/jackpot/jp-ape-{body,arm,grip}.webp`) sits BEHIND the wheel panel and the Enter panel. Only his head and shoulders rise above them, over the hero and the $WILD holders strip. `app/src/components/ApeScene.tsx` places the layers from the real DOM (ResizeObserver): his pointing arm pivots at the sleeve so the fingertip lands at radius 170 on the wheel top. That finger is the pointer, so the SVG pointer is hidden, and it stays above the winner's avatar. His other hand grips the Enter panel's top edge. Rim light streaks (`.jp-swirl`) show only while the wheel spins/lands. The ape has no animation (owner's choice). The Degen/Whale tabs move to the wheel panel's top-right corner. CSS is in the `jp-art`/`jp-ape-*` block at the end of styles.css. Narrower screens keep the plain layout. The 3D (three.js/GLB) attempt was dropped.
+**Jackpot page:** the ape mascot (SVG rig, painted scene, art-sheet layers, 3D attempt) was REMOVED on 2 Dec at the owner's request. The jackpot page is back to its pre-ape state (as of commit 4de6f84): plain wheel, its own pointer, the panels. Don't bring the ape back unless asked.
 Domain degenwild.app LIVE. $WILD launch on pump.fun planned **Wed 2 Dec ~20:00 UTC**; mainnet switch probably the day after.
 Full launch steps: #admin → Launch & $WILD → Checklist (app/src/content/launch-checklist.md).
 0. History sync: CAUGHT UP 21:49 UTC 1 Dec (2,888 tx, gap closed) via history-sync v8 + private RPC proxy, pg_cron every

@@ -15,7 +15,6 @@ import { fmtUsd, useSolPrice } from '../price';
 import { crossedMilestone, jackpotTier } from '../visualTiers';
 import { play } from '../sound';
 import { pollWhileVisible } from '../visible';
-import { ApeScene } from './ApeScene';
 
 /** Per pot, keep in sync with programs/degenwild/src/constants.rs. Degen Mode is the original jackpot. */
 /** 2500000000n -> "2.5", 50000000000n -> "50": SOL without trailing zeros. */
@@ -74,19 +73,6 @@ export function ring() {
 
 export const pct = (part: bigint, total: bigint) => (total > 0n ? Number((part * 10_000n) / total) / 100 : 0);
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 4);
-/** Wide two-column layout: the DegenWild ape rises from behind the wheel and Enter panels. */
-const ART_MQ = '(min-width: 1401px)';
-function useArt() {
-  const [on, setOn] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.(ART_MQ).matches);
-  useEffect(() => {
-    const mq = window.matchMedia?.(ART_MQ);
-    if (!mq) return;
-    const f = () => setOn(mq.matches);
-    mq.addEventListener('change', f);
-    return () => mq.removeEventListener('change', f);
-  }, []);
-  return on;
-}
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 export function JackpotPage(props: {
@@ -145,8 +131,6 @@ export function JackpotPage(props: {
   };
   const [rot, setRot] = useState(0);
   const [phase, setPhase] = useState<'live' | 'spinning' | 'landing' | 'result'>('live');
-  const art = useArt();
-  const enterRef = useRef<HTMLElement>(null);
   const [result, setResult] = useState<Result | null>(null);
   const snapshot = useRef<Snapshot | null>(null);
   const rotRef = useRef(0);
@@ -457,7 +441,7 @@ export function JackpotPage(props: {
   else status = <>Be the first in</>;
 
   return (
-    <div className={`jp-page ${mode === 'whale' ? 'jp-whale' : ''} ${art ? 'jp-art' : ''}`}>
+    <div className={`jp-page ${mode === 'whale' ? 'jp-whale' : ''}`}>
       <div className="jp-modes" role="tablist" aria-label="Jackpot mode">
         {(['degen', 'whale'] as const).map((m) => (
           <button
@@ -473,7 +457,6 @@ export function JackpotPage(props: {
           </button>
         ))}
       </div>
-      <div className="jp-ape-wrap">
       <div className="jp-grid">
         <section
           className={`jp-stage panel ${phase} jp-tier-${tier.tier} ${cdStage}`}
@@ -493,7 +476,6 @@ export function JackpotPage(props: {
             </div>
           ) : null}
           <div className="jp-wheel-wrap" ref={wrapRef} onMouseLeave={() => setHover(null)}>
-            {art && <div className={`jp-swirl ${phase}`} aria-hidden="true" />}
             <svg className="jp-wheel" viewBox="0 0 400 400" role="img" aria-label="Jackpot wheel">
               <WheelDefs />
 
@@ -674,7 +656,7 @@ export function JackpotPage(props: {
         </section>
 
         <aside className="jp-side">
-          <section className="panel jp-enter" ref={enterRef}>
+          <section className="panel jp-enter">
             <div className="eyebrow">{mode === 'whale' ? 'WHALE ' : ''}ROUND #{roundId.toString()}</div>
             <h2>Enter the pot</h2>
             <div className={`amount-input ${stakeError ? 'invalid' : ''}`}>
@@ -759,8 +741,6 @@ export function JackpotPage(props: {
           </section>
 
         </aside>
-      </div>
-        {art && <ApeScene phase={phase} winColor={winnerSeg?.color} heat={tier.intensity} wheelRef={wrapRef} panelRef={enterRef} />}
       </div>
 
       <section className="lobby-section jp-history">

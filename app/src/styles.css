@@ -1989,37 +1989,3 @@ img.coin-svg.coin-silver{box-shadow:0 1.5px 0 #9aa1ab,0 3px 0 #4e545c,0 4px 7px 
 .create-panel .smoke-layer{position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='s' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .011' numOctaves='5' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55  0 0 0 0 .52  0 0 0 0 .52  1.9 0 0 0 -.78'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23s%29'/%3E%3C/svg%3E");background-size:600px 600px;opacity:.035;mix-blend-mode:screen;animation:smoke-drift 38s linear infinite}
 .create-panel .embers{z-index:-1}
 @media(prefers-reduced-motion:reduce){.create-panel .smoke-layer{animation:none}}
-/* ---- Jackpot, two-column layout: the DegenWild ape rises from behind the wheel + Enter panels (ApeScene.tsx).
-   Body + glow behind the panels, pointing arm over the wheel (its finger is the pointer), gripping hand over the
-   Enter panel. Positions come from the DOM (inline styles); this file only does layering + motion. ---- */
-.jp-ape-wrap{position:relative}
-@media(min-width:1401px){
-  /* panels line up with the chat; the ape rises in front of the header + holder strip above */
-  .jp-page.jp-art{position:relative}
-  /* tabs in the wheel panel's top-right corner (the ape's arm comes in from the top-left), pot value below them */
-  .jp-art .jp-modes{position:absolute;right:calc((100% - 16px) * .9 / 2.15 + 16px + 14px);top:14px;z-index:4;margin:0}
-  .jp-art .jp-usd-corner{top:58px}
-  .jp-art .jp-ape-wrap>.jp-grid{position:relative;z-index:3}
-  .jp-ape-scene{position:absolute;inset:0;pointer-events:none;user-select:none}
-  .jp-ape-scene>*{position:absolute;display:block;height:auto}
-  .jp-ape-glow{z-index:2;border-radius:50%;background:radial-gradient(circle,rgba(255,40,40,calc(.30 + .25 * var(--jp-i,0))) 0%,rgba(200,10,20,.16) 38%,transparent 68%);filter:blur(6px)}
-  .jp-ape-body{z-index:2;-webkit-mask-image:linear-gradient(to bottom,#000 84%,transparent 88%),linear-gradient(to right,transparent 70%,#000 72%);mask-image:linear-gradient(to bottom,#000 84%,transparent 88%),linear-gradient(to right,transparent 70%,#000 72%);mask-composite:add}
-  .jp-ape-arm{z-index:5;filter:drop-shadow(0 14px 18px rgba(0,0,0,.6))}
-  .jp-ape-arm img{display:block;width:100%;height:auto}
-  .jp-ape-grip{z-index:6;filter:drop-shadow(0 6px 8px rgba(0,0,0,.55))}
-  /* light streaks whipping round the rim: only while the wheel spins / lands */
-  .jp-art .jp-stage .jp-wheel-wrap{isolation:isolate}
-  .jp-swirl{position:absolute;inset:-9%;border-radius:50%;pointer-events:none;z-index:0;mix-blend-mode:screen;opacity:0;transition:opacity .5s;
-    background:conic-gradient(from 0deg,transparent 0deg,rgba(255,40,40,.0) 20deg,rgba(255,60,50,.9) 70deg,rgba(255,235,220,.95) 84deg,transparent 92deg,transparent 150deg,rgba(255,40,40,.0) 170deg,rgba(255,50,40,.8) 230deg,rgba(255,220,200,.9) 246deg,transparent 254deg,transparent 300deg,rgba(255,80,40,.7) 340deg,transparent 356deg);
-    -webkit-mask-image:radial-gradient(circle,transparent 41%,#000 44%,#000 47%,transparent 50%);mask-image:radial-gradient(circle,transparent 41%,#000 44%,#000 47%,transparent 50%);
-    filter:blur(1.5px) drop-shadow(0 0 10px rgba(255,40,40,.9))}
-  .jp-swirl::after{content:"";position:absolute;inset:3%;border-radius:50%;background:conic-gradient(from 120deg,transparent 0deg,rgba(255,40,40,.7) 50deg,rgba(255,255,255,.8) 60deg,transparent 66deg,transparent 200deg,rgba(255,60,40,.6) 260deg,rgba(255,240,230,.7) 270deg,transparent 276deg);-webkit-mask-image:radial-gradient(circle,transparent 44%,#000 46%,#000 48%,transparent 50%);mask-image:radial-gradient(circle,transparent 44%,#000 46%,#000 48%,transparent 50%)}
-  .jp-swirl.spinning,.jp-swirl.landing{opacity:1;animation:jp-swirl .45s linear infinite}
-  .jp-swirl.spinning::after,.jp-swirl.landing::after{animation:jp-swirl .6s linear infinite reverse}
-  @keyframes jp-swirl{to{transform:rotate(360deg)}}
-  .jp-art .jp-stage .jp-wheel{position:relative;z-index:1}
-  /* the finger is the pointer: hide the SVG claw */
-  .jp-art .jp-stage .jp-pointer-g{display:none}
-  .jp-ape-scene.result .jp-ape-glow{background:radial-gradient(circle,color-mix(in srgb,var(--win) 55%,transparent) 0%,transparent 66%)}
-  @media(prefers-reduced-motion:reduce){.jp-swirl,.jp-swirl::after{animation:none!important}}
-}
