@@ -123,39 +123,39 @@ await roll(true);
 await wait(150);
 await mark('lb:in');
 await T(() => T.tag('', 'Coinflip', 'You vs them · winner takes all', 'tr'));
-await wait(500);
+await wait(1400);
 await hold(() => T(() => { const p = T.at('.battle-list') ?? T.at('.create-panel'); T.cam(1.28, p.x - 20, p.y - 40, 900); }));
-await wait(900);
+await wait(1500);
 await mark('lb:out');
 await hold(async () => {
   await T(() => { T.untag(); document.querySelector('[data-tk-replay="1"]').click(); });
   await page.waitForSelector('dialog.match-dialog[open] .match-versus');
-  await T(() => { T.top(); const r = document.querySelector('dialog.match-dialog[open]').getBoundingClientRect(); T.cam(1.22, r.left + r.width / 2, r.top + r.height / 2 + 10, 500); });
+  await T(() => { const d = document.querySelector('dialog.match-dialog[open]'); d.style.zoom = '1.45'; T.top(); const r = d.getBoundingClientRect(); T.cam(1.0, r.left + r.width / 2, r.top + r.height / 2, 0); });
 });
 await mark('cf:in');
 await page.waitForSelector('.match-count', { state: 'detached', timeout: 15000 * base }).catch(() => {});
 await mark('cf:flip');
-await hold(() => T(() => { const p = T.at('.match-stage'); T.cam(2.3, p.x, p.y, 500); }));
+await hold(() => T(() => { const p = T.at('.match-stage'); T.cam(1.3, p.x, p.y, 700); }));
 await page.waitForSelector('.match-outcome', { timeout: 20000 * base });
 await mark('cf:win');
-await hold(() => T(() => { const c = T.at('.match-stage'), o = T.at('.match-outcome'); T.cam(1.45, c.x, (c.y + o.y) / 2 - 40, 700); }));
-await wait(1600);
+await hold(() => T(() => { const c = T.at('.match-stage'), o = T.at('.match-outcome'); T.cam(1.12, c.x, (c.y + o.y) / 2 - 20, 700); }));
+await wait(2200);
 // Provably fair: push onto the Verify button, fake cursor clicks it, wait for the green report.
-await hold(() => T(() => { const v = T.at('dialog.match-dialog[open] .verify-btn'); T.cam(1.6, v.x, v.y + 120, 700); }));
+await hold(() => T(() => { const v = T.at('dialog.match-dialog[open] .verify-btn'); T.cam(1.15, v.x, v.y + 120, 700); }));
 await wait(500);
 const vPt = await T(() => T.cursorTo(document.querySelector('dialog.match-dialog[open] .verify-btn'), 550, [1500, 1000]));
 await mark('vf:click');
 await T(({ x, y }) => { T.ripple(x, y); T.hideCursor(); document.querySelector('dialog.match-dialog[open] .verify-btn').click(); }, vPt);
 await page.waitForSelector('dialog.match-dialog[open] .verify-head', { timeout: 60000 * base });
 await mark('vf:ok');
-await hold(() => T(() => { const h = T.at('dialog.match-dialog[open] .verify-head'); T.cam(1.7, h.x, h.y + 70, 600); T.tag('', 'Provably fair', 'Check any game yourself', 'tr'); }));
-await wait(1800);
+await hold(() => T(() => { const h = T.at('dialog.match-dialog[open] .verify-head'); T.cam(1.2, h.x, h.y + 70, 600); T.tag('', 'Provably fair', 'Check any game yourself', 'tr'); }));
+await wait(2600);
 await mark('vf:out');
 await roll(false);
 
 // ---- take 2: jackpot replay of the busiest recent round, then Whale mode
 await setBase(1);
-await T(() => { T.untag(); document.querySelectorAll('dialog[open]').forEach((d) => d.close()); T.camReset(); location.hash = '#jackpot'; window.scrollTo(0, 0); });
+await T(() => { T.untag(); document.querySelectorAll('dialog[open]').forEach((d) => { d.style.zoom = ''; d.close(); }); T.camReset(); location.hash = '#jackpot'; window.scrollTo(0, 0); });
 await page.waitForSelector('.jp-recent .replay-btn', { timeout: 30000 });
 await page.waitForTimeout(1500);
 await T(() => {
@@ -170,9 +170,9 @@ await roll(true);
 await wait(150);
 await mark('jpg:in');
 await T(() => T.tag('', 'Jackpot', 'Everyone in · one winner', 'tr'));
-await wait(500);
+await wait(1800);
 await hold(() => T(() => { const w = T.at('.jp-wheel-wrap'); T.cam(1.25, w.x + 330, w.y - 40, 700); }));
-await wait(500);
+await wait(900);
 await setBase(K_WHEEL);
 await hold(async () => {
   await T(() => { T.untag(); document.querySelector('[data-tk-pick="1"]').click(); });
@@ -187,7 +187,7 @@ await hold(() => T(() => { const p = T.at('.jp-replay-wheel'); T.cam(2.1, p.x, p
 await page.waitForSelector('.jp-replay-result.show', { timeout: 20000 * base });
 await mark('jp:win');
 await hold(() => T(() => { const w = T.at('.jp-replay-wheel'), r = T.at('.jp-replay-result > div') ?? T.at('.jp-replay-result'); T.cam(1.45, w.x, (w.y + r.y) / 2 + 20, 700); }));
-await wait(1800);
+await wait(2400);
 await mark('jp:out');
 await roll(false);
 
@@ -201,7 +201,7 @@ await wait(150);
 await mark('wh:in');
 await T(() => T.tag('', 'Whale mode', 'Up to 50 SOL a seat', 'tr'));
 await hold(() => T(() => { const w = T.at('.jp-wheel-wrap'); T.cam(1.35, w.x + 200, w.y - 20, 1200); }));
-await wait(1600);
+await wait(2600);
 await mark('wh:out');
 await roll(false);
 
@@ -217,7 +217,7 @@ await wait(150);
 await mark('tw:in');
 await T(() => T.tag('', 'Top wagers', 'Climb the board', 'tr'));
 await hold(() => T(() => { const b = T.at('.tw-bar') ?? { x: 960, y: 640 }; T.cam(1.3, b.x - 300, b.y + 60, 1400); }));
-await wait(1600);
+await wait(2600);
 await mark('tw:out');
 await roll(false);
 

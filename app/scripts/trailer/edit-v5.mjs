@@ -13,6 +13,7 @@ import { renderMusic } from './music-v4.mjs';
 const OUT = process.argv[2] ?? 'out5';
 const FINAL = process.argv[3] ?? OUT;
 const NAME = process.env.MUSIC ? 'degenwild-showcase-v5' : 'degenwild-showcase-v5-temp-music';
+if (process.env.MUSIC_BPM === undefined) process.env.MUSIC_BPM = '120';
 const MUSIC = process.env.MUSIC ?? (existsSync(join(OUT, 'music.wav')) ? join(OUT, 'music.wav') : null);
 const ff = (...args) => execFileSync(ffmpegPath, ['-y', '-hide_banner', '-loglevel', 'error', ...args], { stdio: 'inherit' });
 const ffOut = (...args) => spawnSync(ffmpegPath, ['-hide_banner', ...args], { encoding: 'utf8' }).stderr; // ffmpeg reports on stderr
@@ -44,16 +45,16 @@ ff('-f', 'concat', '-safe', '0', '-i', join(OUT, 'list.txt'), '-vf', 'fps=30,for
 // derived so the shot fills its slot exactly, which pins `hit` (offset of a cue inside the shot) to the beat grid.
 const BPM = Number(process.env.MUSIC_BPM ?? 128), B = 60 / BPM;
 const shots = [
-  // Cold open: "CALL IT." slam, then straight onto the coin mid-flip and the win.
-  { name: 'hook', beats: 3, parts: [['hook:in', 0.05, 'hook:in', 0.05 + 3 * B, 1]] },
-  { name: 'coin', beats: 6, flashCue: 'cf:win', parts: [['cf:flip', 0, 'cf:win', 0, 'fit'], ['cf:win', 0, 'cf:win', 2 * B, 1]] },
-  { name: 'logo', beats: 4, flashAt: 0, parts: [['logo:in', 0.18, 'logo:in', 4 * B + 0.8, 1]] },
-  { name: 'lobby', beats: 4, flashAt: 0, parts: [['lb:in', 0.05, 'lb:out', 0, 'fit']] },
-  // Jackpot: page + tag, replay spin (fast), tight stop, winner.
-  { name: 'jackpot', beats: 10, flashCue: 'jp:win', parts: [['jpg:in', 0.05, 'jp:spin', 0, 'fit'], ['jp:spin', 0, 'jp:win', 0, 3], ['jp:win', 0, 'jp:win', 2 * B, 1]] },
-  { name: 'whale', beats: 3, flashAt: 0, parts: [['wh:in', 0.05, 'wh:out', 0, 'fit']] },
-  { name: 'verify', beats: 4, flashCue: 'vf:ok', parts: [['vf:click', -0.2, 'vf:ok', 0, 'fit'], ['vf:ok', 0, 'vf:ok', 1.4, 1]] },
-  { name: 'wagers', beats: 3, flashAt: 0, parts: [['tw:in', 0.05, 'tw:out', 0, 'fit']] },
+  // Cold open: "CALL IT." slam, then the coin flip at real speed and the win. The drop hits on the logo.
+  { name: 'hook', beats: 4, parts: [['hook:in', 0.05, 'hook:in', 0.05 + 4 * B, 1]] },
+  { name: 'coin', beats: 12, flashCue: 'cf:win', parts: [['cf:flip', -0.2, 'cf:win', 0, 'fit'], ['cf:win', 0, 'cf:win', 4 * B, 1]] },
+  { name: 'logo', beats: 6, flashAt: 0, parts: [['logo:in', 0.18, 'logo:in', 6 * B + 0.8, 1]] },
+  { name: 'lobby', beats: 6, flashAt: 0, parts: [['lb:in', 0.05, 'lb:out', 0, 'fit']] },
+  // Jackpot: the tag reads at near real speed, 3-2-1, only the long spin-down is sped up, then the winner.
+  { name: 'jackpot', beats: 16, flashCue: 'jp:win', parts: [['jpg:in', 0.05, 'jp:in', 0, 1.3], ['jp:in', 0, 'jp:spin', 0, 'fit'], ['jp:spin', 0, 'jp:win', 0, 3], ['jp:win', 0, 'jp:win', 3 * B, 1]] },
+  { name: 'whale', beats: 5, flashAt: 0, parts: [['wh:in', 0.05, 'wh:out', 0, 'fit']] },
+  { name: 'verify', beats: 7, flashCue: 'vf:ok', parts: [['vf:click', -0.2, 'vf:ok', 0, 'fit'], ['vf:ok', 0, 'vf:ok', 2.4, 1]] },
+  { name: 'wagers', beats: 5, flashAt: 0, parts: [['tw:in', 0.05, 'tw:out', 0, 'fit']] },
   { name: 'end', beats: 7, flashAt: 0, parts: [['end:in', 0.18, 'end:in', 7 * B + 0.8, 1]] },
 ];
 // Transition into shot i (from shot i-1): [xfade type | 'cut', duration s]. Centred on the slot boundary.

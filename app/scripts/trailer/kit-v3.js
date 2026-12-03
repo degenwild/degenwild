@@ -108,13 +108,16 @@
         el.style.setProperty('position', 'fixed', 'important');
         el.style.setProperty('inset', 'auto', 'important');
         el.style.setProperty('margin', '0', 'important');
-        el.style.setProperty('left', `${b.left}px`, 'important');
-        el.style.setProperty('top', `${b.top}px`, 'important');
+        // A CSS-zoomed dialog (sharp close-ups) multiplies its own left/top/translate by the zoom: divide it back out.
+        const z = Number(el.style.zoom) || 1;
+        el.style.setProperty('left', `${b.left / z}px`, 'important');
+        el.style.setProperty('top', `${b.top / z}px`, 'important');
         el.style.setProperty('animation', 'none', 'important');
       }
       const r = isRoot ? { left: 0, top: 0 } : { left: Number(el.dataset.tkLeft), top: Number(el.dataset.tkTop) };
-      const tx = W / 2 - cs * cx, ty = H / 2 - cs * cy;
-      el.style.setProperty('transform-origin', isRoot ? '0 0' : `${-r.left}px ${-r.top}px`, 'important');
+      const z = isRoot ? 1 : Number(el.style.zoom) || 1;
+      const tx = (W / 2 - cs * cx) / z, ty = (H / 2 - cs * cy) / z;
+      el.style.setProperty('transform-origin', isRoot ? '0 0' : `${-r.left / z}px ${-r.top / z}px`, 'important');
       el.style.setProperty('transition', `transform ${ms}ms ${ease}`, 'important');
       el.style.setProperty('transform', `translate(${tx}px,${ty}px) scale(${cs})`, 'important');
     }
