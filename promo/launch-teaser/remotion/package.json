@@ -1,0 +1,22 @@
+{
+  "name": "degenwild-launch-teaser",
+  "private": true,
+  "type": "module",
+  "description": "DEGENWILD launch teaser (landscape + vertical). Separate from the app so Vercel never installs it.",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts Teaser out/degenwild-teaser-16x9.mp4 --codec h264 --crf 14 --audio-bitrate 320k && remotion render src/index.ts TeaserVertical out/degenwild-teaser-9x16.mp4 --codec h264 --crf 14 --audio-bitrate 320k",
+    "still": "remotion still src/index.ts Teaser"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.548",
+    "@remotion/google-fonts": "^4.0.548",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.548"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "typescript": "^7.0.2"
+  }
+}
