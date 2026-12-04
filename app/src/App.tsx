@@ -735,7 +735,7 @@ export default function App() {
     lobbyRows.map((r) => r.b.address),
   );
 
-  if (geoBlocked && view !== 'admin') return <GeoBlocked />;
+  if (geoBlocked && view !== 'admin') return <GeoBlocked geo={geo} />;
 
   return (
     <div className="app-shell">
@@ -888,7 +888,7 @@ export default function App() {
 
         {geoBlocked ? (
           <section className="view active">
-            <GeoBlocked inline />
+            <GeoBlocked inline geo={geo} />
           </section>
         ) : page === 'admin' ? (
           <section className="view active">
