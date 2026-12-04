@@ -211,6 +211,17 @@ async function sendDiscord(env, channelKey, text, images = [], allowMassPing = f
   });
   return { id: m.id, url: m.guild_id ? `https://discord.com/channels/${m.guild_id}/${m.channel_id}/${m.id}` : null };
 }
+var COMMANDS = [
+  { name: "ca", description: "The official $WILD contract address (verified)", type: 1 },
+  { name: "links", description: "Official DegenWild links", type: 1 },
+  { name: "devnet", description: "Why DegenWild runs on devnet right now, and when mainnet comes", type: 1 },
+  {
+    name: "faq",
+    description: "Answers from the official DegenWild FAQ",
+    type: 1,
+    options: [{ name: "question", description: "Pick a question", type: 3, required: true, autocomplete: true }]
+  }
+];
 function faqEntries(md = faq_default) {
   const out = [];
   let cur = null;
@@ -309,6 +320,10 @@ async function memberCount(invite) {
   if (!r?.ok) return null;
   const j = await r.json();
   return j.approximate_member_count === void 0 ? null : { members: j.approximate_member_count, online: j.approximate_presence_count ?? 0 };
+}
+async function registerCommands(env) {
+  if (!env.appId) throw new Error("DISCORD_APP_ID missing");
+  return discordApi(env, `/applications/${env.appId}/commands`, { method: "PUT", body: JSON.stringify(COMMANDS) });
 }
 
 // node_modules/@solana/errors/dist/index.node.mjs
@@ -2615,7 +2630,7 @@ function envFromProcess(p = process.env) {
     autopublish: p.MARKETING_AUTOPUBLISH === "true",
     cluster: p.MARKETING_CLUSTER === "mainnet" ? "mainnet" : "devnet",
     mainnetRpc: p.HOLDERS_RPC_URL ?? (p.FAUCET_RPC_URL?.includes("devnet") ? p.FAUCET_RPC_URL.replace("devnet", "mainnet") : void 0) ?? "https://api.mainnet-beta.solana.com",
-    discord: p.DISCORD_BOT_TOKEN ? { token: p.DISCORD_BOT_TOKEN, channels: json(p.DISCORD_CHANNELS, {}), watch: list(p.DISCORD_WATCH), publicKey: p.DISCORD_PUBLIC_KEY, invite: p.DISCORD_INVITE } : null,
+    discord: p.DISCORD_BOT_TOKEN ? { token: p.DISCORD_BOT_TOKEN, channels: json(p.DISCORD_CHANNELS, {}), watch: list(p.DISCORD_WATCH), publicKey: p.DISCORD_PUBLIC_KEY, invite: p.DISCORD_INVITE, appId: p.DISCORD_APP_ID } : null,
     staffRoles: list(p.DISCORD_STAFF_ROLES),
     buffer: p.BUFFER_API_KEY && p.BUFFER_X_CHANNEL_ID && p.BUFFER_ORG_ID ? { apiKey: p.BUFFER_API_KEY, channelId: p.BUFFER_X_CHANNEL_ID, organizationId: p.BUFFER_ORG_ID, draftOnly: p.BUFFER_DRAFT_ONLY === "true" } : null,
     events: { ...DEFAULT_EVENTS, cluster: p.MARKETING_CLUSTER === "mainnet" ? "mainnet" : "devnet", ...json(p.MARKETING_EVENTS, {}) },
@@ -2780,6 +2795,12 @@ async function tick(d) {
     for (const dr of drafts) queued.push(await enqueue(d, dr, ctx));
     report.events = queued;
     report.published = await publishDue(d, ctx);
+    if (d.env.discord?.appId && !d.sent) {
+      const want = JSON.stringify(COMMANDS);
+      if (await d.store.getState("discord-commands") !== want) {
+        await registerCommands(d.env.discord).then(() => d.store.setState("discord-commands", want)).then(() => d.store.log("info", "discord-commands-registered", { count: COMMANDS.length })).catch((e2) => d.store.log("error", "discord-commands-failed", { error: String(e2) }));
+      }
+    }
     if (d.env.discord?.watch.length && d.env.mode === "live") {
       const cursors = await d.store.getState("discord-cursors") ?? {};
       const flags = await scanForScams(d.env.discord, cursors, ctx.verifiedMint, d.env.staffRoles).catch(async (e2) => {

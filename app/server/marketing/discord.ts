@@ -18,6 +18,8 @@ export type DiscordEnv = {
   watch: string[];
   publicKey?: string;
   invite?: string;
+  /** application id, needed to register the slash commands */
+  appId?: string;
 };
 
 export async function discordApi<T>(env: DiscordEnv, path: string, init: RequestInit = {}): Promise<T> {
@@ -185,4 +187,10 @@ export async function memberCount(invite: string): Promise<{ members: number; on
   if (!r?.ok) return null;
   const j = (await r.json()) as { approximate_member_count?: number; approximate_presence_count?: number };
   return j.approximate_member_count === undefined ? null : { members: j.approximate_member_count, online: j.approximate_presence_count ?? 0 };
+}
+
+/** Registers /ca /links /faq /devnet globally (bulk overwrite, idempotent). Not a post: safe in dry mode too. */
+export async function registerCommands(env: DiscordEnv) {
+  if (!env.appId) throw new Error('DISCORD_APP_ID missing');
+  return discordApi<unknown[]>(env, `/applications/${env.appId}/commands`, { method: 'PUT', body: JSON.stringify(COMMANDS) });
 }

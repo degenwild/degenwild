@@ -6,7 +6,7 @@
 //   4. reads new Discord messages and flags scams to the moderators
 //   5. writes the daily (and Monday: weekly) report once
 // Modes: off = nothing runs; dry = everything runs but nothing is sent (payloads logged); live = sends.
-import { type DiscordEnv, memberCount, scanForScams, sendDiscord } from './discord.ts';
+import { COMMANDS, type DiscordEnv, memberCount, registerCommands, scanForScams, sendDiscord } from './discord.ts';
 import { DEFAULT_EVENTS, type Draft, type EventConfig, scanEvents } from './events.ts';
 import { type Part, type PolicyContext, check } from './policy.ts';
 import { buildReport, reportText } from './reports.ts';
@@ -44,7 +44,7 @@ export function envFromProcess(p: Record<string, string | undefined> = process.e
     cluster: p.MARKETING_CLUSTER === 'mainnet' ? 'mainnet' : 'devnet',
     mainnetRpc: p.HOLDERS_RPC_URL ?? (p.FAUCET_RPC_URL?.includes('devnet') ? p.FAUCET_RPC_URL.replace('devnet', 'mainnet') : undefined) ?? 'https://api.mainnet-beta.solana.com',
     discord: p.DISCORD_BOT_TOKEN
-      ? { token: p.DISCORD_BOT_TOKEN, channels: json(p.DISCORD_CHANNELS, {}), watch: list(p.DISCORD_WATCH), publicKey: p.DISCORD_PUBLIC_KEY, invite: p.DISCORD_INVITE }
+      ? { token: p.DISCORD_BOT_TOKEN, channels: json(p.DISCORD_CHANNELS, {}), watch: list(p.DISCORD_WATCH), publicKey: p.DISCORD_PUBLIC_KEY, invite: p.DISCORD_INVITE, appId: p.DISCORD_APP_ID }
       : null,
     staffRoles: list(p.DISCORD_STAFF_ROLES),
     buffer: p.BUFFER_API_KEY && p.BUFFER_X_CHANNEL_ID && p.BUFFER_ORG_ID ? { apiKey: p.BUFFER_API_KEY, channelId: p.BUFFER_X_CHANNEL_ID, organizationId: p.BUFFER_ORG_ID, draftOnly: p.BUFFER_DRAFT_ONLY === 'true' } : null,
@@ -246,6 +246,17 @@ export async function tick(d: Deps) {
     report.events = queued;
 
     report.published = await publishDue(d, ctx);
+
+    // slash commands: (re)register once whenever the command list changes and the bot token is set
+    if (d.env.discord?.appId && !d.sent) {
+      const want = JSON.stringify(COMMANDS);
+      if ((await d.store.getState<string>('discord-commands')) !== want) {
+        await registerCommands(d.env.discord)
+          .then(() => d.store.setState('discord-commands', want))
+          .then(() => d.store.log('info', 'discord-commands-registered', { count: COMMANDS.length }))
+          .catch((e) => d.store.log('error', 'discord-commands-failed', { error: String(e) }));
+      }
+    }
 
     if (d.env.discord?.watch.length && d.env.mode === 'live') {
       const cursors = (await d.store.getState<Record<string, string>>('discord-cursors')) ?? {};
