@@ -27,7 +27,7 @@ const SPARKS = [8, 37, 61, 94, 118, 149, 172, 203, 229, 254, 283, 311, 338, 22, 
 export function Coin3D({ angle, durationMs, idle, tossing }: { angle: number; durationMs?: number; idle?: boolean; tossing?: boolean }) {
   return (
     <div
-      className={`coin3d-wrap ${idle ? 'idle' : ''} ${tossing ? 'tossing' : ''} ${angle !== 0 && !tossing && !idle ? 'landed' : ''} ${!tossing && ((angle % 360) + 360) % 360 === 180 ? 'show-tails' : ''}`}
+      className={`coin3d-wrap ${idle ? 'idle' : ''} ${tossing ? 'tossing' : ''} ${angle !== 0 && !tossing && !idle ? 'landed' : ''}`}
       style={{
         ['--toss-ms' as string]: `${durationMs ?? 0}ms`,
         // the rim art of each face, reused as the texture of the coin's edge (thickness)
@@ -53,9 +53,7 @@ export function Coin3D({ angle, durationMs, idle, tossing }: { angle: number; du
           {Array.from({ length: EDGE_LAYERS }, (_, i) => (
             <div
               key={i}
-              // the thickness you see peeks out from behind the face, so the far half must match the near face:
-              // back layers (z < 0, seen under heads) gold, front layers (seen under tails) silver
-              className={`coin-edge ${i < EDGE_LAYERS / 2 ? '' : 'silver'}`}
+              className={`coin-edge ${i < EDGE_LAYERS / 2 ? 'silver' : ''}`}
               style={{ ['--z' as string]: (i / (EDGE_LAYERS - 1) - 0.5).toFixed(3) }}
             />
           ))}
