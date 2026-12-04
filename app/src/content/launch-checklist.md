@@ -221,7 +221,7 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
   check: Check marketing_posts: at least one published gameplay/community post per day this week (when the marketing system is live).
   was: 6. First week|Daily: one clip or win of the day on X, leaderboard shout-out in Discord.
   after: launch-create
-- [ ] {c-feedback} Ask the community for feedback (what's confusing, what's missing); keep a short list for the two-week review.
+- [ ] {c-feedback} Ask the community for feedback (what's confusing, what's missing); keep a short list for the next update.
   mode: user
   check: Owner collects feedback; Claude can summarise a pasted list.
   after: launch-create
@@ -236,36 +236,14 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
   after: launch-create
   due: 2026-12-11T20:00Z
 
-## Phase D · Two-week validation
-> Decide with numbers before any real money goes into mainnet. Legal is settled; the switch happens when the Mainnet fund goal is hit. All numbers are devnet (free SOL), so read them as interest, not revenue.
-- [ ] {d-targets} Agree the GO targets for the review (Claude suggests numbers, you approve or change them).
-  mode: joint
-  check: PASS only if the owner has written approved targets into this task's note or marketing/reports/targets.md.
-  who: both
-  due: 2026-12-11T20:00Z
-  note: Suggested for approval only, not decided: ≥150 unique wallets that played; ≥30% of players back on another day; ≥1,000 coinflips; ≥150 jackpot rounds; failed-tx rate under 2%; Discord +200 members; creator rewards ≥ 6 SOL.
-- [ ] {d-stats} Claude pulls the two-week numbers: unique wallets, returning wallets, coinflips, jackpot players + rounds, SOL wagered, fees, failed tx.
-  mode: claude
-  check: Run the two-week report (queue.mjs report week twice, or the stored marketing_reports) and write marketing/reports/two-week.md.
-  who: claude
-  after: d-targets
-  due: 2026-12-18T20:00Z
-- [ ] {d-community} Community: Discord + X follower growth, $WILD holders, feedback list summarised.
-  mode: joint
-  check: Discord member count via the public invite API; X and holder numbers from Buffer / /api/holders if available, else ask the owner.
-  after: c-feedback
-  due: 2026-12-18T20:00Z
-- [ ] {d-mechanics} Confirm every mechanic worked for two weeks without manual fixes (coinflip, jackpot, house, faucet, chat).
-  mode: verify
-  check: Two weeks of chain_tx: settled battles and jackpot rounds every day, refunds work, no stuck rounds; marketing_log has no repeated keeper errors.
-  who: both
-  after: b-house, b-jackpot, b-settle
-- [ ] {d-review} Two-week review: GO / NO-GO for mainnet. GO only if targets are met, security (Phase E) is clear and the Mainnet fund goal is hit (Phase F).
+## Phase D · Launch-day GO / NO-GO
+> Mainnet goes live the same day as the coin, as soon as the Mainnet fund goal is hit. Legal is settled. One decision, made on launch day: security (Phase E) clear + fund goal hit + the devnet launch running smoothly.
+- [ ] {d-review} GO / NO-GO for the mainnet switch: security (Phase E) is clear, the Mainnet fund goal is hit (Phase F) and the launch-day site is running without manual fixes.
   mode: external
-  check: The GO/NO-GO decision is the owner's. Claude prepares the evidence pack (targets vs actuals, security status, fund status) and returns NEEDS_YOUR_ATTENTION.
+  check: The GO/NO-GO decision is the owner's. Claude prepares the evidence pack (Phase E results, fund status from the creator wallet / fund bar, today's chain_tx: settled battles and jackpot rounds, no stuck rounds) and returns NEEDS_YOUR_ATTENTION.
   who: both
-  after: d-stats, d-community, d-mechanics
-  due: 2026-12-18T20:00Z
+  after: f-review, f-vrf, f-fees, f-admin, f-tests, f-recovery
+  due: 2026-12-04T21:00Z
   milestone
 
 ## Phase E · Security & technical readiness
@@ -274,40 +252,49 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
   check: Read programs/degenwild/src: escrow create/join/settle/refund, jackpot enter/draw/pay. Report each check performed and each finding with file:line; PARTIAL if anything is unreviewed. Do not modify the program.
   was: 7. Mainnet: blocked until legal is clear|Security review of every money path + all program tests passing.
   who: claude
+  due: 2026-12-04T20:00Z
 - [ ] {f-vrf} ORAO VRF: randomness can't be predicted or re-rolled; draws can't be settled before the result is fulfilled.
   mode: claude
   check: Review the ORAO VRF usage in programs/degenwild/src: request seed handling, fulfilment check before settle, no re-roll path. Report evidence with file:line.
   who: claude
+  due: 2026-12-04T20:00Z
 - [ ] {f-fees} Fee maths: house fee, holder fee (2.5%, 1M $WILD min) and jackpot cuts add up, no rounding loss or overflow.
   mode: claude
   check: Review fee maths in the program (checked arithmetic, rounding, basis points) and confirm with the existing tests in programs/degenwild/tests.
   who: claude
+  due: 2026-12-04T20:00Z
 - [ ] {f-admin} Treasury + admin controls: who can change fees, the treasury and pause; PDA seeds and account checks.
   mode: claude
   check: Review admin/treasury instructions: signer checks, has_one constraints, PDA seeds and bumps. Report with file:line.
   who: claude
+  due: 2026-12-04T20:00Z
 - [ ] {f-tests} All program tests pass (create, settle, jackpot, whale jackpot, holder fee, username).
   mode: claude
   check: Run the program test suite (cargo test in programs/degenwild, or the project's documented command in NOTES.md) and report pass/fail counts. Never deploy.
   who: claude
   note: 6 test files in programs/degenwild/tests, not run since the last changes.
+  due: 2026-12-04T20:00Z
 - [ ] {f-recovery} Failure + recovery: what happens if a keeper is down, VRF is slow or an RPC fails mid-round (refund paths).
   mode: claude
   check: Read app/server/house.ts, jackpot.ts, settle.ts and the program refund paths: describe what happens when a keeper, VRF or RPC fails. PARTIAL if a path has no recovery.
   who: claude
+  due: 2026-12-04T20:00Z
 - [ ] {f-rpc} Frontend: RPC errors shown clearly, no private RPC key in the public build.
   mode: verify
   check: Build with npm run build in app (no deploy) and grep dist/ for helius, api-key, apikey= or any private RPC URL; check the site falls back to /api/rpc.
   who: claude
+  due: 2026-12-04T20:00Z
 - [ ] {f-keys} Upgrade key in a safe wallet or a Squads multisig; deploy wallet separate from the house wallet.
   mode: external
   check: Moving the upgrade key is the owner's action. Verify read-only: solana program show <program id> --url devnet shows the upgrade authority; report whether it is a multisig.
   was: 7. Mainnet: blocked until legal is clear|Upgrade key in a safe wallet or a Squads multisig.
+  due: 2026-12-04T20:00Z
 - [ ] {f-plan} Written deploy + rollback plan (same program ID, config checklist, how to pause).
   mode: claude
   check: Write a mainnet deploy + rollback runbook to brand/launch/mainnet-runbook.md for owner review (deploy, init, config, pause, rollback). PASS when the file exists and covers all five.
   who: claude
   after: f-review, f-tests
+  due: 2026-12-04T20:00Z
 
 ## Phase F · Mainnet money & switch
 > Estimates from the current build (degenwild.so 504,648 bytes, mainnet rent 4 Dec). Re-measure right before deploying; nothing here is guaranteed.
