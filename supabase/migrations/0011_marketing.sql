@@ -73,8 +73,14 @@ create table public.marketing_state (
 alter table public.marketing_state enable row level security;
 revoke all on public.marketing_state from anon, authenticated;
 
--- The tick: every minute, authenticated with a secret kept in Supabase Vault (never in this file).
--- Run once by hand first:  select vault.create_secret('<same value as MARKETING_SECRET in Vercel>', 'marketing_secret');
+-- The tick: every minute, authenticated with a random secret generated right here in the database (never typed or
+-- committed anywhere). The cron reads it from Vault; /api/marketing compares it with its copy in marketing_state
+-- (no public access). Rotate: update both with a new random value.
+select vault.create_secret(encode(extensions.gen_random_bytes(32), 'hex'), 'marketing_secret')
+where not exists (select 1 from vault.secrets where name = 'marketing_secret');
+insert into public.marketing_state (key, value)
+select 'cron_secret', to_jsonb(decrypted_secret) from vault.decrypted_secrets where name = 'marketing_secret'
+on conflict (key) do update set value = excluded.value, updated_at = now();
 create extension if not exists pg_cron;
 create extension if not exists pg_net;
 select cron.schedule(

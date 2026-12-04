@@ -22,25 +22,37 @@ function setup() {
   return { store: new SupabaseStore(key), env: envFromProcess() };
 }
 
+/** Non-secret settings (Discord channel ids, invite, public key, mode…) live in marketing_state 'config' so they can be
+ * changed without a redeploy. Secrets (bot token, Buffer key) stay in Vercel env only. Env vars win over the stored config. */
+async function setupFull() {
+  const d = setup();
+  if (!d) return null;
+  const cfg = (await d.store.getState<Record<string, string>>('config').catch(() => null)) ?? {};
+  const merged: Record<string, string | undefined> = {};
+  for (const [k, v] of Object.entries(cfg)) if (!/TOKEN|KEY$|SECRET/.test(k) || k === 'DISCORD_PUBLIC_KEY') merged[k] = typeof v === 'string' ? v : JSON.stringify(v);
+  return { store: d.store, env: envFromProcess({ ...merged, ...process.env }) };
+}
+
 /** constant-time compare for the shared secret */
 const same = (a: string, b: string) => a.length === b.length && [...a].reduce((n, c, i) => n | (c.charCodeAt(0) ^ b.charCodeAt(i)), 0) === 0;
-const secretOk = (req: Request) => {
-  const s = process.env.MARKETING_SECRET;
+/** The cron's shared secret: MARKETING_SECRET in Vercel, or the one generated inside Supabase (marketing_state 'cron_secret'). */
+const secretOk = async (req: Request, store: SupabaseStore) => {
+  const s = process.env.MARKETING_SECRET ?? (await store.getState<string>('cron_secret').catch(() => null));
   return !!s && s.length >= 24 && same(req.headers.get('x-marketing-secret') ?? '', s);
 };
 
 export async function GET(req: Request): Promise<Response> {
   const task = new URL(req.url).searchParams.get('task');
   if (task !== 'overview') return reply(404, { error: 'Unknown task.' });
-  const d = setup();
-  const e = envFromProcess();
+  const d = await setupFull().catch(() => setup());
+  const e = d?.env ?? envFromProcess();
   const base = {
     mode: e.mode,
     autopublish: e.autopublish,
     cluster: e.cluster,
     integrations: {
       database: !!d,
-      scheduler: !!process.env.MARKETING_SECRET,
+      scheduler: !!process.env.MARKETING_SECRET || !!(d && (await d.store.getState('cron_secret').catch(() => null))),
       discordBot: !!e.discord,
       discordChannels: Object.keys(e.discord?.channels ?? {}),
       discordCommands: !!e.discord?.publicKey,
@@ -61,26 +73,28 @@ export async function POST(req: Request): Promise<Response> {
   const task = new URL(req.url).searchParams.get('task');
 
   if (task === 'discord') {
-    const pk = process.env.DISCORD_PUBLIC_KEY;
     const body = await req.text();
+    const d0 = await setupFull().catch(() => null);
+    const stored = d0 ? await d0.store.getState<Record<string, string>>('config').catch(() => null) : null;
+    const pk = process.env.DISCORD_PUBLIC_KEY ?? stored?.DISCORD_PUBLIC_KEY;
     if (!pk || !(await verifyInteraction(pk, req.headers.get('x-signature-ed25519') ?? '', req.headers.get('x-signature-timestamp') ?? '', body)))
       return new Response('bad signature', { status: 401 });
-    const d = setup();
+    const d = await setupFull().catch(() => null);
     const ctx = d ? await policyContext(d.store, d.env).catch(() => null) : null;
     const facts = { site: 'https://www.degenwild.app', verifiedMint: ctx?.verifiedMint ?? null, mintReason: ctx?.mintReason ?? '', x: process.env.X_HANDLE ? `https://x.com/${process.env.X_HANDLE}` : undefined };
     return reply(200, handleInteraction(JSON.parse(body), facts));
   }
 
-  const d = setup();
+  const d = await setupFull();
   if (!d) return reply(503, { error: 'Not set up: SUPABASE_SERVICE_ROLE_KEY missing.' });
 
   if (task === 'tick') {
-    if (!secretOk(req)) return reply(401, { error: 'Bad secret.' });
+    if (!(await secretOk(req, d.store as SupabaseStore))) return reply(401, { error: 'Bad secret.' });
     return reply(200, await tick(d));
   }
 
   if (task === 'enqueue') {
-    if (!secretOk(req)) return reply(401, { error: 'Bad secret.' });
+    if (!(await secretOk(req, d.store as SupabaseStore))) return reply(401, { error: 'Bad secret.' });
     const body = (await req.json().catch(() => null)) as { posts?: unknown[] } | null;
     if (!Array.isArray(body?.posts) || body.posts.length > 50) return reply(400, { error: 'Body: { posts: [...] } (max 50).' });
     const ctx = await policyContext(d.store, d.env);

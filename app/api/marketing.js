@@ -3018,23 +3018,31 @@ function setup() {
   if (!key) return null;
   return { store: new SupabaseStore(key), env: envFromProcess() };
 }
+async function setupFull() {
+  const d = setup();
+  if (!d) return null;
+  const cfg = await d.store.getState("config").catch(() => null) ?? {};
+  const merged = {};
+  for (const [k, v] of Object.entries(cfg)) if (!/TOKEN|KEY$|SECRET/.test(k) || k === "DISCORD_PUBLIC_KEY") merged[k] = typeof v === "string" ? v : JSON.stringify(v);
+  return { store: d.store, env: envFromProcess({ ...merged, ...process.env }) };
+}
 var same = (a, b) => a.length === b.length && [...a].reduce((n, c, i) => n | c.charCodeAt(0) ^ b.charCodeAt(i), 0) === 0;
-var secretOk = (req) => {
-  const s2 = process.env.MARKETING_SECRET;
+var secretOk = async (req, store) => {
+  const s2 = process.env.MARKETING_SECRET ?? await store.getState("cron_secret").catch(() => null);
   return !!s2 && s2.length >= 24 && same(req.headers.get("x-marketing-secret") ?? "", s2);
 };
 async function GET(req) {
   const task = new URL(req.url).searchParams.get("task");
   if (task !== "overview") return reply(404, { error: "Unknown task." });
-  const d = setup();
-  const e2 = envFromProcess();
+  const d = await setupFull().catch(() => setup());
+  const e2 = d?.env ?? envFromProcess();
   const base = {
     mode: e2.mode,
     autopublish: e2.autopublish,
     cluster: e2.cluster,
     integrations: {
       database: !!d,
-      scheduler: !!process.env.MARKETING_SECRET,
+      scheduler: !!process.env.MARKETING_SECRET || !!(d && await d.store.getState("cron_secret").catch(() => null)),
       discordBot: !!e2.discord,
       discordChannels: Object.keys(e2.discord?.channels ?? {}),
       discordCommands: !!e2.discord?.publicKey,
@@ -3053,23 +3061,25 @@ async function GET(req) {
 async function POST(req) {
   const task = new URL(req.url).searchParams.get("task");
   if (task === "discord") {
-    const pk = process.env.DISCORD_PUBLIC_KEY;
     const body = await req.text();
+    const d0 = await setupFull().catch(() => null);
+    const stored = d0 ? await d0.store.getState("config").catch(() => null) : null;
+    const pk = process.env.DISCORD_PUBLIC_KEY ?? stored?.DISCORD_PUBLIC_KEY;
     if (!pk || !await verifyInteraction(pk, req.headers.get("x-signature-ed25519") ?? "", req.headers.get("x-signature-timestamp") ?? "", body))
       return new Response("bad signature", { status: 401 });
-    const d2 = setup();
+    const d2 = await setupFull().catch(() => null);
     const ctx = d2 ? await policyContext(d2.store, d2.env).catch(() => null) : null;
     const facts = { site: "https://www.degenwild.app", verifiedMint: ctx?.verifiedMint ?? null, mintReason: ctx?.mintReason ?? "", x: process.env.X_HANDLE ? `https://x.com/${process.env.X_HANDLE}` : void 0 };
     return reply(200, handleInteraction(JSON.parse(body), facts));
   }
-  const d = setup();
+  const d = await setupFull();
   if (!d) return reply(503, { error: "Not set up: SUPABASE_SERVICE_ROLE_KEY missing." });
   if (task === "tick") {
-    if (!secretOk(req)) return reply(401, { error: "Bad secret." });
+    if (!await secretOk(req, d.store)) return reply(401, { error: "Bad secret." });
     return reply(200, await tick(d));
   }
   if (task === "enqueue") {
-    if (!secretOk(req)) return reply(401, { error: "Bad secret." });
+    if (!await secretOk(req, d.store)) return reply(401, { error: "Bad secret." });
     const body = await req.json().catch(() => null);
     if (!Array.isArray(body?.posts) || body.posts.length > 50) return reply(400, { error: "Body: { posts: [...] } (max 50)." });
     const ctx = await policyContext(d.store, d.env);

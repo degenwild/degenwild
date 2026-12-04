@@ -52,7 +52,8 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
   check: X profile can't be read for free (X API is paid). Return NEEDS_YOUR_ATTENTION asking the owner to confirm, unless Buffer metadata shows the profile.
   was: 2. Today (Wed 2 Dec)|X: Edit profile → Website = degenwild.app; bio + banner set.
   due: 2026-12-04T18:00Z
-- [ ] {pre-creator-wallet} Creator wallet funded: dev buy (~0.13 SOL) + pump.fun creation fee + a little for fees.
+- [x] {pre-creator-wallet} Creator wallet funded: dev buy (~0.13 SOL) + pump.fun creation fee + a little for fees.
+  note: Verified 4 Dec 11:30 UTC: F2jA…gRwV holds 0.339 SOL on mainnet.
   mode: external
   check: Wallet funding is the owner's action. If the owner gives the creator wallet address, read its MAINNET balance (public RPC, read-only) and PASS if >= 0.2 SOL; never ask for keys.
   was: 2. Today (Wed 2 Dec)|Creator wallet funded: dev buy (~0.13 SOL) + pump.fun creation fee + a little for fees.
