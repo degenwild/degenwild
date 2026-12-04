@@ -236,7 +236,7 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
   after: launch-create
   due: 2026-12-11T20:00Z
 
-## Phase D · Launch-day GO / NO-GO
+## Phase D · Mainnet GO / NO-GO (at 6 SOL)
 > Order: launch the coin first (devnet platform). Once creator rewards reach 6 SOL (the Mainnet fund goal), switch to mainnet. Legal is settled. One decision at that moment: security (Phase E) clear + fund goal hit + the platform running smoothly since launch.
 - [ ] {d-review} GO / NO-GO for the mainnet switch, as soon as 6 SOL of creator rewards are in: security (Phase E) is clear, the Mainnet fund goal is hit (Phase F) and the site has run without manual fixes since launch.
   mode: external
