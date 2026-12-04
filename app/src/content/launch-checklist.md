@@ -38,6 +38,10 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
   mode: verify
   check: Check promo/launch-teaser/ has the four DEGENWILD-teaser MP4s (ffprobe duration/size if available).
   note: Replaces the old "showcase video re-record" task.
+- [x] {done-discord-bot} Discord bot "DegenWild Bot" live in the server: private, slash commands /ca /links /faq /devnet, scam watch flags to #moderator-only.
+  mode: verify
+  check: GET https://www.degenwild.app/api/marketing?task=overview shows discordBot, discordCommands and discordScamWatch true and 5 channels.
+  note: Verified 4 Dec 10:51 UTC: commands registered (marketing_log), overview all green. Marketing still in dry mode.
 - [x] {done-legal} Legal settled (owner confirmed Fri 4 Dec): no legal phase. Mainnet goes live when the Mainnet fund goal is hit.
   mode: user
   check: Owner decision, recorded 4 Dec. Nothing to verify technically.
