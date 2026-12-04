@@ -1,7 +1,6 @@
 // #admin: launch control. Live site settings (domain, $WILD contract address, creator wallet) changed with one
-// signed click, copy-ready posts that fill themselves in, the creator-rewards tracker toward mainnet, and the
+// signed click, the one-click $WILD launch (saves the coin + queues the launch posts), the creator-rewards tracker, and the
 // launch & operations roadmap (Checklist.tsx; statuses, ticks and notes saved on this device).
-import { MAINNET_FUND_GOAL_SOL } from './LaunchBanner';
 import { useEffect, useState } from 'react';
 import type { TransactionSigner } from '@solana/kit';
 import { Checklist, NextActions, useChecklist } from './Checklist';
@@ -13,6 +12,15 @@ const PREFIX = 'DegenWild admin settings\n';
 const MAINNET_COST_SOL = 3.1;
 const MAINNET_ON_HAND_SOL = 6;
 const B58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+const MARKETING_PREFIX = 'DegenWild marketing\n';
+/** The pump.fun account that creates $WILD (verified on mainnet 4 Dec). */
+const CREATOR_WALLET = 'F2jA8w3eXc3RCafwip94XnfKYY4jfFFAxWEmQq4wgRwV';
+/** pump.fun link (https://pump.fun/coin/<mint>, with or without query) or the bare contract address -> mint */
+const mintFrom = (s: string) => {
+  const t = s.trim();
+  const m = t.match(/pump\.fun\/(?:coin\/)?([1-9A-HJ-NP-Za-km-z]{32,44})/);
+  return m ? m[1] : B58.test(t) ? t : '';
+};
 
 type Rewards = { creator: string | null; bondingVaultSol?: number; ammVaultSol?: number; walletSol?: number; at?: number; error?: string };
 
@@ -36,35 +44,11 @@ function useRewards(active: boolean) {
   return r;
 }
 
-function Copy({ title, text }: { title: string; text: string }) {
-  const [done, setDone] = useState(false);
-  return (
-    <div className="lc-post">
-      <div className="lc-post-head">
-        <b>{title}</b>
-        <button
-          className="adm-btn ghost"
-          onClick={() => {
-            void navigator.clipboard.writeText(text).then(() => {
-              setDone(true);
-              window.setTimeout(() => setDone(false), 1500);
-            });
-          }}
-        >
-          {done ? 'Copied ✓' : 'Copy'}
-        </button>
-      </div>
-      <pre>{text}</pre>
-    </div>
-  );
-}
-
 export function LaunchControl({ admin }: { admin: TransactionSigner | null }) {
   const settings = useSiteSettings();
   const mint = wildMintOf(settings);
   const pump = pumpUrlOf(settings);
   const domain = domainOf(settings);
-  const site = `https://${domain}`;
   const [domainInput, setDomainInput] = useState(settings.domain ?? '');
   const [mintInput, setMintInput] = useState(settings.wild_mint ?? '');
   const [creatorInput, setCreatorInput] = useState(settings.creator_wallet ?? '');
@@ -76,6 +60,32 @@ export function LaunchControl({ admin }: { admin: TransactionSigner | null }) {
     setCreatorInput(settings.creator_wallet ?? '');
   }, [settings.domain, settings.wild_mint, settings.creator_wallet]);
   const rewards = useRewards(!!settings.creator_wallet);
+  const [pumpInput, setPumpInput] = useState('');
+  const [launchCreator, setLaunchCreator] = useState(settings.creator_wallet ?? CREATOR_WALLET);
+  const [launched, setLaunched] = useState<{ where: string; ok: boolean; error?: string }[] | null>(null);
+  const launchMint = mintFrom(pumpInput);
+
+  /** One signed click: verify the coin on mainnet, save it (banner, Buy, holders, fund bar switch on) and queue the launch posts. */
+  const launch = async () => {
+    if (!admin) return setMsg({ ok: false, text: 'Connect the admin wallet first.' });
+    setBusy('Launch');
+    setMsg(null);
+    setLaunched(null);
+    try {
+      const text = MARKETING_PREFIX + JSON.stringify({ action: 'launch', mint: launchMint, creator: launchCreator.trim(), ts: Date.now() });
+      const signature = await signText(admin, text);
+      const r = await fetch('/api/marketing?task=admin', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, signature }) });
+      const j = (await r.json().catch(() => ({}))) as { ok?: boolean; error?: string; result?: { queued?: { where: string; ok: boolean; error?: string }[] } };
+      await refreshSiteSettings();
+      if (j.result?.queued) setLaunched(j.result.queued);
+      if (!r.ok && !j.result?.queued) throw new Error(j.error ?? `Error ${r.status}`);
+      setMsg({ ok: !!j.ok, text: j.ok ? '$WILD is live on the site. Launch posts are queued: #official-links first, then #announcements, #wild-info, X and #arena. Track them in Marketing.' : `Coin saved, but: ${j.error}` });
+    } catch (e) {
+      setMsg({ ok: false, text: e instanceof Error ? e.message : 'Launch failed.' });
+    } finally {
+      setBusy(null);
+    }
+  };
 
   const apply = async (label: string, patch: Record<string, string>) => {
     if (!admin) return setMsg({ ok: false, text: 'Connect the admin wallet first.' });
@@ -96,26 +106,6 @@ export function LaunchControl({ admin }: { admin: TransactionSigner | null }) {
     }
   };
 
-  const ca = mint || '[CONTRACT ADDRESS]';
-  const pumpLink = pump || '[PUMP.FUN LINK]';
-  const posts = [
-    {
-      title: 'Discord #official-links',
-      text: `**Official DegenWild links**\n\nSite: ${site}\nX / Twitter: https://x.com/DegenWild\n$WILD on pump.fun: ${pumpLink}\n\n**$WILD contract address**\n\`${ca}\`\n\nThis is the only contract address. We will never DM you, never run a presale, and never ask for your seed phrase or private key.`,
-    },
-    {
-      title: 'Discord #announcements (launch)',
-      text: `@everyone **$WILD IS LIVE**\n\nThe DegenWild community token is out on pump.fun.\n\nBuy: ${pumpLink}\nContract address: see #official-links (the only place we post it)\nTop holders, live: ${site}/#leaderboard\n\n**What holding $WILD gets you**\nYour name on the holder leaderboard from today\n**At mainnet:** a 2.5% fee on your wins instead of 3.5% (hold 1M $WILD)\n**At mainnet:** entry to the weekly SOL wager race, top 25 get paid\n**Later:** rewards, holder badges, coin skins, a Founder badge for early holders and votes on new features\n\n**Devnet first:** the arena runs right now with free play money: ${site}\n$WILD creator rewards fund the move to mainnet. At ${MAINNET_FUND_GOAL_SOL} SOL we start the switch. Live progress at the top of the site.`,
-    },
-    {
-      title: 'X launch post',
-      text: `$WILD is live 🔥\n\n${pumpLink}\n\nCA: ${ca}\n\nHolders get:\n• their name on the top holder board\n• 2.5% win fee instead of 3.5% with 1M $WILD (at mainnet)\n• the weekly SOL wager race (at mainnet)\n\narena runs on devnet (play money) until creator rewards hit ${MAINNET_FUND_GOAL_SOL} SOL, then we start the mainnet switch. progress is live on the site\n\n${domain}`,
-    },
-    {
-      title: 'Discord + X: new domain',
-      text: `DegenWild has a new home: ${site}\n\nSame arena, same games: coinflip battles and the jackpot wheel. Update your bookmarks. Old links keep working.`,
-    },
-  ];
 
   const chk = useChecklist();
 
@@ -146,25 +136,58 @@ export function LaunchControl({ admin }: { admin: TransactionSigner | null }) {
           <small>Now: {settings.domain ? <b>{settings.domain}</b> : <>not set (showing {domain})</>}</small>
         </div>
 
-        <div className="lc-box">
-          <h3>2 · Coin is live</h3>
-          <p className="adm-muted">Banner turns LIVE + Buy, the $WILD leaderboard and the rewards tracker switch on.</p>
-          <div className="lc-row">
-            <input value={mintInput} onChange={(e) => setMintInput(e.target.value.trim())} placeholder="$WILD contract address" spellCheck={false} />
-          </div>
-          <div className="lc-row">
-            <input value={creatorInput} onChange={(e) => setCreatorInput(e.target.value.trim())} placeholder="Creator wallet (the one that launched it)" spellCheck={false} />
-            <button
-              className="adm-btn"
-              disabled={!!busy || !B58.test(mintInput) || (!!creatorInput && !B58.test(creatorInput))}
-              onClick={() => void apply('Coin', { wild_mint: mintInput, creator_wallet: creatorInput })}
-            >
-              {busy === 'Coin' ? 'Sign in wallet…' : 'Apply'}
-            </button>
-          </div>
-          <small>
-            Now: {mint ? <a href={pump} target="_blank" rel="noreferrer">{mint.slice(0, 6)}…{mint.slice(-6)} on pump.fun ↗</a> : 'not live yet'}
-          </small>
+        <div className="lc-box lc-launch">
+          <h3>2 · Launch $WILD</h3>
+          {!mint ? (
+            <>
+              <p className="adm-muted">
+                Paste the pump.fun link the moment the coin exists. One signature: the server checks on mainnet that it is a real pump.fun coin made by your creator wallet, the site switches to LIVE + Buy, and the launch posts go out (CA in #official-links first, then #announcements, #wild-info, X, #arena).
+              </p>
+              <div className="lc-row">
+                <input value={pumpInput} onChange={(e) => setPumpInput(e.target.value)} placeholder="https://pump.fun/coin/…" spellCheck={false} />
+              </div>
+              <div className="lc-row">
+                <input value={launchCreator} onChange={(e) => setLaunchCreator(e.target.value.trim())} placeholder="Creator wallet" spellCheck={false} title="Creator wallet" />
+                <button className="adm-btn lc-launch-btn" disabled={!!busy || !launchMint || !B58.test(launchCreator)} onClick={() => void launch()}>
+                  {busy === 'Launch' ? 'Sign in wallet…' : 'Launch $WILD'}
+                </button>
+              </div>
+              <small>{pumpInput && !launchMint ? 'That is not a pump.fun link or contract address.' : launchMint ? <>Contract address: <b>{launchMint}</b></> : 'Not live yet.'}</small>
+            </>
+          ) : (
+            <>
+              <p className="adm-muted">Live. Banner shows LIVE + Buy, the $WILD leaderboard and the rewards tracker are on.</p>
+              <small>
+                <a href={pump} target="_blank" rel="noreferrer">{mint.slice(0, 6)}…{mint.slice(-6)} on pump.fun ↗</a>
+              </small>
+              <details className="lc-change">
+                <summary>Change the saved coin (no posts)</summary>
+                <div className="lc-row">
+                  <input value={mintInput} onChange={(e) => setMintInput(e.target.value.trim())} placeholder="$WILD contract address" spellCheck={false} />
+                </div>
+                <div className="lc-row">
+                  <input value={creatorInput} onChange={(e) => setCreatorInput(e.target.value.trim())} placeholder="Creator wallet" spellCheck={false} />
+                  <button
+                    className="adm-btn ghost"
+                    disabled={!!busy || !B58.test(mintInput) || (!!creatorInput && !B58.test(creatorInput))}
+                    onClick={() => void apply('Coin', { wild_mint: mintInput, creator_wallet: creatorInput })}
+                  >
+                    {busy === 'Coin' ? 'Sign in wallet…' : 'Save'}
+                  </button>
+                </div>
+              </details>
+            </>
+          )}
+          {launched && (
+            <ul className="lc-launched">
+              {launched.map((q) => (
+                <li key={q.where} className={q.ok ? 'ok' : 'bad'}>
+                  {q.ok ? '✓' : '✗'} {q.where}
+                  {q.error ? ` (${q.error})` : ''}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
         <div className="lc-box">
@@ -198,14 +221,6 @@ export function LaunchControl({ admin }: { admin: TransactionSigner | null }) {
             </>
           )}
         </div>
-      </div>
-
-      <h3 className="lc-sub">Copy-ready posts</h3>
-      <p className="adm-muted">They fill in the domain and the contract address from the settings above.</p>
-      <div className="lc-posts">
-        {posts.map((p) => (
-          <Copy key={p.title} title={p.title} text={p.text} />
-        ))}
       </div>
 
       <Checklist chk={chk} />

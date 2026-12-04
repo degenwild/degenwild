@@ -44,10 +44,13 @@ export interface Store {
   /** addresses that are not real players: house wallet + devnet demo players */
   botWallets(): Promise<Set<string>>;
   siteSettings(): Promise<{ wild_mint: string | null; creator_wallet: string | null; domain: string | null }>;
+  /** the admin-signed launch: save the coin's contract address + creator wallet (what #admin → Coin → Apply does) */
+  setCoin(mint: string, creator: string): Promise<void>;
 }
 
 export const SUPABASE_URL = 'https://qotqwwthqdkarnvymxfy.supabase.co';
 export const HOUSE = 'CMSsRH5GeVceA6Ck3nhi63C8o6ZgJQR3mujypXHF7sqo';
+export const ADMIN_WALLET = '4VUJ1pCqT1TWQhKFSyDC7EP9HkEAUSGrcaBpYhCEfx7b';
 
 export class SupabaseStore implements Store {
   constructor(private key: string) {}
@@ -143,6 +146,13 @@ export class SupabaseStore implements Store {
     );
     return row ?? { wild_mint: null, creator_wallet: null, domain: null };
   }
+  async setCoin(mint: string, creator: string) {
+    await this.rest('site_settings?id=eq.1', {
+      method: 'PATCH',
+      body: JSON.stringify({ wild_mint: mint, creator_wallet: creator, updated_at: new Date().toISOString(), updated_by: ADMIN_WALLET }),
+      headers: { prefer: 'return=minimal' },
+    });
+  }
 }
 
 /** In-memory store with the same rules (unique dedupe_key, conditional transitions). Chain data is injected. */
@@ -208,5 +218,8 @@ export class MemoryStore implements Store {
   }
   async siteSettings() {
     return this.settings;
+  }
+  async setCoin(mint: string, creator: string) {
+    this.settings = { ...this.settings, wild_mint: mint, creator_wallet: creator };
   }
 }

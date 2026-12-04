@@ -12,6 +12,7 @@ import { type WalletStats, fetchWalletStats, useOnlineBreakdown } from '../chat'
 import { HolderFeeAdmin } from './HolderFeeAdmin';
 import { LaunchControl } from './LaunchControl';
 import { DemoPlayersAdmin, TopWalletsAdmin } from './DemoPlayersAdmin';
+import { MarketingAdmin } from './MarketingAdmin';
 import type { Instruction, TransactionSigner } from '@solana/kit';
 import { pollWhileVisible } from '../visible';
 
@@ -417,11 +418,12 @@ function PnlChart({ pts }: { pts: number[] }) {
 
 // ---------------------------------------------------------------- page
 
-type AdminTab = 'overview' | 'launch' | 'demo' | 'players' | 'wallets';
+type AdminTab = 'overview' | 'launch' | 'marketing' | 'demo' | 'players' | 'wallets';
 /** The dashboard is split into these sections (one shows at a time; the choice is remembered on this device). */
 const ADMIN_TABS: { key: AdminTab; icon: string; label: string; sub: string }[] = [
   { key: 'overview', icon: '📊', label: 'Overview', sub: 'Fees, volume, activity' },
   { key: 'launch', icon: '🚀', label: 'Launch & $WILD', sub: 'Domain, coin, holder fee' },
+  { key: 'marketing', icon: '📣', label: 'Marketing', sub: 'Approve posts, Discord, X' },
   ...(CLUSTER !== 'mainnet' ? [{ key: 'demo' as AdminTab, icon: '🤖', label: 'Demo players', sub: 'Bots, fees, switch' }] : []),
   { key: 'players', icon: '👥', label: 'Players', sub: 'Top wallets, audience, jackpot' },
   { key: 'wallets', icon: '💰', label: 'Wallets', sub: 'Balances, Degen Bot' },
@@ -639,6 +641,8 @@ export function AdminPage({
         {admin && <HolderFeeAdmin admin={admin} run={run} />}
         </>
       )}
+
+      {tab === 'marketing' && <MarketingAdmin admin={admin} />}
 
       {tab === 'demo' && CLUSTER !== 'mainnet' && <DemoPlayersAdmin admin={admin} history={cache} treasury={live?.treasury ?? null} run={run} />}
 

@@ -85,6 +85,8 @@ export function check(parts: Part[], platform: 'x' | 'discord', ctx: PolicyConte
       if (host === 'explorer.solana.com' || host === 'solscan.io') continue;
       if ((host === 'discord.gg' || host === 'discord.com') && ctx.discordInvite && u.includes(ctx.discordInvite.toLowerCase())) continue;
       if (host === 'pump.fun' || host === 'www.pump.fun') {
+        // the bare word "pump.fun" is a mention, not a link to some coin
+        if (u === host) continue;
         if (ctx.verifiedMint && raw.includes(ctx.verifiedMint)) {
           sensitive.add('buy-link');
           continue;

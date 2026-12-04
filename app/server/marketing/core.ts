@@ -11,6 +11,7 @@ import { DEFAULT_EVENTS, type Draft, type EventConfig, scanEvents } from './even
 import { type Part, type PolicyContext, check } from './policy.ts';
 import { buildReport, reportText } from './reports.ts';
 import type { NewPost, Post, Store } from './store.ts';
+import { launchPack } from './launch.ts';
 import { verifyToken } from './token.ts';
 import { type BufferEnv, bufferCheck, bufferMetrics, createPostMutation, sendViaBuffer } from './x.ts';
 
@@ -93,7 +94,7 @@ export type EnqueueInput = { platform: 'x' | 'discord'; target?: string | null; 
 export type EnqueueResult = { ok: true; id: number; status: Post['status']; sensitive: string[] } | { ok: false; reason: 'refused' | 'duplicate'; errors?: string[]; dedupe_key?: string };
 
 /** Queue a post. Refused if the policy has errors; waits for approval if sensitive or autopublish is off. */
-export async function enqueue(d: Deps, input: EnqueueInput, ctx?: PolicyContext): Promise<EnqueueResult> {
+export async function enqueue(d: Deps, input: EnqueueInput, ctx?: PolicyContext, ownerApproved = false): Promise<EnqueueResult> {
   const c = ctx ?? (await policyContext(d.store, d.env));
   const v = check(input.parts, input.platform, c);
   if (input.platform === 'discord' && !input.target) v.errors.push('Discord post needs a target channel');
@@ -101,7 +102,8 @@ export async function enqueue(d: Deps, input: EnqueueInput, ctx?: PolicyContext)
     await d.store.log('warn', 'refused', { source: input.source, platform: input.platform, errors: v.errors, text: input.parts[0]?.text.slice(0, 200) });
     return { ok: false, reason: 'refused', errors: v.errors };
   }
-  const routine = !v.sensitive.length && d.env.autopublish;
+  // ownerApproved: queued by the owner's own signed action (the launch button), so it is approved by that signature
+  const routine = ownerApproved || (!v.sensitive.length && d.env.autopublish);
   const row: NewPost = {
     platform: input.platform,
     target: input.platform === 'discord' ? (input.target ?? null) : null,
@@ -117,6 +119,11 @@ export async function enqueue(d: Deps, input: EnqueueInput, ctx?: PolicyContext)
   if (r === 'duplicate') {
     await d.store.log('info', 'duplicate', { dedupe_key: row.dedupe_key, source: input.source });
     return { ok: false, reason: 'duplicate', dedupe_key: row.dedupe_key };
+  }
+  if (ownerApproved) {
+    // the owner's signed click is the approval: stamp it, or the sender treats sensitive posts as unapproved
+    r.approved_at = (d.now ?? new Date()).toISOString();
+    await d.store.updatePost(r.id, { approved_at: r.approved_at });
   }
   await d.store.log('info', 'queued', { status: r.status, sensitive: r.sensitive, source: r.source }, r.id);
   if (r.status === 'needs_approval') await notify(d, `Needs your approval in #admin → Marketing: #${r.id} (${r.platform}${r.target ? ` #${r.target}` : ''}, ${r.category}${r.sensitive.length ? `; ${r.sensitive.join(', ')}` : ''}).`);
@@ -345,7 +352,8 @@ export type AdminAction =
   | { action: 'approve' | 'reject' | 'cancel' | 'retry'; id: number }
   | { action: 'mark_posted'; id: number; url?: string }
   | { action: 'edit'; id: number; parts: Part[]; scheduled_at?: string }
-  | { action: 'create'; post: EnqueueInput };
+  | { action: 'create'; post: EnqueueInput }
+  | { action: 'launch'; mint: string; creator: string };
 
 export async function adminAction(d: Deps, a: AdminAction): Promise<{ ok: boolean; error?: string; result?: unknown }> {
   const now = (d.now ?? new Date()).toISOString();
@@ -353,6 +361,7 @@ export async function adminAction(d: Deps, a: AdminAction): Promise<{ ok: boolea
     const r = await enqueue(d, { ...a.post, source: 'admin' });
     return r.ok ? { ok: true, result: r } : { ok: false, error: r.reason === 'duplicate' ? 'Same post is already queued.' : (r.errors ?? []).join('; ') };
   }
+  if (a.action === 'launch') return launch(d, a.mint, a.creator);
   const p = await d.store.getPost(a.id);
   if (!p) return { ok: false, error: 'No such post.' };
   const ctx = await policyContext(d.store, d.env, a.action === 'approve');
@@ -394,4 +403,37 @@ export async function adminAction(d: Deps, a: AdminAction): Promise<{ ok: boolea
       return { ok };
     }
   }
+}
+
+const B58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+/** The one-click launch: verify the coin on mainnet, save it in site settings (banner, Buy button, holders, fund bar
+ * all switch over), then queue the launch pack already approved (the owner's signature is the approval). */
+async function launch(d: Deps, mint: string, creator: string): Promise<{ ok: boolean; error?: string; result?: unknown }> {
+  mint = String(mint ?? '').trim();
+  creator = String(creator ?? '').trim();
+  if (!B58.test(mint) || !B58.test(creator)) return { ok: false, error: 'Contract address or creator wallet is not a valid address.' };
+  const v = await verifyToken(mint, d.env.mainnetRpc);
+  if (!v.verified) return { ok: false, error: `Not launched yet or not a pump.fun coin: ${v.reason}. Nothing was changed.` };
+  // newer pump.fun coins store their creator on the bonding curve: it must be the creator wallet you entered
+  if (v.creator && v.creator !== '11111111111111111111111111111111' && v.creator !== creator)
+    return { ok: false, error: `This coin was created by ${v.creator.slice(0, 4)}…${v.creator.slice(-4)}, not by the creator wallet you entered. Nothing was changed.` };
+  const before = await d.store.siteSettings();
+  if (before.wild_mint && before.wild_mint !== mint) return { ok: false, error: `A different coin (${before.wild_mint.slice(0, 6)}…) is already saved. Change it on Launch & $WILD first.` };
+  await d.store.setCoin(mint, creator);
+  const ctx = await policyContext(d.store, d.env, true);
+  if (ctx.verifiedMint !== mint) return { ok: false, error: `Saved, but the coin did not verify (${ctx.mintReason}). No posts queued.` };
+  await d.store.log('info', 'launch', { mint, creator });
+
+  const now = (d.now ?? new Date()).getTime();
+  const queued: { where: string; ok: boolean; error?: string }[] = [];
+  for (const { delayMin, ...post } of launchPack(mint, { xHandle: d.env.xHandle, channels: d.env.discord?.channels })) {
+    const where = post.platform === 'x' ? 'X' : `#${post.target}`;
+    const r = await enqueue(d, { ...post, scheduled_at: new Date(now + delayMin * 60_000).toISOString() }, ctx, true);
+    if (!r.ok) {
+      queued.push({ where, ok: r.reason === 'duplicate', error: r.reason === 'duplicate' ? 'already queued' : (r.errors ?? []).join('; ') });
+      continue;
+    }
+    queued.push({ where, ok: true });
+  }
+  return { ok: queued.every((q) => q.ok), result: { mint, queued }, error: queued.filter((q) => !q.ok).map((q) => `${q.where}: ${q.error}`).join(' · ') || undefined };
 }

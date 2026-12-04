@@ -2416,6 +2416,7 @@ function check(parts, platform, ctx) {
       if (host === "explorer.solana.com" || host === "solscan.io") continue;
       if ((host === "discord.gg" || host === "discord.com") && ctx.discordInvite && u.includes(ctx.discordInvite.toLowerCase())) continue;
       if (host === "pump.fun" || host === "www.pump.fun") {
+        if (u === host) continue;
         if (ctx.verifiedMint && raw.includes(ctx.verifiedMint)) {
           sensitive.add("buy-link");
           continue;
@@ -2540,30 +2541,154 @@ function reportText(r) {
   ].join("\n");
 }
 
+// server/marketing/launch.ts
+var SITE = "https://www.degenwild.app";
+function launchPack(mint, opts = {}) {
+  const links = opts.channels?.["official-links"] ? `<#${opts.channels["official-links"]}>` : "#official-links";
+  const pump = `https://pump.fun/coin/${mint}`;
+  const x = opts.xHandle ? `https://x.com/${opts.xHandle}` : "https://x.com/DegenWild";
+  const src = "launch-pack";
+  const key = (k) => `launch:${mint}:${k}`;
+  return [
+    {
+      delayMin: 0,
+      platform: "discord",
+      target: "official-links",
+      category: "token",
+      source: src,
+      dedupe_key: key("official-links"),
+      parts: [
+        {
+          text: `**Official DegenWild links**
+
+Site: ${SITE}
+X: ${x}
+$WILD on pump.fun: ${pump}
+
+**$WILD contract address**
+\`${mint}\`
+
+This is the only contract address. We never DM first, never run a presale, and never ask for your wallet's recovery words.`
+        }
+      ]
+    },
+    {
+      delayMin: 1,
+      platform: "discord",
+      target: "announcements",
+      category: "token",
+      source: src,
+      dedupe_key: key("announcements"),
+      parts: [
+        {
+          text: `@everyone **$WILD IS LIVE**
+
+Buy: ${pump}
+Contract address: ${links} is the only place we post it.
+Holder leaderboard, live: ${SITE}/#leaderboard
+
+**What holders get:** hold 1M $WILD and pay 2.5% instead of 3.5% when you win, plus the weekly SOL wager race. Both start on mainnet.
+
+**Devnet first:** the arena runs on devnet with free play money while we fund the move to mainnet. Jump in now and learn the arena before it counts.
+
+Flip, spin, climb. See you in the arena.`
+        }
+      ]
+    },
+    {
+      delayMin: 2,
+      platform: "discord",
+      target: "wild-info",
+      category: "token",
+      source: src,
+      dedupe_key: key("wild-info"),
+      parts: [
+        {
+          text: `**What is $WILD?**
+The DegenWild community token, live on pump.fun: ${pump}
+Contract address: ${links} only. Anything else is fake.
+
+**Do I need $WILD to play?** No. Anyone can play. $WILD gives holders perks on top: 2.5% fee instead of 3.5% on wins with 1M $WILD, and the weekly SOL wager race. Both start on mainnet.
+**Holder leaderboard:** ${SITE}/#leaderboard`
+        }
+      ]
+    },
+    {
+      delayMin: 1,
+      platform: "x",
+      target: null,
+      category: "token",
+      source: src,
+      dedupe_key: key("x-thread"),
+      parts: [
+        {
+          text: `$WILD is live.
+
+CA: ${mint}
+
+\u2192 live holder leaderboard on degenwild.app
+\u2192 1M $WILD: 2.5% fee instead of 3.5% (mainnet)
+\u2192 weekly SOL wager race for holders (mainnet)
+\u2192 arena on devnet (free play) for now
+
+${pump}`
+        },
+        {
+          text: `what is DegenWild?
+PvP coinflip + jackpot on Solana. player vs player, 50/50, winner takes the pot. live now on devnet with free play money.`
+        },
+        {
+          text: `provably fair: every result comes from ORAO VRF. hit "Verify" on any game and your browser re-checks it on-chain. nobody, including us, can pick a winner.`
+        },
+        { text: `jump in: degenwild.app` }
+      ]
+    },
+    {
+      delayMin: 12,
+      platform: "discord",
+      target: "arena",
+      category: "hype",
+      source: src,
+      dedupe_key: key("arena"),
+      parts: [
+        {
+          text: `$WILD is out. The arena is open: devnet, free play money, real opponents.
+Call your flip or throw into the jackpot: ${SITE}
+Contract address in ${links}.`
+        }
+      ]
+    }
+  ];
+}
+
 // server/marketing/token.ts
 var PUMP = address("6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P");
 var TOKEN_PROGRAMS = /* @__PURE__ */ new Set(["TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA", "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"]);
 var B582 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+var CURVE_DISC = [23, 183, 248, 55, 96, 216, 172, 96];
 async function verifyToken(mint, rpcUrl) {
   if (!mint) return { mint: null, verified: false, reason: "no $WILD mint saved in site settings (not launched)" };
   if (!B582.test(mint)) return { mint, verified: false, reason: "saved mint is not a valid address" };
-  const info = async (a) => {
+  const info = async (a, length) => {
     const r = await fetch(rpcUrl, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getAccountInfo", params: [a, { encoding: "base64", dataSlice: { offset: 0, length: 0 } }] })
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "getAccountInfo", params: [a, { encoding: "base64", dataSlice: { offset: 0, length } }] })
     });
     const j = await r.json();
     if (j.error) throw new Error(j.error.message);
-    return j.result?.value ?? null;
+    const v = j.result?.value;
+    return v ? { owner: v.owner, data: Uint8Array.from(atob(v.data[0]), (c) => c.charCodeAt(0)) } : null;
   };
   try {
-    const m = await info(mint);
+    const m = await info(mint, 0);
     if (!m) return { mint, verified: false, reason: "mint account does not exist on mainnet" };
     if (!TOKEN_PROGRAMS.has(m.owner)) return { mint, verified: false, reason: "address is not an SPL token mint" };
     const [curve] = await getProgramDerivedAddress({ programAddress: PUMP, seeds: [new TextEncoder().encode("bonding-curve"), getAddressEncoder().encode(address(mint))] });
-    if (!await info(curve)) return { mint, verified: false, reason: "no pump.fun bonding curve for this mint" };
-    return { mint, verified: true, reason: "mint exists on mainnet and is a pump.fun coin" };
+    const c = await info(curve, 81);
+    if (!c || c.owner !== PUMP || CURVE_DISC.some((b, i) => c.data[i] !== b)) return { mint, verified: false, reason: "no pump.fun bonding curve for this mint" };
+    const creator = c.data.length >= 81 ? getAddressDecoder().decode(c.data.slice(49, 81)) : null;
+    return { mint, verified: true, reason: "mint exists on mainnet and is a pump.fun coin", creator };
   } catch (e2) {
     return { mint, verified: false, reason: `could not check mainnet: ${e2.message}` };
   }
@@ -2660,7 +2785,7 @@ var hash = (s2) => {
   for (const c of s2) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
   return h.toString(36);
 };
-async function enqueue(d, input, ctx) {
+async function enqueue(d, input, ctx, ownerApproved = false) {
   const c = ctx ?? await policyContext(d.store, d.env);
   const v = check(input.parts, input.platform, c);
   if (input.platform === "discord" && !input.target) v.errors.push("Discord post needs a target channel");
@@ -2668,7 +2793,7 @@ async function enqueue(d, input, ctx) {
     await d.store.log("warn", "refused", { source: input.source, platform: input.platform, errors: v.errors, text: input.parts[0]?.text.slice(0, 200) });
     return { ok: false, reason: "refused", errors: v.errors };
   }
-  const routine = !v.sensitive.length && d.env.autopublish;
+  const routine = ownerApproved || !v.sensitive.length && d.env.autopublish;
   const row = {
     platform: input.platform,
     target: input.platform === "discord" ? input.target ?? null : null,
@@ -2684,6 +2809,10 @@ async function enqueue(d, input, ctx) {
   if (r === "duplicate") {
     await d.store.log("info", "duplicate", { dedupe_key: row.dedupe_key, source: input.source });
     return { ok: false, reason: "duplicate", dedupe_key: row.dedupe_key };
+  }
+  if (ownerApproved) {
+    r.approved_at = (d.now ?? /* @__PURE__ */ new Date()).toISOString();
+    await d.store.updatePost(r.id, { approved_at: r.approved_at });
   }
   await d.store.log("info", "queued", { status: r.status, sensitive: r.sensitive, source: r.source }, r.id);
   if (r.status === "needs_approval") await notify(d, `Needs your approval in #admin \u2192 Marketing: #${r.id} (${r.platform}${r.target ? ` #${r.target}` : ""}, ${r.category}${r.sensitive.length ? `; ${r.sensitive.join(", ")}` : ""}).`);
@@ -2887,6 +3016,7 @@ async function adminAction(d, a) {
     const r = await enqueue(d, { ...a.post, source: "admin" });
     return r.ok ? { ok: true, result: r } : { ok: false, error: r.reason === "duplicate" ? "Same post is already queued." : (r.errors ?? []).join("; ") };
   }
+  if (a.action === "launch") return launch(d, a.mint, a.creator);
   const p = await d.store.getPost(a.id);
   if (!p) return { ok: false, error: "No such post." };
   const ctx = await policyContext(d.store, d.env, a.action === "approve");
@@ -2928,10 +3058,39 @@ async function adminAction(d, a) {
     }
   }
 }
+var B583 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+async function launch(d, mint, creator) {
+  mint = String(mint ?? "").trim();
+  creator = String(creator ?? "").trim();
+  if (!B583.test(mint) || !B583.test(creator)) return { ok: false, error: "Contract address or creator wallet is not a valid address." };
+  const v = await verifyToken(mint, d.env.mainnetRpc);
+  if (!v.verified) return { ok: false, error: `Not launched yet or not a pump.fun coin: ${v.reason}. Nothing was changed.` };
+  if (v.creator && v.creator !== "11111111111111111111111111111111" && v.creator !== creator)
+    return { ok: false, error: `This coin was created by ${v.creator.slice(0, 4)}\u2026${v.creator.slice(-4)}, not by the creator wallet you entered. Nothing was changed.` };
+  const before = await d.store.siteSettings();
+  if (before.wild_mint && before.wild_mint !== mint) return { ok: false, error: `A different coin (${before.wild_mint.slice(0, 6)}\u2026) is already saved. Change it on Launch & $WILD first.` };
+  await d.store.setCoin(mint, creator);
+  const ctx = await policyContext(d.store, d.env, true);
+  if (ctx.verifiedMint !== mint) return { ok: false, error: `Saved, but the coin did not verify (${ctx.mintReason}). No posts queued.` };
+  await d.store.log("info", "launch", { mint, creator });
+  const now = (d.now ?? /* @__PURE__ */ new Date()).getTime();
+  const queued = [];
+  for (const { delayMin, ...post } of launchPack(mint, { xHandle: d.env.xHandle, channels: d.env.discord?.channels })) {
+    const where = post.platform === "x" ? "X" : `#${post.target}`;
+    const r = await enqueue(d, { ...post, scheduled_at: new Date(now + delayMin * 6e4).toISOString() }, ctx, true);
+    if (!r.ok) {
+      queued.push({ where, ok: r.reason === "duplicate", error: r.reason === "duplicate" ? "already queued" : (r.errors ?? []).join("; ") });
+      continue;
+    }
+    queued.push({ where, ok: true });
+  }
+  return { ok: queued.every((q2) => q2.ok), result: { mint, queued }, error: queued.filter((q2) => !q2.ok).map((q2) => `${q2.where}: ${q2.error}`).join(" \xB7 ") || void 0 };
+}
 
 // server/marketing/store.ts
 var SUPABASE_URL = "https://qotqwwthqdkarnvymxfy.supabase.co";
 var HOUSE = "CMSsRH5GeVceA6Ck3nhi63C8o6ZgJQR3mujypXHF7sqo";
+var ADMIN_WALLET = "4VUJ1pCqT1TWQhKFSyDC7EP9HkEAUSGrcaBpYhCEfx7b";
 var SupabaseStore = class {
   constructor(key) {
     this.key = key;
@@ -3028,6 +3187,13 @@ var SupabaseStore = class {
       "site_settings?id=eq.1&select=wild_mint,creator_wallet,domain"
     );
     return row ?? { wild_mint: null, creator_wallet: null, domain: null };
+  }
+  async setCoin(mint, creator) {
+    await this.rest("site_settings?id=eq.1", {
+      method: "PATCH",
+      body: JSON.stringify({ wild_mint: mint, creator_wallet: creator, updated_at: (/* @__PURE__ */ new Date()).toISOString(), updated_by: ADMIN_WALLET }),
+      headers: { prefer: "return=minimal" }
+    });
   }
 };
 

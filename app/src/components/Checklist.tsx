@@ -271,6 +271,15 @@ export function Checklist({ chk }: { chk: Chk }) {
   });
   const all = chk.sections.flatMap((s) => s.tasks);
   const done = all.filter((t) => chk.status(t) === 'done').length;
+  // ticked tasks are archived under each section ("N done · show"), so the open work stays on screen
+  const [open, setOpen] = useState<Set<string>>(() => new Set());
+  const toggle = (title: string) =>
+    setOpen((o) => {
+      const n = new Set(o);
+      if (n.has(title)) n.delete(title);
+      else n.add(title);
+      return n;
+    });
   return (
     <>
       <h3 className="lc-sub">
@@ -285,10 +294,21 @@ export function Checklist({ chk }: { chk: Chk }) {
               <h4>
                 {s.title} <span>{d} / {s.tasks.length}</span>
               </h4>
-              {s.intro && <p className="chk-intro" dangerouslySetInnerHTML={{ __html: inline(s.intro) }} />}
-              {s.tasks.map((t) => (
-                <Row key={t.id} chk={chk} t={t} now={now} b={b} />
-              ))}
+              {s.intro && d < s.tasks.length && <p className="chk-intro" dangerouslySetInnerHTML={{ __html: inline(s.intro) }} />}
+              {s.tasks
+                .filter((t) => chk.status(t) !== 'done')
+                .map((t) => (
+                  <Row key={t.id} chk={chk} t={t} now={now} b={b} />
+                ))}
+              {d > 0 && (
+                <button className="chk-archive" onClick={() => toggle(s.title)} aria-expanded={open.has(s.title)}>
+                  {open.has(s.title) ? '▾' : '▸'} {d === s.tasks.length ? 'All done' : `${d} done`} · {open.has(s.title) ? 'hide' : 'show'}
+                </button>
+              )}
+              {open.has(s.title) &&
+                s.tasks
+                  .filter((t) => chk.status(t) === 'done')
+                  .map((t) => <Row key={t.id} chk={chk} t={t} now={now} b={b} />)}
             </section>
           );
         })}

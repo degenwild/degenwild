@@ -2106,3 +2106,55 @@ img.coin-svg.coin-silver{box-shadow:0 1.5px 0 #9aa1ab,0 3px 0 #4e545c,0 4px 7px 
   .coin3d .coin-face::after{mix-blend-mode:normal}
   .coin3d-wrap::before{content:"";position:absolute;inset:-14%;border-radius:50%;background:radial-gradient(closest-side,#ffb43a38,#ffb43a14 60%,#0000);pointer-events:none}
 }
+
+/* #admin → Marketing */
+.mk-status{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.mk-pill{display:flex;flex-direction:column;gap:2px;padding:8px 12px;border:1px solid #2a1f20;border-left:3px solid #555;background:#0d0909;min-width:130px}
+.mk-pill span{font:700 10px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#8d8080}
+.mk-pill b{font:700 13px Inter,sans-serif;color:#fff}
+.mk-pill.ok{border-left-color:#2fbf5a}.mk-pill.warn{border-left-color:#e0a422}.mk-pill.bad{border-left-color:#ff3038}
+.mk-report{margin-top:10px}
+.mk-views{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}
+.mk-view{background:#0d0909;border:1px solid #2a1f20;color:#cfc4c4;padding:7px 12px;font:700 12px Inter,sans-serif;cursor:pointer}
+.mk-view span{margin-left:6px;color:#8d8080}
+.mk-view.on{border-color:#ff3038;color:#fff}
+.mk-view.hot span{color:#fff;background:#ff3038;padding:0 6px;border-radius:8px}
+.mk-refresh{margin-left:auto}
+.mk-empty{padding:18px 0}
+.mk-list{display:flex;flex-direction:column;gap:10px}
+.mk-post{border:1px solid #2a1f20;border-left:3px solid #3a2729;background:#0b0808;padding:12px 14px}
+.mk-post.needs_approval,.mk-post.draft{border-left-color:#ff3038}
+.mk-post.approved,.mk-post.sending{border-left-color:#e0a422}
+.mk-post.published{border-left-color:#2fbf5a}
+.mk-post.failed,.mk-post.manual{border-left-color:#ff7a1f}
+.mk-post.cancelled{opacity:.55}
+.mk-post header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.mk-plat,.mk-cat,.mk-st{font:800 10px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:3px 7px;border:1px solid #3a2729;color:#d8caca}
+.mk-plat.x{background:#111;color:#fff;border-color:#555}
+.mk-plat.discord{background:#1b1d3a;color:#c9ccff;border-color:#4b52b8}
+.mk-st.needs_approval,.mk-st.draft{background:#ff3038;color:#fff;border-color:#ff3038}
+.mk-st.published{color:#9ff0b7;border-color:#2f8a47}
+.mk-st.failed,.mk-st.manual{color:#ffb27a;border-color:#ff7a1f}
+.mk-when{font-size:12px}
+.mk-sens{font:700 12px Inter,sans-serif;color:#ffd27a;margin-bottom:8px}
+.mk-parts{display:flex;flex-direction:column;gap:8px}
+.mk-part{position:relative;background:#120d0d;border:1px solid #221919;padding:10px 12px}
+.mk-part p{margin:0;white-space:pre-wrap;font:500 14px/1.45 Inter,sans-serif;color:#eee}
+.mk-part img,.mk-part video{display:block;max-width:320px;max-height:180px;margin-top:8px;border:1px solid #2a1f20}
+.mk-n{position:absolute;right:8px;top:6px;font:800 10px Inter,sans-serif;color:#8d8080}
+.mk-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.mk-actions a.adm-btn{text-decoration:none;display:inline-block}
+.mk-approve{background:#1f9d4a}
+.mk-approve:hover:not(:disabled){background:#25b856}
+.mk-url{background:#0d0909;border:1px solid #2a1f20;color:#fff;padding:7px 10px;font:500 12px Inter,sans-serif;min-width:240px}
+.mk-edit textarea,.mk-compose textarea{width:100%;box-sizing:border-box;background:#0d0909;border:1px solid #2a1f20;color:#fff;padding:10px;font:500 14px/1.45 Inter,sans-serif;resize:vertical;margin-bottom:6px}
+.mk-compose{display:flex;flex-direction:column;gap:8px}
+.mk-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mk-row select,.mk-row input{background:#0d0909;border:1px solid #2a1f20;color:#fff;padding:7px 10px;font:600 12px Inter,sans-serif}
+.mk-row .adm-btn{margin-left:auto}
+.chk-archive{display:block;margin:6px 0 2px;background:none;border:0;padding:4px 0;color:#8d8080;font:700 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+.chk-archive:hover{color:#ff3038}
+.lc-launch-btn{background:#ff202b;box-shadow:0 0 18px #ff202b66}
+.lc-launched{list-style:none;margin:8px 0 0;padding:0;font:600 12px Inter,sans-serif}
+.lc-launched li.ok{color:#9ff0b7}.lc-launched li.bad{color:#ffb3b6}
+.lc-change{margin-top:8px}.lc-change summary{cursor:pointer;color:#8d8080;font:600 12px Inter,sans-serif}
