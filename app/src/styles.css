@@ -250,6 +250,7 @@ details.history .battle-row{opacity:.85}
 .coin3d .coin-face{position:absolute;inset:0;backface-visibility:hidden}
 .coin3d .coin-face.tails{transform:rotateY(180deg)}
 .coin3d .coin-face .coin-svg{filter:drop-shadow(0 10px 22px #000c) drop-shadow(0 0 24px #ffb43a40)}
+.coin3d .coin-face.tails .coin-svg{filter:drop-shadow(0 10px 22px #000c) drop-shadow(0 0 24px #dfe7f233)}
 .coin-mini{width:26px;height:26px}
 .match-player.winner .match-coin,.row-coin.win{box-shadow:0 0 0 3px #38c25d,0 0 20px #38c25d99 !important}
 .row-coin.empty{opacity:.35}
@@ -1795,6 +1796,8 @@ html.look-v2 .race-rule{border-radius:2px}
 .coin-sparks i{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;border-radius:50%;background:#fff1c2;box-shadow:0 0 6px 2px #ffbe4a,0 0 14px 3px #ff9d1a66;opacity:0;animation:spark-twinkle 3.4s ease-out infinite}
 .coin-sparks i:nth-child(3n){animation-duration:4.6s}
 .coin-sparks i:nth-child(4n){background:#ffffff;box-shadow:0 0 6px 2px #d9e3ff,0 0 12px 3px #ffffff55}
+/* tails up: silver sparkles instead of gold */
+.coin3d-wrap.show-tails .coin-sparks i{background:#f4f7fb;box-shadow:0 0 6px 2px #c9d3e0,0 0 14px 3px #b8c4d466}
 @keyframes spark-twinkle{0%{opacity:0;transform:rotate(var(--a)) translateX(46cqw) scale(.2)}12%{opacity:.9;transform:rotate(var(--a)) translateX(52cqw) scale(1)}35%,100%{opacity:0;transform:rotate(var(--a)) translateX(62cqw) scale(.3)}}
 .coin3d-wrap.tossing .coin-sparks i{width:12px;height:2px;margin:-1px -6px;border-radius:2px;animation:spark-burst .8s cubic-bezier(.2,.7,.4,1) infinite}
 .coin3d-wrap.tossing .coin-sparks i:nth-child(3n){animation-duration:1.05s}
