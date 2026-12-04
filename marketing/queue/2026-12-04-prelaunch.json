@@ -1,0 +1,98 @@
+{
+  "campaign": "Pre-launch: $WILD teasers + arena showcase, 4-7 Dec 2026. No contract address, no buy links, no dates (launch time not fixed).",
+  "posts": [
+    {
+      "source": "x-growth-manager",
+      "platform": "x",
+      "category": "hype",
+      "scheduled_at": "2026-12-04T17:00:00Z",
+      "parts": [
+        { "text": "$WILD is coming.\n\nThe token of the DegenWild arena. PvP coinflip and jackpot on Solana, already running on devnet with free play money.\n\nStep in before it drops: degenwild.app" }
+      ]
+    },
+    {
+      "source": "discord-community-manager",
+      "platform": "discord",
+      "target": "arena",
+      "category": "hype",
+      "scheduled_at": "2026-12-04T18:00:00Z",
+      "parts": [
+        { "text": "**$WILD is coming.**\nThe arena's own token, on pump.fun. When it drops, the contract address goes up in #official-links first. Nowhere else.\n\nUntil then: devnet, free play money, real opponents. Get your reps in: https://www.degenwild.app" }
+      ]
+    },
+    {
+      "source": "x-growth-manager",
+      "platform": "x",
+      "category": "gameplay",
+      "scheduled_at": "2026-12-04T21:00:00Z",
+      "parts": [
+        { "text": "how a DegenWild flip works:\n\n1. pick heads or tails, set your stake\n2. someone takes the other side\n3. ORAO VRF decides\n4. winner takes the pot\n\n50/50, player vs player.\n\ndevnet, free to play: degenwild.app" }
+      ]
+    },
+    {
+      "source": "x-growth-manager",
+      "platform": "x",
+      "category": "gameplay",
+      "scheduled_at": "2026-12-05T15:00:00Z",
+      "parts": [
+        { "text": "don't trust us. verify.\n\nevery DegenWild game has a Verify button. your browser re-checks the ORAO VRF result on-chain. nobody, including us, picks the winner.\n\ndevnet arena, free to play: degenwild.app" }
+      ]
+    },
+    {
+      "source": "x-growth-manager",
+      "platform": "x",
+      "category": "hype",
+      "scheduled_at": "2026-12-05T19:00:00Z",
+      "parts": [
+        { "text": "what $WILD holders get:\n\n→ hold 1M $WILD: 2.5% fee on wins instead of 3.5%\n→ weekly SOL wager race for holders\n→ your spot on the live holder leaderboard\n\nfee cut and wager race start on mainnet. no presale. no DMs. CA only from us.\n\n$WILD is coming." }
+      ]
+    },
+    {
+      "source": "discord-community-manager",
+      "platform": "discord",
+      "target": "wild-info",
+      "category": "token",
+      "scheduled_at": "2026-12-05T19:30:00Z",
+      "parts": [
+        { "text": "**$WILD: what to expect**\n\n**What it is:** the DegenWild community token, launching on pump.fun.\n**Do I need it to play?** No. Anyone can play.\n**Holder perks:** hold 1M $WILD and pay 2.5% instead of 3.5% when you win, plus the weekly SOL wager race. Both start on mainnet.\n**Leaderboard:** holders show up live at https://www.degenwild.app/#leaderboard\n\n**Stay safe:** there is no presale and no whitelist. We never DM first. The contract address will only ever be posted in #official-links and on our X." }
+      ]
+    },
+    {
+      "source": "x-growth-manager",
+      "platform": "x",
+      "category": "community",
+      "scheduled_at": "2026-12-06T16:00:00Z",
+      "parts": [
+        { "text": "coinflip or jackpot wheel?\n\nwhere are you spending your devnet stack this weekend?" }
+      ]
+    },
+    {
+      "source": "x-growth-manager",
+      "platform": "x",
+      "category": "hype",
+      "scheduled_at": "2026-12-06T20:00:00Z",
+      "parts": [
+        { "text": "the jackpot wheel doesn't care who you are.\n\nthrow in, watch it spin, bigger stake = bigger slice. one winner takes the whole pot.\n\ndevnet arena, free play money: degenwild.app" }
+      ]
+    },
+    {
+      "source": "discord-community-manager",
+      "platform": "discord",
+      "target": "arena",
+      "category": "community",
+      "scheduled_at": "2026-12-07T17:00:00Z",
+      "parts": [
+        { "text": "Weekend check-in. Who's been climbing the Top Wagers board on devnet?\nDrop your best flip below. Free play money, real bragging rights: https://www.degenwild.app" }
+      ]
+    },
+    {
+      "source": "x-growth-manager",
+      "platform": "x",
+      "category": "hype",
+      "scheduled_at": "2026-12-07T19:00:00Z",
+      "parts": [
+        { "text": "$WILD soon.\n\nwhen it drops the CA goes out from this account and our Discord only. anything else is fake.\n\nthe arena is open now. devnet, free to play: degenwild.app" }
+      ]
+    }
+  ]
+}
