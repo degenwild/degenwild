@@ -13097,8 +13097,12 @@ var HOLDER_PERKS = {
   raceCapPerOpponentSol: 10,
   /** Weekly race prize pool in SOL (real SOL, paid by DegenWild; payouts start at mainnet). */
   racePoolSol: 20,
-  /** The first race is longer: from the $WILD launch (placeholder Fri 4 Dec 20:00 UTC; set to the exact time the coin goes live) until Monday 14 Dec 00:00 UTC. After that, weekly Mon 00:00 UTC. */
-  firstRace: { start: Date.UTC(2026, 11, 4, 20), end: Date.UTC(2026, 11, 14) },
+  /**
+   * The wager race starts with mainnet (real SOL). null = not scheduled yet: the race card shows "Starts at mainnet"
+   * and no standings. At the switch set e.g. { start: <go-live ms>, end: <the Monday 00:00 UTC ~1 week later> };
+   * after `end` races run weekly, Monday to Monday 00:00 UTC.
+   */
+  firstRace: null,
   /** Prize per player by place, in percent of the pool. Tiers must add up to 100%. */
   raceTiers: [
     { from: 1, to: 1, pct: 20 },

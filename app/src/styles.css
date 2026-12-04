@@ -519,6 +519,7 @@ dialog>*:not(.embers){position:relative;z-index:1}
 @media(max-width:760px){.launch-banner{padding:10px 12px}.launch-unit{min-width:36px}.launch-digits{font-size:17px}}
 @keyframes launch-blink{50%{opacity:.25}}
 .launch-play{color:#f5b942;font-weight:700}
+.race-clock .race-soon{font-size:26px;line-height:1.1}
 .launch-fund{display:inline-flex;align-items:center;gap:8px;padding:4px 10px;border:1px solid #ff454d44;border-radius:7px;background:linear-gradient(180deg,#24090c,#120808)}
 .launch-fund-label{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#e9dede}
 .launch-fund-bar{position:relative;width:110px;height:7px;border-radius:4px;background:#2c1416;overflow:hidden;box-shadow:inset 0 0 0 1px #ff454d33}

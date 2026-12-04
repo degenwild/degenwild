@@ -39,7 +39,7 @@
 - [ ] Do NOT claim creator rewards until they reach 6 SOL: the public "Mainnet fund" bar on the site counts only unclaimed rewards, so claiming would reset it.
 - [ ] At 6 SOL: claim, then start the mainnet switch (sections 7-9). Post that the goal is hit.
 - [ ] Daily: one clip or win of the day on X, leaderboard shout-out in Discord.
-- [ ] Race ends Mon 14 Dec 00:00 UTC: post the final standings.
+
 
 ## 7. Mainnet: blocked until legal is clear
 - [ ] Legal: real-money games of chance need a licence where you and your players are (Switzerland: BGS Art. 130). Get written advice from a lawyer, or run through a licensed operator, BEFORE anything below.
@@ -59,4 +59,5 @@
 - [ ] Off on mainnet: faucet, "Try it free" demo wallet, demo players (+ `select cron.unschedule('demo-players');`).
 - [ ] Site text: FAQ, Roadmap, banner, holder strip, welcome slides, How it works (all devnet wording).
 - [ ] Small real test: 0.05 SOL coinflip vs Degen Bot, one Degen + one Whale round, fee lands in the treasury.
+- [ ] Start the wager race: set firstRace in app/src/config.ts (Claude does it), 20 SOL weekly pool.
 - [ ] Announce on Discord + X.
