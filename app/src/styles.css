@@ -2010,3 +2010,10 @@ img.coin-svg.coin-silver{box-shadow:0 1.5px 0 #9aa1ab,0 3px 0 #4e545c,0 4px 7px 
 .create-panel .smoke-layer{position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='s' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.006 .011' numOctaves='5' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55  0 0 0 0 .52  0 0 0 0 .52  1.9 0 0 0 -.78'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23s%29'/%3E%3C/svg%3E");background-size:600px 600px;opacity:.035;mix-blend-mode:screen;animation:smoke-drift 38s linear infinite}
 .create-panel .embers{z-index:-1}
 @media(prefers-reduced-motion:reduce){.create-panel .smoke-layer{animation:none}}
+/* iOS Safari: a drop-shadow filter / blend mode inside a preserve-3d coin gets flattened into a square
+   layer (visible box behind the coin). On iOS only: glow as a round gradient behind the 3D coin instead. */
+@supports (-webkit-touch-callout: none) {
+  .coin3d .coin-face .coin-svg{filter:none}
+  .coin3d .coin-face::after{mix-blend-mode:normal}
+  .coin3d-wrap::before{content:"";position:absolute;inset:-14%;border-radius:50%;background:radial-gradient(closest-side,#ffb43a38,#ffb43a14 60%,#0000);pointer-events:none}
+}
