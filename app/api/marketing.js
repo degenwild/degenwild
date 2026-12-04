@@ -48,7 +48,7 @@ Yes, as long as nobody has joined. Cancelling returns your full stake (you only 
 If the randomness hasn't arrived **750 slots (about 5 minutes)** after the join, both players can be refunded in full. Nobody wins or loses, and anyone can trigger the refund.
 
 ### Who is Degen Bot?
-Degen Bot is DegenWild's house player, using the platform's own house wallet. If nobody joins your battle, you can click **"Play the house now"** and it joins with its own SOL. Same rules, same ORAO randomness: it can't see or influence the result, so it wins about half the time and loses about half the time. It only joins battles **up to 1 SOL**, and its games don't count for Top Wagers or the wager race. Degen Bot plays on devnet now and will also play on mainnet.
+Degen Bot is DegenWild's house player, using the platform's own house wallet. If nobody joins your battle, you can click **"Play the house now"** and it joins with its own SOL. Same rules, same ORAO randomness: it can't see or influence the result, so it wins about half the time and loses about half the time. It only joins battles **up to 0.5 SOL**, and its games don't count for Top Wagers or the wager race. Degen Bot plays on devnet now and will also play on mainnet.
 
 ### Who sends the winnings?
 The program does. Paying out ("settling") can be triggered by anyone, but the program always pays the **winner** stored on-chain. Nobody can redirect the money. The winner's own page and our server both trigger it automatically, so you get paid even if you close the tab.

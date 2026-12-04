@@ -217,7 +217,7 @@ export function MatchScreen(props: {
         )}
         {phase === 'open' && props.open?.onHouse && (b.amount > HOUSE_MAX_LAMPORTS ? (
           <>
-            <button className="primary-btn house-off" disabled title="Degen Bot only joins battles up to 1 SOL">
+            <button className="primary-btn house-off" disabled title={`Degen Bot only joins battles up to ${props.fmtSol(HOUSE_MAX_LAMPORTS)} SOL`}>
               Play the house now
             </button>
             <small className="house-limit">Degen Bot only joins battles up to {props.fmtSol(HOUSE_MAX_LAMPORTS)} SOL. Wait for a player, or cancel and create a smaller battle.</small>
