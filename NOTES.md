@@ -280,3 +280,15 @@ Verify gate:
 - Win cards (components/WinCard.tsx): canvas 1200x675 PNG, no domain on the card or in the post text (domain is changing). Clean layout for both: name, amount in SOL + ≈ USD (live SOL price), and a "X% CHANCE" (jackpot) or "LANDED HEADS/TAILS" (coinflip) pill. No wheel or coin art on purpose. "Share win" shows on your own wins (match result, jackpot result, jackpot replay). Desktop: copies image + opens X intent; phones: native share sheet.
 - "What's new" popup (components/News.tsx): once per `NEWS_ID`, returning visitors only; `?news=1` forces it. Bump NEWS_ID for the next batch of news.
 - Sounds (src/sound.ts) rewritten as procedural physical sounds (coin, chips, ratchet, wheel clacks). jpSpin assumes ~2.5 s of free spin before the result arrives.
+
+## Marketing department + Claude ops bridge (2026-12-04, built, NOT live)
+- Docs: marketing/README.md (architecture, $0 cost table, go-live steps), marketing/POLICY.md (needs owner approval).
+- Agents: .claude/agents/{x-growth-manager,discord-community-manager,creative-director,growth-analyst}.md.
+- Server: app/server/marketing.ts (+ server/marketing/*) → api/marketing.js (12th Vercel function). Inert until
+  migration 0011_marketing.sql is applied and MARKETING_SECRET is set; MARKETING_MODE defaults to dry.
+- X at $0 = Buffer free plan API (X API is pay-per-use since Feb 2026), else manual queue. Discord = own bot over REST +
+  HTTP interactions (no always-on server). Dry-run test: node app/scripts/marketing/queue.mjs demo.
+- Ops bridge: #admin roadmap DO/CHECK WITH CLAUDE → local worker app/scripts/ops-worker/worker.mjs (127.0.0.1:4777,
+  pairing token, task-id allowlist from launch-checklist.md `mode:`/`check:` lines, claude -p with allowlisted tools).
+  Needs `claude` logged in on the owner's machine (this WSL CLI was not logged in on 4 Dec, so only stub-tested).
+- Legal phase removed from the roadmap on the owner's word (4 Dec): mainnet switch when the Mainnet fund goal is hit.

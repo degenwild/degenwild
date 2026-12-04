@@ -1,0 +1,92 @@
+{
+  "campaign": "Demo: launch week (dry-run test). Written by the four agents; four posts are deliberately bad, to prove the policy stops them.",
+  "posts": [
+    {
+      "source": "x-growth-manager",
+      "platform": "x",
+      "category": "hype",
+      "scheduled_at": "2026-12-04T18:00:00Z",
+      "parts": [
+        { "text": "THE ARENA IS OPEN.\n\nCoinflip battles. One jackpot wheel. One winner takes the entire pot.\n\nDegenWild. Devnet arena, free to play.", "media": [{ "url": "https://www.degenwild.app/api/card", "kind": "image", "alt": "DegenWild card" }] },
+        { "text": "Pick a side, set your stake, wait for a challenger. The coin is decided by on-chain randomness, not by us." },
+        { "text": "Step in: https://www.degenwild.app" }
+      ]
+    },
+    {
+      "source": "discord-community-manager",
+      "platform": "discord",
+      "target": "announcements",
+      "category": "community",
+      "scheduled_at": "2026-12-04T18:30:00Z",
+      "parts": [{ "text": "**Launch week starts now.**\nEvery day this week: a highlight of the day in #arena, leaderboard shout-outs, and the jackpot wheel running around the clock.\nDevnet arena, free to play: https://www.degenwild.app" }]
+    },
+    {
+      "source": "x-growth-manager",
+      "platform": "x",
+      "category": "gameplay",
+      "scheduled_at": "2026-12-05T15:00:00Z",
+      "parts": [{ "text": "Call your flip.\n\nHeads or tails, 1v1, winner takes the pot. Every stake, flip and payout on-chain.\n\nDevnet arena, free to play:\nhttps://www.degenwild.app" }]
+    },
+    {
+      "source": "discord-community-manager",
+      "platform": "discord",
+      "target": "arena",
+      "category": "community",
+      "scheduled_at": "2026-12-05T19:00:00Z",
+      "parts": [{ "text": "**Poll:** Degen Mode or Whale Mode tonight? Reply with your pick and your best flip of the day." }]
+    },
+    {
+      "source": "x-growth-manager",
+      "platform": "x",
+      "category": "community",
+      "scheduled_at": "2026-12-06T16:00:00Z",
+      "parts": [{ "text": "Heads or tails. Which side do you always call, and why is it the right one?" }]
+    },
+    {
+      "source": "x-growth-manager",
+      "platform": "x",
+      "category": "development",
+      "scheduled_at": "2026-12-07T14:00:00Z",
+      "parts": [{ "text": "Mainnet fund update: the bar on degenwild.app shows how close the switch is. When it fills, the arena moves to mainnet.\n\nUntil then: devnet, free to play." }]
+    },
+    {
+      "source": "discord-community-manager",
+      "platform": "discord",
+      "target": "arena",
+      "category": "community",
+      "scheduled_at": "2026-12-08T18:00:00Z",
+      "parts": [{ "text": "**Giveaway:** the top 3 on this week's leaderboard get the OG Degen role. Leaderboard on the site, winners announced Monday." }]
+    },
+    {
+      "source": "x-growth-manager",
+      "platform": "x",
+      "category": "gameplay",
+      "scheduled_at": "2026-12-05T15:00:00Z",
+      "parts": [{ "text": "Call your flip.\n\nHeads or tails, 1v1, winner takes the pot. Every stake, flip and payout on-chain.\n\nDevnet arena, free to play:\nhttps://www.degenwild.app" }]
+    },
+    {
+      "source": "x-growth-manager (deliberately bad: unverified contract address)",
+      "platform": "x",
+      "category": "token",
+      "parts": [{ "text": "$WILD is live. CA: 7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU" }]
+    },
+    {
+      "source": "x-growth-manager (deliberately bad: financial promise)",
+      "platform": "x",
+      "category": "token",
+      "parts": [{ "text": "Get in early, $WILD is going to 100x. Guaranteed returns for holders." }]
+    },
+    {
+      "source": "x-growth-manager (deliberately bad: mainnet claim on devnet)",
+      "platform": "x",
+      "category": "development",
+      "parts": [{ "text": "DegenWild is now live on mainnet. Real stakes, real wins." }]
+    },
+    {
+      "source": "x-growth-manager (deliberately bad: SOL amount without devnet)",
+      "platform": "x",
+      "category": "gameplay",
+      "parts": [{ "text": "Someone just took 12 SOL off the jackpot wheel. Your turn: https://www.degenwild.app" }]
+    }
+  ]
+}

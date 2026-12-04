@@ -13,12 +13,15 @@
 //     milestone                     (highlighted)
 import { useMemo, useState } from 'react';
 import checklistSource from '../content/launch-checklist.md?raw';
+import { type Bridge, BridgeBar, MODE_LABEL, type Mode, TaskActions, TaskResult, nextStatus, useBridge } from './ClaudeBridge';
 
 export type Status = 'todo' | 'doing' | 'verify' | 'blocked' | 'done';
 type Who = 'you' | 'claude' | 'both';
 export type Task = {
   id: string; text: string; status: Status; who: Who; after: string[]; due?: number; note?: string; was?: string;
   milestone: boolean; section: string; order: number;
+  /** who may execute it via the Claude bridge, and how CHECK verifies it (from the file) */
+  mode: Mode; check?: string;
 };
 type Section = { title: string; intro?: string; tasks: Task[] };
 
@@ -37,14 +40,14 @@ export function parseChecklist(md: string): Section[] {
   for (const raw of md.split('\n')) {
     const h = raw.match(/^##\s+(.*)/);
     const it = raw.match(/^- \[( |~|\?|!|x|X)\]\s+(?:\{([\w-]+)\}\s+)?(.*)/);
-    const attr = raw.match(/^\s{2,}(who|after|due|note|was|milestone)\b:?\s*(.*)$/);
+    const attr = raw.match(/^\s{2,}(who|after|due|note|was|milestone|mode|check)\b:?\s*(.*)$/);
     const intro = raw.match(/^>\s?(.*)/);
     if (h) {
       out.push({ title: h[1].trim(), tasks: [] });
       last = null;
     } else if (it && out.length) {
       const sec = out[out.length - 1];
-      last = { id: it[2] ?? slug(it[3]), text: it[3].trim(), status: MARK[it[1]], who: 'you', after: [], milestone: false, section: sec.title, order: order++ };
+      last = { id: it[2] ?? slug(it[3]), text: it[3].trim(), status: MARK[it[1]], who: 'you', after: [], milestone: false, section: sec.title, order: order++, mode: 'user' };
       sec.tasks.push(last);
     } else if (attr && last) {
       const [, k, v] = attr;
@@ -54,6 +57,8 @@ export function parseChecklist(md: string): Section[] {
       else if (k === 'note') last.note = last.note ? `${last.note} ${v}` : v;
       else if (k === 'was') last.was = v;
       else if (k === 'milestone') last.milestone = true;
+      else if (k === 'mode' && v in MODE_LABEL) last.mode = v as Mode;
+      else if (k === 'check') last.check = v;
     } else if (intro && out.length && !out[out.length - 1].tasks.length) {
       out[out.length - 1].intro = intro[1];
     }
@@ -190,11 +195,17 @@ export function NextActions({ chk }: { chk: Chk }) {
   );
 }
 
-function Row({ chk, t, now }: { chk: Chk; t: Task; now: number }) {
+function Row({ chk, t, now, b }: { chk: Chk; t: Task; now: number; b: Bridge }) {
   const st = chk.status(t);
   const deps = chk.depsOpen(t);
   const myNote = chk.local[t.id]?.n ?? '';
   const [editing, setEditing] = useState(false);
+  const ops = (
+    <span className="chk-ops">
+      <span className={`ops-mode ${t.mode}`}>{MODE_LABEL[t.mode]}</span>
+      <TaskActions b={b} t={t} ctx={{ status: st, note: myNote || undefined, depStatus: Object.fromEntries(t.after.map((d) => [d, chk.byId.get(d) ? chk.status(chk.byId.get(d)!) : 'todo'])) }} />
+    </span>
+  );
   return (
     <div id={`chk-${t.id}`} className={`chk-row ${st} ${t.milestone ? 'ms' : ''}`}>
       <input type="checkbox" checked={st === 'done'} onChange={(e) => chk.setStatus(t, e.target.checked ? 'done' : t.status === 'done' ? 'todo' : t.status)} aria-label="Done" />
@@ -212,7 +223,10 @@ function Row({ chk, t, now }: { chk: Chk; t: Task; now: number }) {
           <Chips chk={chk} t={t} now={now} />
           {deps.length > 0 && <span className="chk-dep">waiting on: {deps.map((d) => cut(d.text, 34)).join(' · ')}</span>}
           <button type="button" className="chk-note-btn" onClick={() => setEditing((v) => !v)}>{myNote ? 'edit note' : '+ note'}</button>
+          {st !== 'done' && ops}
         </span>
+        {st === 'done' && ops}
+        <TaskResult b={b} t={t} />
         {t.note && <small className="chk-note" dangerouslySetInnerHTML={{ __html: inline(t.note) }} />}
         {editing ? (
           <textarea
@@ -236,6 +250,13 @@ function Row({ chk, t, now }: { chk: Chk; t: Task; now: number }) {
 
 export function Checklist({ chk }: { chk: Chk }) {
   const now = Date.now();
+  // results from the Claude bridge move the status (CHECK + PASS is the only way to DONE from Claude)
+  const b = useBridge((id, e) => {
+    const t = chk.byId.get(id);
+    if (!t) return;
+    const s = nextStatus(e, chk.status(t));
+    if (s) chk.setStatus(t, s);
+  });
   const all = chk.sections.flatMap((s) => s.tasks);
   const done = all.filter((t) => chk.status(t) === 'done').length;
   return (
@@ -243,6 +264,7 @@ export function Checklist({ chk }: { chk: Chk }) {
       <h3 className="lc-sub">
         Roadmap checklist <span className="adm-muted">{done} / {all.length} done · your ticks, statuses and notes are saved on this device</span>
       </h3>
+      <BridgeBar b={b} />
       <div className="chk">
         {chk.sections.map((s) => {
           const d = s.tasks.filter((t) => chk.status(t) === 'done').length;
@@ -253,7 +275,7 @@ export function Checklist({ chk }: { chk: Chk }) {
               </h4>
               {s.intro && <p className="chk-intro" dangerouslySetInnerHTML={{ __html: inline(s.intro) }} />}
               {s.tasks.map((t) => (
-                <Row key={t.id} chk={chk} t={t} now={now} />
+                <Row key={t.id} chk={chk} t={t} now={now} b={b} />
               ))}
             </section>
           );

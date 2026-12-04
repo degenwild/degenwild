@@ -6,240 +6,379 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
 ## Done (history)
 > Verified or confirmed before Fri 4 Dec. Kept for the record.
 - [x] {done-service-key} Vercel env SUPABASE_SERVICE_ROLE_KEY set (powers the Apply buttons on this page).
+  mode: verify
+  check: Call GET https://www.degenwild.app/api/marketing?task=overview or POST /api/site-settings without a body: a 400 (not 503 'Not set up') proves SUPABASE_SERVICE_ROLE_KEY is set. Never print the key.
   was: 1. Done|Vercel env SUPABASE_SERVICE_ROLE_KEY set (powers the Apply buttons on this page).
 - [x] {done-supa-fns} Supabase functions `chat` + `history-sync` deployed for the new domain.
+  mode: verify
+  check: curl -i -X OPTIONS the Supabase functions chat and history-sync (https://qotqwwthqdkarnvymxfy.supabase.co/functions/v1/<name>) with Origin https://www.degenwild.app; PASS if CORS allows that origin. Also check public.chain_sync.synced_at is recent.
   was: 1. Done|Supabase functions `chat` + `history-sync` deployed for the new domain.
 - [x] {done-domain} Domain degenwild.app live (www + apex redirect, degenwild.vercel.app redirects too).
+  mode: verify
+  check: curl -sI https://degenwild.app, https://www.degenwild.app and https://degenwild.vercel.app: apex and vercel.app must redirect to www, www must answer 200 with the DegenWild HTML.
   note: Re-checked 4 Dec: degenwild.app → www.degenwild.app answers 200.
 - [x] {done-discord-links} Discord links switched to degenwild.app (#welcome, #announcements, #official-links, #wild-info).
+  mode: user
+  check: Needs Discord access: if DISCORD_BOT_TOKEN is not configured, return NEEDS_YOUR_ATTENTION with what to look at.
   was: 1. Done|Discord links switched to degenwild.app (#welcome, #announcements, #official-links, #wild-info).
 - [x] {done-repo-private} GitHub repo private (2 Dec).
+  mode: verify
+  check: gh repo view degenwild/degenwild --json visibility (PASS only if PRIVATE). Also confirm git remote points there.
   note: Re-checked 4 Dec: github.com/degenwild/degenwild is private.
 - [x] {done-sweep} House wallet sweep removed (2 Dec): nothing moves SOL out of the house automatically any more.
+  mode: verify
+  check: grep app/vercel.json for crons and app/api + app/server for sweep code; PASS if no automatic transfer out of the house wallet exists.
 - [x] {done-launch-time} Launch time decided: Fri 4 Dec ~20:00 UTC.
+  mode: user
+  check: Owner decision.
 - [x] {done-race-pool} Wager race decided: 20 SOL every week, first race starts at the mainnet switch (site + FAQ updated).
+  mode: verify
+  check: Check app/src/config.ts racePoolSol=20 and firstRace=null, and that the FAQ says the race starts at mainnet.
 - [x] {done-teaser} Launch teaser made: promo/launch-teaser (16:9 + 9:16 + Discord copies).
+  mode: verify
+  check: Check promo/launch-teaser/ has the four DEGENWILD-teaser MP4s (ffprobe duration/size if available).
   note: Replaces the old "showcase video re-record" task.
+- [x] {done-legal} Legal settled (owner confirmed Fri 4 Dec): no legal phase. Mainnet goes live when the Mainnet fund goal is hit.
+  mode: user
+  check: Owner decision, recorded 4 Dec. Nothing to verify technically.
+  was: 7. Mainnet: blocked until legal is clear|Legal: real-money games of chance need a licence where you and your players are (Switzerland: BGS Art. 130). Get written advice from a lawyer, or run through a licensed operator, BEFORE anything below.
 - [x] {done-fund-bar} Site says devnet clearly: ARENA: DEVNET · Free to play + public 6 SOL "Mainnet fund" bar.
+  mode: verify
+  check: Fetch https://www.degenwild.app and the built JS: banner contains 'ARENA: DEVNET' and 'Free to play'; LaunchBanner.tsx has MAINNET_FUND_GOAL_SOL.
 
 ## Launch day: before the coin (Fri 4 Dec)
 - [ ] {pre-x-profile} X: Edit profile → Website = degenwild.app; bio + banner set.
+  mode: user
+  check: X profile can't be read for free (X API is paid). Return NEEDS_YOUR_ATTENTION asking the owner to confirm, unless Buffer metadata shows the profile.
   was: 2. Today (Wed 2 Dec)|X: Edit profile → Website = degenwild.app; bio + banner set.
   due: 2026-12-04T18:00Z
 - [ ] {pre-creator-wallet} Creator wallet funded: dev buy (~0.13 SOL) + pump.fun creation fee + a little for fees.
+  mode: external
+  check: Wallet funding is the owner's action. If the owner gives the creator wallet address, read its MAINNET balance (public RPC, read-only) and PASS if >= 0.2 SOL; never ask for keys.
   was: 2. Today (Wed 2 Dec)|Creator wallet funded: dev buy (~0.13 SOL) + pump.fun creation fee + a little for fees.
   due: 2026-12-04T18:00Z
 - [ ] {pre-demo} Switch the demo players back ON (#admin → Demo players), so the lobby is busy for launch.
+  mode: verify
+  check: Read public site_settings (Supabase REST, public key): PASS if demo_players=true.
   was: 3. Launch day, before the coin (Thu 3 Dec)|Midday: switch the demo players back ON (#admin → Demo players).
   note: Checked 4 Dec 09:30: demo_players is still OFF.
   due: 2026-12-04T18:00Z
 - [ ] {pre-teaser-post} Post the launch teaser (Discord #announcements + X) a few hours before the coin.
+  mode: user
+  check: Posting from the owner's accounts. PASS only with evidence (a marketing_posts row published to Discord, or a post URL the owner gives).
   was: 3. Launch day, before the coin (Thu 3 Dec)|Afternoon: post the showcase video (Discord #announcements + X).
   due: 2026-12-04T19:00Z
 - [ ] {pre-site-test} Open the site once more: lobby, a coinflip vs Degen Bot, a jackpot round, chat sign-in.
+  mode: joint
+  check: Run a headless Playwright smoke test of https://www.degenwild.app (lobby renders, jackpot page renders, no console errors). Read-only: never connect a wallet or send a transaction. Chat sign-in and an actual flip need the owner: report those as NEEDS_YOUR_ATTENTION.
   was: 3. Launch day, before the coin (Thu 3 Dec)|Open the site once more: lobby, a coinflip vs Degen Bot, a jackpot round, chat sign-in.
   who: both
   due: 2026-12-04T19:30Z
 - [?] {pre-phantom} Phantom "domain is new" warning: if still shown, send brand/launch/phantom-review-request.md as a GitHub issue on phantom/blocklist.
+  mode: user
+  check: Only visible in the owner's Phantom app. NEEDS_YOUR_ATTENTION with the steps.
   was: 3. Launch day, before the coin (Thu 3 Dec)|Phantom "domain is new" warning: if still shown, send brand/launch/phantom-review-request.md as a GitHub issue on phantom/blocklist.
   note: Only you can see it: open degenwild.app in Phantom's browser on your phone.
 - [ ] {pre-env-cleanup} Optional: Vercel → delete the unused env vars CRON_SECRET, SWEEP_TO, SWEEP_RESERVE_SOL.
+  mode: user
+  check: Vercel dashboard access is the owner's. Check the code no longer reads CRON_SECRET/SWEEP_TO/SWEEP_RESERVE_SOL (grep) and report that removing them is safe.
   was: 2. Today (Wed 2 Dec)|Optional: Vercel → delete the unused env vars CRON_SECRET, SWEEP_TO, SWEEP_RESERVE_SOL.
 
 ## Launch minute (Fri 4 Dec ~20:00 UTC)
 - [ ] {launch-create} Create $WILD on pump.fun from the creator wallet, with your dev buy.
+  mode: external
+  check: Token creation is the owner's action. Verify: site_settings.wild_mint is set, the mint exists on Solana MAINNET (getAccountInfo, owner = SPL Token program) and pump.fun's bonding curve PDA ['bonding-curve', mint] (program 6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P) exists.
   was: 4. Launch minute|Create $WILD on pump.fun from the creator wallet, with your dev buy.
   after: pre-creator-wallet
   due: 2026-12-04T20:00Z
   milestone
 - [ ] {launch-apply} Copy the contract address → paste it on this page under "Coin" with the creator wallet → Apply.
+  mode: verify
+  check: Public site_settings: wild_mint and creator_wallet both set and valid base58; /api/creator-rewards returns that creator.
   was: 4. Launch minute|Copy the contract address → paste it here under "Coin" with the creator wallet → Apply. Banner turns LIVE + Buy, $WILD leaderboard + rewards tracker switch on.
   after: launch-create
   note: Banner turns LIVE + Buy; $WILD leaderboard and the Mainnet fund bar switch on.
 - [ ] {launch-tell-claude} Send Claude the contract address: Claude verifies the mint, Buy link, leaderboard and fund tracker (Phase A).
+  mode: user
+  check: Owner sends the contract address in the Claude session.
   after: launch-apply
 - [ ] {launch-discord} Discord: contract address in #official-links FIRST, then the launch post in #announcements.
+  mode: external
+  check: Publishing the official contract address is the owner's call. PASS only with evidence: a published marketing_posts row (discord) containing the verified mint, or a message link the owner provides.
   was: 4. Launch minute|Discord: contract address in #official-links FIRST, then the launch post in #announcements.
   after: launch-apply
 - [ ] {launch-x} X: launch post + thread, pin it.
+  mode: external
+  check: PASS only with evidence: a published marketing_posts row (x) or a post URL the owner provides. Never claim it from memory.
   was: 4. Launch minute|X: launch post + thread, pin it.
   after: launch-apply
 
 ## Phase A · Launch verification (first hour)
 > Nothing here is assumed: on 4 Dec 09:30 UTC $WILD was NOT launched yet (no mint saved, rewards tracker empty).
 - [ ] {a-token} $WILD exists on pump.fun; the mint address saved on this page matches the one you created.
+  mode: verify
+  check: Same as launch-create's check: saved mint == mainnet mint that has a pump.fun bonding curve.
   who: claude
   after: launch-tell-claude
 - [ ] {a-buy} Banner Buy button and pump.fun link open the right coin page.
+  mode: verify
+  check: Fetch the live site bundle / LaunchBanner: the Buy link must be https://pump.fun/coin/<saved mint> (pumpUrlOf in siteSettings.ts) and the saved mint must be the verified one; curl -sI that pump.fun URL.
   was: 5. First hour after launch|Check the site: banner Buy link opens the right coin; #leaderboard shows holders within a minute.
   who: both
   after: launch-apply
 - [ ] {a-admin} This page recognises the token: Coin shows LIVE, "Ready for mainnet" box shows unclaimed rewards.
+  mode: verify
+  check: GET https://www.degenwild.app/api/creator-rewards: creator equals site_settings.creator_wallet and returns numbers (no error).
   who: claude
   after: launch-apply
 - [ ] {a-board} #leaderboard $WILD holders tab shows holders within a minute.
+  mode: verify
+  check: GET https://www.degenwild.app/api/holders?mint=<saved mint>: returns a non-empty holder list.
   who: claude
   after: launch-apply
 - [ ] {a-fund} Mainnet fund bar on the site moves as creator rewards come in.
+  mode: verify
+  check: Call /api/creator-rewards twice a few minutes apart, or compare with the last known value: unclaimed rewards > 0 after trading started.
   who: claude
   after: launch-apply
 - [ ] {a-discord-ca} Contract address pinned in Discord (#official-links, #wild-info) and matches the real mint; warn about fake CAs and DMs.
+  mode: external
+  check: Needs Discord access (bot token) or the owner's confirmation; compare any found address with the verified mint.
   was: 5. First hour after launch|Pin the official contract address everywhere; warn about fake addresses and DMs.
   after: launch-discord
 - [ ] {a-discord-info} Discord: edit #wild-info, add the FAQ entries, hype message in #arena.
+  mode: user
+  check: Discord channel edits are manual. NEEDS_YOUR_ATTENTION unless the bot can read the channel.
   was: 5. First hour after launch|Discord: edit #wild-info, add the FAQ entries, hype message in #arena.
   after: launch-discord
 - [ ] {a-x} X launch post + thread live and pinned; profile Website link works.
+  mode: user
+  check: X can't be read for free. Needs a post URL from the owner.
   after: launch-x, pre-x-profile
 - [?] {a-teaser} Teaser video is published (Discord + X) and plays on mobile.
+  mode: user
+  check: Needs post links from the owner.
   after: pre-teaser-post
 - [ ] {a-links} All public links checked: site, pump.fun, X, Discord invite, links in posts and #official-links.
+  mode: joint
+  check: curl every public link the project controls (site pages, /w/ share page, pump.fun page for the verified mint, Discord invite via the public invite API). Report each status. X links: owner confirms.
   who: both
   after: launch-discord, launch-x
 
 ## Phase B · First 24-48 hours
 > Watch what already exists. No new features this week.
 - [ ] {b-house} Degen Bot (house) keeps joining coinflips; house wallet stays above 4 SOL (card on this page).
+  mode: verify
+  check: Read the house wallet devnet balance (CMSsRH5GeVceA6Ck3nhi63C8o6ZgJQR3mujypXHF7sqo, public RPC) and the last chain_tx rows: Degen Bot joined battles in the last hour. FAIL if balance < 4 SOL or no recent activity.
   who: claude
   after: launch-create
 - [ ] {b-jackpot} Degen + Whale jackpot rounds keep drawing (ORAO VRF) and paying winners; no round stuck.
+  mode: verify
+  check: From public.chain_tx (last 24 h): jackpot settle events exist for Degen and Whale; check no open round older than its timer (read round accounts via the app's chain.ts helpers or the site's /api/jackpot status).
   who: claude
   after: launch-create
 - [ ] {b-settle} Coinflips settle and refunds work (no battle stuck open past its timeout).
+  mode: verify
+  check: From chain_tx (last 24 h): settled battles exist; list any open battle older than the refund timeout using the generated client in app/src/generated.
   who: claude
   after: launch-create
 - [ ] {b-faucet} Faucet and "Try it free" demo wallet still hand out devnet SOL (new players can't play without it).
+  mode: verify
+  check: POST nothing. Check GET https://www.degenwild.app/api/faucet (or its status endpoint) answers and the faucet wallet balance on devnet is above the refill threshold.
   who: claude
   after: launch-create
 - [ ] {b-chat} Chat sign-in and messages work; remove spam/scam links quickly.
+  mode: joint
+  check: Check the Supabase chat function answers CORS for the site and that public.chat_messages has recent rows. Spam removal is manual.
   after: launch-create
 - [ ] {b-errors} Collect any errors players report (failed tx, wallet won't connect, RPC timeouts); send them to Claude.
+  mode: user
+  check: Owner collects player reports; Claude can look at Vercel logs only if the owner pastes them.
   after: launch-create
 - [ ] {b-rewards} Do NOT claim creator rewards before 6 SOL: the public fund bar counts only unclaimed rewards, claiming resets it.
+  mode: user
+  check: Owner's rule. Verify only that /api/creator-rewards shows the rewards still unclaimed (not reset to ~0).
   was: 6. First week|Do NOT claim creator rewards until they reach 6 SOL: the public "Mainnet fund" bar on the site counts only unclaimed rewards, so claiming would reset it.
   after: launch-apply
 - [ ] {b-replies} Reply to early posts and buyers on X for the first hours.
+  mode: user
+  check: Owner's X account.
   was: 5. First hour after launch|Reply to every early post and buyer on X for the first hours.
   after: launch-x
 
 ## Phase C · First week growth
 - [ ] {c-daily} Daily: one clip or win of the day on X, leaderboard shout-out in Discord.
+  mode: joint
+  check: Check marketing_posts: at least one published gameplay/community post per day this week (when the marketing system is live).
   was: 6. First week|Daily: one clip or win of the day on X, leaderboard shout-out in Discord.
   after: launch-create
 - [ ] {c-feedback} Ask the community for feedback (what's confusing, what's missing); keep a short list for the two-week review.
+  mode: user
+  check: Owner collects feedback; Claude can summarise a pasted list.
   after: launch-create
 - [ ] {c-fund-update} Post Mainnet fund progress once or twice a week (honest number from the bar).
+  mode: joint
+  check: Check marketing_posts for a published fund update this week.
   after: launch-apply
 - [ ] {c-baseline} Claude pulls a day-7 snapshot: players, battles, jackpot rounds, SOL wagered, fees (devnet numbers).
+  mode: claude
+  check: Run node app/scripts/marketing/queue.mjs report week and save it to marketing/reports/. PASS when the report exists with real numbers.
   who: claude
   after: launch-create
   due: 2026-12-11T20:00Z
 
 ## Phase D · Two-week validation
-> Decide with numbers before any real money goes into mainnet. All numbers are devnet (free SOL), so read them as interest, not revenue.
+> Decide with numbers before any real money goes into mainnet. Legal is settled; the switch happens when the Mainnet fund goal is hit. All numbers are devnet (free SOL), so read them as interest, not revenue.
 - [ ] {d-targets} Agree the GO targets for the review (Claude suggests numbers, you approve or change them).
+  mode: joint
+  check: PASS only if the owner has written approved targets into this task's note or marketing/reports/targets.md.
   who: both
   due: 2026-12-11T20:00Z
   note: Suggested for approval only, not decided: ≥150 unique wallets that played; ≥30% of players back on another day; ≥1,000 coinflips; ≥150 jackpot rounds; failed-tx rate under 2%; Discord +200 members; creator rewards ≥ 6 SOL.
 - [ ] {d-stats} Claude pulls the two-week numbers: unique wallets, returning wallets, coinflips, jackpot players + rounds, SOL wagered, fees, failed tx.
+  mode: claude
+  check: Run the two-week report (queue.mjs report week twice, or the stored marketing_reports) and write marketing/reports/two-week.md.
   who: claude
   after: d-targets
   due: 2026-12-18T20:00Z
 - [ ] {d-community} Community: Discord + X follower growth, $WILD holders, feedback list summarised.
+  mode: joint
+  check: Discord member count via the public invite API; X and holder numbers from Buffer / /api/holders if available, else ask the owner.
   after: c-feedback
   due: 2026-12-18T20:00Z
 - [ ] {d-mechanics} Confirm every mechanic worked for two weeks without manual fixes (coinflip, jackpot, house, faucet, chat).
+  mode: verify
+  check: Two weeks of chain_tx: settled battles and jackpot rounds every day, refunds work, no stuck rounds; marketing_log has no repeated keeper errors.
   who: both
   after: b-house, b-jackpot, b-settle
-- [ ] {d-review} Two-week review: GO / NO-GO for mainnet. GO only if targets are met, legal (Phase E) and security (Phase F) are clear, and the money (Phase G) is there.
+- [ ] {d-review} Two-week review: GO / NO-GO for mainnet. GO only if targets are met, security (Phase E) is clear and the Mainnet fund goal is hit (Phase F).
+  mode: external
+  check: The GO/NO-GO decision is the owner's. Claude prepares the evidence pack (targets vs actuals, security status, fund status) and returns NEEDS_YOUR_ATTENTION.
   who: both
   after: d-stats, d-community, d-mechanics
   due: 2026-12-18T20:00Z
   milestone
 
-## Phase E · Legal (blocks mainnet)
-- [!] {e-lawyer} Real-money games of chance need a licence where you and your players are (Switzerland: BGS Art. 130). Get written advice from a lawyer, or run through a licensed operator.
-  was: 7. Mainnet: blocked until legal is clear|Legal: real-money games of chance need a licence where you and your players are (Switzerland: BGS Art. 130). Get written advice from a lawyer, or run through a licensed operator, BEFORE anything below.
-  note: Blocks every real-money step below.
-  milestone
-- [ ] {e-geo} Geographic restrictions: which countries are blocked (from the lawyer's advice) and how (geo-block on the site + terms).
-  after: e-lawyer
-- [ ] {e-age} Age restriction: 18+ (or local legal age) confirmation before playing.
-  after: e-lawyer
-- [ ] {e-terms} Terms of use + risk notice (no guaranteed winnings, play responsibly) linked in the footer and welcome slides.
-  who: both
-  after: e-lawyer
-
-## Phase F · Security & technical readiness
+## Phase E · Security & technical readiness
 - [ ] {f-review} Review every money instruction: escrow create / join / settle / refund for coinflips, jackpot enter / draw / pay.
+  mode: claude
+  check: Read programs/degenwild/src: escrow create/join/settle/refund, jackpot enter/draw/pay. Report each check performed and each finding with file:line; PARTIAL if anything is unreviewed. Do not modify the program.
   was: 7. Mainnet: blocked until legal is clear|Security review of every money path + all program tests passing.
   who: claude
 - [ ] {f-vrf} ORAO VRF: randomness can't be predicted or re-rolled; draws can't be settled before the result is fulfilled.
+  mode: claude
+  check: Review the ORAO VRF usage in programs/degenwild/src: request seed handling, fulfilment check before settle, no re-roll path. Report evidence with file:line.
   who: claude
 - [ ] {f-fees} Fee maths: house fee, holder fee (2.5%, 1M $WILD min) and jackpot cuts add up, no rounding loss or overflow.
+  mode: claude
+  check: Review fee maths in the program (checked arithmetic, rounding, basis points) and confirm with the existing tests in programs/degenwild/tests.
   who: claude
 - [ ] {f-admin} Treasury + admin controls: who can change fees, the treasury and pause; PDA seeds and account checks.
+  mode: claude
+  check: Review admin/treasury instructions: signer checks, has_one constraints, PDA seeds and bumps. Report with file:line.
   who: claude
 - [ ] {f-tests} All program tests pass (create, settle, jackpot, whale jackpot, holder fee, username).
+  mode: claude
+  check: Run the program test suite (cargo test in programs/degenwild, or the project's documented command in NOTES.md) and report pass/fail counts. Never deploy.
   who: claude
   note: 6 test files in programs/degenwild/tests, not run since the last changes.
 - [ ] {f-recovery} Failure + recovery: what happens if a keeper is down, VRF is slow or an RPC fails mid-round (refund paths).
+  mode: claude
+  check: Read app/server/house.ts, jackpot.ts, settle.ts and the program refund paths: describe what happens when a keeper, VRF or RPC fails. PARTIAL if a path has no recovery.
   who: claude
 - [ ] {f-rpc} Frontend: RPC errors shown clearly, no private RPC key in the public build.
+  mode: verify
+  check: Build with npm run build in app (no deploy) and grep dist/ for helius, api-key, apikey= or any private RPC URL; check the site falls back to /api/rpc.
   who: claude
 - [ ] {f-keys} Upgrade key in a safe wallet or a Squads multisig; deploy wallet separate from the house wallet.
+  mode: external
+  check: Moving the upgrade key is the owner's action. Verify read-only: solana program show <program id> --url devnet shows the upgrade authority; report whether it is a multisig.
   was: 7. Mainnet: blocked until legal is clear|Upgrade key in a safe wallet or a Squads multisig.
 - [ ] {f-plan} Written deploy + rollback plan (same program ID, config checklist, how to pause).
+  mode: claude
+  check: Write a mainnet deploy + rollback runbook to brand/launch/mainnet-runbook.md for owner review (deploy, init, config, pause, rollback). PASS when the file exists and covers all five.
   who: claude
   after: f-review, f-tests
 
-## Phase G · Mainnet money & switch
+## Phase F · Mainnet money & switch
 > Estimates from the current build (degenwild.so 504,648 bytes, mainnet rent 4 Dec). Re-measure right before deploying; nothing here is guaranteed.
 - [ ] {g-deploy-sol} ~6.2 SOL in the deploy wallet at deploy time: ~3.1 SOL stays in the program account (rent, ~100 KB headroom), ~2.6-3 SOL upload buffer comes back right after.
+  mode: external
+  check: Funding is the owner's. If given the deploy wallet address, read its MAINNET balance (read-only).
   was: 8. Mainnet: money needed (when unblocked)|~6.2 SOL in the deploy wallet at deploy time: ~3.1 SOL stays in the program account, ~3 SOL upload buffer comes back right after.
   note: Covered by the 6 SOL Mainnet fund + a little extra for fees.
 - [ ] {g-setup-sol} ~0.05 SOL to set up the platform, Degen + Whale jackpot and holder-fee accounts.
+  mode: external
+  check: Funding is the owner's.
   was: 8. Mainnet: money needed (when unblocked)|~0.05 SOL to set up the platform, Degen + Whale jackpot and holder-fee accounts.
 - [ ] {g-house-sol} House wallet (Degen Bot) bankroll: 10-20 SOL (it joins battles up to 1 SOL and pays jackpot draws).
+  mode: external
+  check: Funding is the owner's. Read-only mainnet balance check of the house wallet once it exists.
   was: 8. Mainnet: money needed (when unblocked)|House wallet (Degen Bot) bankroll: 10-20 SOL (it joins battles up to 1 SOL and pays jackpot draws).
 - [ ] {g-ops-sol} Operational reserve: ~0.5 SOL for keeper fees + ORAO VRF request fees (the keeper pays each jackpot draw).
+  mode: external
+  check: Funding is the owner's.
 - [ ] {g-race-sol} Wager race pool: 20 SOL per week, set aside before the first race starts.
+  mode: external
+  check: Funding is the owner's.
 - [ ] {g-contingency} Contingency: ~10% on top of the total above.
+  mode: external
+  check: Funding is the owner's.
 - [ ] {g-rpc} Paid mainnet RPC (Helius, ~$50/month).
+  mode: external
+  check: Paid service: only after revenue and the owner's explicit approval ($0 budget until then).
   was: 8. Mainnet: money needed (when unblocked)|Paid mainnet RPC (Helius, ~$50/month).
 - [ ] {g-funded} Mainnet fund reached (6 SOL): claim creator rewards, post that the goal is hit.
+  mode: verify
+  check: GET /api/creator-rewards: unclaimed + wallet >= 6 SOL (the Mainnet fund goal).
   was: 6. First week|At 6 SOL: claim, then start the mainnet switch (sections 7-9). Post that the goal is hit.
   after: b-rewards
   milestone
 - [ ] {g-deploy} Deploy the program to mainnet (same program ID) with ~100 KB headroom.
+  mode: external
+  check: Mainnet deploy is never done by Claude without the owner's explicit approval in the session. Verify read-only: solana program show <program id> --url mainnet-beta.
   was: 9. Mainnet: switch (Claude prepares, you approve each step)|Deploy the program to mainnet (same program ID) with ~100 KB headroom.
   who: both
-  after: d-review, e-lawyer, f-plan, f-keys, g-funded, g-deploy-sol
+  after: d-review, f-plan, f-keys, g-funded, g-deploy-sol
 - [ ] {g-init} Initialize platform (real fee treasury), Degen + Whale jackpots, holder fee (REAL $WILD mint, 1M min, 2.5%).
+  mode: external
+  check: Owner approves each init transaction. Verify read-only: the platform, jackpot and holder-fee PDAs exist on mainnet.
   was: 9. Mainnet: switch (Claude prepares, you approve each step)|Initialize platform (real fee treasury), Degen + Whale jackpots, holder fee (REAL $WILD mint, 1M min, 2.5%).
   who: both
   after: g-deploy, g-setup-sol
 - [ ] {g-vercel} Vercel: mainnet RPC + VITE_CLUSTER=mainnet; keeper devnet guards lifted.
+  mode: external
+  check: Owner sets Vercel env. Verify: the live bundle uses the mainnet cluster.
   was: 9. Mainnet: switch (Claude prepares, you approve each step)|Vercel: mainnet RPC + VITE_CLUSTER=mainnet; keeper devnet guards lifted.
   who: both
   after: g-init, g-rpc
 - [ ] {g-off} Off on mainnet: faucet, "Try it free" demo wallet, demo players (+ `select cron.unschedule('demo-players');`).
+  mode: joint
+  check: Claude prepares the code changes on a branch; the owner approves. Verify: faucet and demo endpoints refuse on mainnet, cron demo-players unscheduled.
   was: 9. Mainnet: switch (Claude prepares, you approve each step)|Off on mainnet: faucet, "Try it free" demo wallet, demo players (+ `select cron.unschedule('demo-players');`).
   who: claude
   after: g-init
 - [ ] {g-text} Site text: FAQ, Roadmap, banner, holder strip, welcome slides, How it works (all devnet wording).
+  mode: claude
+  check: Update devnet wording in FAQ, Roadmap, banner, holder strip, welcome slides and How it works, only when the switch is approved; until then FAIL with the list of places to change.
   was: 9. Mainnet: switch (Claude prepares, you approve each step)|Site text: FAQ, Roadmap, banner, holder strip, welcome slides, How it works (all devnet wording).
   who: claude
   after: g-init
 - [ ] {g-test} Small real test: 0.05 SOL coinflip vs Degen Bot, one Degen + one Whale round, fee lands in the treasury.
+  mode: external
+  check: Real-money test is the owner's. Verify from mainnet chain data: one settled coinflip, one Degen and one Whale round, fee in the treasury.
   was: 9. Mainnet: switch (Claude prepares, you approve each step)|Small real test: 0.05 SOL coinflip vs Degen Bot, one Degen + one Whale round, fee lands in the treasury.
   who: both
   after: g-vercel, g-off, g-house-sol
 - [ ] {g-race} Start the wager race: set firstRace in app/src/config.ts (Claude does it), 20 SOL weekly pool.
+  mode: claude
+  check: Set firstRace in app/src/config.ts only after g-test passes and the owner approves. Verify the race card shows dates.
   was: 9. Mainnet: switch (Claude prepares, you approve each step)|Start the wager race: set firstRace in app/src/config.ts (Claude does it), 20 SOL weekly pool.
   who: claude
   after: g-test, g-race-sol
 - [ ] {g-announce} Announce mainnet on Discord + X.
+  mode: external
+  check: Sensitive announcement: owner approves. PASS only with a published post as evidence.
   was: 9. Mainnet: switch (Claude prepares, you approve each step)|Announce on Discord + X.
   after: g-test
   milestone
