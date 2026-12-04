@@ -2916,7 +2916,8 @@ var SupabaseStore = class {
       err.body = body;
       throw err;
     }
-    return r.status === 204 ? void 0 : await r.json();
+    const text = await r.text();
+    return text ? JSON.parse(text) : void 0;
   }
   async insertPost(p) {
     try {

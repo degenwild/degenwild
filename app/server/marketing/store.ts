@@ -63,7 +63,9 @@ export class SupabaseStore implements Store {
       err.body = body;
       throw err;
     }
-    return r.status === 204 ? (undefined as T) : ((await r.json()) as T);
+    // return=minimal answers 201/204 with an empty body
+    const text = await r.text();
+    return (text ? JSON.parse(text) : undefined) as T;
   }
   async insertPost(p: NewPost) {
     try {
