@@ -6,26 +6,26 @@
 <style>
   html,body{margin:0;background:#000}
   .h{position:relative;width:1500px;height:500px;overflow:hidden;background:#050404;font-family:'Barlow Condensed',sans-serif;color:#fff}
-  .glowL{position:absolute;left:540px;top:250px;width:900px;height:640px;transform:translate(-50%,-50%);
+  .glowL{position:absolute;left:560px;top:250px;width:900px;height:640px;transform:translate(-50%,-50%);
     background:radial-gradient(ellipse at center,#4a0b10 0%,#22070a 38%,transparent 72%)}
-  .glowR{position:absolute;left:1130px;top:250px;width:900px;height:700px;transform:translate(-50%,-50%);
+  .glowR{position:absolute;left:1050px;top:250px;width:900px;height:700px;transform:translate(-50%,-50%);
     background:radial-gradient(ellipse at center,#5a1408 0%,#2a0806 34%,transparent 70%)}
   .hatch{position:absolute;inset:0;opacity:.06;background:repeating-linear-gradient(-58deg,#ff3038 0 1px,transparent 1px 14px)}
   .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 55% 50%,transparent 50%,#000 100%)}
   .slash{position:absolute;height:10px;background:#ff3038;transform:skewX(-58deg);box-shadow:0 0 26px #ff3038,0 0 70px #ff303866}
 
   /* ---- left: brand ---- */
-  .logo{position:absolute;left:330px;top:64px;width:330px;transform:rotate(-3deg);
+  .logo{position:absolute;left:360px;top:92px;width:350px;transform:rotate(-3deg);
     filter:drop-shadow(0 0 34px #ff303870) drop-shadow(0 10px 26px #000)}
-  .tag{position:absolute;left:334px;top:268px;white-space:nowrap;font-weight:900;font-style:italic;font-size:46px;
+  .tag{position:absolute;left:790px;top:140px;white-space:nowrap;font-weight:900;font-style:italic;font-size:46px;
     letter-spacing:3px;text-transform:uppercase;line-height:1;text-shadow:0 4px 24px #000}
   .tag b{color:#ff3038}
-  .sub{position:absolute;left:336px;top:324px;font-weight:600;font-size:21px;letter-spacing:1px;color:#c9c3c3}
-  .chips{position:absolute;left:334px;top:366px;display:flex;gap:10px}
+  .sub{position:absolute;left:793px;top:212px;font-weight:600;font-size:24px;letter-spacing:1px;color:#c9c3c3}
+  .chips{position:absolute;left:791px;top:262px;display:flex;gap:10px}
   .chip{font-weight:800;font-size:17px;letter-spacing:2.5px;text-transform:uppercase;padding:7px 13px 6px;border:1px solid #ff303855;
     background:#14080a;color:#fff;box-shadow:inset 0 0 0 1px #00000080}
   .chip i{font-style:normal;color:#ff3038;margin-right:7px}
-  .url{position:absolute;left:336px;top:412px;font-weight:800;font-size:19px;letter-spacing:4px;color:#ff3038;text-transform:uppercase}
+  .url{position:absolute;left:793px;top:322px;font-weight:800;font-size:19px;letter-spacing:4px;color:#ff3038;text-transform:uppercase}
 
   /* ---- right: the arena ---- */
   .wheel{position:absolute;left:1262px;top:250px;width:420px;height:420px;transform:translate(-50%,-50%) rotate(-8deg);border-radius:50%;
@@ -55,9 +55,9 @@
 <div class="h" id="h">
   <div class="glowL"></div><div class="glowR"></div>
   <div class="hatch"></div>
-  <div class="slash" style="left:690px;top:84px;width:150px;opacity:.85"></div>
-  <div class="slash" style="left:720px;top:104px;width:80px;height:5px;opacity:.6"></div>
-  <div class="slash" style="left:300px;top:466px;width:200px;height:5px;opacity:.45"></div>
+  <div class="slash" style="left:1180px;top:96px;width:200px;opacity:.85"></div>
+  <div class="slash" style="left:1230px;top:116px;width:100px;height:5px;opacity:.6"></div>
+  <div class="slash" style="left:1150px;top:392px;width:230px;height:6px;opacity:.5"></div>
 
   <img class="logo" src="../../../app/public/degenwild-logo-t.png" alt="">
   <div class="tag">The Solana <b>PvP</b> Arena</div>
@@ -69,16 +69,7 @@
   </div>
   <div class="url">degenwild.app</div>
 
-  <div class="wheelglow"></div>
-  <div class="wheel"></div>
 
-  <div class="shadow" style="left:845px;top:330px;width:180px;height:34px"></div>
-  <div class="shadow" style="left:970px;top:360px;width:120px;height:26px"></div>
-  <div class="stage">
-    <div class="coin c1" id="c1"></div>
-    <div class="coin c2" id="c2"></div>
-  </div>
-  <div class="vs">VS</div>
 
   <div class="vig"></div>
 </div>
@@ -94,8 +85,6 @@
     const b = document.createElement('div'); b.className = 'face'; b.style.backgroundImage = `url(${back})`; b.style.transform = `rotateY(180deg) translateZ(${depth / 2}px)`;
     c.append(f, b);
   }
-  coin('c1', 'heads.webp', 'tails.webp', 16);
-  coin('c2', 'tails.webp', 'heads.webp', 12);
   let seed = 11; const r = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
   const h = document.getElementById('h');
   for (let i = 0; i < 60; i++) {
