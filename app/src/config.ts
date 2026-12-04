@@ -65,8 +65,8 @@ export const HOLDER_PERKS = {
   raceMinWild: 1_000_000 as number | null,
   /** Race: coinflip wagers against the same opponent count up to this many SOL per race (anti self-play). */
   raceCapPerOpponentSol: 10,
-  /** Weekly race prize pool in SOL. */
-  racePoolSol: null as number | null,
+  /** Weekly race prize pool in SOL (real SOL, paid by DegenWild; payouts start at mainnet). */
+  racePoolSol: 20 as number | null,
   /** The first race is longer: from the $WILD launch (placeholder Thu 3 Dec 20:00 UTC; set to the exact time the coin goes live) until Monday 7 Dec 00:00 UTC. After that, weekly Mon 00:00 UTC. */
   firstRace: { start: Date.UTC(2026, 11, 3, 20), end: Date.UTC(2026, 11, 7) },
   /** Prize per player by place, in percent of the pool. Tiers must add up to 100%. */

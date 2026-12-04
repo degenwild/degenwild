@@ -123,7 +123,7 @@ export function WagerRace({ names, me }: { names: Names; me?: Address }) {
           <div className="race-pool">
             <span>Prize pool</span>
             <b>{pool !== null ? `◎ ${pool}` : 'TBA'}</b>
-            <small>{pool !== null ? 'SOL, from the platform treasury' : 'Announced before mainnet'}</small>
+            <small>{pool !== null ? 'SOL every week · payouts start at mainnet' : 'Announced before mainnet'}</small>
           </div>
           <table className="race-tiers">
             <thead>
