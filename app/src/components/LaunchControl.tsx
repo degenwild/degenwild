@@ -1,10 +1,10 @@
 // #admin: launch control. Live site settings (domain, $WILD contract address, creator wallet) changed with one
 // signed click, copy-ready posts that fill themselves in, the creator-rewards tracker toward mainnet, and the
-// launch checklist (ticks saved on this device).
+// launch & operations roadmap (Checklist.tsx; statuses, ticks and notes saved on this device).
 import { MAINNET_FUND_GOAL_SOL } from './LaunchBanner';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { TransactionSigner } from '@solana/kit';
-import checklistSource from '../content/launch-checklist.md?raw';
+import { Checklist, NextActions, useChecklist } from './Checklist';
 import { signText } from '../chat';
 import { domainOf, pumpUrlOf, refreshSiteSettings, useSiteSettings, wildMintOf } from '../siteSettings';
 
@@ -35,30 +35,6 @@ function useRewards(active: boolean) {
   }, [active]);
   return r;
 }
-
-/** Checklist: "## Section" then "- [ ] item" lines. */
-/** Sections of `- [ ]` / `- [x]` items; `[x]` (done in the file) shows ticked on every device. */
-function parseChecklist(md: string) {
-  const out: { title: string; items: string[]; done: Set<string> }[] = [];
-  for (const line of md.split('\n')) {
-    const h = line.match(/^##\s+(.*)/);
-    const it = line.match(/^- \[( |x)\]\s+(.*)/i);
-    if (h) out.push({ title: h[1], items: [], done: new Set() });
-    else if (it && out.length) {
-      const sec = out[out.length - 1];
-      sec.items.push(it[2]);
-      if (it[1] !== ' ') sec.done.add(it[2]);
-    }
-  }
-  return out;
-}
-/** Tiny inline markdown for checklist items: **bold** and `code`. */
-const inline = (s: string) =>
-  s
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
-    .replace(/`([^`]+)`/g, '<code>$1</code>');
 
 function Copy({ title, text }: { title: string; text: string }) {
   const [done, setDone] = useState(false);
@@ -141,27 +117,7 @@ export function LaunchControl({ admin }: { admin: TransactionSigner | null }) {
     },
   ];
 
-  const sections = useMemo(() => parseChecklist(checklistSource), []);
-  const [ticks, setTicks] = useState<Record<string, boolean>>(() => {
-    try {
-      return JSON.parse(localStorage.getItem('dw-admin-checklist') ?? '{}');
-    } catch {
-      return {};
-    }
-  });
-  const tick = (key: string, v: boolean) => {
-    const next = { ...ticks, [key]: v };
-    setTicks(next);
-    try {
-      localStorage.setItem('dw-admin-checklist', JSON.stringify(next));
-    } catch {
-      /* storage blocked */
-    }
-  };
-  /** Ticked on this device, else done in the file. */
-  const isDone = (s: (typeof sections)[number], it: string) => ticks[`${s.title}|${it}`] ?? s.done.has(it);
-  const total = sections.reduce((n, s) => n + s.items.length, 0);
-  const done = sections.reduce((n, s) => n + s.items.filter((it) => isDone(s, it)).length, 0);
+  const chk = useChecklist();
 
   const unclaimed = (rewards?.bondingVaultSol ?? 0) + (rewards?.ammVaultSol ?? 0);
   const onHand = unclaimed + (rewards?.walletSol ?? 0);
@@ -174,6 +130,8 @@ export function LaunchControl({ admin }: { admin: TransactionSigner | null }) {
         <span className="adm-muted">Changes go live on the site in seconds. Each one asks your admin wallet to sign a message (no transaction, no fee).</span>
       </div>
       {msg && <div className={`lc-msg ${msg.ok ? 'ok' : 'bad'}`}>{msg.text}</div>}
+
+      <NextActions chk={chk} />
 
       <div className="lc-grid">
         <div className="lc-box">
@@ -250,25 +208,7 @@ export function LaunchControl({ admin }: { admin: TransactionSigner | null }) {
         ))}
       </div>
 
-      <h3 className="lc-sub">
-        Checklist <span className="adm-muted">{done} / {total} done (saved on this device)</span>
-      </h3>
-      <div className="lc-check">
-        {sections.map((s) => (
-          <div key={s.title} className="lc-sec">
-            <h4>{s.title}</h4>
-            {s.items.map((it) => {
-              const key = `${s.title}|${it}`;
-              return (
-                <label key={key} className={isDone(s, it) ? 'done' : ''}>
-                  <input type="checkbox" checked={isDone(s, it)} onChange={(e) => tick(key, e.target.checked)} />
-                  <span dangerouslySetInnerHTML={{ __html: inline(it) }} />
-                </label>
-              );
-            })}
-          </div>
-        ))}
-      </div>
+      <Checklist chk={chk} />
     </section>
   );
 }
