@@ -106,21 +106,6 @@ PvP coinflip + jackpot on Solana. player vs player, 50/50, winner takes the pot.
         { text: `jump in: degenwild.app` },
       ],
     },
-    {
-      delayMin: 12,
-      platform: 'discord',
-      target: 'arena',
-      category: 'hype',
-      source: src,
-      dedupe_key: key('arena'),
-      parts: [
-        {
-          text: `$WILD is out. The arena is open: devnet, free play money, real opponents.
-Call your flip or throw into the jackpot: ${SITE}
-Contract address in ${links}.`,
-        },
-      ],
-    },
     // ---- follow-ups: day 1-3 after launch (same click, spread out so nobody gets spammed) ----
     {
       delayMin: 60 * 24,
@@ -138,20 +123,6 @@ holders are already showing up on the live leaderboard: ${SITE.replace('https://
 hold 1M $WILD for 2.5% fees instead of 3.5% + the weekly SOL wager race (both on mainnet).
 
 CA: ${mint}`,
-        },
-      ],
-    },
-    {
-      delayMin: 60 * 24 + 30,
-      platform: 'discord',
-      target: 'arena',
-      category: 'community',
-      source: src,
-      dedupe_key: key('arena-day1'),
-      parts: [
-        {
-          text: `Day 1 of $WILD. Check where you stand on the holder leaderboard: ${SITE}/#leaderboard
-New here? The arena is on devnet with free play money. Flip a few, spin the wheel, learn it before it counts: ${SITE}`,
         },
       ],
     },

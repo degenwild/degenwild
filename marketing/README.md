@@ -66,11 +66,11 @@ See `POLICY.md`. It is enforced in `app/server/marketing/policy.ts` when a post 
    - At discord.com/developers, create the application "DegenWild Bot" and add the bot.
    - Turn on the **Message Content Intent**.
    - Invite it with **only** these permissions: View Channels, Send Messages, Embed Links, Read Message History. Do not grant admin, manage, ban or kick.
-   - Restrict it per channel. It may post in #announcements, #official-links, #wild-info, #arena and #moderator-only, and read #arena.
+   - Restrict it per channel. It may post in #announcements, #official-links, #wild-info and #moderator-only. It only reads #arena (scam watch) and never posts there.
    - Set these in Vercel:
      - `DISCORD_BOT_TOKEN`
      - `DISCORD_PUBLIC_KEY`
-     - `DISCORD_CHANNELS={"announcements":"…","official-links":"…","wild-info":"…","arena":"…","mods":"…"}`
+     - `DISCORD_CHANNELS={"announcements":"…","official-links":"…","wild-info":"…","mods":"…"}`
      - `DISCORD_WATCH=<#arena id>`
      - `DISCORD_STAFF_ROLES=<mod role ids>`
      - `DISCORD_INVITE=<invite code>`
@@ -95,7 +95,7 @@ See `POLICY.md`. It is enforced in `app/server/marketing/policy.ts` when a post 
     "scheduled_at": "2026-12-05T15:00:00Z",
     "parts": [ { "text": "...", "media": [ { "url": "https://www.degenwild.app/media/x.png", "kind": "image", "alt": "..." } ] },
                { "text": "thread part 2" } ] },
-  { "source": "discord-community-manager", "platform": "discord", "target": "arena", "category": "community",
+  { "source": "discord-community-manager", "platform": "discord", "target": "wild-info", "category": "community",
     "parts": [ { "text": "..." } ] }
 ] }
 ```
@@ -127,7 +127,7 @@ node app/scripts/marketing/queue.mjs demo
 | Day | X (2–4 per day, including auto highlights, which are capped at 3) | Discord |
 |---|---|---|
 | Mon | Weekly recap (community) + a feature showcase (gameplay) | Weekly report summary in #announcements |
-| Tue | Hype clip or meme (creative-director) | Poll in #arena |
+| Tue | Hype clip or meme (creative-director) | (no bot posts in #arena) |
 | Wed | Development: what shipped, or Mainnet fund progress | Highlight of the day |
 | Thu | Gameplay: biggest flip of the week | Leaderboard shout-out |
 | Fri | Hype: weekend jackpot push | Event or community prompt |

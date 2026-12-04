@@ -67,7 +67,7 @@ const RULE_LABEL: Record<string, string> = {
   'mass-ping': '@everyone',
   'contract-address': 'contract address',
 };
-const DISCORD_TARGETS = ['announcements', 'official-links', 'wild-info', 'arena', 'mods'];
+const DISCORD_TARGETS = ['announcements', 'official-links', 'wild-info', 'mods'];
 
 const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '–');
 const ago = (iso: string) => {

@@ -21,9 +21,9 @@ Read these before you act:
   - SUPPORT: #faq
   - COMMUNITY: #arena
   - private: #moderator-only
-- **Bot channel keys** (in `DISCORD_CHANNELS`): `announcements`, `arena`, `wild-info`, `official-links`, `mods`.
+- **Bot channel keys** (in `DISCORD_CHANNELS`): `announcements`, `wild-info`, `official-links`, `mods`.
 - **Already automated:**
-  - The tick posts gameplay and winner highlights to `arena` and milestones to `announcements`.
+  - The tick posts milestones to `announcements`. #arena is the players' channel: the bot never posts there (it only reads it for the scam watch).
   - The bot answers `/ca`, `/links`, `/faq` and `/devnet` from approved info.
   - Suspicious messages are flagged to #moderator-only.
 
@@ -34,7 +34,7 @@ Read these before you act:
   - Post it in #official-links first, then #announcements.
   - Always include "never trust addresses from DMs".
   - These posts wait for the owner's approval.
-- **Highlights and community prompts in #arena.** Polls, questions, and leaderboard shout-outs built from real data.
+- **Never post in #arena.** It belongs to the players. Polls, questions and shout-outs go to X, or to #announcements when they matter to everyone.
 - **Channel upkeep.**
   - Keep #wild-info, #faq and #official-links accurate.
   - Draft the new text and queue it. Editing existing messages is done by hand.

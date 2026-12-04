@@ -103,9 +103,7 @@ async function flipDraft(g: Extract<GameResult, { kind: 'settled' }>, cfg: Event
     `One flip. ${sol(pot)} SOL on the line. ${w} walks away with all of it.\n\n${label} Your call next:\n${link}`,
     `${side}. ${w} takes a ${sol(pot)} SOL battle off ${l}.\n\nEvery flip on-chain, every result provable. ${label}\n${link}`,
   ]);
-  const d = `**Big flip.** ${w} won a ${sol(pot)} SOL coinflip vs ${l} (landed ${side}). ${label}\n${link}`;
   return [
-    { platform: 'discord', target: 'arena', category: 'gameplay', parts: [{ text: d }], scheduled_at: new Date().toISOString(), dedupe_key: `flip:${g.signature}:discord`, source: 'event:big-flip', rank: Number(pot) / 1e9 },
     { platform: 'x', target: null, category: 'gameplay', parts: [{ text: x }], scheduled_at: new Date().toISOString(), dedupe_key: `flip:${g.signature}:x`, source: 'event:big-flip', rank: Number(pot) / 1e9 },
   ];
 }
@@ -120,9 +118,7 @@ async function jackpotDraft(j: JackpotResult, cfg: EventConfig, nameOf: (a: stri
     `The wheel stopped on ${w}. ${sol(j.total)} SOL ${pot} pot, round #${j.roundId}.\n\n${label} Spin in:\n${link}`,
     `${w} just ate the whole ${pot} pot. ${sol(j.total)} SOL from ${j.players} players, decided by on-chain randomness.\n\n${label}\n${link}`,
   ]);
-  const d = `**Jackpot hit.** ${w} took the ${pot} pot: ${sol(j.total)} SOL from ${j.players} players (round #${j.roundId}). ${label}\n${link}`;
   return [
-    { platform: 'discord', target: 'arena', category: 'gameplay', parts: [{ text: d }], scheduled_at: new Date().toISOString(), dedupe_key: `jackpot:${j.signature}:discord`, source: 'event:big-jackpot', rank: Number(j.total) / 1e9 },
     { platform: 'x', target: null, category: 'gameplay', parts: [{ text: x }], scheduled_at: new Date().toISOString(), dedupe_key: `jackpot:${j.signature}:x`, source: 'event:big-jackpot', rank: Number(j.total) / 1e9 },
   ];
 }
