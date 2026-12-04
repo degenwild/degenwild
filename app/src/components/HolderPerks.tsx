@@ -15,7 +15,7 @@ export function raceWeekStart(now = Date.now()): number {
   return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - sinceMonday);
 }
 const WEEK_MS = 7 * 86_400_000;
-/** The current race: the first one runs launch → Mon 7 Dec 00:00 UTC, then weekly Monday to Monday. */
+/** The current race: the first one runs launch → Mon 14 Dec 00:00 UTC, then weekly Monday to Monday. */
 export function raceWindow(now = Date.now()): { start: number; end: number; first: boolean } {
   const f = HOLDER_PERKS.firstRace;
   if (now < f.end) return { start: f.start, end: f.end, first: true };
