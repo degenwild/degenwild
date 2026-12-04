@@ -36,7 +36,8 @@
 - [ ] Reply to every early post and buyer on X for the first hours.
 
 ## 6. First week
-- [ ] Claim creator rewards on pump.fun now and then (the tracker shows what's unclaimed).
+- [ ] Do NOT claim creator rewards until they reach 6 SOL: the public "Mainnet fund" bar on the site counts only unclaimed rewards, so claiming would reset it.
+- [ ] At 6 SOL: claim, then start the mainnet switch (sections 7-9). Post that the goal is hit.
 - [ ] Daily: one clip or win of the day on X, leaderboard shout-out in Discord.
 - [ ] Race ends Mon 7 Dec 00:00 UTC: post the final standings.
 

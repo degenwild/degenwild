@@ -3,29 +3,45 @@ import { pumpUrlOf, useSiteSettings } from '../siteSettings';
 
 /** pump.fun page of the $WILD coin comes from the live site settings (set the contract address on #admin). */
 
-/** Planned switch of the arena to mainnet: 16 Nov 2026, 19:00 UTC (20:00 Bern time). */
-export const MAINNET_SWITCH_AT = Date.parse('2026-11-16T19:00:00Z');
+/**
+ * Mainnet fund: the arena moves to mainnet once the unclaimed $WILD creator rewards (read live from mainnet by
+ * /api/creator-rewards) reach this many SOL. Rule: the creator does NOT claim until the goal is hit, so the
+ * unclaimed balance is the whole meter. Devnet platform fees are play money and don't count.
+ */
+export const MAINNET_FUND_GOAL_SOL = 6;
+
+/** Unclaimed creator rewards in SOL (bonding curve + PumpSwap vaults), refreshed every minute; null until known. */
+function useMainnetFund(creatorSet: boolean) {
+  const [sol, setSol] = useState<number | null>(null);
+  useEffect(() => {
+    if (!creatorSet) return;
+    let stop = false;
+    const load = () =>
+      fetch('/api/creator-rewards')
+        .then((r) => r.json())
+        .then((j: { creator?: string | null; bondingVaultSol?: number; ammVaultSol?: number }) => {
+          if (!stop && j.creator) setSol((j.bondingVaultSol ?? 0) + (j.ammVaultSol ?? 0));
+        })
+        .catch(() => {});
+    void load();
+    const id = window.setInterval(load, 60_000);
+    return () => {
+      stop = true;
+      window.clearInterval(id);
+    };
+  }, [creatorSet]);
+  return sol;
+}
 
 const LOGO = `${import.meta.env.BASE_URL}pumpfun-logo.svg`;
 
-function parts(ms: number) {
-  const t = Math.max(0, Math.floor(ms / 1000));
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return [
-    { v: pad(Math.floor(t / 3600)), l: 'HRS' },
-    { v: pad(Math.floor((t % 3600) / 60)), l: 'MIN' },
-    { v: pad(t % 60), l: 'SEC' },
-  ];
-}
-
 export function LaunchBanner() {
-  const [now, setNow] = useState(Date.now());
-  useEffect(() => {
-    const id = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(id);
-  }, []);
-  const due = now >= MAINNET_SWITCH_AT;
-  const WILD_PUMP_URL = pumpUrlOf(useSiteSettings());
+  const settings = useSiteSettings();
+  const fund = useMainnetFund(!!settings.creator_wallet);
+  const WILD_PUMP_URL = pumpUrlOf(settings);
+  const have = fund ?? 0;
+  const reached = have >= MAINNET_FUND_GOAL_SOL;
+  const pct = Math.min(100, (have / MAINNET_FUND_GOAL_SOL) * 100);
 
   return (
     <div className="launch-banner" role="status">
@@ -48,26 +64,21 @@ export function LaunchBanner() {
           </a>
         )}
       </div>
-      <span className="launch-note">
+      <span
+        className="launch-note"
+        title={`The arena runs on Solana devnet with free play money for now. $WILD creator rewards fund the move to mainnet: once they reach ${MAINNET_FUND_GOAL_SOL} SOL, we start the switch.`}
+      >
         <span className="launch-devnet">ARENA: DEVNET</span>
-        {due ? (
-          <span>Free play money · mainnet comes later</span>
-        ) : (
-          <>
-            <span>Switch to mainnet in</span>
-            <span className="launch-timer" aria-label="Time until the switch to mainnet">
-              {parts(MAINNET_SWITCH_AT - now).map((p, i) => (
-                <span key={p.l} className="launch-unit-wrap">
-                  {i > 0 && <span className="launch-colon">:</span>}
-                  <span className="launch-unit">
-                    <span className="launch-digits">{p.v}</span>
-                    <small>{p.l}</small>
-                  </span>
-                </span>
-              ))}
-            </span>
-          </>
-        )}
+        <span className="launch-play">Play money for now</span>
+        <span className={`launch-fund ${reached ? 'done' : ''}`} aria-label={`Mainnet fund: ${have.toFixed(2)} of ${MAINNET_FUND_GOAL_SOL} SOL`}>
+          <span className="launch-fund-label">{reached ? 'Mainnet fund reached · switch starting' : 'Mainnet fund'}</span>
+          <span className="launch-fund-bar" aria-hidden="true">
+            <i style={{ width: `${pct}%` }} />
+          </span>
+          <b>
+            ◎ {have.toFixed(2)} <small>/ {MAINNET_FUND_GOAL_SOL}</small>
+          </b>
+        </span>
       </span>
     </div>
   );

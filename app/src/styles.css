@@ -382,6 +382,8 @@ details.history .battle-row{opacity:.85}
 .welcome-dialog h2{font:900 clamp(26px,5vw,34px)/1.05 'Barlow Condensed';color:#fff;margin:8px 0 10px;text-transform:uppercase}
 .welcome-dialog h2 em{font-style:normal;color:var(--red);text-shadow:0 0 22px #ff202b55}
 .welcome-dialog p{color:#cdbdbd;font-size:13px;line-height:1.6;margin:0 auto;max-width:420px}
+.welcome-dialog .welcome-devnet{margin-top:10px;padding:8px 12px;border:1px solid #f5b94255;border-radius:8px;background:#f5b9420f;font-size:12px}
+.welcome-dialog .welcome-devnet b{color:#f5b942}
 .welcome-footer{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 28px 22px}
 .welcome-dots{display:flex;gap:7px}
 .welcome-dots button{width:9px;height:9px;padding:0;border-radius:50%;border:0;background:#4a3032;transition:.25s}
@@ -516,6 +518,16 @@ dialog>*:not(.embers){position:relative;z-index:1}
 .launch-devnet{padding:3px 8px;border:1px solid #f5b94266;border-radius:5px;color:#f5b942;font-size:10px;font-weight:800;letter-spacing:.1em}
 @media(max-width:760px){.launch-banner{padding:10px 12px}.launch-unit{min-width:36px}.launch-digits{font-size:17px}}
 @keyframes launch-blink{50%{opacity:.25}}
+.launch-play{color:#f5b942;font-weight:700}
+.launch-fund{display:inline-flex;align-items:center;gap:8px;padding:4px 10px;border:1px solid #ff454d44;border-radius:7px;background:linear-gradient(180deg,#24090c,#120808)}
+.launch-fund-label{font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#e9dede}
+.launch-fund-bar{position:relative;width:110px;height:7px;border-radius:4px;background:#2c1416;overflow:hidden;box-shadow:inset 0 0 0 1px #ff454d33}
+.launch-fund-bar i{position:absolute;inset:0 auto 0 0;min-width:4px;border-radius:4px;background:linear-gradient(90deg,#b3000a,#ff3a40);box-shadow:0 0 10px #ff202b99}
+.launch-fund b{font:800 15px/1 'Barlow Condensed',Inter,sans-serif;color:#ff5a60;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.launch-fund b small{font-size:12px;color:var(--muted)}
+.launch-fund.done{border-color:#3ddc8466}
+.launch-fund.done .launch-fund-bar i{background:linear-gradient(90deg,#1f9e59,#3ddc84);box-shadow:0 0 10px #3ddc8499}
+.launch-fund.done b{color:#3ddc84}
 @media(prefers-reduced-motion:reduce){.launch-colon,.launch-live-tag i{animation:none}}
 /* $WILD leaderboard */
 .lb-page{margin:22px 0;display:grid;gap:16px}
@@ -1527,15 +1539,23 @@ svg.neg .adm-pnl-line{stroke:var(--crit)}svg.neg .adm-pnl-fill,svg.neg .adm-pnl-
   .launch-logo{width:18px;height:18px;flex:none}
   .launch-live-tag{flex:none;padding:2px 6px;font-size:9px}
   .launch-note{flex:none}
-  .launch-note>span:not(.launch-devnet){display:none}
   .launch-devnet{padding:2px 6px;font-size:9px}
   .launch-cta{padding:5px 9px;font-size:11px;white-space:nowrap}
   .trust-badges{display:none}
   .hp-strip{gap:6px 10px;margin:-6px 0 14px;padding:9px 12px;font-size:12px}
   .hp-soon{margin-top:0}
 }
-/* phones: keep the $WILD launch line readable; DEVNET is still shown in the sidebar footer */
-@media(max-width:760px){.launch-note{display:none}.launch-main b{overflow:visible}}
+/* phones: $WILD line on top, DEVNET + mainnet fund bar as a second row (people must see it's play money) */
+@media(max-width:760px){
+  .launch-banner{flex-wrap:wrap}
+  .launch-main b{overflow:visible}
+  .launch-note{width:100%;flex-wrap:nowrap;gap:6px}
+  .launch-play{display:none}
+  .launch-fund{flex:1;min-width:0;padding:3px 8px;gap:6px}
+  .launch-fund-label{font-size:9px;white-space:nowrap}
+  .launch-fund-bar{flex:1;width:auto;min-width:40px}
+  .launch-fund b{font-size:13px;white-space:nowrap}
+}
 /* battle rows: long names / "Waiting for player" shorten with … instead of running under the pot */
 .battle-row .player>div{min-width:0}
 .battle-row .player b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

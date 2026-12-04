@@ -1,6 +1,7 @@
 // #admin: launch control. Live site settings (domain, $WILD contract address, creator wallet) changed with one
 // signed click, copy-ready posts that fill themselves in, the creator-rewards tracker toward mainnet, and the
 // launch checklist (ticks saved on this device).
+import { MAINNET_FUND_GOAL_SOL } from './LaunchBanner';
 import { useEffect, useMemo, useState } from 'react';
 import type { TransactionSigner } from '@solana/kit';
 import checklistSource from '../content/launch-checklist.md?raw';
@@ -128,11 +129,11 @@ export function LaunchControl({ admin }: { admin: TransactionSigner | null }) {
     },
     {
       title: 'Discord #announcements (launch)',
-      text: `@everyone **$WILD IS LIVE**\n\nThe DegenWild community token is out on pump.fun.\n\nBuy: ${pumpLink}\nContract address: see #official-links (the only place we post it)\nTop holders, live: ${site}/#leaderboard\n\n**What holding $WILD gets you**\nYour name on the holder leaderboard from today\n**At mainnet:** a 2.5% fee on your wins instead of 3.5% (hold 1M $WILD)\n**At mainnet:** entry to the weekly SOL wager race, top 25 get paid\n**Later:** rewards, holder badges, coin skins, a Founder badge for early holders and votes on new features\n\nThe arena is live right now with free play money: ${site}`,
+      text: `@everyone **$WILD IS LIVE**\n\nThe DegenWild community token is out on pump.fun.\n\nBuy: ${pumpLink}\nContract address: see #official-links (the only place we post it)\nTop holders, live: ${site}/#leaderboard\n\n**What holding $WILD gets you**\nYour name on the holder leaderboard from today\n**At mainnet:** a 2.5% fee on your wins instead of 3.5% (hold 1M $WILD)\n**At mainnet:** entry to the weekly SOL wager race, top 25 get paid\n**Later:** rewards, holder badges, coin skins, a Founder badge for early holders and votes on new features\n\n**Devnet first:** the arena runs right now with free play money: ${site}\n$WILD creator rewards fund the move to mainnet. At ${MAINNET_FUND_GOAL_SOL} SOL we start the switch. Live progress at the top of the site.`,
     },
     {
       title: 'X launch post',
-      text: `$WILD is live 🔥\n\n${pumpLink}\n\nCA: ${ca}\n\nHolders get:\n• their name on the top holder board\n• 2.5% win fee instead of 3.5% with 1M $WILD (at mainnet)\n• the weekly SOL wager race (at mainnet)\n\n${domain}`,
+      text: `$WILD is live 🔥\n\n${pumpLink}\n\nCA: ${ca}\n\nHolders get:\n• their name on the top holder board\n• 2.5% win fee instead of 3.5% with 1M $WILD (at mainnet)\n• the weekly SOL wager race (at mainnet)\n\narena runs on devnet (play money) until creator rewards hit ${MAINNET_FUND_GOAL_SOL} SOL, then we start the mainnet switch. progress is live on the site\n\n${domain}`,
     },
     {
       title: 'Discord + X: new domain',

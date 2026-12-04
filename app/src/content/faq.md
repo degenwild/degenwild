@@ -15,6 +15,9 @@ You play against other players, not against us. The only exception is Degen Bot,
 ### Is this real money?
 Not yet. DegenWild currently runs on Solana **devnet**, where SOL is free play money with no value. You can try everything with the free demo wallet. Real SOL (mainnet) comes later, once the program has been fully checked and tested (see "Has the code been audited?" below).
 
+### When does DegenWild move to mainnet?
+The arena is fully working on **devnet** today, with free play money, so everyone can try it with nothing at stake. The move to real SOL is funded by the **$WILD creator rewards**: the progress bar at the top of the site shows them live, read straight from mainnet. Once they reach **6 SOL**, we start the switch (deploying the program to mainnet and funding the house). Fees from devnet games are play money and don't count.
+
 ### Are all players on devnet real?
 No. While DegenWild is on devnet, some games are played by automated demo wallets to show how the arena works. They'll be switched off on mainnet.
 
