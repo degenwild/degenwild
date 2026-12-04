@@ -1,6 +1,6 @@
 # DegenWild publishing policy
 
-Status: **DRAFT, waiting for the owner's approval.** Nothing is published automatically until the owner approves this policy and switches `MARKETING_MODE=live`.
+Status: **APPROVED by the owner on Fri 4 Dec 2026.** Publishing still only starts once `MARKETING_MODE=live` is set (dry-run first).
 
 Every marketing agent follows this policy. The code enforces it a second time, in `app/server/marketing/policy.ts`. If the two ever disagree, the stricter one applies. Keep both in sync when either changes.
 
