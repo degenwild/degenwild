@@ -42,6 +42,10 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
   mode: verify
   check: GET https://www.degenwild.app/api/marketing?task=overview shows discordBot, discordCommands and discordScamWatch true and 5 channels.
   note: Verified 4 Dec 10:51 UTC: commands registered (marketing_log), overview all green. Marketing still in dry mode.
+- [x] {done-x-buffer} X connected through Buffer (free plan): the marketing queue sends X posts as Buffer drafts first.
+  mode: verify
+  check: GET https://www.degenwild.app/api/marketing?task=overview shows xVia buffer-drafts and buffer.ok true with channel twitter:DegenWild.
+  note: Verified 4 Dec: key valid, channel twitter:DegenWild found (read-only check, nothing posted).
 - [x] {done-legal} Legal settled (owner confirmed Fri 4 Dec): no legal phase. Mainnet goes live when the Mainnet fund goal is hit.
   mode: user
   check: Owner decision, recorded 4 Dec. Nothing to verify technically.
