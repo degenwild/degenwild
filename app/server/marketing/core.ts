@@ -103,7 +103,9 @@ export async function enqueue(d: Deps, input: EnqueueInput, ctx?: PolicyContext,
     return { ok: false, reason: 'refused', errors: v.errors };
   }
   // ownerApproved: queued by the owner's own signed action (the launch button), so it is approved by that signature
-  const routine = ownerApproved || (!v.sensitive.length && d.env.autopublish);
+  // #wins: the owner asked for on-chain win highlights to land there on their own (still policy-checked, never sensitive ones)
+  const autoWin = input.platform === 'discord' && input.target === 'wins' && input.source.startsWith('event:');
+  const routine = ownerApproved || (!v.sensitive.length && (d.env.autopublish || autoWin));
   const row: NewPost = {
     platform: input.platform,
     target: input.platform === 'discord' ? (input.target ?? null) : null,

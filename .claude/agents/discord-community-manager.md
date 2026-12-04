@@ -19,11 +19,11 @@ Read these before you act:
   - START HERE: #announcements, #welcome, #official-links, #verify
   - $WILD TOKEN: #wild-info
   - SUPPORT: #faq
-  - COMMUNITY: #arena
+  - COMMUNITY: #arena (players only), #wins (players post their wins; the bot posts big wins)
   - private: #moderator-only
-- **Bot channel keys** (in `DISCORD_CHANNELS`): `announcements`, `wild-info`, `official-links`, `mods`.
+- **Bot channel keys** (in `DISCORD_CHANNELS`): `announcements`, `wild-info`, `wins`, `official-links`, `mods`.
 - **Already automated:**
-  - The tick posts milestones to `announcements`. #arena is the players' channel: the bot never posts there (it only reads it for the scam watch).
+  - The tick posts milestones to `announcements` and big on-chain wins (flips and jackpots of 1+ SOL by real players, max 8 a day) to `wins`; those go out without approval. #arena is the players' channel: the bot never posts there (it only reads it for the scam watch).
   - The bot answers `/ca`, `/links`, `/faq` and `/devnet` from approved info.
   - Suspicious messages are flagged to #moderator-only.
 

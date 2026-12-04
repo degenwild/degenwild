@@ -66,11 +66,11 @@ See `POLICY.md`. It is enforced in `app/server/marketing/policy.ts` when a post 
    - At discord.com/developers, create the application "DegenWild Bot" and add the bot.
    - Turn on the **Message Content Intent**.
    - Invite it with **only** these permissions: View Channels, Send Messages, Embed Links, Read Message History. Do not grant admin, manage, ban or kick.
-   - Restrict it per channel. It may post in #announcements, #official-links, #wild-info and #moderator-only. It only reads #arena (scam watch) and never posts there.
+   - Restrict it per channel. It may post in #announcements, #official-links, #wild-info, #wins and #moderator-only. It only reads #arena (scam watch) and never posts there.
    - Set these in Vercel:
      - `DISCORD_BOT_TOKEN`
      - `DISCORD_PUBLIC_KEY`
-     - `DISCORD_CHANNELS={"announcements":"…","official-links":"…","wild-info":"…","mods":"…"}`
+     - `DISCORD_CHANNELS={"announcements":"…","official-links":"…","wild-info":"…","wins":"…","mods":"…"}`
      - `DISCORD_WATCH=<#arena id>`
      - `DISCORD_STAFF_ROLES=<mod role ids>`
      - `DISCORD_INVITE=<invite code>`
