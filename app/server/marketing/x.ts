@@ -60,6 +60,13 @@ export async function bufferStatus(env: BufferEnv, id: string) {
   return d.post?.status ?? 'unknown';
 }
 
+/** Read-only health check: is the key valid and is the configured X channel in the organization? */
+export async function bufferCheck(env: BufferEnv) {
+  const d = await gql<{ channels: { id: string; name: string; service: string }[] }>(env, `query { channels(input: { organizationId: ${q(env.organizationId)} }) { id name service } }`);
+  const ch = d.channels.find((c) => c.id === env.channelId);
+  return ch ? { ok: true, channel: `${ch.service}:${ch.name}` } : { ok: false, error: `channel ${env.channelId} not in organization (${d.channels.length} channels)` };
+}
+
 /** Per-post metrics (impressions, likes, reposts…) for the analyst. Personal API key only; updated daily by Buffer. */
 export async function bufferMetrics(env: BufferEnv, id: string) {
   const d = await gql<{ post: { metrics: { name: string; value: number }[] | null } | null }>(env, `query { post(input: { id: ${q(id)} }) { metrics { name value } } }`);

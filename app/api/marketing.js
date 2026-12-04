@@ -2609,6 +2609,11 @@ async function sendViaBuffer(env, parts, now = /* @__PURE__ */ new Date()) {
   if (!d.createPost.post) throw new Error(`buffer refused: ${d.createPost.message ?? "unknown"}`);
   return { id: d.createPost.post.id, url: null };
 }
+async function bufferCheck(env) {
+  const d = await gql(env, `query { channels(input: { organizationId: ${q(env.organizationId)} }) { id name service } }`);
+  const ch = d.channels.find((c) => c.id === env.channelId);
+  return ch ? { ok: true, channel: `${ch.service}:${ch.name}` } : { ok: false, error: `channel ${env.channelId} not in organization (${d.channels.length} channels)` };
+}
 async function bufferMetrics(env, id) {
   const d = await gql(env, `query { post(input: { id: ${q(id)} }) { metrics { name value } } }`);
   return Object.fromEntries((d.post?.metrics ?? []).map((m) => [m.name, m.value]));
@@ -2795,6 +2800,13 @@ async function tick(d) {
     for (const dr of drafts) queued.push(await enqueue(d, dr, ctx));
     report.events = queued;
     report.published = await publishDue(d, ctx);
+    if (d.env.buffer && !d.sent) {
+      const last = await d.store.getState("buffer-check");
+      if (!last || now.getTime() - last.at > 36e5) {
+        const r = await bufferCheck(d.env.buffer).catch((e2) => ({ ok: false, error: String(e2).slice(0, 200) }));
+        await d.store.setState("buffer-check", { at: now.getTime(), ...r });
+      }
+    }
     if (d.env.discord?.appId && !d.sent) {
       const want = JSON.stringify(COMMANDS);
       if (await d.store.getState("discord-commands") !== want) {
@@ -3076,8 +3088,8 @@ async function GET(req) {
   };
   if (!d) return reply(200, { ...base, ready: false });
   try {
-    const [lastTick, token, events] = await Promise.all([d.store.getState("last-tick"), d.store.getState("token"), d.store.getState("events")]);
-    return reply(200, { ...base, ready: true, lastTick, token, scanner: events ? { ready: events.ready, slot: events.slot } : null });
+    const [lastTick, token, events, buffer] = await Promise.all([d.store.getState("last-tick"), d.store.getState("token"), d.store.getState("events"), d.store.getState("buffer-check")]);
+    return reply(200, { ...base, ready: true, lastTick, token, buffer, scanner: events ? { ready: events.ready, slot: events.slot } : null });
   } catch (err) {
     return reply(200, { ...base, ready: false, error: String(err).includes("marketing_state") ? "Database tables missing (migration 0011 not applied)." : "Database error." });
   }

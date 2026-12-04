@@ -12,7 +12,7 @@ import { type Part, type PolicyContext, check } from './policy.ts';
 import { buildReport, reportText } from './reports.ts';
 import type { NewPost, Post, Store } from './store.ts';
 import { verifyToken } from './token.ts';
-import { type BufferEnv, bufferMetrics, createPostMutation, sendViaBuffer } from './x.ts';
+import { type BufferEnv, bufferCheck, bufferMetrics, createPostMutation, sendViaBuffer } from './x.ts';
 
 export type Mode = 'off' | 'dry' | 'live';
 export type Env = {
@@ -246,6 +246,15 @@ export async function tick(d: Deps) {
     report.events = queued;
 
     report.published = await publishDue(d, ctx);
+
+    // Buffer key health, read-only, at most once an hour (free plan: 600 requests/day)
+    if (d.env.buffer && !d.sent) {
+      const last = await d.store.getState<{ at: number }>('buffer-check');
+      if (!last || now.getTime() - last.at > 3_600_000) {
+        const r = await bufferCheck(d.env.buffer).catch((e) => ({ ok: false, error: String(e).slice(0, 200) }));
+        await d.store.setState('buffer-check', { at: now.getTime(), ...r });
+      }
+    }
 
     // slash commands: (re)register once whenever the command list changes and the bot token is set
     if (d.env.discord?.appId && !d.sent) {

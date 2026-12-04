@@ -64,8 +64,8 @@ export async function GET(req: Request): Promise<Response> {
   };
   if (!d) return reply(200, { ...base, ready: false });
   try {
-    const [lastTick, token, events] = await Promise.all([d.store.getState('last-tick'), d.store.getState('token'), d.store.getState<{ ready: boolean; slot: number }>('events')]);
-    return reply(200, { ...base, ready: true, lastTick, token, scanner: events ? { ready: events.ready, slot: events.slot } : null });
+    const [lastTick, token, events, buffer] = await Promise.all([d.store.getState('last-tick'), d.store.getState('token'), d.store.getState<{ ready: boolean; slot: number }>('events'), d.store.getState('buffer-check')]);
+    return reply(200, { ...base, ready: true, lastTick, token, buffer, scanner: events ? { ready: events.ready, slot: events.slot } : null });
   } catch (err) {
     return reply(200, { ...base, ready: false, error: String(err).includes('marketing_state') ? 'Database tables missing (migration 0011 not applied).' : 'Database error.' });
   }
