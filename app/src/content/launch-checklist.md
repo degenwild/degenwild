@@ -332,7 +332,7 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
   was: 9. Mainnet: switch (Claude prepares, you approve each step)|Initialize platform (real fee treasury), Degen + Whale jackpots, holder fee (REAL $WILD mint, 1M min, 2.5%).
   who: both
   after: g-deploy, g-setup-sol
-- [ ] {g-vercel} Vercel: mainnet RPC + VITE_CLUSTER=mainnet; keeper devnet guards lifted.
+- [ ] {g-vercel} Vercel: mainnet RPC + VITE_CLUSTER=mainnet; keeper devnet guards lifted; HOUSE_PAUSED_UNTIL = switch time + 48 h (Degen Bot sits out the first 48 hours on mainnet).
   mode: external
   check: Owner sets Vercel env. Verify: the live bundle uses the mainnet cluster.
   was: 9. Mainnet: switch (Claude prepares, you approve each step)|Vercel: mainnet RPC + VITE_CLUSTER=mainnet; keeper devnet guards lifted.

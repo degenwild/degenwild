@@ -84,7 +84,7 @@ Brand is written **DegenWild** (one word), **DEGENWILD** in all-caps spots.
 - Local `npm run build` refuses to run while `.env.local` has a keyed `VITE_RPC_URL` (use `VITE_RPC_URL= npm run build`).
 - `/api/rpc` allows only the site's methods and only scans the DegenWild program. `/api/holders` serves only the $WILD mint
   (set `WILD_MINT` in BOTH `app/api/holders.ts` and `app/src/config.ts`).
-- Faucet keeps a 3 SOL reserve for Degen Bot; house plays battles up to 0.5 SOL (HOUSE_MAX_SOL, default 0.5; demo.ts HOUSE_JOIN_MAX).
+- Faucet keeps a 3 SOL reserve for Degen Bot; house plays battles up to 0.5 SOL (HOUSE_MAX_SOL, default 0.5; demo.ts HOUSE_JOIN_MAX). HOUSE_PAUSED_UNTIL (ISO, Vercel env) keeps Degen Bot out of every join until then: set it to mainnet switch + 48 h; unset on devnet.
 - `app/vercel.json` sets anti-framing and basic security headers.
 
 ## Coinflip settle keeper (2026-11-25)

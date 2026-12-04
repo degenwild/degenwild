@@ -47,6 +47,8 @@ const FLOAT = sol(0.3);
 const NEED = sol(0.27); // biggest bet (0.25) + room for fees and rent
 const DUST = sol(0.005);
 const HOUSE_KEEP = 6n * SOL;
+/** Same pause as server/house.ts (HOUSE_PAUSED_UNTIL, set at the mainnet switch to +48 h): Degen Bot joins nothing before it. */
+const housePaused = () => Date.now() < (Date.parse(process.env.HOUSE_PAUSED_UNTIL ?? '') || 0);
 const MIN_BET = 5n; // in 0.01 SOL
 const MAX_BET = 25n;
 const MAX_OPEN = 4; // at rush hour; fewer when it's quiet
@@ -335,7 +337,7 @@ export async function POST(): Promise<Response> {
           await dc.sendTransaction([await buildJoin(dc.rpc, d, target)]);
           acted.add(d.address);
           actions.push('flip-join-player');
-        } else if (houseBal > HOUSE_KEEP + target.amount) {
+        } else if (!housePaused() && houseBal > HOUSE_KEEP + target.amount) {
           await hc.sendTransaction([await buildJoin(hc.rpc, house, target)]);
           actions.push('flip-house-player');
         }
@@ -351,7 +353,7 @@ export async function POST(): Promise<Response> {
     const newestAge = demoOpen.length ? ageMs(demoOpen[demoOpen.length - 1]) : Infinity;
     if (oldest && ageMs(oldest) > joinAfterMs(oldest)) {
       // About a third of the time the demo player "calls the house": Degen Bot (the house wallet) joins instead.
-      if (chance(1 / 3) && houseBal > HOUSE_KEEP + oldest.amount) {
+      if (!housePaused() && chance(1 / 3) && houseBal > HOUSE_KEEP + oldest.amount) {
         try {
           await hc.sendTransaction([await buildJoin(hc.rpc, house, oldest)]);
           acted.add(oldest.creator);

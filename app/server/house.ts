@@ -12,6 +12,9 @@ import { BattleStatus } from '../src/generated/index.ts';
 const RPC_URL = process.env.FAUCET_RPC_URL ?? 'https://api.devnet.solana.com';
 const HOUSE_MAX = BigInt(Math.round(Number(process.env.HOUSE_MAX_SOL ?? 0.5) * 1e9));
 const RESERVE = 20_000_000n; // keep 0.02 SOL for fees
+/** Degen Bot sits out until this time (ISO). Set at the mainnet switch to switch time + 48 h, so a small fresh
+ * bankroll can't be drained on day one. Unset on devnet: it plays as usual. */
+const PAUSED_UNTIL = Date.parse(process.env.HOUSE_PAUSED_UNTIL ?? '') || 0;
 const IP_COOLDOWN_MS = 5_000;
 const lastByIp = new Map<string, number>();
 
@@ -27,6 +30,8 @@ export async function POST(req: Request): Promise<Response> {
   if (/mainnet/i.test(RPC_URL)) return json(403, 'The house only plays on devnet.');
   const secret = process.env.FAUCET_SECRET_KEY;
   if (!secret) return json(503, 'The house is not set up yet.');
+  if (Date.now() < PAUSED_UNTIL)
+    return json(503, `Degen Bot starts playing ${new Date(PAUSED_UNTIL).toUTCString().replace(' GMT', ' UTC')}. Wait for a player for now.`);
 
   let target: Address;
   try {

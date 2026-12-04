@@ -12393,6 +12393,7 @@ async function fetchRandomnessBytes(rpc, account) {
 var RPC_URL2 = process.env.FAUCET_RPC_URL ?? "https://api.devnet.solana.com";
 var HOUSE_MAX = BigInt(Math.round(Number(process.env.HOUSE_MAX_SOL ?? 0.5) * 1e9));
 var RESERVE = 20000000n;
+var PAUSED_UNTIL = Date.parse(process.env.HOUSE_PAUSED_UNTIL ?? "") || 0;
 var IP_COOLDOWN_MS = 5e3;
 var lastByIp = /* @__PURE__ */ new Map();
 var json = (status, message, extra = {}) => new Response(JSON.stringify({ message, ...extra }), {
@@ -12404,6 +12405,8 @@ async function POST(req) {
   if (/mainnet/i.test(RPC_URL2)) return json(403, "The house only plays on devnet.");
   const secret = process.env.FAUCET_SECRET_KEY;
   if (!secret) return json(503, "The house is not set up yet.");
+  if (Date.now() < PAUSED_UNTIL)
+    return json(503, `Degen Bot starts playing ${new Date(PAUSED_UNTIL).toUTCString().replace(" GMT", " UTC")}. Wait for a player for now.`);
   let target;
   try {
     target = address(String((await req.json()).battle));

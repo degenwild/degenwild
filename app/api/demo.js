@@ -13578,6 +13578,7 @@ var FLOAT = sol(0.3);
 var NEED = sol(0.27);
 var DUST = sol(5e-3);
 var HOUSE_KEEP = 6n * SOL;
+var housePaused = () => Date.now() < (Date.parse(process.env.HOUSE_PAUSED_UNTIL ?? "") || 0);
 var MIN_BET = 5n;
 var MAX_BET = 25n;
 var MAX_OPEN = 4;
@@ -13813,7 +13814,7 @@ async function POST3() {
           await dc.sendTransaction([await buildJoin(dc.rpc, d, target)]);
           acted.add(d.address);
           actions.push("flip-join-player");
-        } else if (houseBal > HOUSE_KEEP + target.amount) {
+        } else if (!housePaused() && houseBal > HOUSE_KEEP + target.amount) {
           await hc.sendTransaction([await buildJoin(hc.rpc, house, target)]);
           actions.push("flip-house-player");
         }
@@ -13825,7 +13826,7 @@ async function POST3() {
     const oldest = demoOpen[0];
     const newestAge = demoOpen.length ? ageMs(demoOpen[demoOpen.length - 1]) : Infinity;
     if (oldest && ageMs(oldest) > joinAfterMs(oldest)) {
-      if (chance(1 / 3) && houseBal > HOUSE_KEEP + oldest.amount) {
+      if (!housePaused() && chance(1 / 3) && houseBal > HOUSE_KEEP + oldest.amount) {
         try {
           await hc.sendTransaction([await buildJoin(hc.rpc, house, oldest)]);
           acted.add(oldest.creator);
