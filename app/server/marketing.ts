@@ -14,6 +14,8 @@ import { SupabaseStore } from './marketing/store.ts';
 import { verify } from '../api/site-settings.ts';
 
 const PREFIX = 'DegenWild marketing\n';
+/** Vercel: allow up to 60 s (the first ticks read the on-chain history in chunks). */
+export const maxDuration = 60;
 const reply = (status: number, body: object) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
 function setup() {
@@ -90,7 +92,11 @@ export async function POST(req: Request): Promise<Response> {
 
   if (task === 'tick') {
     if (!(await secretOk(req, d.store as SupabaseStore))) return reply(401, { error: 'Bad secret.' });
-    return reply(200, await tick(d));
+    try {
+      return reply(200, await tick(d));
+    } catch (e) {
+      return reply(500, { error: String((e as Error)?.stack ?? e).slice(0, 600) });
+    }
   }
 
   if (task === 'enqueue') {

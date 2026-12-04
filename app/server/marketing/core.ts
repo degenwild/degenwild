@@ -240,7 +240,7 @@ export async function tick(d: Deps) {
     report.token = { verified: !!ctx.verifiedMint, reason: ctx.mintReason };
 
     const nameOf = d.nameOf ?? (async (a: string) => shortAddr(a));
-    const drafts = await capDrafts(d, await scanEvents(d.store, d.env.events, nameOf));
+    const drafts = await capDrafts(d, await scanEvents(d.store, d.env.events, nameOf, 2));
     const queued = [];
     for (const dr of drafts) queued.push(await enqueue(d, dr, ctx));
     report.events = queued;
@@ -261,7 +261,9 @@ export async function tick(d: Deps) {
       report.flags = flags.length;
     }
 
-    report.reports = await maybeReports(d, now);
+    // reports only once the scanner has caught up (keeps the first ticks short)
+    const sc = await d.store.getState<{ ready: boolean }>('events');
+    if (sc?.ready) report.reports = await maybeReports(d, now);
   } catch (e) {
     await d.store.log('error', 'tick-failed', { error: String((e as Error).message ?? e) });
     report.error = String(e);

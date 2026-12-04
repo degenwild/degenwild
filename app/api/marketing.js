@@ -2775,7 +2775,7 @@ async function tick(d) {
     const ctx = await policyContext(d.store, d.env);
     report.token = { verified: !!ctx.verifiedMint, reason: ctx.mintReason };
     const nameOf = d.nameOf ?? (async (a) => shortAddr(a));
-    const drafts = await capDrafts(d, await scanEvents(d.store, d.env.events, nameOf));
+    const drafts = await capDrafts(d, await scanEvents(d.store, d.env.events, nameOf, 2));
     const queued = [];
     for (const dr of drafts) queued.push(await enqueue(d, dr, ctx));
     report.events = queued;
@@ -2795,7 +2795,8 @@ https://discord.com/channels/@me/${f.channel}/${f.messageId}`);
       }
       report.flags = flags.length;
     }
-    report.reports = await maybeReports(d, now);
+    const sc = await d.store.getState("events");
+    if (sc?.ready) report.reports = await maybeReports(d, now);
   } catch (e2) {
     await d.store.log("error", "tick-failed", { error: String(e2.message ?? e2) });
     report.error = String(e2);
@@ -3012,6 +3013,7 @@ async function verify(text, sigB58, signer = ADMIN) {
 
 // server/marketing.ts
 var PREFIX = "DegenWild marketing\n";
+var maxDuration = 60;
 var reply = (status, body) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 function setup() {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -3076,7 +3078,11 @@ async function POST(req) {
   if (!d) return reply(503, { error: "Not set up: SUPABASE_SERVICE_ROLE_KEY missing." });
   if (task === "tick") {
     if (!await secretOk(req, d.store)) return reply(401, { error: "Bad secret." });
-    return reply(200, await tick(d));
+    try {
+      return reply(200, await tick(d));
+    } catch (e2) {
+      return reply(500, { error: String(e2?.stack ?? e2).slice(0, 600) });
+    }
   }
   if (task === "enqueue") {
     if (!await secretOk(req, d.store)) return reply(401, { error: "Bad secret." });
@@ -3112,5 +3118,6 @@ async function POST(req) {
 }
 export {
   GET,
-  POST
+  POST,
+  maxDuration
 };
