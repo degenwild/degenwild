@@ -237,13 +237,12 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
   due: 2026-12-11T20:00Z
 
 ## Phase D · Launch-day GO / NO-GO
-> Mainnet goes live the same day as the coin, as soon as the Mainnet fund goal is hit. Legal is settled. One decision, made on launch day: security (Phase E) clear + fund goal hit + the devnet launch running smoothly.
-- [ ] {d-review} GO / NO-GO for the mainnet switch: security (Phase E) is clear, the Mainnet fund goal is hit (Phase F) and the launch-day site is running without manual fixes.
+> Order: launch the coin first (devnet platform). Once creator rewards reach 6 SOL (the Mainnet fund goal), switch to mainnet. Legal is settled. One decision at that moment: security (Phase E) clear + fund goal hit + the platform running smoothly since launch.
+- [ ] {d-review} GO / NO-GO for the mainnet switch, as soon as 6 SOL of creator rewards are in: security (Phase E) is clear, the Mainnet fund goal is hit (Phase F) and the site has run without manual fixes since launch.
   mode: external
   check: The GO/NO-GO decision is the owner's. Claude prepares the evidence pack (Phase E results, fund status from the creator wallet / fund bar, today's chain_tx: settled battles and jackpot rounds, no stuck rounds) and returns NEEDS_YOUR_ATTENTION.
   who: both
-  after: f-review, f-vrf, f-fees, f-admin, f-tests, f-recovery
-  due: 2026-12-04T21:00Z
+  after: f-review, f-vrf, f-fees, f-admin, f-tests, f-recovery, g-funded
   milestone
 
 ## Phase E · Security & technical readiness
@@ -252,49 +251,40 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
   check: Read programs/degenwild/src: escrow create/join/settle/refund, jackpot enter/draw/pay. Report each check performed and each finding with file:line; PARTIAL if anything is unreviewed. Do not modify the program.
   was: 7. Mainnet: blocked until legal is clear|Security review of every money path + all program tests passing.
   who: claude
-  due: 2026-12-04T20:00Z
 - [ ] {f-vrf} ORAO VRF: randomness can't be predicted or re-rolled; draws can't be settled before the result is fulfilled.
   mode: claude
   check: Review the ORAO VRF usage in programs/degenwild/src: request seed handling, fulfilment check before settle, no re-roll path. Report evidence with file:line.
   who: claude
-  due: 2026-12-04T20:00Z
 - [ ] {f-fees} Fee maths: house fee, holder fee (2.5%, 1M $WILD min) and jackpot cuts add up, no rounding loss or overflow.
   mode: claude
   check: Review fee maths in the program (checked arithmetic, rounding, basis points) and confirm with the existing tests in programs/degenwild/tests.
   who: claude
-  due: 2026-12-04T20:00Z
 - [ ] {f-admin} Treasury + admin controls: who can change fees, the treasury and pause; PDA seeds and account checks.
   mode: claude
   check: Review admin/treasury instructions: signer checks, has_one constraints, PDA seeds and bumps. Report with file:line.
   who: claude
-  due: 2026-12-04T20:00Z
 - [ ] {f-tests} All program tests pass (create, settle, jackpot, whale jackpot, holder fee, username).
   mode: claude
   check: Run the program test suite (cargo test in programs/degenwild, or the project's documented command in NOTES.md) and report pass/fail counts. Never deploy.
   who: claude
   note: 6 test files in programs/degenwild/tests, not run since the last changes.
-  due: 2026-12-04T20:00Z
 - [ ] {f-recovery} Failure + recovery: what happens if a keeper is down, VRF is slow or an RPC fails mid-round (refund paths).
   mode: claude
   check: Read app/server/house.ts, jackpot.ts, settle.ts and the program refund paths: describe what happens when a keeper, VRF or RPC fails. PARTIAL if a path has no recovery.
   who: claude
-  due: 2026-12-04T20:00Z
 - [ ] {f-rpc} Frontend: RPC errors shown clearly, no private RPC key in the public build.
   mode: verify
   check: Build with npm run build in app (no deploy) and grep dist/ for helius, api-key, apikey= or any private RPC URL; check the site falls back to /api/rpc.
   who: claude
-  due: 2026-12-04T20:00Z
 - [ ] {f-keys} Upgrade key in a safe wallet or a Squads multisig; deploy wallet separate from the house wallet.
   mode: external
   check: Moving the upgrade key is the owner's action. Verify read-only: solana program show <program id> --url devnet shows the upgrade authority; report whether it is a multisig.
   was: 7. Mainnet: blocked until legal is clear|Upgrade key in a safe wallet or a Squads multisig.
-  due: 2026-12-04T20:00Z
 - [ ] {f-plan} Written deploy + rollback plan (same program ID, config checklist, how to pause).
   mode: claude
   check: Write a mainnet deploy + rollback runbook to brand/launch/mainnet-runbook.md for owner review (deploy, init, config, pause, rollback). PASS when the file exists and covers all five.
   who: claude
   after: f-review, f-tests
-  due: 2026-12-04T20:00Z
 
 ## Phase F · Mainnet money & switch
 > Estimates from the current build (degenwild.so 504,648 bytes, mainnet rent 4 Dec). Re-measure right before deploying; nothing here is guaranteed.
