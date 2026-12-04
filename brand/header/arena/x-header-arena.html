@@ -1,0 +1,109 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800;1,900&display=block" rel="stylesheet">
+<style>
+  html,body{margin:0;background:#000}
+  .h{position:relative;width:1500px;height:500px;overflow:hidden;background:#050404;font-family:'Barlow Condensed',sans-serif;color:#fff}
+  .glowL{position:absolute;left:540px;top:250px;width:900px;height:640px;transform:translate(-50%,-50%);
+    background:radial-gradient(ellipse at center,#4a0b10 0%,#22070a 38%,transparent 72%)}
+  .glowR{position:absolute;left:1130px;top:250px;width:900px;height:700px;transform:translate(-50%,-50%);
+    background:radial-gradient(ellipse at center,#5a1408 0%,#2a0806 34%,transparent 70%)}
+  .hatch{position:absolute;inset:0;opacity:.06;background:repeating-linear-gradient(-58deg,#ff3038 0 1px,transparent 1px 14px)}
+  .vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 55% 50%,transparent 50%,#000 100%)}
+  .slash{position:absolute;height:10px;background:#ff3038;transform:skewX(-58deg);box-shadow:0 0 26px #ff3038,0 0 70px #ff303866}
+
+  /* ---- left: brand ---- */
+  .logo{position:absolute;left:330px;top:64px;width:330px;transform:rotate(-3deg);
+    filter:drop-shadow(0 0 34px #ff303870) drop-shadow(0 10px 26px #000)}
+  .tag{position:absolute;left:334px;top:268px;white-space:nowrap;font-weight:900;font-style:italic;font-size:46px;
+    letter-spacing:3px;text-transform:uppercase;line-height:1;text-shadow:0 4px 24px #000}
+  .tag b{color:#ff3038}
+  .sub{position:absolute;left:336px;top:324px;font-weight:600;font-size:21px;letter-spacing:1px;color:#c9c3c3}
+  .chips{position:absolute;left:334px;top:366px;display:flex;gap:10px}
+  .chip{font-weight:800;font-size:17px;letter-spacing:2.5px;text-transform:uppercase;padding:7px 13px 6px;border:1px solid #ff303855;
+    background:#14080a;color:#fff;box-shadow:inset 0 0 0 1px #00000080}
+  .chip i{font-style:normal;color:#ff3038;margin-right:7px}
+  .url{position:absolute;left:336px;top:412px;font-weight:800;font-size:19px;letter-spacing:4px;color:#ff3038;text-transform:uppercase}
+
+  /* ---- right: the arena ---- */
+  .wheel{position:absolute;left:1262px;top:250px;width:420px;height:420px;transform:translate(-50%,-50%) rotate(-8deg);border-radius:50%;
+    background:url(wheel-src.jpg) no-repeat;background-size:1715.7px 965.1px;background-position:-351.2px -487px;
+    -webkit-mask:radial-gradient(circle at center,#000 64%,transparent 71%);filter:saturate(1.1) contrast(1.05)}
+  .wheelglow{position:absolute;left:1262px;top:250px;width:560px;height:560px;transform:translate(-50%,-50%);border-radius:50%;
+    background:radial-gradient(circle,#ff4a1a33 0%,transparent 62%)}
+
+  .stage{position:absolute;left:0;top:0;width:1500px;height:500px;perspective:1100px}
+  .coin{position:absolute;width:200px;height:200px;transform-style:preserve-3d}
+  .coin .face{position:absolute;inset:0;border-radius:50%;background-size:cover;backface-visibility:hidden}
+  .coin .edge{position:absolute;inset:0;border-radius:50%;background:linear-gradient(90deg,#6b4a0c,#d8a83a 45%,#8a5e10)}
+  .c1{left:840px;top:128px;width:180px;height:180px;transform:rotateY(-28deg) rotateX(12deg) rotateZ(-10deg)}
+  .c2{left:968px;top:226px;width:120px;height:120px;transform:rotateY(30deg) rotateX(-10deg) rotateZ(12deg)}
+  .c2 .edge{background:linear-gradient(90deg,#4a4f57,#c9ced6 45%,#5c626b)}
+  .shadow{position:absolute;border-radius:50%;background:radial-gradient(ellipse,#000c,transparent 70%)}
+
+  .vs{position:absolute;left:982px;top:150px;font-weight:900;font-style:italic;font-size:64px;color:#fff;line-height:1;
+    text-shadow:0 0 18px #ff3038,0 0 46px #ff3038aa,0 6px 20px #000;transform:rotate(-6deg)}
+  .label{position:absolute;font-weight:800;font-size:15px;letter-spacing:3px;text-transform:uppercase;color:#fff;
+    background:#0b0607e6;border-left:3px solid #ff3038;padding:6px 11px 5px;white-space:nowrap}
+  .label span{color:#ff9a8a;margin-left:8px}
+  .spark{position:absolute;border-radius:50%;background:#ff6a2a;box-shadow:0 0 8px #ff3038,0 0 18px #ff7a1f}
+</style>
+</head>
+<body>
+<div class="h" id="h">
+  <div class="glowL"></div><div class="glowR"></div>
+  <div class="hatch"></div>
+  <div class="slash" style="left:690px;top:84px;width:150px;opacity:.85"></div>
+  <div class="slash" style="left:720px;top:104px;width:80px;height:5px;opacity:.6"></div>
+  <div class="slash" style="left:300px;top:466px;width:200px;height:5px;opacity:.45"></div>
+
+  <img class="logo" src="../../../app/public/degenwild-logo-t.png" alt="">
+  <div class="tag">The Solana <b>PvP</b> Arena</div>
+  <div class="sub">Flip 1v1 or fight for the jackpot. Winner takes the pot.</div>
+  <div class="chips">
+    <div class="chip"><i>◉</i>1v1 Coinflip</div>
+    <div class="chip"><i>♜</i>Jackpot</div>
+    <div class="chip"><i>✓</i>Provably fair</div>
+  </div>
+  <div class="url">degenwild.app</div>
+
+  <div class="wheelglow"></div>
+  <div class="wheel"></div>
+
+  <div class="shadow" style="left:845px;top:330px;width:180px;height:34px"></div>
+  <div class="shadow" style="left:970px;top:360px;width:120px;height:26px"></div>
+  <div class="stage">
+    <div class="coin c1" id="c1"></div>
+    <div class="coin c2" id="c2"></div>
+  </div>
+  <div class="vs">VS</div>
+
+  <div class="vig"></div>
+</div>
+<script>
+  // 3D coins: a stack of rim layers between the two faces gives real thickness.
+  function coin(id, front, back, depth) {
+    const c = document.getElementById(id);
+    for (let i = 0; i < depth; i++) {
+      const e = document.createElement('div'); e.className = 'edge';
+      e.style.transform = `translateZ(${i - depth / 2}px)`; c.appendChild(e);
+    }
+    const f = document.createElement('div'); f.className = 'face'; f.style.backgroundImage = `url(${front})`; f.style.transform = `translateZ(${depth / 2}px)`;
+    const b = document.createElement('div'); b.className = 'face'; b.style.backgroundImage = `url(${back})`; b.style.transform = `rotateY(180deg) translateZ(${depth / 2}px)`;
+    c.append(f, b);
+  }
+  coin('c1', 'heads.webp', 'tails.webp', 16);
+  coin('c2', 'tails.webp', 'heads.webp', 12);
+  let seed = 11; const r = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const h = document.getElementById('h');
+  for (let i = 0; i < 60; i++) {
+    const s = document.createElement('div'); s.className = 'spark';
+    const z = 1.5 + r() * 3;
+    s.style.cssText = `left:${300 + r() * 1180}px;top:${20 + r() * 460}px;width:${z}px;height:${z}px;opacity:${0.2 + r() * 0.7}`;
+    h.insertBefore(s, h.querySelector('.vig'));
+  }
+</script>
+</body>
+</html>
