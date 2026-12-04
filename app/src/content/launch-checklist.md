@@ -298,29 +298,29 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
 
 ## Phase F · Mainnet money & switch
 > Estimates from the current build (degenwild.so 504,648 bytes, mainnet rent 4 Dec). Re-measure right before deploying; nothing here is guaranteed.
-- [ ] {g-deploy-sol} ~6.2 SOL in the deploy wallet at deploy time: ~3.1 SOL stays in the program account (rent, ~100 KB headroom), ~2.6-3 SOL upload buffer comes back right after.
+- [ ] {g-deploy-sol} ~5.8 SOL in the deploy wallet at deploy time: 3.08 SOL stays in the program account (493 KB program + 100 KB headroom), the 2.56 SOL upload buffer comes back right after. Net cost ~3.1 SOL.
   mode: external
   check: Funding is the owner's. If given the deploy wallet address, read its MAINNET balance (read-only).
   was: 8. Mainnet: money needed (when unblocked)|~6.2 SOL in the deploy wallet at deploy time: ~3.1 SOL stays in the program account, ~3 SOL upload buffer comes back right after.
-  note: Covered by the 6 SOL Mainnet fund + a little extra for fees.
+  note: 6 SOL launch budget: deploy ~3.1 net + setup 0.05 + ops 0.3 + house 2.4 = ~5.85 SOL. Rent checked 4 Dec with solana rent --url mainnet-beta (504,693 B = 2.564 SOL; 607,093 B = 3.085 SOL).
 - [ ] {g-setup-sol} ~0.05 SOL to set up the platform, Degen + Whale jackpot and holder-fee accounts.
   mode: external
   check: Funding is the owner's.
   was: 8. Mainnet: money needed (when unblocked)|~0.05 SOL to set up the platform, Degen + Whale jackpot and holder-fee accounts.
-- [ ] {g-house-sol} House wallet (Degen Bot) bankroll: 10-20 SOL (it joins battles up to 1 SOL and pays jackpot draws).
+- [ ] {g-house-sol} House wallet (Degen Bot) bankroll at launch: ~2.4 SOL (the buffer refund after the deploy), with its biggest join lowered to 0.25 SOL (HOUSE_MAX_SOL in Vercel + HOUSE_MAX_LAMPORTS in config.ts). Raise both as fees come in.
   mode: external
   check: Funding is the owner's. Read-only mainnet balance check of the house wallet once it exists.
   was: 8. Mainnet: money needed (when unblocked)|House wallet (Degen Bot) bankroll: 10-20 SOL (it joins battles up to 1 SOL and pays jackpot draws).
-- [ ] {g-ops-sol} Operational reserve: ~0.5 SOL for keeper fees + ORAO VRF request fees (the keeper pays each jackpot draw).
+- [ ] {g-ops-sol} Operational reserve: ~0.3 SOL for keeper fees + ORAO VRF request fees (the keeper pays each jackpot draw); top up from fees.
   mode: external
   check: Funding is the owner's.
-- [ ] {g-race-sol} Wager race pool: 20 SOL per week, set aside before the first race starts.
+- [ ] {g-race-sol} Wager race pool (20 SOL per week) is NOT in the 6 SOL: the first race starts once the fee treasury can cover a week's pool. Site/FAQ wording updated with the mainnet text (g-text).
   mode: external
   check: Funding is the owner's.
-- [ ] {g-contingency} Contingency: ~10% on top of the total above.
+- [ ] {g-contingency} Contingency: whatever comes in above 6 SOL goes to the house bankroll first, then the ops reserve.
   mode: external
   check: Funding is the owner's.
-- [ ] {g-rpc} Paid mainnet RPC (Helius, ~$50/month).
+- [ ] {g-rpc} Mainnet RPC: a free-tier key (e.g. Helius free) at launch, server-side only; paid plan (~$50/month) only once fees pay for it.
   mode: external
   check: Paid service: only after revenue and the owner's explicit approval ($0 budget until then).
   was: 8. Mainnet: money needed (when unblocked)|Paid mainnet RPC (Helius, ~$50/month).
