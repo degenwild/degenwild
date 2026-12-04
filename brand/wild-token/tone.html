@@ -1,0 +1,44 @@
+<!doctype html><html><body style="margin:0;background:#000">
+<canvas id="c"></canvas>
+<script>
+// $WILD logo, toned to the DegenWild look: matte dark gold rim, no lens flares, brand-red glow on pure black.
+window.run = async (P) => {
+  const img = new Image(); img.src = 'wild-logo-original.webp'; await img.decode();
+  const W = img.width, H = img.height, cx = W / 2, cy = H / 2;
+  const c = document.getElementById('c'); c.width = W; c.height = H;
+  const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+  const d = x.getImageData(0, 0, W, H), a = d.data;
+  const R = P.r * W; // coin radius
+  for (let i = 0; i < a.length; i += 4) {
+    const px = (i / 4) % W, py = (i / 4 / W) | 0, dist = Math.hypot(px - cx, py - cy);
+    let r = a[i] / 255, g = a[i + 1] / 255, b = a[i + 2] / 255;
+    // luminance + saturation
+    const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    // 1) cut highlights (glare): soft knee above P.knee
+    const knee = P.knee;
+    const L2 = L > knee ? knee + (L - knee) * P.hl : L;
+    // 2) desaturate warm/yellow tones (the gold) and pull hue slightly toward red
+    const warm = Math.max(0, Math.min(1, (r - b) * 2)) * Math.max(0, Math.min(1, (g - b) * 2.2));
+    const sat = 1 - P.desat * warm;
+    r = L + (r - L) * sat; g = L + (g - L) * sat - P.redshift * warm * 0.08; b = L + (b - L) * sat;
+    // apply luminance change
+    const k = L > 0.001 ? L2 / L : 1;
+    r *= k * P.gain; g *= k * P.gain; b *= k * P.gain;
+    // contrast toward black for the mids (more aggressive, less glossy)
+    r = Math.pow(Math.max(r, 0), P.gamma); g = Math.pow(Math.max(g, 0), P.gamma); b = Math.pow(Math.max(b, 0), P.gamma);
+    // 3) outside the coin: kill flares, fade to black
+    const edge = Math.max(0, Math.min(1, (dist - R) / P.feather));
+    const keep = 1 - edge;
+    a[i] = Math.min(255, r * 255 * keep); a[i + 1] = Math.min(255, g * 255 * keep); a[i + 2] = Math.min(255, b * 255 * keep);
+  }
+  x.putImageData(d, 0, 0);
+  // brand-red rim glow behind the coin
+  x.globalCompositeOperation = 'destination-over';
+  const gr = x.createRadialGradient(cx, cy, R * 0.9, cx, cy, R * 1.08);
+  gr.addColorStop(0, 'rgba(255,48,56,0.55)'); gr.addColorStop(0.45, 'rgba(255,48,56,0.18)'); gr.addColorStop(1, 'rgba(255,48,56,0)');
+  x.fillStyle = gr; x.fillRect(0, 0, W, H);
+  x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+  x.globalCompositeOperation = 'source-over';
+  return c.toDataURL('image/png');
+};
+</script></body></html>
