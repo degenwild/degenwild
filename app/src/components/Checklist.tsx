@@ -97,6 +97,18 @@ function loadLocal(sections: Section[]): Local {
   } catch {
     /* no legacy ticks */
   }
+  // one-time repair (4 Dec): early bridge checks downgraded finished tasks when Claude merely could not verify them
+  try {
+    if (!localStorage.getItem('dw-admin-repair-1')) {
+      for (const s of sections)
+        for (const t of s.tasks)
+          if (t.status === 'done' && ['doing', 'blocked', 'verify'].includes(local[t.id]?.s ?? '')) local[t.id] = { ...local[t.id], s: undefined };
+      localStorage.setItem(STORE, JSON.stringify(local));
+      localStorage.setItem('dw-admin-repair-1', '1');
+    }
+  } catch {
+    /* storage unavailable */
+  }
   return local;
 }
 

@@ -62,16 +62,15 @@ const read = <T,>(k: string, d: T): T => {
 export function nextStatus(e: Entry, current: Status): Status | null {
   if (e.result === 'ERROR' || !e.result) return null;
   if (e.action === 'check') {
+    // A check only moves a task forward, or back on a proven FAIL. BLOCKED / NEEDS YOUR ATTENTION mean Claude could not
+    // verify it: that is shown on the result chip, and the task's own status stays what it was.
     if (e.result === 'PASS') return 'done';
-    if (e.result === 'PARTIAL') return 'doing';
-    if (e.result === 'BLOCKED') return 'blocked';
-    if (e.result === 'NEEDS_YOUR_ATTENTION') return 'verify';
     if (e.result === 'FAIL') return current === 'done' ? 'todo' : null;
+    if (e.result === 'PARTIAL') return current === 'todo' ? 'doing' : null;
     return null;
   }
   if (e.result === 'COMPLETED') return 'verify'; // done by Claude, not yet verified: run CHECK
   if (e.result === 'PARTIAL') return 'doing';
-  if (e.result === 'BLOCKED') return 'blocked';
   return null;
 }
 
