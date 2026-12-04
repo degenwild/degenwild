@@ -2158,3 +2158,27 @@ img.coin-svg.coin-silver{box-shadow:0 1.5px 0 #9aa1ab,0 3px 0 #4e545c,0 4px 7px 
 .lc-launched{list-style:none;margin:8px 0 0;padding:0;font:600 12px Inter,sans-serif}
 .lc-launched li.ok{color:#9ff0b7}.lc-launched li.bad{color:#ffb3b6}
 .lc-change{margin-top:8px}.lc-change summary{cursor:pointer;color:#8d8080;font:600 12px Inter,sans-serif}
+
+/* ---- geographic restriction: block screen (GeoBlocked) + #admin → Access ---- */
+.geo-blocked{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:32px;text-align:center;
+  background:radial-gradient(ellipse at 50% 40%,#2a070a 0%,#0a0405 55%,#000 100%);color:#fff}
+.geo-blocked.inline{min-height:60vh;background:none}
+.geo-blocked-logo{width:min(260px,60vw);filter:drop-shadow(0 0 28px #ff303860)}
+.geo-blocked h1{margin:0;font-weight:900;font-style:italic;letter-spacing:4px;font-size:clamp(30px,6vw,54px);color:#ff3038;text-shadow:0 0 24px #ff303880}
+.geo-blocked p{margin:0;max-width:560px;font-size:17px;line-height:1.55;color:#d6cfcf}
+.geo-admin .geo-h{margin:18px 0 8px;font-size:15px;letter-spacing:1px;text-transform:uppercase}
+.geo-chips{display:flex;flex-wrap:wrap;gap:8px}
+.geo-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 6px 5px 10px;border:1px solid #ff303855;background:#14080a;font-size:13px}
+.geo-chip.voluntary{border-color:#ffffff30;background:#111}
+.geo-kind{font-size:10px;letter-spacing:1px;padding:2px 6px;border:0;cursor:pointer;background:#ff3038;color:#fff;font-weight:800}
+.geo-chip.voluntary .geo-kind{background:#444}
+.geo-x{border:0;background:none;color:#aaa;cursor:pointer;font-size:16px;line-height:1;padding:0 4px}
+.geo-x:hover{color:#ff3038}
+.geo-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.geo-row input{min-width:220px;background:#0b0607;border:1px solid #3a2729;color:#fff;padding:8px 10px;border-radius:7px;font:600 13px Inter,sans-serif}
+.geo-presets{margin-top:18px}
+.geo-presets summary{cursor:pointer;font-weight:700}
+.geo-group h4{margin:14px 0 6px;color:#ff9a8a;font-size:13px;letter-spacing:1px;text-transform:uppercase}
+.geo-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 0;font-size:13px;border-bottom:1px solid #ffffff10}
+.geo-tag{font-size:10px;letter-spacing:1px;padding:2px 6px;font-weight:800;background:#ff3038;color:#fff}
+.geo-tag.voluntary{background:#444}

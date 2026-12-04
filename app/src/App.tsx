@@ -34,6 +34,8 @@ import { BattleRow } from './components/BattleRow';
 import { DEVNET_WALLET_HINT, WalletWaitPill, WalletButton, ProfileDialog, WalletDialog } from './components/wallet';
 import { HowDialog } from './components/Modal';
 import { LaunchBanner } from './components/LaunchBanner';
+import { GeoBlocked } from './components/GeoBlocked';
+import { useGeo } from './geo';
 import { type BurnerClient, DEMO_ENABLED, burnerClient, callHouse, demoIdle, forgetBurner, loadBurner, requestDemoSol, returnDemoSol, touchDemo } from './burner';
 import { HolderPerksStrip } from './components/HolderPerks';
 import { News, newsUnseen } from './components/News';
@@ -233,6 +235,9 @@ export default function App() {
   // Local dev only: ?adminpreview shows #admin without the admin wallet (stripped from production builds).
   const adminPreview = import.meta.env.DEV && new URLSearchParams(window.location.search).has('adminpreview');
   const page: View = view === 'admin' && me !== PLATFORM_ADMIN && !adminPreview ? 'coinflip' : view;
+  // Geographic restriction (#admin → Access, off by default). #admin is never blocked so the owner can't lock themselves out.
+  const geo = useGeo();
+  const geoBlocked = !!geo?.restricted && page !== 'admin';
   // "How it works" only exists for the two games.
   const hasGuide = page === 'coinflip' || page === 'jackpot';
   // Admin stats: online counter learns only whether a wallet is connected; the connect itself is counted once.
@@ -730,6 +735,8 @@ export default function App() {
     lobbyRows.map((r) => r.b.address),
   );
 
+  if (geoBlocked && view !== 'admin') return <GeoBlocked />;
+
   return (
     <div className="app-shell">
       <aside className="sidebar">
@@ -879,7 +886,11 @@ export default function App() {
           </div>
         )}
 
-        {page === 'admin' ? (
+        {geoBlocked ? (
+          <section className="view active">
+            <GeoBlocked inline />
+          </section>
+        ) : page === 'admin' ? (
           <section className="view active">
             <Suspense fallback={pageFallback}><AdminPage names={names} admin={signer} run={send} /></Suspense>
           </section>
