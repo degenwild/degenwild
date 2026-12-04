@@ -69,7 +69,7 @@ export function LaunchBanner() {
         title={`The arena runs on Solana devnet with free play money for now. $WILD creator rewards fund the move to mainnet: once they reach ${MAINNET_FUND_GOAL_SOL} SOL, we start the switch.`}
       >
         <span className="launch-devnet">ARENA: DEVNET</span>
-        <span className="launch-play">Play money for now</span>
+        <span className="launch-play">Free to play</span>
         <span className={`launch-fund ${reached ? 'done' : ''}`} aria-label={`Mainnet fund: ${have.toFixed(2)} of ${MAINNET_FUND_GOAL_SOL} SOL`}>
           <span className="launch-fund-label">{reached ? 'Mainnet fund reached · switch starting' : 'Mainnet fund'}</span>
           <span className="launch-fund-bar" aria-hidden="true">
