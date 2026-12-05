@@ -9,7 +9,7 @@ import { type Bridge, BridgeBar, type Entry, TaskActions, TaskResult, nextStatus
 const plain = (s: string) => s.replace(/\*\*|`/g, '');
 const shortDue = (ms: number) =>
   new Date(ms).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC';
-/** Section titles without the date in brackets: "Launch minute (Fri 4 Dec ~20:00 UTC)" → "Launch minute". */
+/** Section titles without the date in brackets: "Launch minute (Sun 6 Dec 18:00 CET = 17:00 UTC)" → "Launch minute". */
 const phaseName = (s: string) => s.replace(/\s*\(.*\)\s*$/, '');
 
 /** What Claude does for this task, from its mode (the worker enforces it: no commits, deploys or transactions). */
