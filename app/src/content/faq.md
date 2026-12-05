@@ -136,7 +136,7 @@ Every coinflip and jackpot you play, with three rules to keep it fair:
 We check the top 25 before every payout.
 
 ### Are all players on devnet real?
-The automated demo wallets were removed on 4 Dec 2026, so every player you see now is a real wallet, except **Degen Bot**, the house player, which can accept your open coinflip so you never wait. Older devnet history still includes some demo games.
+No. While DegenWild is on devnet, some games are played by automated demo wallets to show how the arena works. They'll be switched off on mainnet.
 
 ## Wallet, data and privacy
 
