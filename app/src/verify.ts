@@ -10,17 +10,16 @@ import {
   type Signature,
   type SignatureBytes,
   getAddressDecoder,
-  getAddressEncoder,
   getBase58Encoder,
   getProgramDerivedAddress,
   getPublicKeyFromAddress,
-  getU64Encoder,
+  getU64Decoder,
   verifySignature,
 } from '@solana/kit';
 import type { AppClient } from './client';
-import { type BattleView, jackpotOraoSeed, jackpotWinner, opponentOf } from './chain';
+import { type BattleView, jackpotOraoSeed, jackpotWinner, joinSeed, opponentOf } from './chain';
 import { ORAO_VRF_PROGRAM } from './config';
-import { CREATE_BATTLE_DISCRIMINATOR, DEGENWILD_PROGRAM_ADDRESS, getCreateBattleInstructionDataDecoder } from './generated';
+import { CREATE_BATTLE_DISCRIMINATOR, DEGENWILD_PROGRAM_ADDRESS, JOIN_BATTLE_DISCRIMINATOR, getCreateBattleInstructionDataDecoder } from './generated';
 import type { JackpotResult } from './history';
 import { fetchJackpotDrawNonce, fetchJackpotEntries } from './jackpotReplay';
 import { withRetry } from './rpcRetry';
@@ -39,7 +38,6 @@ export type VerifyReport = {
 };
 
 const utf8 = new TextEncoder();
-const addrEnc = getAddressEncoder();
 const addrDec = getAddressDecoder();
 const b58 = getBase58Encoder();
 const hex = (b: Uint8Array) => Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
@@ -147,11 +145,13 @@ async function verifyOrao(rpc: Rpc, seed: Uint8Array, steps: VerifyStep[], repor
 
 const finish = (report: VerifyReport) => ({ ...report, ok: report.steps.length > 0 && report.steps.every((s) => s.ok) });
 
-/** The side the creator picked, from the battle's create_battle transaction (the account is closed after payout). */
-async function fetchCreatorSide(rpc: Rpc, battle: Address): Promise<number | null> {
-  const sigs = await rpc.getSignaturesForAddress(battle, { limit: 50, commitment: 'confirmed' }).send();
+/** From the battle's history (the account is closed after payout): the side the creator picked (create_battle) and
+ *  the joiner's nonce (join_battle: amount u64 + nonce u64 after the discriminator; none before the nonce upgrade). */
+async function fetchBattleArgs(rpc: Rpc, battle: Address): Promise<{ side: number | null; joinNonce: bigint | null }> {
+  const out: { side: number | null; joinNonce: bigint | null } = { side: null, joinNonce: null };
+  const sigs = await withRetry(() => rpc.getSignaturesForAddress(battle, { limit: 50, commitment: 'confirmed' }).send());
   for (const s of sigs.filter((x) => x.err === null).reverse()) {
-    const tx = await getTx(rpc, s.signature).catch(() => null); // null only after retries ran out
+    const tx = await getTx(rpc, s.signature).catch(() => null);
     if (!tx) continue;
     const msg = tx.transaction.message;
     const keys: string[] = [...msg.accountKeys, ...(tx.meta?.loadedAddresses?.writable ?? []), ...(tx.meta?.loadedAddresses?.readonly ?? [])];
@@ -159,11 +159,13 @@ async function fetchCreatorSide(rpc: Rpc, battle: Address): Promise<number | nul
       if (keys[ix.programIdIndex] !== DEGENWILD_PROGRAM_ADDRESS) continue;
       const data = new Uint8Array(b58.encode(ix.data));
       if (data.length >= 8 && eq(data.subarray(0, 8), new Uint8Array(CREATE_BATTLE_DISCRIMINATOR))) {
-        return getCreateBattleInstructionDataDecoder().decode(data).creatorSide;
+        out.side = getCreateBattleInstructionDataDecoder().decode(data).creatorSide;
+      } else if (data.length >= 8 && eq(data.subarray(0, 8), new Uint8Array(JOIN_BATTLE_DISCRIMINATOR))) {
+        out.joinNonce = data.length >= 24 ? getU64Decoder().decode(data, 16) : null;
       }
     }
   }
-  return null;
+  return out;
 }
 
 const SIDE = ['Heads', 'Tails'];
@@ -179,17 +181,14 @@ export async function verifyCoinflip(rpc: Rpc, b: BattleView, shown?: Address | 
     steps.push({ label: 'Game has a result', ok: false, detail: 'not settled yet' });
     return finish(report);
   }
-  // Seed: mirrors join_battle.rs, so it's fixed by the game itself, before anyone knows the result.
-  const [seedAddr] = await getProgramDerivedAddress({
-    programAddress: DEGENWILD_PROGRAM_ADDRESS,
-    seeds: [utf8.encode('degenwild-coinflip-v1'), addrEnc.encode(b.address), getU64Encoder().encode(b.battleId), addrEnc.encode(opponent)],
-  });
-  const seed = new Uint8Array(addrEnc.encode(seedAddr));
-  const rnd = await verifyOrao(rpc, seed, steps, report);
+  // Seed: mirrors join_battle.rs (battle, id, opponent and the joiner's nonce), fixed at join, before anyone knows
+  // the result. The nonce comes from the join transaction; games joined before the nonce upgrade have none.
+  const args = await fetchBattleArgs(rpc, b.address).catch(() => ({ side: null, joinNonce: null }));
+  const rnd = await verifyOrao(rpc, await joinSeed(b, opponent, args.joinNonce), steps, report);
   if (!rnd) return finish(report);
 
   const coin = rnd[0] & 1;
-  const side = await fetchCreatorSide(rpc, b.address).catch(() => null);
+  const side = args.side;
   if (side === null) {
     steps.push({ label: 'Creator’s side found', ok: false, detail: 'create transaction not in history' });
     return finish(report);

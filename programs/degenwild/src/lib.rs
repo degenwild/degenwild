@@ -26,8 +26,8 @@ pub mod degenwild {
         crate::instructions::create_battle::handle_create_battle(ctx, battle_id, amount, creator_side)
     }
 
-    pub fn join_battle(ctx: Context<JoinBattle>, amount: u64) -> Result<()> {
-        crate::instructions::join_battle::handle_join_battle(ctx, amount)
+    pub fn join_battle(ctx: Context<JoinBattle>, amount: u64, nonce: u64) -> Result<()> {
+        crate::instructions::join_battle::handle_join_battle(ctx, amount, nonce)
     }
 
     pub fn cancel_battle(ctx: Context<CancelBattle>) -> Result<()> {

@@ -12224,7 +12224,8 @@ function getJoinBattleInstructionDataEncoder() {
   return transformEncoder(
     getStructEncoder([
       ["discriminator", fixEncoderSize(getBytesEncoder(), 8)],
-      ["amount", getU64Encoder()]
+      ["amount", getU64Encoder()],
+      ["nonce", getU64Encoder()]
     ]),
     (value) => ({ ...value, discriminator: JOIN_BATTLE_DISCRIMINATOR })
   );
@@ -12879,21 +12880,20 @@ async function buildCreate(creator, amount, side) {
   const [battle] = await findBattlePda({ creator: creator.address, battleId });
   return { ix, battle };
 }
-async function joinSeed(battle, opponent) {
-  const [seedAddr] = await getProgramDerivedAddress({
-    programAddress: DEGENWILD_PROGRAM_ADDRESS,
-    seeds: [
-      utf8.encode("degenwild-coinflip-v1"),
-      addrEnc.encode(battle.address),
-      getU64Encoder().encode(battle.battleId),
-      addrEnc.encode(opponent)
-    ]
-  });
+async function joinSeed(battle, opponent, nonce) {
+  const seeds = [
+    utf8.encode("degenwild-coinflip-v1"),
+    addrEnc.encode(battle.address),
+    getU64Encoder().encode(battle.battleId),
+    addrEnc.encode(opponent)
+  ];
+  if (nonce !== null) seeds.push(getU64Encoder().encode(nonce));
+  const [seedAddr] = await getProgramDerivedAddress({ programAddress: DEGENWILD_PROGRAM_ADDRESS, seeds });
   return new Uint8Array(addrEnc.encode(seedAddr));
 }
-async function buildJoin(rpc, opponent, battle) {
+async function buildJoin(rpc, opponent, battle, nonce = randomDrawNonce()) {
   const orao = await fetchOraoNetwork(rpc);
-  const seed = await joinSeed(battle, opponent.address);
+  const seed = await joinSeed(battle, opponent.address, nonce);
   const [randomnessRequest] = await getProgramDerivedAddress({
     programAddress: ORAO_VRF_PROGRAM,
     seeds: [utf8.encode("orao-vrf-randomness-request"), seed]
@@ -12903,7 +12903,8 @@ async function buildJoin(rpc, opponent, battle) {
     battle: battle.address,
     oraoTreasury: orao.treasury,
     randomnessRequest,
-    amount: battle.amount
+    amount: battle.amount,
+    nonce
   });
   return ix;
 }

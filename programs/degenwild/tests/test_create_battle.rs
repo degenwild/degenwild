@@ -99,7 +99,7 @@ fn join_battle_tx(
 
     let ix = Instruction::new_with_bytes(
         degenwild::id(),
-        &degenwild::instruction::JoinBattle { amount }.data(),
+        &degenwild::instruction::JoinBattle { amount, nonce: 0 }.data(),
         degenwild::accounts::JoinBattle {
             opponent: opponent.pubkey(),
             battle,

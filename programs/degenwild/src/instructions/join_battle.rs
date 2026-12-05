@@ -51,7 +51,7 @@ pub struct JoinBattle<'info> {
     pub system_program: Program<'info, System>,
 }
 
-pub fn handle_join_battle(ctx: Context<JoinBattle>, amount: u64) -> Result<()> {
+pub fn handle_join_battle(ctx: Context<JoinBattle>, amount: u64, nonce: u64) -> Result<()> {
     let battle = &ctx.accounts.battle;
 
     require!(
@@ -68,11 +68,14 @@ pub fn handle_join_battle(ctx: Context<JoinBattle>, amount: u64) -> Result<()> {
 
     require!(amount == battle.amount, ErrorCode::IncorrectStake);
 
-    // Create a unique, deterministic seed for this battle and opponent.
-    // The seed does not determine the winner; ORAO supplies the randomness.
+    // Unique seed for this battle, opponent and the joiner's nonce. The seed does not determine the winner; ORAO
+    // supplies the randomness. The nonce keeps it unpredictable: RequestV2 is permissionless, so a seed known in
+    // advance let anyone pre-create the ORAO request and block that wallet (e.g. Degen Bot) from joining.
+    // A front-run nonce only fails that one join; the client retries with a new one.
     let battle_key = ctx.accounts.battle.key();
     let battle_id_bytes = battle.battle_id.to_le_bytes();
     let opponent_key = ctx.accounts.opponent.key();
+    let nonce_bytes = nonce.to_le_bytes();
 
     let seed = Pubkey::find_program_address(
         &[
@@ -80,6 +83,7 @@ pub fn handle_join_battle(ctx: Context<JoinBattle>, amount: u64) -> Result<()> {
             battle_key.as_ref(),
             &battle_id_bytes,
             opponent_key.as_ref(),
+            &nonce_bytes,
         ],
         &crate::ID,
     )

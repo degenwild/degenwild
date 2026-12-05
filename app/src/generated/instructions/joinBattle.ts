@@ -97,15 +97,20 @@ export type JoinBattleInstruction<
 export type JoinBattleInstructionData = {
   discriminator: ReadonlyUint8Array;
   amount: bigint;
+  nonce: bigint;
 };
 
-export type JoinBattleInstructionDataArgs = { amount: number | bigint };
+export type JoinBattleInstructionDataArgs = {
+  amount: number | bigint;
+  nonce: number | bigint;
+};
 
 export function getJoinBattleInstructionDataEncoder(): FixedSizeEncoder<JoinBattleInstructionDataArgs> {
   return transformEncoder(
     getStructEncoder([
       ["discriminator", fixEncoderSize(getBytesEncoder(), 8)],
       ["amount", getU64Encoder()],
+      ["nonce", getU64Encoder()],
     ]),
     (value) => ({ ...value, discriminator: JOIN_BATTLE_DISCRIMINATOR }),
   );
@@ -115,6 +120,7 @@ export function getJoinBattleInstructionDataDecoder(): FixedSizeDecoder<JoinBatt
   return getStructDecoder([
     ["discriminator", fixDecoderSize(getBytesDecoder(), 8)],
     ["amount", getU64Decoder()],
+    ["nonce", getU64Decoder()],
   ]);
 }
 
@@ -149,6 +155,7 @@ export type JoinBattleAsyncInput<
   oraoProgram?: TAccountOraoProgram;
   systemProgram?: TAccountSystemProgram;
   amount: JoinBattleInstructionDataArgs["amount"];
+  nonce: JoinBattleInstructionDataArgs["nonce"];
 };
 
 export async function getJoinBattleInstructionAsync<
@@ -352,6 +359,7 @@ export type JoinBattleInput<
   oraoProgram?: TAccountOraoProgram;
   systemProgram?: TAccountSystemProgram;
   amount: JoinBattleInstructionDataArgs["amount"];
+  nonce: JoinBattleInstructionDataArgs["nonce"];
 };
 
 export function getJoinBattleInstruction<
