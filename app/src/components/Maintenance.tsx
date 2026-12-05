@@ -24,7 +24,7 @@ export function usePaused(): boolean | null {
   return paused;
 }
 
-export function Maintenance({ onContinue }: { onContinue: () => void }) {
+export function Maintenance({ onContinue, onAdminConnect }: { onContinue: () => void; onAdminConnect?: () => void }) {
   return (
     <div className="geo-blocked maintenance" role="alert">
       <img className="geo-blocked-logo" src={`${import.meta.env.BASE_URL}degenwild-logo-t.png`} alt="DegenWild" />
@@ -45,6 +45,11 @@ export function Maintenance({ onContinue }: { onContinue: () => void }) {
       <button type="button" className="maintenance-continue" onClick={onContinue}>
         Manage my open games →
       </button>
+      {onAdminConnect && (
+        <button type="button" className="maintenance-continue" onClick={onAdminConnect}>
+          Connect wallet
+        </button>
+      )}
     </div>
   );
 }

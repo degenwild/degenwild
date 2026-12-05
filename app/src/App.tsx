@@ -756,11 +756,22 @@ export default function App() {
   );
 
   if (geoBlocked && view !== 'admin') return <GeoBlocked geo={geo} />;
-  if (paused && view !== 'admin' && !pastMaintenance) return <Maintenance onContinue={() => setPastMaintenance(true)} />;
+  // Only the connected admin wallet gets past the maintenance page (the URL #admin alone is not enough). On #admin the
+  // page offers the wallet connect so the owner can sign in and reopen.
+  if (paused && page !== 'admin' && !pastMaintenance)
+    return (
+      <>
+        <Maintenance
+          onContinue={() => setPastMaintenance(true)}
+          onAdminConnect={view === 'admin' && !me ? () => setWalletOpen(true) : undefined}
+        />
+        {walletOpen && <WalletDialog onClose={() => setWalletOpen(false)} />}
+      </>
+    );
 
   return (
     <div className="app-shell">
-      {paused && view !== 'admin' && <MaintenanceStrip />}
+      {paused && page !== 'admin' && <MaintenanceStrip />}
       <aside className="sidebar">
         <a className="brand" href="#" onClick={() => setView('coinflip')} aria-label="DegenWild home">
           <img className="brand-logo" src={`${import.meta.env.BASE_URL}degenwild-logo-t.png`} alt="DegenWild" />
