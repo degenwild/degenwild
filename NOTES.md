@@ -157,6 +157,7 @@ Fees: #admin Demo players card has "Send fees to house wallet" (update_treasury,
 back to the house; switch back before/at mainnet (mainnet program init sets its own treasury anyway).
 Watch the private RPC (Helius) credit use: ~4k demo passes/day, each ~10-20 RPC calls.
 At launch: #admin switch OFF, then `select cron.unschedule('demo-players');` in Supabase.
+One-off pg_cron job `demo-on-launch` (added 5 Dec) sets site_settings.demo_players = true at Sun 6 Dec 16:00 UTC (1 h before the coin), then unschedules itself.
 Disclosed in the FAQ ("Are all players on devnet real?"). MUST stay off / be removed for mainnet. Local test: `scripts/demo-check.mts`.
 Visitor "Try it free" wallets: if unused for 24 h, their SOL goes back to the house on the next visit (burner.ts demoIdle).
 
