@@ -53,7 +53,7 @@ Brand is written **DegenWild** (one word), **DEGENWILD** in all-caps spots.
 - `app/.env.local` (git-ignored) holds `VITE_RPC_URL` = Helius devnet URL with the owner's key. The bot reads it too.
 - Local dev site: `npm run dev` (port 5174 was used). Bot: `npm run bot` (POLL_MS default 3000; 4000 was used).
   The bot only runs while the owner's PC is on.
-- Tests: `cargo build-sbf --arch v2 && cargo test` (35 program tests). Devnet deploys use the standard build (`anchor build`).
+- Tests: `cargo build-sbf --arch v2 && cargo test` (or `anchor test`, same script; 65 program tests on 2026-12-05). Plain `cargo test` alone loads the last compiled .so: a stale one makes every LiteSVM test fail with InvalidAccountData. Devnet deploys use the standard build (`anchor build`).
 - Devnet SOL: the RPC faucet is closed; use faucet.solana.com with GitHub sign-in (worked), or Jumpbit.
 
 ## Decisions

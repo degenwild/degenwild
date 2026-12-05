@@ -3,6 +3,7 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } fro
 import { useConnectedWallet } from '@solana/kit-plugin-wallet/react';
 import { client, clientV0 } from './client';
 import { CLUSTER, HOUSE_NAME, HOUSE_WALLET, MAX_STAKE_LAMPORTS, MIN_STAKE_LAMPORTS, PLATFORM_ADMIN, POLL_MS, explorerTx } from './config';
+import { DEGENWILD_PROGRAM_ADDRESS } from './generated/programs/degenwild';
 
 const SETTLE_URL: string = import.meta.env?.VITE_SETTLE_URL ?? '/api/settle';
 /** Devnet demo players (server/demo.ts): open pages nudge them every ~15 s. Only where the API exists (deployed site). */
@@ -777,6 +778,13 @@ export default function App() {
           <button className={`side-faq ${view === 'faq' ? 'active' : ''}`} onClick={() => setView('faq')}>
             <span aria-hidden="true">?</span>FAQ<small>How it works &amp; fairness</small>
           </button>
+          <nav className="side-trust" aria-label="Verify DegenWild">
+            <a href="/transparency/">Transparency</a>
+            <a href={`https://explorer.solana.com/address/${DEGENWILD_PROGRAM_ADDRESS}${CLUSTER === 'mainnet' ? '' : `?cluster=${CLUSTER}`}`} target="_blank" rel="noreferrer">
+              Program ↗
+            </a>
+            <a href="https://x.com/DegenWild" target="_blank" rel="noreferrer">X ↗</a>
+          </nav>
           <div className="sidebar-status">
             <i className={loadError ? 'down' : CLUSTER}></i>
             <span>{loadError ? 'RPC UNREACHABLE' : `${CLUSTER.toUpperCase()} · SLOT ${slot.toString()}`}</span>

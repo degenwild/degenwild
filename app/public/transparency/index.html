@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Transparency · DegenWild</title>
+<meta name="description" content="DegenWild facts you can check yourself: program ID, network status (Solana devnet), escrow and payout rules, fees, ORAO VRF randomness, admin powers, testing and what is not live yet." />
+<link rel="canonical" href="https://www.degenwild.app/transparency/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="DegenWild" />
+<meta property="og:title" content="DegenWild transparency: what's live, what isn't, how to verify" />
+<meta property="og:description" content="PvP coinflip and jackpot on Solana devnet. Program ID, escrow rules, ORAO VRF randomness, fees, admin powers and open items." />
+<meta property="og:url" content="https://www.degenwild.app/transparency/" />
+<meta property="og:image" content="https://www.degenwild.app/api/card" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content="@DegenWild" />
+<meta name="theme-color" content="#080808" />
+<link rel="icon" type="image/png" href="/degenwild-logo-t.png" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "DegenWild transparency",
+  "url": "https://www.degenwild.app/transparency/",
+  "dateModified": "2026-12-05",
+  "isPartOf": { "@type": "WebSite", "name": "DegenWild", "url": "https://www.degenwild.app/" },
+  "about": {
+    "@type": "WebApplication",
+    "name": "DegenWild",
+    "url": "https://www.degenwild.app/",
+    "applicationCategory": "GameApplication",
+    "operatingSystem": "Web",
+    "description": "Player-vs-player coinflip and jackpot on Solana. Currently on Solana devnet with free play money; not deployed on mainnet.",
+    "sameAs": ["https://x.com/DegenWild"]
+  }
+}
+</script>
+<style>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box}
+  body{margin:0;background:#080808;color:#d9d1d1;font:15px/1.6 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  a{color:#ff5a61}
+  .wrap{max-width:880px;margin:0 auto;padding:32px 20px 64px}
+  header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-bottom:1px solid #2a1a1c;padding-bottom:18px;margin-bottom:8px}
+  header img{width:120px}
+  header .back{margin-left:auto;font-weight:700;text-decoration:none;border:1px solid #ff303855;padding:7px 12px;color:#fff}
+  h1{font-size:34px;line-height:1.1;margin:22px 0 6px;color:#fff;letter-spacing:.5px}
+  h1 em{color:#ff3038;font-style:italic}
+  h2{color:#fff;font-size:20px;margin:34px 0 10px;padding-top:6px;border-top:1px solid #1e1415}
+  .updated{color:#8e8585;font-size:13px}
+  .status{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:18px 0}
+  .pill{border:1px solid #2a1a1c;background:#110b0c;padding:12px 14px}
+  .pill b{display:block;color:#fff;font-size:14px}
+  .pill span{font-size:13px;color:#a99f9f}
+  .pill.yes{border-left:3px solid #2f8a47}.pill.no{border-left:3px solid #ff3038}.pill.part{border-left:3px solid #e0a82e}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+  td,th{text-align:left;padding:8px 10px;border-bottom:1px solid #1e1415;vertical-align:top}
+  th{color:#8e8585;font-weight:600;width:30%}
+  code{font:13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#fff;background:#160e0f;padding:2px 5px;word-break:break-all}
+  ul{padding-left:20px}
+  li{margin:4px 0}
+  .note{border:1px solid #e0a82e55;background:#1a1306;padding:12px 14px;color:#e8dcc4}
+  footer{margin-top:48px;color:#8e8585;font-size:13px;border-top:1px solid #1e1415;padding-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a href="/"><img src="/degenwild-logo-t.png" alt="DegenWild" /></a>
+    <a class="back" href="/">Open the arena</a>
+  </header>
+
+  <h1>Transparency: <em>check it yourself</em></h1>
+  <p class="updated">Last updated 5 December 2026. Every address below can be looked up on a Solana explorer.</p>
+
+  <div class="status">
+    <div class="pill yes"><b>Devnet: live</b><span>All games run on Solana devnet with free play money.</span></div>
+    <div class="pill no"><b>Mainnet: not deployed</b><span>No real-money play yet.</span></div>
+    <div class="pill no"><b>$WILD token: not launched</b><span>There is no official mint yet.</span></div>
+    <div class="pill part"><b>Security: internal only</b><span>Automated tests and our own review. No independent audit.</span></div>
+  </div>
+
+  <h2>What DegenWild is</h2>
+  <p>A player-vs-player coinflip and jackpot on Solana. Stakes are held in escrow by our on-chain program, the result comes from
+  <a href="https://github.com/orao-network/solana-vrf">ORAO VRF</a> (verifiable on-chain randomness), and the program pays the winner directly.
+  Right now everything runs on <b>Solana devnet</b>: devnet SOL is free and has no value. The move to mainnet (real SOL) is planned and funded by
+  $WILD creator rewards; it has not happened yet.</p>
+  <p class="note">On devnet, some games are played by automated demo wallets and by Degen Bot, the house player, so the arena is never empty. They are
+  switched off on mainnet.</p>
+
+  <h2>On-chain addresses (devnet)</h2>
+  <table>
+    <tr><th>Program</th><td><code>6Gv48CrXyPgqNtJsPgAW95ynm6CvbvjkB5x2p3ru2dYV</code><br>
+      <a href="https://explorer.solana.com/address/6Gv48CrXyPgqNtJsPgAW95ynm6CvbvjkB5x2p3ru2dYV?cluster=devnet">Solana Explorer</a> ·
+      <a href="https://solscan.io/account/6Gv48CrXyPgqNtJsPgAW95ynm6CvbvjkB5x2p3ru2dYV?cluster=devnet">Solscan</a></td></tr>
+    <tr><th>Program type</th><td>Upgradeable (BPF Loader Upgradeable). Program data account <code>6KQgA6GhP3d5SMoEmeRjZPCWyYTikFanxbHGHswZHgNQ</code></td></tr>
+    <tr><th>Upgrade authority</th><td><code>6CsGWY2TppwQM6SavjfuWRqedVCHspEnWT6NgsjF6GmU</code>: a single wallet held by the team. Whoever holds the upgrade authority can replace the program.</td></tr>
+    <tr><th>Platform config</th><td><code>133kXFd8snnFSENUjjg49ChokKGF1ChTmBMtyLFsV5qq</code> (PDA, seed <code>"platform_config"</code>). Stores the admin, the treasury and the 350 bps fee.</td></tr>
+    <tr><th>Platform admin</th><td><code>4VUJ1pCqT1TWQhKFSyDC7EP9HkEAUSGrcaBpYhCEfx7b</code></td></tr>
+    <tr><th>Fee treasury</th><td><code>CMSsRH5GeVceA6Ck3nhi63C8o6ZgJQR3mujypXHF7sqo</code>. Also the wallet Degen Bot (the house player) plays from.
+      <a href="https://explorer.solana.com/address/CMSsRH5GeVceA6Ck3nhi63C8o6ZgJQR3mujypXHF7sqo?cluster=devnet">Explorer</a></td></tr>
+    <tr><th>Randomness</th><td>ORAO VRF program <code>VRFzZoJdhFWL8rkvu87LpKM3RbcVezpMEc6X5GVDr7y</code> (<a href="https://github.com/orao-network/solana-vrf">source and docs</a>)</td></tr>
+  </table>
+  <p>None of these accounts exist on mainnet yet. When DegenWild moves to mainnet, the mainnet addresses will be published here first.</p>
+
+  <h2>How a coinflip works</h2>
+  <ul>
+    <li><b>Create:</b> you pick heads or tails and a stake (0.05 to 10 SOL). The stake moves into a battle account owned by the program (escrow).</li>
+    <li><b>Join:</b> an opponent puts in the same stake. The program asks ORAO VRF for a random number tied to that battle.</li>
+    <li><b>Settle:</b> settlement only works with the battle's own ORAO randomness account, and only once ORAO has fulfilled it.
+      The winner is decided by the first random byte (<code>randomness[0] &amp; 1</code>) against the creator's side.
+      The program pays the pot minus the fee to the winner's wallet, and the fee to the treasury above. Anyone can trigger settlement; nobody can choose the winner.</li>
+    <li><b>Cancel:</b> before anyone joins, the creator can cancel and get the full stake back.</li>
+    <li><b>Refund:</b> if the randomness never arrives within 750 slots (about 5 minutes) of joining, both stakes are refunded in full.</li>
+  </ul>
+
+  <h2>How the jackpot works</h2>
+  <ul>
+    <li>Players enter one shared pot: Degen Mode 0.05 to 10 SOL per entry, Whale Mode 2.5 to 50 SOL, 2 to 30 players.</li>
+    <li>A 120-second countdown starts once a second player is in. After it, the program requests ORAO randomness.</li>
+    <li>The winning ticket is the first 16 random bytes read as a number, modulo the pot size in lamports, so your chance equals your share of the pot.</li>
+    <li>The program pays the winner minus the fee. If randomness never arrives, every entry is refunded.</li>
+  </ul>
+
+  <h2>Fees</h2>
+  <ul>
+    <li><b>3.5%</b> (350 basis points) of the whole pot, taken only when a game pays out. Cancellations and refunds have no fee.</li>
+    <li>A lower fee for $WILD holders is built into the program but <b>switched off</b>. It can only start after the token exists.</li>
+    <li>The fee goes to the treasury address above, which you can watch on the explorer.</li>
+  </ul>
+
+  <h2>What the team can and cannot do</h2>
+  <table>
+    <tr><th>Admin can</th><td>Change the treasury address, change the $WILD holder-fee settings, remove an offensive username.</td></tr>
+    <tr><th>Admin cannot</th><td>Move escrowed stakes, pick or change a winner, or skip a payout. There is no instruction for any of these.</td></tr>
+    <tr><th>Upgrade authority can</th><td>Replace the program code. This is the main trust assumption today: the authority is one team wallet (see above).</td></tr>
+  </table>
+
+  <h2>Verify a game yourself</h2>
+  <ul>
+    <li>Every coinflip result and jackpot replay on the site has a <b>Verify</b> button. In your browser, using only on-chain data, it re-derives the randomness seed,
+      checks that ORAO's network signed it (at least 2/3 of its listed authorities), recomputes the result and compares it with who was paid.</li>
+    <li>Every stake and payout is a normal Solana transaction to the program above. Open the program on the explorer to see them.</li>
+  </ul>
+
+  <h2>Testing and security</h2>
+  <ul>
+    <li>The program has an automated test suite (LiteSVM) covering create, join, cancel, settle, refunds, both jackpots, fees and usernames.
+      Last run on 5 December 2026: 65 passed, 0 failed.</li>
+    <li>We reviewed every part that holds or pays out SOL ourselves.</li>
+    <li><b>No independent security audit has been done.</b> If we commission one, we will publish the full report here.</li>
+    <li>The source code is not public yet, and the deployed program has not yet been matched to a reproducible build. Both are on the list below.</li>
+  </ul>
+
+  <h2>Not done yet</h2>
+  <ul>
+    <li>Mainnet deployment (real SOL). Until then nothing on DegenWild involves real money.</li>
+    <li>$WILD token launch. When it launches, the only official contract address will be posted here, on our X and in our Discord's #official-links. Anything else is fake.</li>
+    <li>The $WILD holder fee discount and the weekly wager race. Both start on mainnet.</li>
+    <li>Public source code and a verifiable (reproducible) build of the program.</li>
+    <li>An independent security audit.</li>
+  </ul>
+
+  <h2>Official links</h2>
+  <ul>
+    <li>Website: <a href="https://www.degenwild.app/">degenwild.app</a> (the only official domain)</li>
+    <li>X: <a href="https://x.com/DegenWild">@DegenWild</a></li>
+    <li>FAQ: <a href="https://www.degenwild.app/#faq">degenwild.app/#faq</a></li>
+    <li>Contact and security reports: a direct message to <a href="https://x.com/DegenWild">@DegenWild</a> on X. We never DM first and never ask for your recovery phrase.</li>
+  </ul>
+
+  <footer>DegenWild is a game of chance for adults (18+). It runs on Solana devnet with free play money; nothing here is financial advice.</footer>
+</div>
+</body>
+</html>

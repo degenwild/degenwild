@@ -1,0 +1,6 @@
+# DegenWild security contact. Please report vulnerabilities privately before disclosing them.
+Contact: https://x.com/DegenWild
+Expires: 2027-06-30T00:00:00.000Z
+Preferred-Languages: en, de
+Canonical: https://www.degenwild.app/.well-known/security.txt
+Policy: https://www.degenwild.app/transparency/

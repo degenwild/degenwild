@@ -35,6 +35,17 @@ URL for anything beyond testing.
 2. From the `PLATFORM_ADMIN` wallet (`4VUJ…fx7b`), call `initialize_platform_config`. Until this
    runs, battles can be created and joined but not settled.
 
+## Program tests
+
+From the repo root:
+
+```bash
+anchor test
+```
+
+This runs `cargo build-sbf --arch v2 && cargo test`. The LiteSVM tests load `target/deploy/degenwild.so`, so plain
+`cargo test` on a stale or missing build fails every test with `InvalidAccountData`: build first.
+
 ## Local fork (no devnet SOL needed)
 
 ```bash
