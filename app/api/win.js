@@ -3117,6 +3117,7 @@ var DEGENWILD_ERROR__JACKPOT_REFUND_ACCOUNTS_MISMATCH = 6025;
 var DEGENWILD_ERROR__HOLDER_FEE_TOO_HIGH = 6026;
 var DEGENWILD_ERROR__HOLDER_KEEPER_ONLY = 6027;
 var DEGENWILD_ERROR__INVALID_JACKPOT_MODE = 6028;
+var DEGENWILD_ERROR__USERNAME_HOLDERS_ONLY = 6029;
 var degenwildErrorMessages;
 if (process.env["NODE_ENV"] !== "production") {
   degenwildErrorMessages = {
@@ -3146,6 +3147,7 @@ if (process.env["NODE_ENV"] !== "production") {
     [DEGENWILD_ERROR__REFUND_TOO_EARLY]: `Refund timeout has not passed yet`,
     [DEGENWILD_ERROR__STAKE_TOO_HIGH]: `Stake is above the maximum`,
     [DEGENWILD_ERROR__STAKE_TOO_LOW]: `Stake is below the minimum`,
+    [DEGENWILD_ERROR__USERNAME_HOLDERS_ONLY]: `Usernames are for $WILD holders: hold the minimum $WILD to claim one`,
     [DEGENWILD_ERROR__USERNAME_INVALID_CHARS]: `Username may only contain letters, numbers and underscores`,
     [DEGENWILD_ERROR__USERNAME_LENGTH]: `Username must be 3-16 characters`,
     [DEGENWILD_ERROR__USERNAME_RESERVED]: `That username is reserved`

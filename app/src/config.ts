@@ -59,9 +59,10 @@ export const REFUND_TIMEOUT_SLOTS = 750n;
 export const HOLDER_PERKS = {
   /** Fee on a holder's winnings instead of COINFLIP_FEE_BPS. */
   feeBps: 250n, // 2.5%
-  /** Whole $WILD tokens a player must hold for the lower fee and the wager race (fixed amount, not USD). */
-  minWild: 1_000_000,
-  /** $WILD needed to be eligible for the weekly SOL wager race (same as the fee minimum). */
+  /** Whole $WILD tokens a player must hold for the lower fee and a unique username (fixed amount, not USD; the
+   *  keeper syncs the on-chain holder minimum to this). */
+  minWild: 250_000,
+  /** $WILD needed to be eligible for the weekly SOL wager race (stays 1M). */
   raceMinWild: 1_000_000 as number | null,
   /** Race: coinflip wagers against the same opponent count up to this many SOL per race (anti self-play). */
   raceCapPerOpponentSol: 10,

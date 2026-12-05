@@ -118,7 +118,7 @@ The DegenWild community token, launched on pump.fun. **Coinflip and jackpot are 
 
 ### What do $WILD holders get?
 - Your name on the top 100 holder leaderboard.
-- **From mainnet**: a 2.5% fee on your wins instead of 3.5% if you hold **1M $WILD**.
+- **From mainnet**: hold **250K $WILD** for a 2.5% fee on your wins instead of 3.5%, and a **unique username** (both 48 h after the mainnet switch). A name you claim stays yours if you sell later.
 - **From mainnet**: entry to the weekly wager race (hold 1M $WILD).
 - Later: rewards, holder badges and colours, coin skins, wheel patterns and votes on new features.
 
@@ -2046,6 +2046,7 @@ var DEGENWILD_ERROR__JACKPOT_REFUND_ACCOUNTS_MISMATCH = 6025;
 var DEGENWILD_ERROR__HOLDER_FEE_TOO_HIGH = 6026;
 var DEGENWILD_ERROR__HOLDER_KEEPER_ONLY = 6027;
 var DEGENWILD_ERROR__INVALID_JACKPOT_MODE = 6028;
+var DEGENWILD_ERROR__USERNAME_HOLDERS_ONLY = 6029;
 var degenwildErrorMessages;
 if (process.env["NODE_ENV"] !== "production") {
   degenwildErrorMessages = {
@@ -2075,6 +2076,7 @@ if (process.env["NODE_ENV"] !== "production") {
     [DEGENWILD_ERROR__REFUND_TOO_EARLY]: `Refund timeout has not passed yet`,
     [DEGENWILD_ERROR__STAKE_TOO_HIGH]: `Stake is above the maximum`,
     [DEGENWILD_ERROR__STAKE_TOO_LOW]: `Stake is below the minimum`,
+    [DEGENWILD_ERROR__USERNAME_HOLDERS_ONLY]: `Usernames are for $WILD holders: hold the minimum $WILD to claim one`,
     [DEGENWILD_ERROR__USERNAME_INVALID_CHARS]: `Username may only contain letters, numbers and underscores`,
     [DEGENWILD_ERROR__USERNAME_LENGTH]: `Username must be 3-16 characters`,
     [DEGENWILD_ERROR__USERNAME_RESERVED]: `That username is reserved`
@@ -2575,7 +2577,7 @@ Buy: ${pump}
 Contract address: ${links} is the only place we post it.
 Holder leaderboard, live: ${SITE}/#leaderboard
 
-**What holders get:** hold 1M $WILD and pay 2.5% instead of 3.5% when you win, plus the weekly SOL wager race. Both start on mainnet.
+**What holders get:** hold 250K $WILD and pay 2.5% instead of 3.5% when you win, plus a unique username. Hold 1M for the weekly SOL wager race. All start on mainnet.
 
 **Devnet first:** the arena runs on devnet with free play money while we fund the move to mainnet. Jump in now and learn the arena before it counts.
 
@@ -2596,7 +2598,7 @@ Flip, spin, climb. See you in the arena.`
 The DegenWild community token, live on pump.fun: ${pump}
 Contract address: ${links} only. Anything else is fake.
 
-**Do I need $WILD to play?** No. Anyone can play. $WILD gives holders perks on top: 2.5% fee instead of 3.5% on wins with 1M $WILD, and the weekly SOL wager race. Both start on mainnet.
+**Do I need $WILD to play?** No. Anyone can play. $WILD gives holders perks on top: 2.5% fee instead of 3.5% on wins and a unique username with 250K $WILD, and the weekly SOL wager race with 1M. All start on mainnet.
 **Holder leaderboard:** ${SITE}/#leaderboard`
         }
       ]
@@ -2615,7 +2617,7 @@ Contract address: ${links} only. Anything else is fake.
 CA: ${mint}
 
 \u2192 live holder leaderboard on degenwild.app
-\u2192 1M $WILD: 2.5% fee instead of 3.5% (mainnet)
+\u2192 250K $WILD: 2.5% fee instead of 3.5% + a unique username (mainnet)
 \u2192 weekly SOL wager race for holders (mainnet)
 \u2192 arena on devnet (free play) for now
 
@@ -2645,7 +2647,7 @@ PvP coinflip + jackpot on Solana. player vs player, 50/50, winner takes the pot.
 
 holders are already showing up on the live leaderboard: ${SITE.replace("https://www.", "")}/#leaderboard
 
-hold 1M $WILD for 2.5% fees instead of 3.5% + the weekly SOL wager race (both on mainnet).
+hold 250K $WILD for 2.5% fees instead of 3.5% + a unique username. 1M gets you into the weekly SOL wager race (all on mainnet).
 
 CA: ${mint}`
         }

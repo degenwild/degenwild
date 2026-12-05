@@ -51,7 +51,7 @@ pub mod degenwild {
     }
 
     #[cfg(not(feature = "lean"))]
-    pub fn create_profile(ctx: Context<CreateProfile>, username: String) -> Result<()> {
+    pub fn create_profile<'info>(ctx: Context<'info, CreateProfile<'info>>, username: String) -> Result<()> {
         crate::instructions::username::handle_create_profile(ctx, username)
     }
 

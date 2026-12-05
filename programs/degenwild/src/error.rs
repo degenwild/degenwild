@@ -88,4 +88,7 @@ pub enum ErrorCode {
 
     #[msg("Unknown jackpot mode (0 = Degen, 1 = Whale)")]
     InvalidJackpotMode,
+
+    #[msg("Usernames are for $WILD holders: hold the minimum $WILD to claim one")]
+    UsernameHoldersOnly,
 }

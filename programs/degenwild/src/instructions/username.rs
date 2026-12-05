@@ -55,8 +55,14 @@ pub struct CreateProfile<'info> {
     pub system_program: Program<'info, System>,
 }
 
-pub fn handle_create_profile(ctx: Context<CreateProfile>, username: String) -> Result<()> {
+/// Usernames are a $WILD holder perk: remaining_accounts = [holder config PDA, the owner's $WILD token account].
+/// Checked only when claiming; a holder who sells later keeps the name.
+pub fn handle_create_profile<'info>(ctx: Context<'info, CreateProfile<'info>>, username: String) -> Result<()> {
     username_key(&username)?;
+    require!(
+        crate::instructions::holder::is_holder(ctx.remaining_accounts, &ctx.accounts.owner.key()),
+        ErrorCode::UsernameHoldersOnly
+    );
 
     let profile = &mut ctx.accounts.profile;
     profile.owner = ctx.accounts.owner.key();

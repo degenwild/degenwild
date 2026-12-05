@@ -1,14 +1,18 @@
 use {
     anchor_lang::{
         prelude::Pubkey,
-        solana_program::{instruction::Instruction, system_program},
-        AccountDeserialize, InstructionData, ToAccountMetas,
+        solana_program::{
+            instruction::{AccountMeta, Instruction},
+            system_program,
+        },
+        AccountDeserialize, AccountSerialize, InstructionData, ToAccountMetas,
     },
     degenwild::{
-        constants::{PLATFORM_ADMIN, PROFILE_SEED, USERNAME_SEED},
-        state::{Profile, UsernameClaim},
+        constants::{HOLDER_CONFIG_SEED, PLATFORM_ADMIN, PROFILE_SEED, SPL_TOKEN_PROGRAM, USERNAME_SEED},
+        state::{HolderConfig, Profile, UsernameClaim},
     },
     litesvm::LiteSVM,
+    solana_account::Account,
     solana_keypair::Keypair,
     solana_message::{Message, VersionedMessage},
     solana_signer::Signer,
@@ -16,17 +20,50 @@ use {
 };
 
 const SOL: u64 = 1_000_000_000;
+/// Holder minimum used in these tests: 250K $WILD (6 decimals).
+const MIN: u64 = 250_000 * 1_000_000;
+const WILD: Pubkey = Pubkey::new_from_array([7u8; 32]);
+
+fn holder_config() -> Pubkey {
+    Pubkey::find_program_address(&[HOLDER_CONFIG_SEED], &degenwild::id()).0
+}
+
+/// The test token account of `owner` (any address works: the program checks mint, owner and amount).
+fn wild_account(owner: &Pubkey) -> Pubkey {
+    Pubkey::find_program_address(&[b"test-wild", owner.as_ref()], &system_program::ID).0
+}
+
+fn set_config(svm: &mut LiteSVM, enabled: bool) {
+    let cfg = HolderConfig { wild_mint: WILD, min_amount: MIN, fee_bps: 250, keeper: Pubkey::new_unique(), enabled, bump: 255 };
+    let mut data = Vec::new();
+    cfg.try_serialize(&mut data).unwrap();
+    svm.set_account(holder_config(), Account { lamports: 10_000_000, data, owner: degenwild::id(), executable: false, rent_epoch: 0 })
+        .unwrap();
+}
+
+fn set_wild(svm: &mut LiteSVM, owner: &Pubkey, amount: u64) {
+    let mut data = vec![0u8; 165];
+    data[0..32].copy_from_slice(WILD.as_ref());
+    data[32..64].copy_from_slice(owner.as_ref());
+    data[64..72].copy_from_slice(&amount.to_le_bytes());
+    data[108] = 1;
+    svm.set_account(wild_account(owner), Account { lamports: 2_039_280, data, owner: SPL_TOKEN_PROGRAM, executable: false, rent_epoch: 0 })
+        .unwrap();
+}
 
 fn setup() -> LiteSVM {
     let mut svm = LiteSVM::new();
     let bytes = include_bytes!(concat!(env!("CARGO_TARGET_TMPDIR"), "/../deploy/degenwild.so"));
     svm.add_program(degenwild::id(), bytes).unwrap();
+    set_config(&mut svm, true);
     svm
 }
 
+/// A funded wallet holding 1M $WILD (a holder).
 fn player(svm: &mut LiteSVM) -> Keypair {
     let kp = Keypair::new();
     svm.airdrop(&kp.pubkey(), SOL).unwrap();
+    set_wild(svm, &kp.pubkey(), 1_000_000 * 1_000_000);
     kp
 }
 
@@ -57,6 +94,9 @@ fn create(svm: &mut LiteSVM, owner: &Keypair, name: &str) -> bool {
         }
         .to_account_metas(None),
     );
+    let mut ix = ix;
+    ix.accounts.push(AccountMeta::new_readonly(holder_config(), false));
+    ix.accounts.push(AccountMeta::new_readonly(wild_account(&owner.pubkey()), false));
     send(svm, ix, owner, &[owner])
 }
 
@@ -260,4 +300,68 @@ fn creating_a_profile_costs_only_rent() {
     let rent = balance(&svm, &profile_pda(&alice.pubkey())) + balance(&svm, &claim_pda("alice"));
     assert_eq!(spent, rent + 5000);
     println!("profile + claim rent: {rent} lamports");
+}
+
+// ---------------------------------------------------------------- $WILD holders only
+
+#[test]
+fn non_holder_cannot_claim_a_name() {
+    let mut svm = setup();
+    let p = player(&mut svm);
+    set_wild(&mut svm, &p.pubkey(), 0);
+    assert!(!create(&mut svm, &p, "NoBag"));
+    assert!(svm.get_account(&profile_pda(&p.pubkey())).is_none());
+}
+
+#[test]
+fn just_below_the_minimum_is_refused_and_exactly_the_minimum_works() {
+    let mut svm = setup();
+    let p = player(&mut svm);
+    set_wild(&mut svm, &p.pubkey(), MIN - 1);
+    assert!(!create(&mut svm, &p, "Almost"));
+    set_wild(&mut svm, &p.pubkey(), MIN);
+    assert!(create(&mut svm, &p, "Almost"));
+}
+
+#[test]
+fn disabled_holder_config_means_no_new_names() {
+    let mut svm = setup();
+    set_config(&mut svm, false);
+    let p = player(&mut svm);
+    assert!(!create(&mut svm, &p, "TooEarly"));
+}
+
+#[test]
+fn someone_elses_token_account_does_not_count() {
+    let mut svm = setup();
+    let rich = player(&mut svm);
+    let poor = player(&mut svm);
+    set_wild(&mut svm, &poor.pubkey(), 0);
+    // poor passes rich's token account instead of their own
+    let ix = Instruction::new_with_bytes(
+        degenwild::id(),
+        &degenwild::instruction::CreateProfile { username: "Borrowed".to_string() }.data(),
+        degenwild::accounts::CreateProfile {
+            owner: poor.pubkey(),
+            profile: profile_pda(&poor.pubkey()),
+            username_claim: claim_pda("Borrowed"),
+            system_program: system_program::ID,
+        }
+        .to_account_metas(None),
+    );
+    let mut ix = ix;
+    ix.accounts.push(AccountMeta::new_readonly(holder_config(), false));
+    ix.accounts.push(AccountMeta::new_readonly(wild_account(&rich.pubkey()), false));
+    assert!(!send(&mut svm, ix, &poor, &[&poor]));
+}
+
+#[test]
+fn holder_who_sells_keeps_the_name() {
+    let mut svm = setup();
+    let p = player(&mut svm);
+    assert!(create(&mut svm, &p, "Diamond"));
+    set_wild(&mut svm, &p.pubkey(), 0);
+    svm.expire_blockhash();
+    let prof = Profile::try_deserialize(&mut &svm.get_account(&profile_pda(&p.pubkey())).unwrap().data[..]).unwrap();
+    assert_eq!(prof.username, "Diamond");
 }

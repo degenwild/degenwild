@@ -12187,6 +12187,7 @@ var DEGENWILD_ERROR__JACKPOT_REFUND_ACCOUNTS_MISMATCH = 6025;
 var DEGENWILD_ERROR__HOLDER_FEE_TOO_HIGH = 6026;
 var DEGENWILD_ERROR__HOLDER_KEEPER_ONLY = 6027;
 var DEGENWILD_ERROR__INVALID_JACKPOT_MODE = 6028;
+var DEGENWILD_ERROR__USERNAME_HOLDERS_ONLY = 6029;
 var degenwildErrorMessages;
 if (process.env["NODE_ENV"] !== "production") {
   degenwildErrorMessages = {
@@ -12216,6 +12217,7 @@ if (process.env["NODE_ENV"] !== "production") {
     [DEGENWILD_ERROR__REFUND_TOO_EARLY]: `Refund timeout has not passed yet`,
     [DEGENWILD_ERROR__STAKE_TOO_HIGH]: `Stake is above the maximum`,
     [DEGENWILD_ERROR__STAKE_TOO_LOW]: `Stake is below the minimum`,
+    [DEGENWILD_ERROR__USERNAME_HOLDERS_ONLY]: `Usernames are for $WILD holders: hold the minimum $WILD to claim one`,
     [DEGENWILD_ERROR__USERNAME_INVALID_CHARS]: `Username may only contain letters, numbers and underscores`,
     [DEGENWILD_ERROR__USERNAME_LENGTH]: `Username must be 3-16 characters`,
     [DEGENWILD_ERROR__USERNAME_RESERVED]: `That username is reserved`
@@ -12257,9 +12259,10 @@ var HOLDER_PERKS = {
   /** Fee on a holder's winnings instead of COINFLIP_FEE_BPS. */
   feeBps: 250n,
   // 2.5%
-  /** Whole $WILD tokens a player must hold for the lower fee and the wager race (fixed amount, not USD). */
-  minWild: 1e6,
-  /** $WILD needed to be eligible for the weekly SOL wager race (same as the fee minimum). */
+  /** Whole $WILD tokens a player must hold for the lower fee and a unique username (fixed amount, not USD; the
+   *  keeper syncs the on-chain holder minimum to this). */
+  minWild: 25e4,
+  /** $WILD needed to be eligible for the weekly SOL wager race (stays 1M). */
   raceMinWild: 1e6,
   /** Race: coinflip wagers against the same opponent count up to this many SOL per race (anti self-play). */
   raceCapPerOpponentSol: 10,
@@ -12311,7 +12314,8 @@ var program_errors_default = {
   "6025": "Refund accounts do not match the round's players",
   "6026": "Holder fee can't be higher than the normal fee",
   "6027": "Only the admin or the keeper can change the holder minimum",
-  "6028": "Unknown jackpot mode (0 = Degen, 1 = Whale)"
+  "6028": "Unknown jackpot mode (0 = Degen, 1 = Whale)",
+  "6029": "Usernames are for $WILD holders: hold the minimum $WILD to claim one"
 };
 
 // src/chain.ts
