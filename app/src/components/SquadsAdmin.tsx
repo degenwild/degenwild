@@ -128,15 +128,12 @@ export function SquadsAdmin({ admin, run }: { admin: TransactionSigner; run: Run
   if (!multisig) return null;
 
   const vote = async (r: Row, approve: boolean) => {
-    const ix: Instruction = {
+    const signerMeta: AccountSignerMeta = { address: admin.address, role: AccountRole.WRITABLE_SIGNER, signer: admin };
+    const ix = {
       programAddress: SQUADS,
-      accounts: [
-        { address: multisig, role: AccountRole.READONLY },
-        { address: admin.address, role: AccountRole.WRITABLE_SIGNER, signer: admin } satisfies AccountSignerMeta,
-        { address: r.proposal, role: AccountRole.WRITABLE },
-      ],
+      accounts: [{ address: multisig, role: AccountRole.READONLY }, signerMeta, { address: r.proposal, role: AccountRole.WRITABLE }],
       data: new Uint8Array([...(approve ? APPROVE : REJECT), 0]),
-    };
+    } as Instruction;
     const ok = await run('squads', () => ix, approve ? `Approved proposal #${r.index}.` : `Rejected proposal #${r.index}.`);
     if (ok) await load();
   };
