@@ -69,8 +69,8 @@ export function HolderPerksStrip({ onRace }: { onRace: () => void }) {
         <b>Weekly SOL wager race</b> for holders
       </span>
       <span className="hp-sep" aria-hidden="true" />
-      <span className="hp-item">
-        <b>Unique username</b>
+      <span className="hp-item hp-name">
+        <span className="hp-new">NEW</span> Claim your <span className="hp-handle">@username</span> <span className="hp-only">holders only</span>
       </span>
       <button type="button" className="hp-link" onClick={onRace}>
         See the race →
