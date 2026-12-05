@@ -51,7 +51,8 @@ function describe(d: Uint8Array): string {
       o += 4;
       return v;
     };
-    o += u32() + 3; // ephemeral signer bumps, then num_signers / writable signers / writable non-signers
+    const eph = u32();
+    o += eph + 3; // ephemeral signer bumps, then num_signers / writable signers / writable non-signers
     const nKeys = u32();
     const keys: Address[] = [];
     for (let i = 0; i < nKeys; i++, o += 32) keys.push(addrDec.decode(d.slice(o, o + 32)));
