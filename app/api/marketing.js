@@ -22,9 +22,6 @@ Not yet. DegenWild currently runs on Solana **devnet**, where SOL is free play m
 ### When does DegenWild move to mainnet?
 The arena is fully working on **devnet** today, with free play money, so everyone can try it with nothing at stake. The move to real SOL is funded by the **$WILD creator rewards**: the progress bar at the top of the site shows them live, read straight from mainnet. Once they reach **6 SOL**, we start the switch (deploying the program to mainnet and funding the house). Fees from devnet games are play money and don't count.
 
-### Are all players on devnet real?
-No. While DegenWild is on devnet, some games are played by automated demo wallets to show how the arena works. They'll be switched off on mainnet.
-
 ### Who can play?
 Only adults: you must be **18 or older** and allowed to play games of chance where you live. That's your responsibility to check. You confirm you're 18+ when you connect a wallet.
 
@@ -141,6 +138,9 @@ Every coinflip and jackpot you play, with three rules to keep it fair:
 - Games against Degen Bot don't count.
 
 We check the top 25 before every payout.
+
+### Are all players on devnet real?
+No. While DegenWild is on devnet, some games are played by automated demo wallets to show how the arena works. They'll be switched off on mainnet.
 
 ## Wallet, data and privacy
 
@@ -2308,7 +2308,7 @@ ${link}`
   const d = `**Big flip.** ${w} won a ${sol(pot)} SOL coinflip vs ${l} (landed ${side}). ${label}
 ${link}`;
   return [
-    { platform: "discord", target: "arena", category: "gameplay", parts: [{ text: d }], scheduled_at: (/* @__PURE__ */ new Date()).toISOString(), dedupe_key: `flip:${g.signature}:discord`, source: "event:big-flip", rank: Number(pot) / 1e9 },
+    { platform: "discord", target: "wins", category: "gameplay", parts: [{ text: d }], scheduled_at: (/* @__PURE__ */ new Date()).toISOString(), dedupe_key: `flip:${g.signature}:discord`, source: "event:big-flip", rank: Number(pot) / 1e9 },
     { platform: "x", target: null, category: "gameplay", parts: [{ text: x }], scheduled_at: (/* @__PURE__ */ new Date()).toISOString(), dedupe_key: `flip:${g.signature}:x`, source: "event:big-flip", rank: Number(pot) / 1e9 }
   ];
 }
@@ -2334,7 +2334,7 @@ ${link}`
   const d = `**Jackpot hit.** ${w} took the ${pot} pot: ${sol(j.total)} SOL from ${j.players} players (round #${j.roundId}). ${label}
 ${link}`;
   return [
-    { platform: "discord", target: "arena", category: "gameplay", parts: [{ text: d }], scheduled_at: (/* @__PURE__ */ new Date()).toISOString(), dedupe_key: `jackpot:${j.signature}:discord`, source: "event:big-jackpot", rank: Number(j.total) / 1e9 },
+    { platform: "discord", target: "wins", category: "gameplay", parts: [{ text: d }], scheduled_at: (/* @__PURE__ */ new Date()).toISOString(), dedupe_key: `jackpot:${j.signature}:discord`, source: "event:big-jackpot", rank: Number(j.total) / 1e9 },
     { platform: "x", target: null, category: "gameplay", parts: [{ text: x }], scheduled_at: (/* @__PURE__ */ new Date()).toISOString(), dedupe_key: `jackpot:${j.signature}:x`, source: "event:big-jackpot", rank: Number(j.total) / 1e9 }
   ];
 }
@@ -2643,18 +2643,77 @@ PvP coinflip + jackpot on Solana. player vs player, 50/50, winner takes the pot.
         { text: `jump in: degenwild.app` }
       ]
     },
+    // ---- follow-ups: day 1-3 after launch (same click, spread out so nobody gets spammed) ----
     {
-      delayMin: 12,
-      platform: "discord",
-      target: "arena",
-      category: "hype",
+      delayMin: 60 * 24,
+      platform: "x",
+      target: null,
+      category: "token",
       source: src,
-      dedupe_key: key("arena"),
+      dedupe_key: key("x-day1"),
       parts: [
         {
-          text: `$WILD is out. The arena is open: devnet, free play money, real opponents.
-Call your flip or throw into the jackpot: ${SITE}
-Contract address in ${links}.`
+          text: `day 1 of $WILD.
+
+holders are already showing up on the live leaderboard: ${SITE.replace("https://www.", "")}/#leaderboard
+
+hold 1M $WILD for 2.5% fees instead of 3.5% + the weekly SOL wager race (both on mainnet).
+
+CA: ${mint}`
+        }
+      ]
+    },
+    {
+      delayMin: 60 * 48,
+      platform: "x",
+      target: null,
+      category: "token",
+      source: src,
+      dedupe_key: key("x-safety"),
+      parts: [
+        {
+          text: `PSA: the only $WILD contract address is
+
+${mint}
+
+we never DM first. no presale, no airdrop claim sites, no "support" accounts. anyone offering free $WILD for a wallet signature is a scammer.
+
+official links: ${SITE.replace("https://www.", "")}`
+        }
+      ]
+    },
+    {
+      delayMin: 60 * 48 + 30,
+      platform: "discord",
+      target: "announcements",
+      category: "token",
+      source: src,
+      dedupe_key: key("announcements-safety"),
+      parts: [
+        {
+          text: `**Stay safe out there**
+Fake $WILD tokens and fake support accounts show up after every launch. The rules don't change:
+- The contract address is only in ${links}. Type \`/ca\` anywhere to get it from the bot.
+- We never DM first. Staff will never ask for your recovery words or a wallet signature.
+- No presale, no airdrop claim site.
+See something sketchy? Report it to a mod.`
+        }
+      ]
+    },
+    {
+      delayMin: 60 * 72,
+      platform: "x",
+      target: null,
+      category: "gameplay",
+      source: src,
+      dedupe_key: key("x-day3"),
+      parts: [
+        {
+          text: `$WILD has a home: the DegenWild arena.
+
+1v1 coinflip. jackpot wheel. ORAO VRF on every result, verify it yourself.
+
+on devnet with free play money while we build toward mainnet. get your reps in now: ${SITE.replace("https://www.", "")}`
         }
       ]
     }
@@ -2793,7 +2852,8 @@ async function enqueue(d, input, ctx, ownerApproved = false) {
     await d.store.log("warn", "refused", { source: input.source, platform: input.platform, errors: v.errors, text: input.parts[0]?.text.slice(0, 200) });
     return { ok: false, reason: "refused", errors: v.errors };
   }
-  const routine = ownerApproved || !v.sensitive.length && d.env.autopublish;
+  const autoWin = input.platform === "discord" && input.target === "wins" && input.source.startsWith("event:");
+  const routine = ownerApproved || !v.sensitive.length && (d.env.autopublish || autoWin);
   const row = {
     platform: input.platform,
     target: input.platform === "discord" ? input.target ?? null : null,
@@ -3210,6 +3270,9 @@ async function verify(text, sigB58, signer = ADMIN) {
     return false;
   }
 }
+var ISO3 = Object.fromEntries(
+  "AFG:AF ALA:AX ALB:AL DZA:DZ ASM:AS AND:AD AGO:AO AIA:AI ATA:AQ ATG:AG ARG:AR ARM:AM ABW:AW AUS:AU AUT:AT AZE:AZ BHS:BS BHR:BH BGD:BD BRB:BB BLR:BY BEL:BE BLZ:BZ BEN:BJ BMU:BM BTN:BT BOL:BO BES:BQ BIH:BA BWA:BW BVT:BV BRA:BR IOT:IO BRN:BN BGR:BG BFA:BF BDI:BI CPV:CV KHM:KH CMR:CM CAN:CA CYM:KY CAF:CF TCD:TD CHL:CL CHN:CN CXR:CX CCK:CC COL:CO COM:KM COG:CG COD:CD COK:CK CRI:CR CIV:CI HRV:HR CUB:CU CUW:CW CYP:CY CZE:CZ DNK:DK DJI:DJ DMA:DM DOM:DO ECU:EC EGY:EG SLV:SV GNQ:GQ ERI:ER EST:EE SWZ:SZ ETH:ET FLK:FK FRO:FO FJI:FJ FIN:FI FRA:FR GUF:GF PYF:PF ATF:TF GAB:GA GMB:GM GEO:GE DEU:DE GHA:GH GIB:GI GRC:GR GRL:GL GRD:GD GLP:GP GUM:GU GTM:GT GGY:GG GIN:GN GNB:GW GUY:GY HTI:HT HMD:HM VAT:VA HND:HN HKG:HK HUN:HU ISL:IS IND:IN IDN:ID IRN:IR IRQ:IQ IRL:IE IMN:IM ISR:IL ITA:IT JAM:JM JPN:JP JEY:JE JOR:JO KAZ:KZ KEN:KE KIR:KI PRK:KP KOR:KR KWT:KW KGZ:KG LAO:LA LVA:LV LBN:LB LSO:LS LBR:LR LBY:LY LIE:LI LTU:LT LUX:LU MAC:MO MDG:MG MWI:MW MYS:MY MDV:MV MLI:ML MLT:MT MHL:MH MTQ:MQ MRT:MR MUS:MU MYT:YT MEX:MX FSM:FM MDA:MD MCO:MC MNG:MN MNE:ME MSR:MS MAR:MA MOZ:MZ MMR:MM NAM:NA NRU:NR NPL:NP NLD:NL NCL:NC NZL:NZ NIC:NI NER:NE NGA:NG NIU:NU NFK:NF MKD:MK MNP:MP NOR:NO OMN:OM PAK:PK PLW:PW PSE:PS PAN:PA PNG:PG PRY:PY PER:PE PHL:PH PCN:PN POL:PL PRT:PT PRI:PR QAT:QA REU:RE ROU:RO RUS:RU RWA:RW BLM:BL SHN:SH KNA:KN LCA:LC MAF:MF SPM:PM VCT:VC WSM:WS SMR:SM STP:ST SAU:SA SEN:SN SRB:RS SYC:SC SLE:SL SGP:SG SXM:SX SVK:SK SVN:SI SLB:SB SOM:SO ZAF:ZA SGS:GS SSD:SS ESP:ES LKA:LK SDN:SD SUR:SR SJM:SJ SWE:SE CHE:CH SYR:SY TWN:TW TJK:TJ TZA:TZ THA:TH TLS:TL TGO:TG TKL:TK TON:TO TTO:TT TUN:TN TUR:TR TKM:TM TCA:TC TUV:TV UGA:UG UKR:UA ARE:AE GBR:GB USA:US UMI:UM URY:UY UZB:UZ VUT:VU VEN:VE VNM:VN VGB:VG VIR:VI WLF:WF ESH:EH YEM:YE ZMB:ZM ZWE:ZW XKX:XK".split(" ").map((p) => p.split(":"))
+);
 
 // server/marketing.ts
 var PREFIX = "DegenWild marketing\n";
