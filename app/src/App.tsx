@@ -1358,7 +1358,7 @@ export default function App() {
           onSave={async (name) => {
             const ok = myName
               ? await send('profile', () => buildChangeUsername(signer, myName, name), `You're now ${name}.`)
-              : await send('profile', () => buildCreateProfile(signer, name), `Welcome to the arena, ${name}!`);
+              : await send('profile', () => buildCreateProfile(client.rpc, signer, name), `Welcome to the arena, ${name}!`);
             if (ok) setProfileOpen(null);
           }}
           onDelete={async () => {

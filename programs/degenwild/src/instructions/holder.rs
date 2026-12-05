@@ -101,6 +101,12 @@ pub fn winner_fee_bps(extra: &[AccountInfo], winner: &Pubkey) -> u64 {
     holder_fee(extra, winner).unwrap_or(COINFLIP_FEE_BPS)
 }
 
+/// True when `wallet` holds at least the holder minimum of $WILD (same rule as the fee discount: the holder
+/// config must exist and be enabled, and `extra` must contain it plus a token account of the mint owned by `wallet`).
+pub fn is_holder(extra: &[AccountInfo], wallet: &Pubkey) -> bool {
+    holder_fee(extra, wallet).is_some()
+}
+
 fn holder_fee(extra: &[AccountInfo], winner: &Pubkey) -> Option<u64> {
     let (cfg_key, _) = Pubkey::find_program_address(&[HOLDER_CONFIG_SEED], &crate::ID);
     let cfg_info = extra.iter().find(|a| a.key == &cfg_key)?;

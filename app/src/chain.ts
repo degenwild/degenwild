@@ -442,12 +442,14 @@ export async function isUsernameTaken(rpc: Rpc, name: string): Promise<boolean> 
   return acc.exists;
 }
 
-export async function buildCreateProfile(owner: TransactionSigner, username: string) {
-  return (await getCreateProfileInstructionAsync({
+/** New names are for $WILD holders: the program checks the holder config + the owner's $WILD accounts. */
+export async function buildCreateProfile(rpc: Rpc, owner: TransactionSigner, username: string) {
+  const ix = await getCreateProfileInstructionAsync({
     owner,
     usernameClaim: await claimFor(username),
     username,
-  })) as Instruction;
+  });
+  return { ...ix, accounts: [...(ix.accounts ?? []), ...(await holderExtras(rpc, owner.address))] } as Instruction;
 }
 
 export async function buildChangeUsername(owner: TransactionSigner, oldName: string, newName: string) {

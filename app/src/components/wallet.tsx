@@ -2,9 +2,9 @@ import { type Address } from '@solana/kit';
 import { useEffect, useState } from 'react';
 import { useConnect, useConnectedWallet, useDisconnect, useWallets, useWalletStatus } from '@solana/kit-plugin-wallet/react';
 import { client } from '../client';
-import { CLUSTER } from '../config';
+import { CLUSTER, HOLDER_PERKS } from '../config';
+import { compactWild, short } from '../format';
 import { describeError, isUsernameTaken, validateUsername } from '../chain';
-import { short } from '../format';
 import { Modal } from '../components/Modal';
 import { Avatar } from './Avatar';
 
@@ -100,6 +100,11 @@ export function ProfileDialog(props: {
         </p>
       ) : (
       <>
+      {!props.current && (
+        <p className="username-soon">
+          Usernames are for <b>$WILD holders</b>: hold {compactWild(HOLDER_PERKS.minWild)} $WILD to claim one. Your name stays yours if you sell later.
+        </p>
+      )}
       <form
         className="username-form"
         onSubmit={(e) => {
