@@ -35,6 +35,7 @@ import { DEVNET_WALLET_HINT, WalletWaitPill, WalletButton, ProfileDialog, Wallet
 import { HowDialog } from './components/Modal';
 import { LaunchBanner } from './components/LaunchBanner';
 import { GeoBlocked } from './components/GeoBlocked';
+import { KycClaim } from './components/KycClaim';
 import { useGeo } from './geo';
 import { type BurnerClient, DEMO_ENABLED, burnerClient, callHouse, demoIdle, forgetBurner, loadBurner, requestDemoSol, returnDemoSol, touchDemo } from './burner';
 import { HolderPerksStrip } from './components/HolderPerks';
@@ -116,7 +117,7 @@ export default function App() {
           ? 'jackpot'
           : window.location.hash === '#admin'
             ? 'admin'
-            : window.location.hash === '#wagers'
+            : window.location.hash.startsWith('#wagers')
               ? 'wagers'
               : window.location.hash.startsWith('#faq')
                 ? 'faq'
@@ -1175,6 +1176,7 @@ export default function App() {
           </section>
         ) : view === 'wagers' ? (
           <section className="view active">
+            <KycClaim me={me} signer={connected?.signer ?? null} />
             <Suspense fallback={pageFallback}><TopWagersPage names={names} me={me} /></Suspense>
           </section>
         ) : view === 'leaderboard' ? (
