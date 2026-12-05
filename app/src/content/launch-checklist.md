@@ -337,12 +337,13 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
   why: Fee bugs either cheat players or leak treasury funds.
   done: House, holder and jackpot fees add up with no rounding loss or overflow.
   note: 5 Dec: no bug. Fee = pot x bps / 10,000 rounded down (u128, checked), fee + payout = pot always; coinflip + both jackpots 3.5%, 2.5% for a 100K $WILD holder winner; refunds return exact stakes. New test fee.rs no_lamport_is_lost_and_nothing_overflows_at_either_rate (dust to u64::MAX, both rates, >100% refused); 84 program tests pass. Known limit: settling is open to anyone and the 2.5% needs the winner's $WILD accounts in the settle tx. Our keeper, Degen Bot and the site always pass them (chain.ts holderExtras); a third party settling first without them makes a holder pay 3.5% (extra 1% to the treasury, settler gains nothing).
-- [ ] {f-admin} Treasury + admin controls: who can change fees, the treasury and pause; PDA seeds and account checks.
+- [x] {f-admin} Treasury + admin controls: who can change fees, the treasury and pause; PDA seeds and account checks.
   mode: claude
   check: Review admin/treasury instructions: signer checks, has_one constraints, PDA seeds and bumps. Report with file:line.
   who: claude
   why: Admin powers decide who can move fees and the treasury; they must be locked down.
   done: Who can change fees, treasury and pause is confirmed, with seeds and account checks.
+  note: 5 Dec: only PLATFORM_ADMIN 4VUJ… (hard-coded) can init the platform, update_treasury and admin_remove_username; update/init_holder_config need platform_config.admin (has_one); set_holder_min = holder keeper or admin. Fees are a constant (3.5%), holder fee capped at 3.5%. All PDAs use fixed seeds + stored bumps. Gaps (by design, written in brand/launch/mainnet-runbook.md): no on-chain pause switch, admin key can't be rotated without an upgrade, a leaked keeper key can only set the holder minimum (worst case: more winners get 2.5%).
 - [x] {f-tests} All program tests pass (create, settle, jackpot, whale jackpot, holder fee, username). 5 Dec: 79 pass on the full build; jackpot/battle tests also pass on the lean build.
   mode: claude
   check: Run the program test suite (cargo test in programs/degenwild, or the project's documented command in NOTES.md) and report pass/fail counts. Never deploy.
@@ -351,31 +352,35 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
   why: Passing tests are the baseline proof the program still works after changes.
   done: All program tests pass on the current code.
   note: 5 Dec 17:00 UTC: cargo test = 79 passed, 0 failed (after the security fixes). Devnet after the Squads #4 upgrade: 4-player jackpot round 602 drawn by the live keeper (with nonce), paid 0.965 of 1 SOL, Verify fairness passes; coinflip vs Degen Bot settled.
-- [ ] {f-recovery} Failure + recovery: what happens if a keeper is down, VRF is slow or an RPC fails mid-round (refund paths).
+- [x] {f-recovery} Failure + recovery: what happens if a keeper is down, VRF is slow or an RPC fails mid-round (refund paths).
   mode: claude
   check: Read app/server/house.ts, jackpot.ts, settle.ts and the program refund paths: describe what happens when a keeper, VRF or RPC fails. PARTIAL if a path has no recovery.
   who: claude
   why: Things go wrong on mainnet; players must still get their money back.
   done: Refund paths work when a keeper is down, VRF is slow or an RPC fails.
-- [ ] {f-rpc} Frontend: RPC errors shown clearly, no private RPC key in the public build.
+  note: 5 Dec: settle, refund and draw are permissionless and checked on-chain; keepers (api/settle, api/jackpot) are idempotent and poked by any open page, and players can settle themselves. Keeper down = payouts wait, nothing lost. VRF never answers: coinflip refund after 750 slots (~5 min), jackpot refund after timeout (24-player cap keeps it one tx). Front-run of ORAO requests fixed with nonces. RPC errors: reads retry on 429; sends show a clear message and can be retried.
+- [x] {f-rpc} Frontend: RPC errors shown clearly, no private RPC key in the public build.
   mode: verify
   check: Build with npm run build in app (no deploy) and grep dist/ for helius, api-key, apikey= or any private RPC URL; check the site falls back to /api/rpc.
   who: claude
   why: Clear errors keep players calm, and a leaked RPC key can be abused.
   done: RPC errors are shown clearly and no private key is in the public build.
+  note: 5 Dec: VITE_RPC_URL= npm run build, grep of dist/ and of the live bundles for helius / api-key / apikey= / private RPC: none (only public explorer/mainnet URLs and help text). Live /api/rpc answers getSlot and refuses requestAirdrop; rate limits show 'The network is busy right now'.
 - [ ] {f-keys} Upgrade key in a safe wallet or a Squads multisig; deploy wallet separate from the house wallet.
   mode: external
   check: Moving the upgrade key is the owner's action. Verify read-only: solana program show <program id> --url devnet shows the upgrade authority; report whether it is a multisig.
   was: 7. Mainnet: blocked until legal is clear|Upgrade key in a safe wallet or a Squads multisig.
   why: Whoever holds the upgrade key controls the program and the money in it.
   done: The upgrade key is in a multisig and the deploy wallet is separate from the house.
-- [ ] {f-plan} Written deploy + rollback plan (same program ID, config checklist, how to pause).
+  note: 5 Dec: devnet done (upgrade authority = Squads 2-of-2 vault Ht9m…, deploy wallet 6CsG… is not the house CMSs…). Mainnet still open: Squads accounts are per network, so create a mainnet multisig and hand the program to it right after the mainnet deploy (runbook step 1.6).
+- [x] {f-plan} Written deploy + rollback plan (same program ID, config checklist, how to pause).
   mode: claude
   check: Write a mainnet deploy + rollback runbook to brand/launch/mainnet-runbook.md for owner review (deploy, init, config, pause, rollback). PASS when the file exists and covers all five.
   who: claude
   after: f-review, f-tests
   why: A written plan makes the switch calm and makes a rollback possible.
   done: A deploy + rollback plan exists: program ID, config steps and how to pause.
+  note: 5 Dec: brand/launch/mainnet-runbook.md covers deploy, init, config, pause and rollback (lean v3 303,208 B = 1.54 SOL rent on mainnet; mainnet accepts SBPF v3, mainnet ORAO is v3).
 
 ## Phase F · Mainnet money & switch
 > Measured 5 Dec: lean launch build (`cargo build-sbf --features lean`, opt-level z, Whale merged into the jackpot instructions) = 331,736 bytes; mainnet rent 5 Dec. Re-measure right before deploying; nothing here is guaranteed.
