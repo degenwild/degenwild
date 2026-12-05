@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { pumpUrlOf, useSiteSettings } from '../siteSettings';
+import { pumpUrlOf, useSiteSettings, wildMintOf } from '../siteSettings';
 
 /** pump.fun page of the $WILD coin comes from the live site settings (set the contract address on #admin). */
 
@@ -33,6 +33,23 @@ function useMainnetFund(creatorSet: boolean) {
   return sol;
 }
 
+/** The $WILD contract address, shortened, tap to copy the full one (people paste it into their wallet or pump.fun). */
+export function CopyCA({ mint, long = false }: { mint: string; long?: boolean }) {
+  const [copied, setCopied] = useState(false);
+  const copy = () =>
+    void navigator.clipboard?.writeText(mint).then(() => {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1600);
+    }, () => {});
+  return (
+    <button type="button" className={`launch-ca ${copied ? 'copied' : ''}`} onClick={copy} title={`Copy the $WILD contract address: ${mint}`}>
+      <span>CA</span>
+      <code>{long ? mint : `${mint.slice(0, 4)}…${mint.slice(-4)}`}</code>
+      <i>{copied ? 'Copied' : 'Copy'}</i>
+    </button>
+  );
+}
+
 const LOGO = `${import.meta.env.BASE_URL}pumpfun-logo.svg`;
 
 export function LaunchBanner() {
@@ -63,6 +80,7 @@ export function LaunchBanner() {
             Buy on pump.fun ↗
           </a>
         )}
+        {WILD_PUMP_URL && <CopyCA mint={wildMintOf(settings)} />}
       </div>
       <span
         className="launch-note"

@@ -2402,3 +2402,13 @@ img.coin-svg.coin-silver{box-shadow:0 1.5px 0 #9aa1ab,0 3px 0 #4e545c,0 4px 7px 
 .ld-open{margin-top:6px;padding:0;border:0;background:none;color:#ff6a70;font:700 12.5px Inter,sans-serif;cursor:pointer}
 .ld-open:hover{color:#fff}
 @media (max-width:640px){.ld{padding:16px 14px 4px}.ld-title{font-size:30px}.ld-count{align-items:flex-start}.ld-stop{grid-template-columns:56px 26px 1fr;gap:0 8px}.ld-stop::before{left:76px}.ld-time b{font-size:17px}}
+/* $WILD contract address chip (banner + leaderboard): tap to copy */
+.launch-ca{display:inline-flex;align-items:center;gap:7px;padding:5px 9px;border:1px solid #ff454d55;border-radius:6px;background:#0d0909;color:var(--text);font:700 11px Inter,sans-serif;cursor:pointer}
+.launch-ca span{color:#ff6b72;letter-spacing:.06em}
+.launch-ca code{font:600 12px ui-monospace,Menlo,monospace;color:#fff;overflow-wrap:anywhere;text-align:left}
+.launch-ca i{font-style:normal;color:#a79b9b;font-size:10px}
+.launch-ca:hover{border-color:#ff454d;box-shadow:0 0 12px #ff202b33}
+.launch-ca.copied{border-color:#3ddc84}.launch-ca.copied i{color:#3ddc84}
+.lb-ca{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0 4px}
+.lb-ca a{color:#a79b9b;font:700 12px Inter,sans-serif;text-decoration:none}.lb-ca a:hover{color:#fff}
+@media(max-width:760px){.launch-main{flex-wrap:wrap}.launch-ca{padding:4px 7px}.launch-ca i{display:none}.lb-ca .launch-ca code{font-size:11px}}

@@ -1,6 +1,7 @@
 import { type Address } from '@solana/kit';
 import { useEffect, useState } from 'react';
 import { useSiteSettings, wildMintOf } from '../siteSettings';
+import { CopyCA } from './LaunchBanner';
 import { short, type Names } from '../format';
 
 type Holder = { rank: number; owner: string; amount: string; percent: number };
@@ -54,6 +55,13 @@ export function LeaderboardPage({ names, me }: { names: Names; me?: Address }) {
           The top 100 $WILD holders, live from Solana. $WILD is getting playable features in the arena, and holders will be
           able to earn rewards. Climb the board.
         </p>
+        {WILD_MINT && (
+          <div className="lb-ca">
+            <CopyCA mint={WILD_MINT} long />
+            <a href={`https://solscan.io/token/${WILD_MINT}`} target="_blank" rel="noreferrer">Solscan ↗</a>
+            <a href={`https://pump.fun/coin/${WILD_MINT}`} target="_blank" rel="noreferrer">pump.fun ↗</a>
+          </div>
+        )}
         <div className="trust-badges">
           <span>
             <b>Holders:</b> {data ? data.holderCount.toLocaleString() : 'after launch'}

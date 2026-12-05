@@ -90,10 +90,10 @@ Contract address: ${links} only. Anything else is fake.
 CA: ${mint}
 
 holder perks (from mainnet):
-→ 100K: 2.5% fee instead of 3.5% + unique username
-→ 1M: weekly SOL wager race
-→ live holder leaderboard: degenwild.app
+- 100K: 2.5% fee (not 3.5%) + unique username
+- 1M: weekly SOL wager race
 
+holder leaderboard: degenwild.app
 arena on devnet (free play) for now.
 
 ${pump}`,

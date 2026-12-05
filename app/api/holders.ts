@@ -4,12 +4,14 @@
 //
 // Env: HOLDERS_RPC_URL  a mainnet RPC URL (optional). Defaults to FAUCET_RPC_URL with "devnet" swapped for
 // "mainnet" (Helius keys work on both), else the public mainnet RPC. Read-only, cached for 60 s.
-// Self-contained on purpose: Vercel loads api/*.ts without bundling, so no imports from ../src.
+// Self-contained on purpose: Vercel loads api/*.ts without bundling, so no imports from ../src (packages are fine).
 const RPC =
   process.env.HOLDERS_RPC_URL ??
   process.env.MAINNET_RPC_URL ??
   (process.env.FAUCET_RPC_URL?.includes('devnet') ? process.env.FAUCET_RPC_URL.replace('devnet', 'mainnet') : undefined) ??
   'https://api.mainnet-beta.solana.com';
+
+import { address, isOffCurveAddress } from '@solana/kit';
 
 const TOKEN_PROGRAMS = ['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb'];
 const B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
@@ -130,6 +132,10 @@ export async function GET(req: Request): Promise<Response> {
       const owner = base58(d.subarray(0, 32));
       byOwner.set(owner, (byOwner.get(owner) ?? 0n) + amount);
     }
+    // Only real wallets rank. Owners that are program addresses (off the ed25519 curve) are pools and vaults: pump.fun's
+    // bonding curve holds most of the supply before graduation, then the PumpSwap pool does. Listing them as the
+    // "top holder" would mislead people.
+    for (const owner of [...byOwner.keys()]) if (await isOffCurveAddress(address(owner))) byOwner.delete(owner);
 
     const supplyInfo = await rpc<{ value: { amount: string; decimals: number } }>('getTokenSupply', [mint, { commitment: 'confirmed' }]);
     const supply = BigInt(supplyInfo.value.amount);
