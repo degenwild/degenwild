@@ -10,6 +10,7 @@ export * from "./battle";
 export * from "./holderConfig";
 export * from "./jackpotRound";
 export * from "./jackpotState";
+export * from "./pauseState";
 export * from "./platformConfig";
 export * from "./profile";
 export * from "./usernameClaim";

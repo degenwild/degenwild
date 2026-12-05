@@ -45,7 +45,7 @@ import {
   type ResolvedInstructionAccount,
   type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
-import { findBattlePda } from "../pdas";
+import { findBattlePda, findPauseStatePda } from "../pdas";
 import { DEGENWILD_PROGRAM_ADDRESS } from "../programs";
 
 export const CREATE_BATTLE_DISCRIMINATOR: ReadonlyUint8Array = new Uint8Array([
@@ -64,6 +64,7 @@ export type CreateBattleInstruction<
   TAccountBattle extends string | AccountMeta<string> = string,
   TAccountSystemProgram extends string | AccountMeta<string> =
     "11111111111111111111111111111111",
+  TAccountPauseState extends string | AccountMeta<string> = string,
   TRemainingAccounts extends readonly AccountMeta<string>[] = [],
 > = Instruction<TProgram> &
   InstructionWithData<ReadonlyUint8Array> &
@@ -79,6 +80,9 @@ export type CreateBattleInstruction<
       TAccountSystemProgram extends string
         ? ReadonlyAccount<TAccountSystemProgram>
         : TAccountSystemProgram,
+      TAccountPauseState extends string
+        ? ReadonlyAccount<TAccountPauseState>
+        : TAccountPauseState,
       ...TRemainingAccounts,
     ]
   >;
@@ -132,10 +136,12 @@ export type CreateBattleAsyncInput<
   TAccountBattle extends InstructionAccountInput = InstructionAccountInput,
   TAccountSystemProgram extends InstructionAccountInput =
     InstructionAccountInput,
+  TAccountPauseState extends InstructionAccountInput = InstructionAccountInput,
 > = {
   creator: TAccountCreator;
   battle?: TAccountBattle;
   systemProgram?: TAccountSystemProgram;
+  pauseState?: TAccountPauseState;
   battleId: CreateBattleInstructionDataArgs["battleId"];
   amount: CreateBattleInstructionDataArgs["amount"];
   creatorSide: CreateBattleInstructionDataArgs["creatorSide"];
@@ -145,12 +151,14 @@ export async function getCreateBattleInstructionAsync<
   TAccountCreator extends InstructionSignerInput,
   TAccountBattle extends InstructionAccountInput,
   TAccountSystemProgram extends InstructionAccountInput,
+  TAccountPauseState extends InstructionAccountInput,
   TProgramAddress extends Address = typeof DEGENWILD_PROGRAM_ADDRESS,
 >(
   input: CreateBattleAsyncInput<
     TAccountCreator,
     TAccountBattle,
-    TAccountSystemProgram
+    TAccountSystemProgram,
+    TAccountPauseState
   >,
   config?: {
     programAddress?: TProgramAddress | { readonly address: TProgramAddress };
@@ -169,6 +177,10 @@ export async function getCreateBattleInstructionAsync<
     ResolvedInstructionAccountMeta<
       TAccountSystemProgram,
       InstructionAccountInputAddress<TAccountSystemProgram>
+    >,
+    ResolvedInstructionAccountMeta<
+      TAccountPauseState,
+      InstructionAccountInputAddress<TAccountPauseState>
     >
   >
 > {
@@ -189,6 +201,11 @@ export async function getCreateBattleInstructionAsync<
     battle: { value: input.battle ?? null, isSigner: false, isWritable: true },
     systemProgram: {
       value: input.systemProgram ?? null,
+      isSigner: false,
+      isWritable: false,
+    },
+    pauseState: {
+      value: input.pauseState ?? null,
       isSigner: false,
       isWritable: false,
     },
@@ -218,12 +235,16 @@ export async function getCreateBattleInstructionAsync<
     accounts.systemProgram.value =
       "11111111111111111111111111111111" as Address<"11111111111111111111111111111111">;
   }
+  if (!accounts.pauseState.value) {
+    accounts.pauseState.value = await findPauseStatePda({ programAddress });
+  }
 
   return Object.freeze({
     accounts: [
       getAccountMeta("creator", accounts.creator),
       getAccountMeta("battle", accounts.battle),
       getAccountMeta("systemProgram", accounts.systemProgram),
+      getAccountMeta("pauseState", accounts.pauseState),
     ],
     data: getCreateBattleInstructionDataEncoder().encode(
       args as CreateBattleInstructionDataArgs,
@@ -242,6 +263,10 @@ export async function getCreateBattleInstructionAsync<
     ResolvedInstructionAccountMeta<
       TAccountSystemProgram,
       InstructionAccountInputAddress<TAccountSystemProgram>
+    >,
+    ResolvedInstructionAccountMeta<
+      TAccountPauseState,
+      InstructionAccountInputAddress<TAccountPauseState>
     >
   >);
 }
@@ -251,10 +276,12 @@ export type CreateBattleInput<
   TAccountBattle extends InstructionAccountInput = InstructionAccountInput,
   TAccountSystemProgram extends InstructionAccountInput =
     InstructionAccountInput,
+  TAccountPauseState extends InstructionAccountInput = InstructionAccountInput,
 > = {
   creator: TAccountCreator;
   battle: TAccountBattle;
   systemProgram?: TAccountSystemProgram;
+  pauseState: TAccountPauseState;
   battleId: CreateBattleInstructionDataArgs["battleId"];
   amount: CreateBattleInstructionDataArgs["amount"];
   creatorSide: CreateBattleInstructionDataArgs["creatorSide"];
@@ -264,12 +291,14 @@ export function getCreateBattleInstruction<
   TAccountCreator extends InstructionSignerInput,
   TAccountBattle extends InstructionAccountInput,
   TAccountSystemProgram extends InstructionAccountInput,
+  TAccountPauseState extends InstructionAccountInput,
   TProgramAddress extends Address = typeof DEGENWILD_PROGRAM_ADDRESS,
 >(
   input: CreateBattleInput<
     TAccountCreator,
     TAccountBattle,
-    TAccountSystemProgram
+    TAccountSystemProgram,
+    TAccountPauseState
   >,
   config?: {
     programAddress?: TProgramAddress | { readonly address: TProgramAddress };
@@ -287,6 +316,10 @@ export function getCreateBattleInstruction<
   ResolvedInstructionAccountMeta<
     TAccountSystemProgram,
     InstructionAccountInputAddress<TAccountSystemProgram>
+  >,
+  ResolvedInstructionAccountMeta<
+    TAccountPauseState,
+    InstructionAccountInputAddress<TAccountPauseState>
   >
 > {
   // Program address.
@@ -306,6 +339,11 @@ export function getCreateBattleInstruction<
     battle: { value: input.battle ?? null, isSigner: false, isWritable: true },
     systemProgram: {
       value: input.systemProgram ?? null,
+      isSigner: false,
+      isWritable: false,
+    },
+    pauseState: {
+      value: input.pauseState ?? null,
       isSigner: false,
       isWritable: false,
     },
@@ -329,6 +367,7 @@ export function getCreateBattleInstruction<
       getAccountMeta("creator", accounts.creator),
       getAccountMeta("battle", accounts.battle),
       getAccountMeta("systemProgram", accounts.systemProgram),
+      getAccountMeta("pauseState", accounts.pauseState),
     ],
     data: getCreateBattleInstructionDataEncoder().encode(
       args as CreateBattleInstructionDataArgs,
@@ -347,6 +386,10 @@ export function getCreateBattleInstruction<
     ResolvedInstructionAccountMeta<
       TAccountSystemProgram,
       InstructionAccountInputAddress<TAccountSystemProgram>
+    >,
+    ResolvedInstructionAccountMeta<
+      TAccountPauseState,
+      InstructionAccountInputAddress<TAccountPauseState>
     >
   >);
 }
@@ -360,6 +403,7 @@ export type ParsedCreateBattleInstruction<
     creator: TAccountMetas[0];
     battle: TAccountMetas[1];
     systemProgram: TAccountMetas[2];
+    pauseState: TAccountMetas[3];
   };
   data: CreateBattleInstructionData;
 };
@@ -372,12 +416,12 @@ export function parseCreateBattleInstruction<
     InstructionWithAccounts<TAccountMetas> &
     InstructionWithData<ReadonlyUint8Array>,
 ): ParsedCreateBattleInstruction<TProgram, TAccountMetas> {
-  if (instruction.accounts.length < 3) {
+  if (instruction.accounts.length < 4) {
     throw new SolanaError(
       SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS,
       {
         actualAccountMetas: instruction.accounts.length,
-        expectedAccountMetas: 3,
+        expectedAccountMetas: 4,
       },
     );
   }
@@ -393,6 +437,7 @@ export function parseCreateBattleInstruction<
       creator: getNextAccount(),
       battle: getNextAccount(),
       systemProgram: getNextAccount(),
+      pauseState: getNextAccount(),
     },
     data: getCreateBattleInstructionDataDecoder().decode(instruction.data),
   };

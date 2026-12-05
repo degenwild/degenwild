@@ -28,5 +28,6 @@
   "6026": "Holder fee can't be higher than the normal fee",
   "6027": "Only the admin or the keeper can change the holder minimum",
   "6028": "Unknown jackpot mode (0 = Degen, 1 = Whale)",
-  "6029": "Usernames are for $WILD holders: hold the minimum $WILD to claim one"
+  "6029": "Usernames are for $WILD holders: hold the minimum $WILD to claim one",
+  "6030": "DegenWild is paused for maintenance: new games are off for now, payouts and refunds still work"
 }

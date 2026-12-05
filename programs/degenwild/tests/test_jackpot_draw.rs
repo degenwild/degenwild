@@ -98,6 +98,7 @@ fn enter(svm: &mut LiteSVM, player: &Keypair, amount: u64) -> Result<(), String>
             jackpot_state: state_pda(),
             round: round_pda(1),
             system_program: system_program::ID,
+            pause_state: anchor_lang::prelude::Pubkey::find_program_address(&[degenwild::constants::PAUSE_SEED], &degenwild::id()).0,
         }
         .to_account_metas(None),
     );

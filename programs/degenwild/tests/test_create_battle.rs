@@ -49,6 +49,7 @@ fn create_battle_tx(
             creator: creator.pubkey(),
             battle,
             system_program: system_program::ID,
+            pause_state: anchor_lang::prelude::Pubkey::find_program_address(&[degenwild::constants::PAUSE_SEED], &degenwild::id()).0,
         }
         .to_account_metas(None),
     );
@@ -108,6 +109,7 @@ fn join_battle_tx(
             randomness_request: Pubkey::default(),
             orao_program: Pubkey::default(),
             system_program: system_program::ID,
+            pause_state: anchor_lang::prelude::Pubkey::find_program_address(&[degenwild::constants::PAUSE_SEED], &degenwild::id()).0,
         }
         .to_account_metas(None),
     );
@@ -353,6 +355,7 @@ fn create_battle_side_tx(
             creator: creator.pubkey(),
             battle,
             system_program: system_program::ID,
+            pause_state: anchor_lang::prelude::Pubkey::find_program_address(&[degenwild::constants::PAUSE_SEED], &degenwild::id()).0,
         }
         .to_account_metas(None),
     );

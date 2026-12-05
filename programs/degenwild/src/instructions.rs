@@ -15,6 +15,8 @@ pub use refund_expired_battle::*;
 pub mod username;
 pub use username::*;
 pub mod jackpot;
+pub mod pause;
 pub use jackpot::*;
+pub use pause::*;
 pub mod holder;
 pub use holder::*;

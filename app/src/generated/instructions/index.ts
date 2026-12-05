@@ -22,6 +22,7 @@ export * from "./leaveJackpot";
 export * from "./refundExpiredBattle";
 export * from "./refundJackpot";
 export * from "./setHolderMin";
+export * from "./setPaused";
 export * from "./settleBattle";
 export * from "./settleJackpot";
 export * from "./updateHolderConfig";

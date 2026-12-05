@@ -1,5 +1,5 @@
 use crate::{
-    constants::BATTLE_SEED,
+    constants::{BATTLE_SEED, PAUSE_SEED},
     error::ErrorCode,
     state::{Battle, BattleStatus},
 };
@@ -49,9 +49,14 @@ pub struct JoinBattle<'info> {
     pub orao_program: UncheckedAccount<'info>,
 
     pub system_program: Program<'info, System>,
+
+    /// CHECK: Emergency pause PDA (may not exist yet = not paused); read by require_not_paused.
+    #[account(seeds = [PAUSE_SEED], bump)]
+    pub pause_state: UncheckedAccount<'info>,
 }
 
 pub fn handle_join_battle(ctx: Context<JoinBattle>, amount: u64, nonce: u64) -> Result<()> {
+    crate::instructions::pause::require_not_paused(&ctx.accounts.pause_state)?;
     let battle = &ctx.accounts.battle;
 
     require!(

@@ -43,6 +43,7 @@ import {
   type ResolvedInstructionAccount,
   type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
+import { findPauseStatePda } from "../pdas";
 import { DEGENWILD_PROGRAM_ADDRESS } from "../programs";
 
 export const ENTER_JACKPOT_DISCRIMINATOR: ReadonlyUint8Array = new Uint8Array([
@@ -62,6 +63,7 @@ export type EnterJackpotInstruction<
   TAccountRound extends string | AccountMeta<string> = string,
   TAccountSystemProgram extends string | AccountMeta<string> =
     "11111111111111111111111111111111",
+  TAccountPauseState extends string | AccountMeta<string> = string,
   TRemainingAccounts extends readonly AccountMeta<string>[] = [],
 > = Instruction<TProgram> &
   InstructionWithData<ReadonlyUint8Array> &
@@ -80,6 +82,9 @@ export type EnterJackpotInstruction<
       TAccountSystemProgram extends string
         ? ReadonlyAccount<TAccountSystemProgram>
         : TAccountSystemProgram,
+      TAccountPauseState extends string
+        ? ReadonlyAccount<TAccountPauseState>
+        : TAccountPauseState,
       ...TRemainingAccounts,
     ]
   >;
@@ -124,56 +129,66 @@ export function getEnterJackpotInstructionDataCodec(): FixedSizeCodec<
   );
 }
 
-export type EnterJackpotInput<
+export type EnterJackpotAsyncInput<
   TAccountPlayer extends InstructionSignerInput = InstructionSignerInput,
   TAccountJackpotState extends InstructionAccountInput =
     InstructionAccountInput,
   TAccountRound extends InstructionAccountInput = InstructionAccountInput,
   TAccountSystemProgram extends InstructionAccountInput =
     InstructionAccountInput,
+  TAccountPauseState extends InstructionAccountInput = InstructionAccountInput,
 > = {
   player: TAccountPlayer;
   jackpotState: TAccountJackpotState;
   /** The current round. Created by its first entrant, who pays (and later gets back) the rent. */
   round: TAccountRound;
   systemProgram?: TAccountSystemProgram;
+  pauseState?: TAccountPauseState;
   amount: EnterJackpotInstructionDataArgs["amount"];
   mode: EnterJackpotInstructionDataArgs["mode"];
 };
 
-export function getEnterJackpotInstruction<
+export async function getEnterJackpotInstructionAsync<
   TAccountPlayer extends InstructionSignerInput,
   TAccountJackpotState extends InstructionAccountInput,
   TAccountRound extends InstructionAccountInput,
   TAccountSystemProgram extends InstructionAccountInput,
+  TAccountPauseState extends InstructionAccountInput,
   TProgramAddress extends Address = typeof DEGENWILD_PROGRAM_ADDRESS,
 >(
-  input: EnterJackpotInput<
+  input: EnterJackpotAsyncInput<
     TAccountPlayer,
     TAccountJackpotState,
     TAccountRound,
-    TAccountSystemProgram
+    TAccountSystemProgram,
+    TAccountPauseState
   >,
   config?: {
     programAddress?: TProgramAddress | { readonly address: TProgramAddress };
   },
-): EnterJackpotInstruction<
-  TProgramAddress,
-  ResolvedInstructionAccountMeta<
-    TAccountPlayer,
-    InstructionAccountInputAddress<TAccountPlayer>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountJackpotState,
-    InstructionAccountInputAddress<TAccountJackpotState>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountRound,
-    InstructionAccountInputAddress<TAccountRound>
-  >,
-  ResolvedInstructionAccountMeta<
-    TAccountSystemProgram,
-    InstructionAccountInputAddress<TAccountSystemProgram>
+): Promise<
+  EnterJackpotInstruction<
+    TProgramAddress,
+    ResolvedInstructionAccountMeta<
+      TAccountPlayer,
+      InstructionAccountInputAddress<TAccountPlayer>
+    >,
+    ResolvedInstructionAccountMeta<
+      TAccountJackpotState,
+      InstructionAccountInputAddress<TAccountJackpotState>
+    >,
+    ResolvedInstructionAccountMeta<
+      TAccountRound,
+      InstructionAccountInputAddress<TAccountRound>
+    >,
+    ResolvedInstructionAccountMeta<
+      TAccountSystemProgram,
+      InstructionAccountInputAddress<TAccountSystemProgram>
+    >,
+    ResolvedInstructionAccountMeta<
+      TAccountPauseState,
+      InstructionAccountInputAddress<TAccountPauseState>
+    >
   >
 > {
   // Program address.
@@ -201,6 +216,11 @@ export function getEnterJackpotInstruction<
       isSigner: false,
       isWritable: false,
     },
+    pauseState: {
+      value: input.pauseState ?? null,
+      isSigner: false,
+      isWritable: false,
+    },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -215,6 +235,9 @@ export function getEnterJackpotInstruction<
     accounts.systemProgram.value =
       "11111111111111111111111111111111" as Address<"11111111111111111111111111111111">;
   }
+  if (!accounts.pauseState.value) {
+    accounts.pauseState.value = await findPauseStatePda({ programAddress });
+  }
 
   return Object.freeze({
     accounts: [
@@ -222,6 +245,7 @@ export function getEnterJackpotInstruction<
       getAccountMeta("jackpotState", accounts.jackpotState),
       getAccountMeta("round", accounts.round),
       getAccountMeta("systemProgram", accounts.systemProgram),
+      getAccountMeta("pauseState", accounts.pauseState),
     ],
     data: getEnterJackpotInstructionDataEncoder().encode(
       args as EnterJackpotInstructionDataArgs,
@@ -244,6 +268,152 @@ export function getEnterJackpotInstruction<
     ResolvedInstructionAccountMeta<
       TAccountSystemProgram,
       InstructionAccountInputAddress<TAccountSystemProgram>
+    >,
+    ResolvedInstructionAccountMeta<
+      TAccountPauseState,
+      InstructionAccountInputAddress<TAccountPauseState>
+    >
+  >);
+}
+
+export type EnterJackpotInput<
+  TAccountPlayer extends InstructionSignerInput = InstructionSignerInput,
+  TAccountJackpotState extends InstructionAccountInput =
+    InstructionAccountInput,
+  TAccountRound extends InstructionAccountInput = InstructionAccountInput,
+  TAccountSystemProgram extends InstructionAccountInput =
+    InstructionAccountInput,
+  TAccountPauseState extends InstructionAccountInput = InstructionAccountInput,
+> = {
+  player: TAccountPlayer;
+  jackpotState: TAccountJackpotState;
+  /** The current round. Created by its first entrant, who pays (and later gets back) the rent. */
+  round: TAccountRound;
+  systemProgram?: TAccountSystemProgram;
+  pauseState: TAccountPauseState;
+  amount: EnterJackpotInstructionDataArgs["amount"];
+  mode: EnterJackpotInstructionDataArgs["mode"];
+};
+
+export function getEnterJackpotInstruction<
+  TAccountPlayer extends InstructionSignerInput,
+  TAccountJackpotState extends InstructionAccountInput,
+  TAccountRound extends InstructionAccountInput,
+  TAccountSystemProgram extends InstructionAccountInput,
+  TAccountPauseState extends InstructionAccountInput,
+  TProgramAddress extends Address = typeof DEGENWILD_PROGRAM_ADDRESS,
+>(
+  input: EnterJackpotInput<
+    TAccountPlayer,
+    TAccountJackpotState,
+    TAccountRound,
+    TAccountSystemProgram,
+    TAccountPauseState
+  >,
+  config?: {
+    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
+  },
+): EnterJackpotInstruction<
+  TProgramAddress,
+  ResolvedInstructionAccountMeta<
+    TAccountPlayer,
+    InstructionAccountInputAddress<TAccountPlayer>
+  >,
+  ResolvedInstructionAccountMeta<
+    TAccountJackpotState,
+    InstructionAccountInputAddress<TAccountJackpotState>
+  >,
+  ResolvedInstructionAccountMeta<
+    TAccountRound,
+    InstructionAccountInputAddress<TAccountRound>
+  >,
+  ResolvedInstructionAccountMeta<
+    TAccountSystemProgram,
+    InstructionAccountInputAddress<TAccountSystemProgram>
+  >,
+  ResolvedInstructionAccountMeta<
+    TAccountPauseState,
+    InstructionAccountInputAddress<TAccountPauseState>
+  >
+> {
+  // Program address.
+  const programAddressInput =
+    config?.programAddress ?? DEGENWILD_PROGRAM_ADDRESS;
+  const programAddress =
+    typeof programAddressInput === "string"
+      ? programAddressInput
+      : programAddressInput.address;
+
+  // Account meta helper.
+  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
+
+  // Original accounts.
+  const originalAccounts = {
+    player: { value: input.player ?? null, isSigner: true, isWritable: true },
+    jackpotState: {
+      value: input.jackpotState ?? null,
+      isSigner: false,
+      isWritable: false,
+    },
+    round: { value: input.round ?? null, isSigner: false, isWritable: true },
+    systemProgram: {
+      value: input.systemProgram ?? null,
+      isSigner: false,
+      isWritable: false,
+    },
+    pauseState: {
+      value: input.pauseState ?? null,
+      isSigner: false,
+      isWritable: false,
+    },
+  };
+  const accounts = originalAccounts as Record<
+    keyof typeof originalAccounts,
+    ResolvedInstructionAccount
+  >;
+
+  // Original args.
+  const args = { ...input };
+
+  // Resolve default values.
+  if (!accounts.systemProgram.value) {
+    accounts.systemProgram.value =
+      "11111111111111111111111111111111" as Address<"11111111111111111111111111111111">;
+  }
+
+  return Object.freeze({
+    accounts: [
+      getAccountMeta("player", accounts.player),
+      getAccountMeta("jackpotState", accounts.jackpotState),
+      getAccountMeta("round", accounts.round),
+      getAccountMeta("systemProgram", accounts.systemProgram),
+      getAccountMeta("pauseState", accounts.pauseState),
+    ],
+    data: getEnterJackpotInstructionDataEncoder().encode(
+      args as EnterJackpotInstructionDataArgs,
+    ),
+    programAddress,
+  } as EnterJackpotInstruction<
+    TProgramAddress,
+    ResolvedInstructionAccountMeta<
+      TAccountPlayer,
+      InstructionAccountInputAddress<TAccountPlayer>
+    >,
+    ResolvedInstructionAccountMeta<
+      TAccountJackpotState,
+      InstructionAccountInputAddress<TAccountJackpotState>
+    >,
+    ResolvedInstructionAccountMeta<
+      TAccountRound,
+      InstructionAccountInputAddress<TAccountRound>
+    >,
+    ResolvedInstructionAccountMeta<
+      TAccountSystemProgram,
+      InstructionAccountInputAddress<TAccountSystemProgram>
+    >,
+    ResolvedInstructionAccountMeta<
+      TAccountPauseState,
+      InstructionAccountInputAddress<TAccountPauseState>
     >
   >);
 }
@@ -259,6 +429,7 @@ export type ParsedEnterJackpotInstruction<
     /** The current round. Created by its first entrant, who pays (and later gets back) the rent. */
     round: TAccountMetas[2];
     systemProgram: TAccountMetas[3];
+    pauseState: TAccountMetas[4];
   };
   data: EnterJackpotInstructionData;
 };
@@ -271,12 +442,12 @@ export function parseEnterJackpotInstruction<
     InstructionWithAccounts<TAccountMetas> &
     InstructionWithData<ReadonlyUint8Array>,
 ): ParsedEnterJackpotInstruction<TProgram, TAccountMetas> {
-  if (instruction.accounts.length < 4) {
+  if (instruction.accounts.length < 5) {
     throw new SolanaError(
       SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS,
       {
         actualAccountMetas: instruction.accounts.length,
-        expectedAccountMetas: 4,
+        expectedAccountMetas: 5,
       },
     );
   }
@@ -293,6 +464,7 @@ export function parseEnterJackpotInstruction<
       jackpotState: getNextAccount(),
       round: getNextAccount(),
       systemProgram: getNextAccount(),
+      pauseState: getNextAccount(),
     },
     data: getEnterJackpotInstructionDataDecoder().decode(instruction.data),
   };

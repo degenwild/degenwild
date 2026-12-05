@@ -75,6 +75,8 @@ export const DEGENWILD_ERROR__HOLDER_KEEPER_ONLY = 0x178b; // 6027
 export const DEGENWILD_ERROR__INVALID_JACKPOT_MODE = 0x178c; // 6028
 /** UsernameHoldersOnly: Usernames are for $WILD holders: hold the minimum $WILD to claim one */
 export const DEGENWILD_ERROR__USERNAME_HOLDERS_ONLY = 0x178d; // 6029
+/** PlatformPaused: DegenWild is paused for maintenance: new games are off for now, payouts and refunds still work */
+export const DEGENWILD_ERROR__PLATFORM_PAUSED = 0x178e; // 6030
 
 export type DegenwildError =
   | typeof DEGENWILD_ERROR__ARITHMETIC_OVERFLOW
@@ -97,6 +99,7 @@ export type DegenwildError =
   | typeof DEGENWILD_ERROR__JACKPOT_NOT_OPEN
   | typeof DEGENWILD_ERROR__JACKPOT_REFUND_ACCOUNTS_MISMATCH
   | typeof DEGENWILD_ERROR__JACKPOT_WRONG_WINNER
+  | typeof DEGENWILD_ERROR__PLATFORM_PAUSED
   | typeof DEGENWILD_ERROR__RANDOMNESS_ALREADY_FULFILLED
   | typeof DEGENWILD_ERROR__RANDOMNESS_NOT_FULFILLED
   | typeof DEGENWILD_ERROR__RANDOMNESS_REQUEST_MISMATCH
@@ -131,6 +134,7 @@ if (process.env["NODE_ENV"] !== "production") {
     [DEGENWILD_ERROR__JACKPOT_NOT_OPEN]: `Jackpot round is not open`,
     [DEGENWILD_ERROR__JACKPOT_REFUND_ACCOUNTS_MISMATCH]: `Refund accounts do not match the round's players`,
     [DEGENWILD_ERROR__JACKPOT_WRONG_WINNER]: `Winner account does not match the drawn ticket`,
+    [DEGENWILD_ERROR__PLATFORM_PAUSED]: `DegenWild is paused for maintenance: new games are off for now, payouts and refunds still work`,
     [DEGENWILD_ERROR__RANDOMNESS_ALREADY_FULFILLED]: `ORAO randomness is already fulfilled; settle instead of refunding`,
     [DEGENWILD_ERROR__RANDOMNESS_NOT_FULFILLED]: `ORAO randomness has not been fulfilled yet`,
     [DEGENWILD_ERROR__RANDOMNESS_REQUEST_MISMATCH]: `ORAO randomness request does not match this battle`,

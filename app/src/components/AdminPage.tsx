@@ -10,6 +10,7 @@ import { fmtSol, short, timeAgo, type Names } from '../format';
 import { fmtUsd, useSolPrice } from '../price';
 import { type WalletStats, fetchWalletStats, useOnlineBreakdown } from '../chat';
 import { HolderFeeAdmin } from './HolderFeeAdmin';
+import { PauseAdmin } from './PauseAdmin';
 import { SquadsAdmin } from './SquadsAdmin';
 import { useChecklist } from './Checklist';
 import { LaunchPlan } from './LaunchPlan';
@@ -642,6 +643,7 @@ export function AdminPage({
         <>
         <LaunchControl admin={admin} />
 
+        {admin && <PauseAdmin admin={admin} run={run} />}
         {admin && <HolderFeeAdmin admin={admin} run={run} />}
         {admin && <SquadsAdmin admin={admin} run={run} />}
         </>

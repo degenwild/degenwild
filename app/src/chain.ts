@@ -53,6 +53,9 @@ import {
   getInitHolderConfigInstructionAsync,
   getSetHolderMinInstructionAsync,
   getUpdateHolderConfigInstructionAsync,
+  fetchMaybePauseState,
+  findPauseStatePda,
+  getSetPausedInstructionAsync,
 } from './generated';
 import { COINFLIP_FEE_BPS, ORAO_VRF_PROGRAM, REFUND_TIMEOUT_SLOTS } from './config';
 import type { AppClient } from './client';
@@ -475,6 +478,19 @@ export async function buildInitPlatform(admin: TransactionSigner) {
   return (await getInitializePlatformConfigInstructionAsync({ admin })) as Instruction;
 }
 
+/** Emergency pause: true while new games (create / join / jackpot entry) are switched off on-chain.
+ *  No pause account yet = never paused. Payouts, refunds and cancels always keep working. */
+export async function fetchPaused(rpc: Rpc): Promise<boolean> {
+  const [pda] = await findPauseStatePda();
+  const acc = await fetchMaybePauseState(rpc, pda, { commitment: 'confirmed' });
+  return acc.exists && acc.data.paused;
+}
+
+/** Platform admin only: switch new games off (true) or back on (false). */
+export async function buildSetPaused(admin: TransactionSigner, paused: boolean) {
+  return (await getSetPausedInstructionAsync({ admin, paused })) as Instruction;
+}
+
 /** Platform admin only: where the 3.5% fee goes from now on. */
 export async function buildUpdateTreasury(admin: TransactionSigner, newTreasury: Address) {
   return (await getUpdateTreasuryInstructionAsync({ admin, newTreasury })) as Instruction;
@@ -536,7 +552,8 @@ export async function jackpotOraoSeed(round: Address, roundId: bigint, nonce: bi
 }
 
 export async function buildEnterJackpot(player: TransactionSigner, amount: bigint, roundId: bigint, mode: JackpotMode = 'degen') {
-  const args = { player, jackpotState: await jackpotStateAddress(mode), round: await jackpotRoundAddress(roundId, mode), amount, mode: modeArg(mode) };
+  const [pauseState] = await findPauseStatePda();
+  const args = { player, jackpotState: await jackpotStateAddress(mode), round: await jackpotRoundAddress(roundId, mode), pauseState, amount, mode: modeArg(mode) };
   return getEnterJackpotInstruction(args) as Instruction;
 }
 

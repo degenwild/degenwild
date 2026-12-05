@@ -9,6 +9,7 @@
 export * from "./battle";
 export * from "./holderConfig";
 export * from "./newClaim";
+export * from "./pauseState";
 export * from "./platformConfig";
 export * from "./profile";
 export * from "./usernameClaim";

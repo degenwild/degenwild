@@ -11526,6 +11526,18 @@ var JACKPOT_STATE_DISCRIMINATOR = new Uint8Array([
   62
 ]);
 
+// src/generated/accounts/pauseState.ts
+var PAUSE_STATE_DISCRIMINATOR = new Uint8Array([
+  21,
+  123,
+  173,
+  77,
+  60,
+  203,
+  197,
+  145
+]);
+
 // src/generated/accounts/platformConfig.ts
 var PLATFORM_CONFIG_DISCRIMINATOR = new Uint8Array(
   [160, 78, 128, 0, 248, 83, 230, 160]
@@ -11896,6 +11908,18 @@ var SET_HOLDER_MIN_DISCRIMINATOR = new Uint8Array([
   67
 ]);
 
+// src/generated/instructions/setPaused.ts
+var SET_PAUSED_DISCRIMINATOR = new Uint8Array([
+  91,
+  60,
+  125,
+  192,
+  176,
+  225,
+  166,
+  218
+]);
+
 // src/generated/instructions/settleBattle.ts
 var SETTLE_BATTLE_DISCRIMINATOR = new Uint8Array([
   4,
@@ -12019,6 +12043,7 @@ var DEGENWILD_ERROR__HOLDER_FEE_TOO_HIGH = 6026;
 var DEGENWILD_ERROR__HOLDER_KEEPER_ONLY = 6027;
 var DEGENWILD_ERROR__INVALID_JACKPOT_MODE = 6028;
 var DEGENWILD_ERROR__USERNAME_HOLDERS_ONLY = 6029;
+var DEGENWILD_ERROR__PLATFORM_PAUSED = 6030;
 var degenwildErrorMessages;
 if (process.env["NODE_ENV"] !== "production") {
   degenwildErrorMessages = {
@@ -12042,6 +12067,7 @@ if (process.env["NODE_ENV"] !== "production") {
     [DEGENWILD_ERROR__JACKPOT_NOT_OPEN]: `Jackpot round is not open`,
     [DEGENWILD_ERROR__JACKPOT_REFUND_ACCOUNTS_MISMATCH]: `Refund accounts do not match the round's players`,
     [DEGENWILD_ERROR__JACKPOT_WRONG_WINNER]: `Winner account does not match the drawn ticket`,
+    [DEGENWILD_ERROR__PLATFORM_PAUSED]: `DegenWild is paused for maintenance: new games are off for now, payouts and refunds still work`,
     [DEGENWILD_ERROR__RANDOMNESS_ALREADY_FULFILLED]: `ORAO randomness is already fulfilled; settle instead of refunding`,
     [DEGENWILD_ERROR__RANDOMNESS_NOT_FULFILLED]: `ORAO randomness has not been fulfilled yet`,
     [DEGENWILD_ERROR__RANDOMNESS_REQUEST_MISMATCH]: `ORAO randomness request does not match this battle`,
@@ -12119,7 +12145,8 @@ var program_errors_default = {
   "6026": "Holder fee can't be higher than the normal fee",
   "6027": "Only the admin or the keeper can change the holder minimum",
   "6028": "Unknown jackpot mode (0 = Degen, 1 = Whale)",
-  "6029": "Usernames are for $WILD holders: hold the minimum $WILD to claim one"
+  "6029": "Usernames are for $WILD holders: hold the minimum $WILD to claim one",
+  "6030": "DegenWild is paused for maintenance: new games are off for now, payouts and refunds still work"
 };
 
 // src/chain.ts

@@ -76,6 +76,9 @@ pub const JACKPOT_COUNTDOWN_SECS: i64 = 120;
 /// Holder fee settings PDA: [HOLDER_CONFIG_SEED].
 pub const HOLDER_CONFIG_SEED: &[u8] = b"holder_config";
 
+/// Emergency pause PDA: [PAUSE_SEED]. Missing = not paused.
+pub const PAUSE_SEED: &[u8] = b"pause";
+
 /// SPL Token and Token-2022: the two programs a $WILD token account can belong to.
 pub const SPL_TOKEN_PROGRAM: Pubkey = pubkey!("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA");
 pub const TOKEN_2022_PROGRAM: Pubkey = pubkey!("TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb");

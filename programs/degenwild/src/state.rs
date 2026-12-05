@@ -124,3 +124,11 @@ pub struct HolderConfig {
     pub enabled: bool,
     pub bump: u8,
 }
+
+/// Emergency pause for new play (see instructions/pause.rs).
+#[account]
+#[derive(InitSpace)]
+pub struct PauseState {
+    pub paused: bool,
+    pub bump: u8,
+}

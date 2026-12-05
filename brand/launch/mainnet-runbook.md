@@ -12,16 +12,16 @@ approved and run by the owner. Written 5 Dec 2026 from the devnet setup (program
 | Deploy wallet (CLI) | `6CsGWY2TppwQM6SavjfuWRqedVCHspEnWT6NgsjF6GmU` (separate from the house wallet `CMSsRH5G…`) |
 | Randomness | ORAO VRF `VRFzZoJdhFWL8rkvu87LpKM3RbcVezpMEc6X5GVDr7y` (same ID on mainnet; mainnet ORAO is SBPF v3, so mainnet accepts v3) |
 | Fees | 3.5% coinflip + both jackpots, fixed in code (`COINFLIP_FEE_BPS`); holder fee 2.5% via holder config (never above 3.5%) |
-| Lean build (mainnet day 1) | `cargo build-sbf --arch v3 --features lean`, 303,208 B, program rent 1.54 SOL (+1.54 buffer, returned) |
-| Full build (48 h later) | `cargo build-sbf --arch v3`, 382,896 B, rent 1.95 SOL (needs `solana program extend` +~80 KB, ~0.41 SOL) |
+| Lean build (mainnet day 1) | `cargo build-sbf --arch v3 --features lean`, 319,560 B (with pause), program rent ~1.62 SOL (+~1.62 buffer, returned) |
+| Full build (48 h later) | `cargo build-sbf --arch v3`, 399,088 B, rent ~2.03 SOL (needs `solana program extend` +~80 KB, ~0.41 SOL) |
 
 ## 1. Deploy (owner runs, Claude assists)
 
 1. GO from `d-review` in #admin (security clear, 4 SOL fund in, site stable).
-2. `solana config set -u <mainnet RPC>`; deploy wallet holds ~3.2 SOL (1.54 program + 1.54 buffer + fees).
+2. `solana config set -u <mainnet RPC>`; deploy wallet holds ~3.3 SOL (1.62 program + 1.62 buffer + fees).
 3. Build lean v3 from the tagged commit: `git tag mainnet-v1 && cargo build-sbf --arch v3 --features lean`.
    Record `sha256sum target/deploy/degenwild.so` in NOTES.
-4. Deploy with no headroom: `solana program deploy target/deploy/degenwild.so --program-id target/deploy/degenwild-keypair.json --max-len 303208`.
+4. Deploy with no headroom: `solana program deploy target/deploy/degenwild.so --program-id target/deploy/degenwild-keypair.json --max-len 319560`.
 5. Check: `solana program show 6Gv4… -u mainnet-beta` (data length, authority = deploy wallet for now).
 6. Same hour: create a mainnet Squads v4 multisig (2-of-2: Phantom `4VUJ…` + CLI `6CsG…`) and
    `solana program set-upgrade-authority 6Gv4… --new-upgrade-authority <mainnet vault>`. Ticks `f-keys`.
@@ -43,16 +43,17 @@ approved and run by the owner. Written 5 Dec 2026 from the devnet setup (program
 5. #admin → Launch control box 4: "Mainnet is live now".
 6. Small real test (owner): 0.05 SOL coinflip vs a second wallet, one Degen + one Whale round; fee reaches the treasury; Verify fairness passes.
 
-## 4. Pause (what exists today)
+## 4. Pause
 
-There is **no on-chain pause switch**. Settle and refund are permissionless, so players can always get paid or refunded.
-Ways to stop new play, fastest first:
+On-chain emergency pause (since Squads #6 on devnet; in the lean build too): #admin → Launch → **Emergency pause**,
+signed by the admin wallet `4VUJ…`. While paused the program refuses coinflip create / join and jackpot entries; cancel,
+settle, refund, leave and draws keep working, so no stake can get stuck. Players see the maintenance page within 30 s
+(on devnet it mentions the move to mainnet; on mainnet it says scheduled maintenance) and can click through to cancel
+their own open coinflips. Reopen with the same card. Use it for the devnet → mainnet switch and for any incident.
 
-1. Degen Bot: set `HOUSE_PAUSED_UNTIL` in Vercel to a future time (house stops joining; no redeploy of code).
-2. Site: Vercel → Deployments → roll back to a "maintenance" deployment or a build that hides create/join. Players can
-   still call the program directly, so this only stops the site.
-3. Program: Squads upgrade to an emergency build that refuses create / join / enter but keeps settle / cancel / refund
-   working. Both keys sign. Takes ~10 min once the buffer is ready: keep that build prepared before the switch.
+Also available:
+1. Degen Bot only: set `HOUSE_PAUSED_UNTIL` in Vercel to a future time.
+2. Site: Vercel → Deployments → promote an earlier deployment.
 
 ## 5. Rollback
 

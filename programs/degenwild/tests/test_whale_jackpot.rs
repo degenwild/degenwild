@@ -89,6 +89,7 @@ fn enter_whale(svm: &mut LiteSVM, player: &Keypair, round_id: u64, amount: u64) 
             jackpot_state: whale_state(),
             round: whale_round(round_id),
             system_program: system_program::ID,
+            pause_state: anchor_lang::prelude::Pubkey::find_program_address(&[degenwild::constants::PAUSE_SEED], &degenwild::id()).0,
         }
         .to_account_metas(None),
     );
@@ -104,6 +105,7 @@ fn enter_degen(svm: &mut LiteSVM, player: &Keypair, round_id: u64, amount: u64) 
             jackpot_state: degen_state(),
             round: degen_round(round_id),
             system_program: system_program::ID,
+            pause_state: anchor_lang::prelude::Pubkey::find_program_address(&[degenwild::constants::PAUSE_SEED], &degenwild::id()).0,
         }
         .to_account_metas(None),
     );
@@ -314,6 +316,7 @@ fn unknown_mode_is_rejected() {
             jackpot_state: degen_state(),
             round: degen_round(1),
             system_program: system_program::ID,
+            pause_state: anchor_lang::prelude::Pubkey::find_program_address(&[degenwild::constants::PAUSE_SEED], &degenwild::id()).0,
         }
         .to_account_metas(None),
     );
@@ -334,6 +337,7 @@ fn whale_mode_cannot_use_degen_accounts() {
             jackpot_state: degen_state(),
             round: degen_round(1),
             system_program: system_program::ID,
+            pause_state: anchor_lang::prelude::Pubkey::find_program_address(&[degenwild::constants::PAUSE_SEED], &degenwild::id()).0,
         }
         .to_account_metas(None),
     );

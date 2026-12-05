@@ -37,6 +37,7 @@ import { LaunchBanner } from './components/LaunchBanner';
 import { GeoBlocked } from './components/GeoBlocked';
 import { KycClaim } from './components/KycClaim';
 import { useGeo } from './geo';
+import { Maintenance, MaintenanceStrip, usePaused } from './components/Maintenance';
 import { type BurnerClient, DEMO_ENABLED, burnerClient, callHouse, demoIdle, forgetBurner, loadBurner, requestDemoSol, returnDemoSol, touchDemo } from './burner';
 import { HolderPerksStrip } from './components/HolderPerks';
 import { dueText, useLaunchFeatures } from './features';
@@ -241,6 +242,9 @@ export default function App() {
   // Geographic restriction (#admin → Access, off by default). #admin is never blocked so the owner can't lock themselves out.
   const geo = useGeo();
   const geoBlocked = !!geo?.restricted && page !== 'admin';
+  // On-chain emergency pause: players see the maintenance page (they can continue to cancel their own open games).
+  const paused = usePaused();
+  const [pastMaintenance, setPastMaintenance] = useState(false);
   // "How it works" only exists for the two games.
   const hasGuide = page === 'coinflip' || page === 'jackpot';
   // Admin stats: online counter learns only whether a wallet is connected; the connect itself is counted once.
@@ -752,9 +756,11 @@ export default function App() {
   );
 
   if (geoBlocked && view !== 'admin') return <GeoBlocked geo={geo} />;
+  if (paused && view !== 'admin' && !pastMaintenance) return <Maintenance onContinue={() => setPastMaintenance(true)} />;
 
   return (
     <div className="app-shell">
+      {paused && view !== 'admin' && <MaintenanceStrip />}
       <aside className="sidebar">
         <a className="brand" href="#" onClick={() => setView('coinflip')} aria-label="DegenWild home">
           <img className="brand-logo" src={`${import.meta.env.BASE_URL}degenwild-logo-t.png`} alt="DegenWild" />

@@ -42,6 +42,7 @@ import {
   type ResolvedInstructionAccount,
   type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
+import { findPauseStatePda } from "../pdas";
 import { DEGENWILD_PROGRAM_ADDRESS } from "../programs";
 
 export const JOIN_BATTLE_DISCRIMINATOR: ReadonlyUint8Array = new Uint8Array([
@@ -63,6 +64,7 @@ export type JoinBattleInstruction<
     "VRFzZoJdhFWL8rkvu87LpKM3RbcVezpMEc6X5GVDr7y",
   TAccountSystemProgram extends string | AccountMeta<string> =
     "11111111111111111111111111111111",
+  TAccountPauseState extends string | AccountMeta<string> = string,
   TRemainingAccounts extends readonly AccountMeta<string>[] = [],
 > = Instruction<TProgram> &
   InstructionWithData<ReadonlyUint8Array> &
@@ -90,6 +92,9 @@ export type JoinBattleInstruction<
       TAccountSystemProgram extends string
         ? ReadonlyAccount<TAccountSystemProgram>
         : TAccountSystemProgram,
+      TAccountPauseState extends string
+        ? ReadonlyAccount<TAccountPauseState>
+        : TAccountPauseState,
       ...TRemainingAccounts,
     ]
   >;
@@ -146,6 +151,7 @@ export type JoinBattleAsyncInput<
   TAccountOraoProgram extends InstructionAccountInput = InstructionAccountInput,
   TAccountSystemProgram extends InstructionAccountInput =
     InstructionAccountInput,
+  TAccountPauseState extends InstructionAccountInput = InstructionAccountInput,
 > = {
   opponent: TAccountOpponent;
   battle: TAccountBattle;
@@ -154,6 +160,7 @@ export type JoinBattleAsyncInput<
   randomnessRequest: TAccountRandomnessRequest;
   oraoProgram?: TAccountOraoProgram;
   systemProgram?: TAccountSystemProgram;
+  pauseState?: TAccountPauseState;
   amount: JoinBattleInstructionDataArgs["amount"];
   nonce: JoinBattleInstructionDataArgs["nonce"];
 };
@@ -166,6 +173,7 @@ export async function getJoinBattleInstructionAsync<
   TAccountRandomnessRequest extends InstructionAccountInput,
   TAccountOraoProgram extends InstructionAccountInput,
   TAccountSystemProgram extends InstructionAccountInput,
+  TAccountPauseState extends InstructionAccountInput,
   TProgramAddress extends Address = typeof DEGENWILD_PROGRAM_ADDRESS,
 >(
   input: JoinBattleAsyncInput<
@@ -175,7 +183,8 @@ export async function getJoinBattleInstructionAsync<
     TAccountOraoTreasury,
     TAccountRandomnessRequest,
     TAccountOraoProgram,
-    TAccountSystemProgram
+    TAccountSystemProgram,
+    TAccountPauseState
   >,
   config?: {
     programAddress?: TProgramAddress | { readonly address: TProgramAddress };
@@ -210,6 +219,10 @@ export async function getJoinBattleInstructionAsync<
     ResolvedInstructionAccountMeta<
       TAccountSystemProgram,
       InstructionAccountInputAddress<TAccountSystemProgram>
+    >,
+    ResolvedInstructionAccountMeta<
+      TAccountPauseState,
+      InstructionAccountInputAddress<TAccountPauseState>
     >
   >
 > {
@@ -254,6 +267,11 @@ export async function getJoinBattleInstructionAsync<
     },
     systemProgram: {
       value: input.systemProgram ?? null,
+      isSigner: false,
+      isWritable: false,
+    },
+    pauseState: {
+      value: input.pauseState ?? null,
       isSigner: false,
       isWritable: false,
     },
@@ -290,6 +308,9 @@ export async function getJoinBattleInstructionAsync<
     accounts.systemProgram.value =
       "11111111111111111111111111111111" as Address<"11111111111111111111111111111111">;
   }
+  if (!accounts.pauseState.value) {
+    accounts.pauseState.value = await findPauseStatePda({ programAddress });
+  }
 
   return Object.freeze({
     accounts: [
@@ -300,6 +321,7 @@ export async function getJoinBattleInstructionAsync<
       getAccountMeta("randomnessRequest", accounts.randomnessRequest),
       getAccountMeta("oraoProgram", accounts.oraoProgram),
       getAccountMeta("systemProgram", accounts.systemProgram),
+      getAccountMeta("pauseState", accounts.pauseState),
     ],
     data: getJoinBattleInstructionDataEncoder().encode(
       args as JoinBattleInstructionDataArgs,
@@ -334,6 +356,10 @@ export async function getJoinBattleInstructionAsync<
     ResolvedInstructionAccountMeta<
       TAccountSystemProgram,
       InstructionAccountInputAddress<TAccountSystemProgram>
+    >,
+    ResolvedInstructionAccountMeta<
+      TAccountPauseState,
+      InstructionAccountInputAddress<TAccountPauseState>
     >
   >);
 }
@@ -350,6 +376,7 @@ export type JoinBattleInput<
   TAccountOraoProgram extends InstructionAccountInput = InstructionAccountInput,
   TAccountSystemProgram extends InstructionAccountInput =
     InstructionAccountInput,
+  TAccountPauseState extends InstructionAccountInput = InstructionAccountInput,
 > = {
   opponent: TAccountOpponent;
   battle: TAccountBattle;
@@ -358,6 +385,7 @@ export type JoinBattleInput<
   randomnessRequest: TAccountRandomnessRequest;
   oraoProgram?: TAccountOraoProgram;
   systemProgram?: TAccountSystemProgram;
+  pauseState: TAccountPauseState;
   amount: JoinBattleInstructionDataArgs["amount"];
   nonce: JoinBattleInstructionDataArgs["nonce"];
 };
@@ -370,6 +398,7 @@ export function getJoinBattleInstruction<
   TAccountRandomnessRequest extends InstructionAccountInput,
   TAccountOraoProgram extends InstructionAccountInput,
   TAccountSystemProgram extends InstructionAccountInput,
+  TAccountPauseState extends InstructionAccountInput,
   TProgramAddress extends Address = typeof DEGENWILD_PROGRAM_ADDRESS,
 >(
   input: JoinBattleInput<
@@ -379,7 +408,8 @@ export function getJoinBattleInstruction<
     TAccountOraoTreasury,
     TAccountRandomnessRequest,
     TAccountOraoProgram,
-    TAccountSystemProgram
+    TAccountSystemProgram,
+    TAccountPauseState
   >,
   config?: {
     programAddress?: TProgramAddress | { readonly address: TProgramAddress };
@@ -413,6 +443,10 @@ export function getJoinBattleInstruction<
   ResolvedInstructionAccountMeta<
     TAccountSystemProgram,
     InstructionAccountInputAddress<TAccountSystemProgram>
+  >,
+  ResolvedInstructionAccountMeta<
+    TAccountPauseState,
+    InstructionAccountInputAddress<TAccountPauseState>
   >
 > {
   // Program address.
@@ -459,6 +493,11 @@ export function getJoinBattleInstruction<
       isSigner: false,
       isWritable: false,
     },
+    pauseState: {
+      value: input.pauseState ?? null,
+      isSigner: false,
+      isWritable: false,
+    },
   };
   const accounts = originalAccounts as Record<
     keyof typeof originalAccounts,
@@ -487,6 +526,7 @@ export function getJoinBattleInstruction<
       getAccountMeta("randomnessRequest", accounts.randomnessRequest),
       getAccountMeta("oraoProgram", accounts.oraoProgram),
       getAccountMeta("systemProgram", accounts.systemProgram),
+      getAccountMeta("pauseState", accounts.pauseState),
     ],
     data: getJoinBattleInstructionDataEncoder().encode(
       args as JoinBattleInstructionDataArgs,
@@ -521,6 +561,10 @@ export function getJoinBattleInstruction<
     ResolvedInstructionAccountMeta<
       TAccountSystemProgram,
       InstructionAccountInputAddress<TAccountSystemProgram>
+    >,
+    ResolvedInstructionAccountMeta<
+      TAccountPauseState,
+      InstructionAccountInputAddress<TAccountPauseState>
     >
   >);
 }
@@ -538,6 +582,7 @@ export type ParsedJoinBattleInstruction<
     randomnessRequest: TAccountMetas[4];
     oraoProgram: TAccountMetas[5];
     systemProgram: TAccountMetas[6];
+    pauseState: TAccountMetas[7];
   };
   data: JoinBattleInstructionData;
 };
@@ -550,12 +595,12 @@ export function parseJoinBattleInstruction<
     InstructionWithAccounts<TAccountMetas> &
     InstructionWithData<ReadonlyUint8Array>,
 ): ParsedJoinBattleInstruction<TProgram, TAccountMetas> {
-  if (instruction.accounts.length < 7) {
+  if (instruction.accounts.length < 8) {
     throw new SolanaError(
       SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS,
       {
         actualAccountMetas: instruction.accounts.length,
-        expectedAccountMetas: 7,
+        expectedAccountMetas: 8,
       },
     );
   }
@@ -575,6 +620,7 @@ export function parseJoinBattleInstruction<
       randomnessRequest: getNextAccount(),
       oraoProgram: getNextAccount(),
       systemProgram: getNextAccount(),
+      pauseState: getNextAccount(),
     },
     data: getJoinBattleInstructionDataDecoder().decode(instruction.data),
   };

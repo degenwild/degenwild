@@ -13,7 +13,7 @@ use crate::{
     constants::{
         COINFLIP_FEE_BPS, JACKPOT_COUNTDOWN_SECS, JACKPOT_MAX_ENTRY_LAMPORTS, JACKPOT_MAX_PLAYERS,
         JACKPOT_MIN_ENTRY_LAMPORTS, JACKPOT_MIN_PLAYERS, JACKPOT_ROUND_SEED, JACKPOT_STATE_SEED,
-        PLATFORM_CONFIG_SEED, REFUND_TIMEOUT_SLOTS, WHALE_JACKPOT_MAX_ENTRY_LAMPORTS,
+        PAUSE_SEED, PLATFORM_CONFIG_SEED, REFUND_TIMEOUT_SLOTS, WHALE_JACKPOT_MAX_ENTRY_LAMPORTS,
         WHALE_JACKPOT_MIN_ENTRY_LAMPORTS, WHALE_JACKPOT_ROUND_SEED, WHALE_JACKPOT_STATE_SEED,
     },
     error::ErrorCode,
@@ -98,11 +98,16 @@ pub struct EnterJackpot<'info> {
     pub round: Account<'info, JackpotRound>,
 
     pub system_program: Program<'info, System>,
+
+    /// CHECK: Emergency pause PDA (may not exist yet = not paused); read by require_not_paused.
+    #[account(seeds = [PAUSE_SEED], bump)]
+    pub pause_state: UncheckedAccount<'info>,
 }
 
 macro_rules! enter_body {
     ($ctx:ident, $amount:ident, $min:expr, $max:expr) => {{
         let amount = $amount;
+        crate::instructions::pause::require_not_paused(&$ctx.accounts.pause_state)?;
         require!(amount >= $min, ErrorCode::StakeTooLow);
         require!(amount <= $max, ErrorCode::StakeTooHigh);
     

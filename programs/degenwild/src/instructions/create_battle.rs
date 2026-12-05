@@ -20,9 +20,14 @@ pub struct CreateBattle<'info> {
     )]
     pub battle: Account<'info, Battle>,
     pub system_program: Program<'info, System>,
+
+    /// CHECK: Emergency pause PDA (may not exist yet = not paused); read by require_not_paused.
+    #[account(seeds = [PAUSE_SEED], bump)]
+    pub pause_state: UncheckedAccount<'info>,
 }
 
 pub fn handle_create_battle(ctx: Context<CreateBattle>, battle_id: u64, amount: u64, creator_side: u8) -> Result<()> {
+    crate::instructions::pause::require_not_paused(&ctx.accounts.pause_state)?;
     require!(amount >= MIN_STAKE_LAMPORTS, ErrorCode::StakeTooLow);
     require!(
         amount <= crate::constants::MAX_STAKE_LAMPORTS,

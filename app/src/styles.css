@@ -2342,3 +2342,15 @@ img.coin-svg.coin-silver{box-shadow:0 1.5px 0 #9aa1ab,0 3px 0 #4e545c,0 4px 7px 
 .lp-job-title{flex:1 1 280px;min-width:0;padding:0;border:0;background:none;color:#fff;font:600 13px/1.4 Inter,sans-serif;text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lp-job-title:hover{text-decoration:underline}
 .lp-job-meta{color:#bfb2b2;font:500 12px Inter,sans-serif}
+
+/* Maintenance page + strip (on-chain emergency pause) */
+.maintenance .maintenance-safe{font-size:15px;color:#b9aeae;max-width:560px}
+.maintenance-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:6px}
+.maintenance-actions a{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;padding:12px 20px;line-height:1}
+.maintenance-actions .ghost-btn{padding:12px 20px;border-radius:10px;border:1px solid #3a292a;background:#120d0d;color:#d8caca;font:700 14px Inter,sans-serif}
+.maintenance-actions .ghost-btn:hover{border-color:#ff303888;color:#fff}
+.maintenance-continue{margin-top:4px;background:none;border:0;color:#8f8484;font:600 13px Inter,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.maintenance-continue:hover{color:#fff}
+.maintenance-strip{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:50;max-width:calc(100vw - 28px);padding:9px 16px;border-radius:999px;text-align:center;background:#2a0a0cf2;border:1px solid #ff303888;box-shadow:0 6px 24px #000a;color:#ffd6d8;font:700 12.5px Inter,sans-serif}
+.pause-admin.on{border-color:#ff3038;box-shadow:0 0 0 1px #ff303855,0 0 24px #ff303833}
+.pause-admin .primary-btn.danger{background:#2a0a0c;border:1px solid #ff3038;color:#ff6a70}

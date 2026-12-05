@@ -91,4 +91,7 @@ pub enum ErrorCode {
 
     #[msg("Usernames are for $WILD holders: hold the minimum $WILD to claim one")]
     UsernameHoldersOnly,
+
+    #[msg("DegenWild is paused for maintenance: new games are off for now, payouts and refunds still work")]
+    PlatformPaused,
 }

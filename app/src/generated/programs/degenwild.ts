@@ -40,6 +40,7 @@ import {
   getHolderConfigCodec,
   getJackpotRoundCodec,
   getJackpotStateCodec,
+  getPauseStateCodec,
   getPlatformConfigCodec,
   getProfileCodec,
   getUsernameClaimCodec,
@@ -51,6 +52,8 @@ import {
   type JackpotRoundArgs,
   type JackpotState,
   type JackpotStateArgs,
+  type PauseState,
+  type PauseStateArgs,
   type PlatformConfig,
   type PlatformConfigArgs,
   type Profile,
@@ -66,7 +69,7 @@ import {
   getCreateProfileInstructionAsync,
   getDeleteProfileInstructionAsync,
   getDrawJackpotInstructionAsync,
-  getEnterJackpotInstruction,
+  getEnterJackpotInstructionAsync,
   getInitHolderConfigInstructionAsync,
   getInitializePlatformConfigInstructionAsync,
   getInitJackpotInstruction,
@@ -75,6 +78,7 @@ import {
   getRefundExpiredBattleInstruction,
   getRefundJackpotInstruction,
   getSetHolderMinInstructionAsync,
+  getSetPausedInstructionAsync,
   getSettleBattleInstructionAsync,
   getSettleJackpotInstructionAsync,
   getUpdateHolderConfigInstructionAsync,
@@ -95,6 +99,7 @@ import {
   parseRefundExpiredBattleInstruction,
   parseRefundJackpotInstruction,
   parseSetHolderMinInstruction,
+  parseSetPausedInstruction,
   parseSettleBattleInstruction,
   parseSettleJackpotInstruction,
   parseUpdateHolderConfigInstruction,
@@ -106,7 +111,7 @@ import {
   type CreateProfileAsyncInput,
   type DeleteProfileAsyncInput,
   type DrawJackpotAsyncInput,
-  type EnterJackpotInput,
+  type EnterJackpotAsyncInput,
   type InitHolderConfigAsyncInput,
   type InitializePlatformConfigAsyncInput,
   type InitJackpotInput,
@@ -128,6 +133,7 @@ import {
   type ParsedRefundExpiredBattleInstruction,
   type ParsedRefundJackpotInstruction,
   type ParsedSetHolderMinInstruction,
+  type ParsedSetPausedInstruction,
   type ParsedSettleBattleInstruction,
   type ParsedSettleJackpotInstruction,
   type ParsedUpdateHolderConfigInstruction,
@@ -135,6 +141,7 @@ import {
   type RefundExpiredBattleInput,
   type RefundJackpotInput,
   type SetHolderMinAsyncInput,
+  type SetPausedAsyncInput,
   type SettleBattleAsyncInput,
   type SettleJackpotAsyncInput,
   type UpdateHolderConfigAsyncInput,
@@ -144,6 +151,7 @@ import {
   findBattlePda,
   findHolderConfigPda,
   findNewClaimPda,
+  findPauseStatePda,
   findPlatformConfigPda,
   findProfilePda,
   findUsernameClaimPda,
@@ -157,6 +165,7 @@ export enum DegenwildAccount {
   HolderConfig,
   JackpotRound,
   JackpotState,
+  PauseState,
   PlatformConfig,
   Profile,
   UsernameClaim,
@@ -209,6 +218,17 @@ export function identifyDegenwildAccount(
     )
   ) {
     return DegenwildAccount.JackpotState;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([21, 123, 173, 77, 60, 203, 197, 145]),
+      ),
+      0,
+    )
+  ) {
+    return DegenwildAccount.PauseState;
   }
   if (
     containsBytes(
@@ -350,6 +370,7 @@ export enum DegenwildInstruction {
   RefundExpiredBattle,
   RefundJackpot,
   SetHolderMin,
+  SetPaused,
   SettleBattle,
   SettleJackpot,
   UpdateHolderConfig,
@@ -540,6 +561,17 @@ export function identifyDegenwildInstruction(
     containsBytes(
       data,
       fixEncoderSize(getBytesEncoder(), 8).encode(
+        new Uint8Array([91, 60, 125, 192, 176, 225, 166, 218]),
+      ),
+      0,
+    )
+  ) {
+    return DegenwildInstruction.SetPaused;
+  }
+  if (
+    containsBytes(
+      data,
+      fixEncoderSize(getBytesEncoder(), 8).encode(
         new Uint8Array([4, 146, 32, 157, 82, 216, 214, 28]),
       ),
       0,
@@ -637,6 +669,9 @@ export type ParsedDegenwildInstruction<
   | ({
       instructionType: DegenwildInstruction.SetHolderMin;
     } & ParsedSetHolderMinInstruction<TProgram>)
+  | ({
+      instructionType: DegenwildInstruction.SetPaused;
+    } & ParsedSetPausedInstruction<TProgram>)
   | ({
       instructionType: DegenwildInstruction.SettleBattle;
     } & ParsedSettleBattleInstruction<TProgram>)
@@ -767,6 +802,13 @@ export function parseDegenwildInstruction<TProgram extends string>(
         ...parseSetHolderMinInstruction(instruction),
       };
     }
+    case DegenwildInstruction.SetPaused: {
+      assertIsInstructionWithAccounts(instruction);
+      return {
+        instructionType: DegenwildInstruction.SetPaused,
+        ...parseSetPausedInstruction(instruction),
+      };
+    }
     case DegenwildInstruction.SettleBattle: {
       assertIsInstructionWithAccounts(instruction);
       return {
@@ -824,6 +866,8 @@ export type DegenwildPluginAccounts = {
     SelfFetchFunctions<JackpotRoundArgs, JackpotRound>;
   jackpotState: ReturnType<typeof getJackpotStateCodec> &
     SelfFetchFunctions<JackpotStateArgs, JackpotState>;
+  pauseState: ReturnType<typeof getPauseStateCodec> &
+    SelfFetchFunctions<PauseStateArgs, PauseState>;
   platformConfig: ReturnType<typeof getPlatformConfigCodec> &
     SelfFetchFunctions<PlatformConfigArgs, PlatformConfig>;
   profile: ReturnType<typeof getProfileCodec> &
@@ -868,9 +912,10 @@ export type DegenwildPluginInstructions = {
   ) => ReturnType<typeof getDrawJackpotInstructionAsync> &
     SelfPlanAndSendFunctions;
   enterJackpot: (
-    input: EnterJackpotInput,
+    input: EnterJackpotAsyncInput,
     config?: { programAddress?: Address | HasAddress },
-  ) => ReturnType<typeof getEnterJackpotInstruction> & SelfPlanAndSendFunctions;
+  ) => ReturnType<typeof getEnterJackpotInstructionAsync> &
+    SelfPlanAndSendFunctions;
   initHolderConfig: (
     input: InitHolderConfigAsyncInput,
     config?: { programAddress?: Address | HasAddress },
@@ -909,6 +954,11 @@ export type DegenwildPluginInstructions = {
     config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getSetHolderMinInstructionAsync> &
     SelfPlanAndSendFunctions;
+  setPaused: (
+    input: SetPausedAsyncInput,
+    config?: { programAddress?: Address | HasAddress },
+  ) => ReturnType<typeof getSetPausedInstructionAsync> &
+    SelfPlanAndSendFunctions;
   settleBattle: (
     input: SettleBattleAsyncInput,
     config?: { programAddress?: Address | HasAddress },
@@ -935,6 +985,7 @@ export type DegenwildPluginPdas = {
   profile: typeof findProfilePda;
   newClaim: typeof findNewClaimPda;
   battle: typeof findBattlePda;
+  pauseState: typeof findPauseStatePda;
   usernameClaim: typeof findUsernameClaimPda;
   platformConfig: typeof findPlatformConfigPda;
   holderConfig: typeof findHolderConfigPda;
@@ -960,6 +1011,7 @@ export function degenwildProgram(
           holderConfig: addSelfFetchFunctions(client, getHolderConfigCodec()),
           jackpotRound: addSelfFetchFunctions(client, getJackpotRoundCodec()),
           jackpotState: addSelfFetchFunctions(client, getJackpotStateCodec()),
+          pauseState: addSelfFetchFunctions(client, getPauseStateCodec()),
           platformConfig: addSelfFetchFunctions(
             client,
             getPlatformConfigCodec(),
@@ -1027,7 +1079,7 @@ export function degenwildProgram(
           enterJackpot: (input, instructionConfig) =>
             addSelfPlanAndSendFunctions(
               client,
-              getEnterJackpotInstruction(input, {
+              getEnterJackpotInstructionAsync(input, {
                 programAddress:
                   instructionConfig?.programAddress ?? config.programAddress,
               }),
@@ -1099,6 +1151,14 @@ export function degenwildProgram(
                   instructionConfig?.programAddress ?? config.programAddress,
               }),
             ),
+          setPaused: (input, instructionConfig) =>
+            addSelfPlanAndSendFunctions(
+              client,
+              getSetPausedInstructionAsync(input, {
+                programAddress:
+                  instructionConfig?.programAddress ?? config.programAddress,
+              }),
+            ),
           settleBattle: (input, instructionConfig) =>
             addSelfPlanAndSendFunctions(
               client,
@@ -1145,6 +1205,11 @@ export function degenwildProgram(
             }),
           battle: (seeds, pdaConfig) =>
             findBattlePda(seeds, {
+              programAddress:
+                pdaConfig?.programAddress ?? config.programAddress,
+            }),
+          pauseState: (pdaConfig) =>
+            findPauseStatePda({
               programAddress:
                 pdaConfig?.programAddress ?? config.programAddress,
             }),

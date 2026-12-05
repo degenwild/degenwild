@@ -94,6 +94,10 @@ pub mod degenwild {
         crate::instructions::jackpot::handle_refund_jackpot(ctx, mode)
     }
 
+    pub fn set_paused(ctx: Context<SetPaused>, paused: bool) -> Result<()> {
+        crate::instructions::pause::handle_set_paused(ctx, paused)
+    }
+
     #[cfg(not(feature = "lean"))]
     pub fn init_holder_config(ctx: Context<InitHolderConfig>, args: HolderSettings) -> Result<()> {
         crate::instructions::holder::handle_init_holder_config(ctx, args)
