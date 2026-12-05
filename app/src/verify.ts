@@ -23,6 +23,7 @@ import { ORAO_VRF_PROGRAM } from './config';
 import { CREATE_BATTLE_DISCRIMINATOR, DEGENWILD_PROGRAM_ADDRESS, getCreateBattleInstructionDataDecoder } from './generated';
 import type { JackpotResult } from './history';
 import { fetchJackpotDrawNonce, fetchJackpotEntries } from './jackpotReplay';
+import { withRetry } from './rpcRetry';
 
 type Rpc = AppClient['rpc'];
 
@@ -56,9 +57,9 @@ function getResponseDisc() {
 }
 
 function getTx(rpc: Rpc, signature: Signature) {
-  return rpc
-    .getTransaction(signature, { maxSupportedTransactionVersion: 1, encoding: 'json', commitment: 'confirmed' })
-    .send();
+  return withRetry(() =>
+    rpc.getTransaction(signature, { maxSupportedTransactionVersion: 1, encoding: 'json', commitment: 'confirmed' }).send(),
+  );
 }
 
 /** ORAO NetworkState: disc(8), authority(32), treasury(32), request_fee(8), fulfillment_authorities: Vec<Pubkey>. */
@@ -84,7 +85,7 @@ async function verifyOrao(rpc: Rpc, seed: Uint8Array, steps: VerifyStep[], repor
   report.seedHex = hex(seed);
 
   // 1. The randomness account: owned by ORAO, fulfilled, for this exact seed.
-  const acc = await rpc.getAccountInfo(account, { encoding: 'base64', commitment: 'confirmed' }).send();
+  const acc = await withRetry(() => rpc.getAccountInfo(account, { encoding: 'base64', commitment: 'confirmed' }).send());
   const d = acc.value && acc.value.owner === ORAO_VRF_PROGRAM ? b64(acc.value.data[0]) : null;
   const fulfilled = !!d && d[8] === 1 && eq(d.subarray(41, 73), seed);
   steps.push({
@@ -102,11 +103,13 @@ async function verifyOrao(rpc: Rpc, seed: Uint8Array, steps: VerifyStep[], repor
 
   // 3. Every authority answer for this seed, from the account's transaction history.
   const disc = await getResponseDisc();
-  const sigs = await rpc.getSignaturesForAddress(account, { limit: 50, commitment: 'confirmed' }).send();
+  const sigs = await withRetry(() => rpc.getSignaturesForAddress(account, { limit: 50, commitment: 'confirmed' }).send());
   const answers = new Map<Address, Uint8Array>();
   let badSig = 0;
+  let missed = 0; // transactions the RPC still refused after retries (rate limit)
   for (const s of sigs.filter((x) => x.err === null)) {
     const tx = await getTx(rpc, s.signature).catch(() => null);
+    if (!tx) missed++;
     let used = false;
     for (const line of tx?.meta?.logMessages ?? []) {
       if (!line.startsWith('Program data: ')) continue;
@@ -127,7 +130,11 @@ async function verifyOrao(rpc: Rpc, seed: Uint8Array, steps: VerifyStep[], repor
   steps.push({
     label: `Signed by ORAO: ${answers.size} of ${authorities.length} authorities (need ${quorum})`,
     ok: answers.size >= quorum && badSig === 0,
-    detail: badSig ? `${badSig} invalid signature(s)` : 'every signature checks out (ed25519)',
+    detail: badSig
+      ? `${badSig} invalid signature(s)`
+      : answers.size < quorum && missed
+        ? `the network is busy: ${missed} transaction(s) could not be loaded, try again in a minute`
+        : 'every signature checks out (ed25519)',
   });
 
   // 5. Final randomness = XOR of the answers.
@@ -144,7 +151,7 @@ const finish = (report: VerifyReport) => ({ ...report, ok: report.steps.length >
 async function fetchCreatorSide(rpc: Rpc, battle: Address): Promise<number | null> {
   const sigs = await rpc.getSignaturesForAddress(battle, { limit: 50, commitment: 'confirmed' }).send();
   for (const s of sigs.filter((x) => x.err === null).reverse()) {
-    const tx = await getTx(rpc, s.signature).catch(() => null);
+    const tx = await getTx(rpc, s.signature).catch(() => null); // null only after retries ran out
     if (!tx) continue;
     const msg = tx.transaction.message;
     const keys: string[] = [...msg.accountKeys, ...(tx.meta?.loadedAddresses?.writable ?? []), ...(tx.meta?.loadedAddresses?.readonly ?? [])];

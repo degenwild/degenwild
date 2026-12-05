@@ -329,6 +329,7 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
   who: claude
   why: If randomness can be predicted or re-rolled, the games are not fair.
   done: Confirmed that draws can't be predicted, re-rolled or settled early.
+  note: 5 Dec: jackpot seed fixed (draw nonce, live). Open: coinflip join seed (battle + id + opponent) is predictable too, so anyone can pre-create the ORAO request and block one wallet (e.g. Degen Bot) from joining a battle. No funds stuck (battle stays open, creator can cancel). Fix = a join nonce, needs a program upgrade.
 - [ ] {f-fees} Fee maths: house fee, holder fee (2.5%, 100K $WILD min; usernames need the same) and jackpot cuts add up, no rounding loss or overflow.
   mode: claude
   check: Review fee maths in the program (checked arithmetic, rounding, basis points) and confirm with the existing tests in programs/degenwild/tests.
@@ -341,13 +342,14 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
   who: claude
   why: Admin powers decide who can move fees and the treasury; they must be locked down.
   done: Who can change fees, treasury and pause is confirmed, with seeds and account checks.
-- [ ] {f-tests} All program tests pass (create, settle, jackpot, whale jackpot, holder fee, username). 5 Dec: 67 pass on the full build; jackpot/battle tests also pass on the lean build.
+- [x] {f-tests} All program tests pass (create, settle, jackpot, whale jackpot, holder fee, username). 5 Dec: 79 pass on the full build; jackpot/battle tests also pass on the lean build.
   mode: claude
   check: Run the program test suite (cargo test in programs/degenwild, or the project's documented command in NOTES.md) and report pass/fail counts. Never deploy.
   who: claude
   note: 6 test files in programs/degenwild/tests, not run since the last changes.
   why: Passing tests are the baseline proof the program still works after changes.
   done: All program tests pass on the current code.
+  note: 5 Dec 17:00 UTC: cargo test = 79 passed, 0 failed (after the security fixes). Devnet after the Squads #4 upgrade: 4-player jackpot round 602 drawn by the live keeper (with nonce), paid 0.965 of 1 SOL, Verify fairness passes; coinflip vs Degen Bot settled.
 - [ ] {f-recovery} Failure + recovery: what happens if a keeper is down, VRF is slow or an RPC fails mid-round (refund paths).
   mode: claude
   check: Read app/server/house.ts, jackpot.ts, settle.ts and the program refund paths: describe what happens when a keeper, VRF or RPC fails. PARTIAL if a path has no recovery.

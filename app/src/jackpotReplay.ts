@@ -6,6 +6,7 @@
 // of the ORAO seed; draws before the nonce upgrade have no nonce bytes.
 import { type Address, type Signature, getBase58Encoder, getU64Decoder } from '@solana/kit';
 import type { AppClient } from './client';
+import { withRetry } from './rpcRetry';
 import {
   DEGENWILD_PROGRAM_ADDRESS,
   DRAW_JACKPOT_DISCRIMINATOR,
@@ -21,7 +22,7 @@ const b58 = getBase58Encoder();
 const u64 = getU64Decoder();
 const same = (a: Uint8Array, d: ArrayLike<number>) => d.length <= a.length && Array.from(d).every((x, i) => a[i] === x);
 
-type Replay = { entries: ReplayEntry[]; drawNonce: bigint | null };
+type Replay = { entries: ReplayEntry[]; drawNonce: bigint | null; incomplete: boolean };
 const cache = new Map<string, Promise<Replay>>();
 
 export async function fetchJackpotEntries(rpc: Rpc, round: Address): Promise<ReplayEntry[]> {
@@ -38,13 +39,14 @@ function replay(rpc: Rpc, round: Address): Promise<Replay> {
   if (!hit) {
     hit = load(rpc, round);
     cache.set(round, hit);
-    hit.catch(() => cache.delete(round));
+    // Keep only complete answers: a transaction that still failed after retries means the next look loads again.
+    hit.then((r) => r.incomplete && cache.delete(round), () => cache.delete(round));
   }
   return hit;
 }
 
 async function load(rpc: Rpc, round: Address): Promise<Replay> {
-  const sigs = await rpc.getSignaturesForAddress(round, { limit: 200, commitment: 'confirmed' }).send();
+  const sigs = await withRetry(() => rpc.getSignaturesForAddress(round, { limit: 200, commitment: 'confirmed' }).send());
   const ok = sigs.filter((s) => s.err === null).reverse(); // oldest first
   const txs: (Awaited<ReturnType<typeof getTx>> | null)[] = [];
   for (let i = 0; i < ok.length; i += 6) {
@@ -77,15 +79,15 @@ async function load(rpc: Rpc, round: Address): Promise<Replay> {
       }
     }
   }
-  return { entries, drawNonce };
+  return { entries, drawNonce, incomplete: txs.some((t) => !t) };
 }
 
 function getTx(rpc: Rpc, signature: Signature) {
-  return rpc
+  return withRetry(() => rpc
     .getTransaction(signature, { maxSupportedTransactionVersion: 1, encoding: 'json', commitment: 'confirmed' })
     .send()
     .then((t) => {
       if (!t) throw new Error('missing');
       return t;
-    });
+    }));
 }

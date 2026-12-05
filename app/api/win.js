@@ -3332,6 +3332,20 @@ function parseEvents(logs, signature, blockTime) {
   return { games: out, jackpots };
 }
 
+// src/rpcRetry.ts
+var sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+var transient = (e4) => /\b429\b|too many requests|rate.?limit|fetch failed|ECONNRESET|ETIMEDOUT|network/i.test(String(e4?.message ?? e4) + String(e4?.context?.statusCode ?? ""));
+async function withRetry(read, tries = 7) {
+  for (let i = 0; ; i++) {
+    try {
+      return await read();
+    } catch (e4) {
+      if (i >= tries - 1 || !transient(e4)) throw e4;
+      await sleep(Math.min(8e3, 600 * 2 ** i) + Math.random() * 400);
+    }
+  }
+}
+
 // src/legacyIx.ts
 var LEGACY_ENTER_WHALE_JACKPOT_DISCRIMINATOR = new Uint8Array([55, 83, 152, 210, 117, 254, 212, 245]);
 var LEGACY_LEAVE_WHALE_JACKPOT_DISCRIMINATOR = new Uint8Array([17, 10, 235, 119, 106, 241, 175, 153]);
@@ -3349,12 +3363,12 @@ function replay(rpc, round) {
   if (!hit) {
     hit = load(rpc, round);
     cache.set(round, hit);
-    hit.catch(() => cache.delete(round));
+    hit.then((r) => r.incomplete && cache.delete(round), () => cache.delete(round));
   }
   return hit;
 }
 async function load(rpc, round) {
-  const sigs = await rpc.getSignaturesForAddress(round, { limit: 200, commitment: "confirmed" }).send();
+  const sigs = await withRetry(() => rpc.getSignaturesForAddress(round, { limit: 200, commitment: "confirmed" }).send());
   const ok = sigs.filter((s2) => s2.err === null).reverse();
   const txs = [];
   for (let i = 0; i < ok.length; i += 6) {
@@ -3386,13 +3400,13 @@ async function load(rpc, round) {
       }
     }
   }
-  return { entries, drawNonce };
+  return { entries, drawNonce, incomplete: txs.some((t) => !t) };
 }
 function getTx(rpc, signature) {
-  return rpc.getTransaction(signature, { maxSupportedTransactionVersion: 1, encoding: "json", commitment: "confirmed" }).send().then((t) => {
+  return withRetry(() => rpc.getTransaction(signature, { maxSupportedTransactionVersion: 1, encoding: "json", commitment: "confirmed" }).send().then((t) => {
     if (!t) throw new Error("missing");
     return t;
-  });
+  }));
 }
 
 // server/winData.ts
