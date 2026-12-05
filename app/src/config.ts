@@ -36,6 +36,9 @@ export const CHAIN = (import.meta.env?.VITE_WALLET_CHAIN ?? `solana:${CLUSTER}`)
 export const PLATFORM_ADMIN = address('4VUJ1pCqT1TWQhKFSyDC7EP9HkEAUSGrcaBpYhCEfx7b');
 
 /** Devnet house wallet (faucet + house opponent). Shown as HOUSE_NAME instead of an address. */
+/** Official Discord invite (never expires). */
+export const DISCORD_INVITE = 'https://discord.gg/zuQjZGy5m';
+
 export const HOUSE_WALLET = address('CMSsRH5GeVceA6Ck3nhi63C8o6ZgJQR3mujypXHF7sqo');
 export const HOUSE_NAME = 'Degen Bot';
 /** Biggest battle Degen Bot will join (keep in sync with HOUSE_MAX_SOL in server/house.ts, default 0.5). */
