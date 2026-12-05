@@ -60,8 +60,10 @@ pub const WHALE_JACKPOT_ROUND_SEED: &[u8] = b"whale_jackpot_round";
 pub const WHALE_JACKPOT_MIN_ENTRY_LAMPORTS: u64 = 2_500_000_000;
 pub const WHALE_JACKPOT_MAX_ENTRY_LAMPORTS: u64 = 50_000_000_000;
 
-/// Most distinct players in one round (keeps the account and the payout loop small).
-pub const JACKPOT_MAX_PLAYERS: usize = 30;
+/// Most distinct players in one round. 24, not 30: a refund must list every player in ONE transaction, and with the
+/// keeper's compute-budget instructions more than 27 players no longer fit in 1232 bytes (measured 5 Dec), which
+/// would leave a full round unrefundable if ORAO never answers. The round account keeps room for 30 (same layout).
+pub const JACKPOT_MAX_PLAYERS: usize = 24;
 
 /// Distinct players needed before the countdown starts.
 pub const JACKPOT_MIN_PLAYERS: usize = 2;

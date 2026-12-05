@@ -375,3 +375,40 @@ fn cannot_refund_twice() {
     assert_eq!(balance(&env.svm, &env.creator), STAKE + env.battle_rent);
     assert_eq!(balance(&env.svm, &env.opponent), STAKE);
 }
+
+// ---------------------------------------------------------------- reassigned wallets (audit F2)
+
+/// A player can `assign` their wallet to another program (or give it data) after joining. Settle and refund must
+/// still pay them: before the fix the `SystemAccount` check failed and the stakes were stuck for good.
+fn reassign(env: &mut Env, who: Pubkey) {
+    let rent = env.svm.minimum_balance_for_rent_exemption(16);
+    let acc = Account { lamports: rent, data: vec![7; 16], owner: key(), executable: false, rent_epoch: 0 };
+    env.svm.set_account(who, acc).unwrap();
+}
+
+#[test]
+fn settle_pays_wallets_reassigned_to_another_program() {
+    let mut env = setup(0, Req::Fulfilled, BattleStatus::RandomnessPending);
+    let (creator, opponent) = (env.creator, env.opponent);
+    reassign(&mut env, creator);
+    reassign(&mut env, opponent);
+    let before = balance(&env.svm, &creator) + balance(&env.svm, &opponent);
+    assert!(settle(&mut env));
+    let after = balance(&env.svm, &creator) + balance(&env.svm, &opponent) + balance(&env.svm, &env.treasury);
+    assert_eq!(after, before + 2 * STAKE + env.battle_rent);
+    assert!(is_closed(&env.svm, &env.battle));
+}
+
+#[test]
+fn refund_pays_wallets_reassigned_to_another_program() {
+    let mut env = setup_side(0, Req::Pending, BattleStatus::RandomnessPending, 0, JOINED_AT);
+    let (creator, opponent) = (env.creator, env.opponent);
+    reassign(&mut env, creator);
+    reassign(&mut env, opponent);
+    let rent = env.svm.minimum_balance_for_rent_exemption(16);
+    env.svm.warp_to_slot(JOINED_AT + TIMEOUT);
+    assert!(refund(&mut env));
+    assert_eq!(balance(&env.svm, &creator), rent + STAKE + env.battle_rent);
+    assert_eq!(balance(&env.svm, &opponent), rent + STAKE);
+    assert!(is_closed(&env.svm, &env.battle));
+}

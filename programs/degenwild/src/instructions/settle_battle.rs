@@ -26,14 +26,18 @@ pub struct SettleBattle<'info> {
     )]
     pub battle: Account<'info, Battle>,
 
+    /// CHECK: exact address check only. Any owner is accepted on purpose: requiring a System-owned wallet let a
+    /// player reassign their own wallet to another program and block the payout and the refund (both stakes stuck).
+    /// Lamports are credited directly, which works for any account.
     #[account(mut, address = battle.creator)]
-    pub creator: SystemAccount<'info>,
+    pub creator: UncheckedAccount<'info>,
 
+    /// CHECK: exact address check only (any owner, see `creator`).
     #[account(
         mut,
         constraint = battle.opponent == Some(opponent.key())
     )]
-    pub opponent: SystemAccount<'info>,
+    pub opponent: UncheckedAccount<'info>,
 
     #[account(
         seeds = [ORAO_RANDOMNESS_SEED, &battle.randomness_seed],

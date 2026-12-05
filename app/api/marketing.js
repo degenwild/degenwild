@@ -55,7 +55,7 @@ The program does. Paying out ("settling") can be triggered by anyone, but the pr
 ### How does the jackpot work?
 1. Put between **0.05 and 10 SOL** into the current round (Degen Mode), or **2.5 to 50 SOL** in Whale Mode. You can add more until you reach the maximum per round.
 2. Every lamport you put in is one ticket, so **your chance to win = your share of the pot**. Put in 1 SOL of a 4 SOL pot and you have a 25% chance.
-3. When a **second player** joins, a **2-minute countdown** starts. Up to 30 players can join a round.
+3. When a **second player** joins, a **2-minute countdown** starts. Up to 24 players can join a round.
 4. When the countdown ends, the round locks and requests a random number. The winning ticket decides the winner, who gets the **pot minus 3.5%**, paid automatically.
 
 ### What's the difference between Degen Mode and Whale Mode?

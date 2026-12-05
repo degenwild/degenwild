@@ -53,7 +53,7 @@ const MIN_BET = 5n; // in 0.01 SOL
 const MAX_BET = 25n;
 const MAX_OPEN = 4; // at rush hour; fewer when it's quiet
 const HOUSE_JOIN_MAX = SOL / 2n; // Degen Bot joins real players' battles up to 0.5 SOL (same limit as the Play house button)
-const JACKPOT_MAX_PLAYERS = 30;
+const JACKPOT_MAX_PLAYERS = 24;
 /** One pass per instance at most this often; pages poll every ~15 s. */
 const MIN_GAP_MS = 10_000;
 const PER_TX_SIGNED = 8; // transfers signed by demo wallets per transaction (signatures take space)

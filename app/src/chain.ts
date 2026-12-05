@@ -525,12 +525,12 @@ export async function fetchJackpot(rpc: Rpc, mode: JackpotMode = 'degen'): Promi
   };
 }
 
-/** Mirrors jackpot_seed() in jackpot.rs. */
-async function jackpotOraoSeed(round: Address, roundId: bigint): Promise<Uint8Array> {
-  const [seedAddr] = await getProgramDerivedAddress({
-    programAddress: DEGENWILD_PROGRAM_ADDRESS,
-    seeds: [utf8.encode('degenwild-jackpot-v1'), addrEnc.encode(round), getU64Encoder().encode(roundId)],
-  });
+/** Mirrors jackpot_seed() in jackpot.rs. `nonce` is the drawer's draw argument; rounds drawn before the nonce
+ *  upgrade (5 Dec 2026) used the seed without it, so pass `null` for those. */
+export async function jackpotOraoSeed(round: Address, roundId: bigint, nonce: bigint | null): Promise<Uint8Array> {
+  const seeds = [utf8.encode('degenwild-jackpot-v1'), addrEnc.encode(round), getU64Encoder().encode(roundId)];
+  if (nonce !== null) seeds.push(getU64Encoder().encode(nonce));
+  const [seedAddr] = await getProgramDerivedAddress({ programAddress: DEGENWILD_PROGRAM_ADDRESS, seeds });
   return new Uint8Array(addrEnc.encode(seedAddr));
 }
 
@@ -544,14 +544,21 @@ export async function buildLeaveJackpot(player: TransactionSigner, roundId: bigi
   return getLeaveJackpotInstruction(args) as Instruction;
 }
 
-export async function buildDrawJackpot(rpc: Rpc, drawer: TransactionSigner, round: Address, roundId: bigint, mode: JackpotMode = 'degen') {
+/** Fresh random draw nonce. Anyone could pre-create the ORAO request for a predictable seed and freeze the draw;
+ *  if a nonce was front-run anyway the draw fails and the caller simply retries (a new call picks a new nonce). */
+export function randomDrawNonce(): bigint {
+  const b = crypto.getRandomValues(new Uint8Array(8));
+  return b.reduce((n, x) => (n << 8n) | BigInt(x), 0n);
+}
+
+export async function buildDrawJackpot(rpc: Rpc, drawer: TransactionSigner, round: Address, roundId: bigint, mode: JackpotMode = 'degen', nonce = randomDrawNonce()) {
   const orao = await fetchOraoNetwork(rpc);
-  const seed = await jackpotOraoSeed(round, roundId);
+  const seed = await jackpotOraoSeed(round, roundId, nonce);
   const [randomnessRequest] = await getProgramDerivedAddress({
     programAddress: ORAO_VRF_PROGRAM,
     seeds: [utf8.encode('orao-vrf-randomness-request'), seed],
   });
-  const args = { drawer, jackpotState: await jackpotStateAddress(mode), round, oraoTreasury: orao.treasury, randomnessRequest, mode: modeArg(mode) };
+  const args = { drawer, jackpotState: await jackpotStateAddress(mode), round, oraoTreasury: orao.treasury, randomnessRequest, mode: modeArg(mode), nonce };
   return (await getDrawJackpotInstructionAsync(args)) as Instruction;
 }
 

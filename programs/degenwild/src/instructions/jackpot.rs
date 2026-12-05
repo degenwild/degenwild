@@ -257,10 +257,13 @@ pub struct DrawJackpot<'info> {
     pub system_program: Program<'info, System>,
 }
 
-/// Deterministic, unique ORAO seed for a round (the seed does not decide the winner).
-pub fn jackpot_seed(round: &Pubkey, round_id: u64) -> [u8; 32] {
+/// ORAO seed for a round's draw. Includes a nonce the drawer picks at draw time: a seed known in advance lets anyone
+/// create the ORAO request first (RequestV2 is permissionless), which made every draw fail and froze the pot.
+/// The nonce does not let the drawer pick the winner: entries are closed and ORAO's answer is unknown at draw time.
+/// If a request for this exact nonce already exists (front-run), the draw fails and the keeper retries with a new one.
+pub fn jackpot_seed(round: &Pubkey, round_id: u64, nonce: u64) -> [u8; 32] {
     Pubkey::find_program_address(
-        &[b"degenwild-jackpot-v1", round.as_ref(), &round_id.to_le_bytes()],
+        &[b"degenwild-jackpot-v1", round.as_ref(), &round_id.to_le_bytes(), &nonce.to_le_bytes()],
         &crate::ID,
     )
     .0
@@ -268,7 +271,7 @@ pub fn jackpot_seed(round: &Pubkey, round_id: u64) -> [u8; 32] {
 }
 
 macro_rules! draw_body {
-    ($ctx:ident) => {{
+    ($ctx:ident, $nonce:ident) => {{
         let round = &$ctx.accounts.round;
         require!(round.status == JackpotStatus::Open, ErrorCode::JackpotNotOpen);
         require!(
@@ -276,7 +279,7 @@ macro_rules! draw_body {
             ErrorCode::JackpotCountdownRunning
         );
     
-        let seed = jackpot_seed(&$ctx.accounts.round.key(), round.round_id);
+        let seed = jackpot_seed(&$ctx.accounts.round.key(), round.round_id, $nonce);
         let expected_request =
             Pubkey::find_program_address(&[ORAO_RANDOMNESS_SEED, &seed], &orao_solana_vrf::ID).0;
         require_keys_eq!($ctx.accounts.randomness_request.key(), expected_request);
@@ -303,9 +306,9 @@ macro_rules! draw_body {
     }};
 }
 
-pub fn handle_draw_jackpot(ctx: Context<DrawJackpot>, mode: u8) -> Result<()> {
+pub fn handle_draw_jackpot(ctx: Context<DrawJackpot>, mode: u8, nonce: u64) -> Result<()> {
     check_mode(mode)?;
-    draw_body!(ctx)
+    draw_body!(ctx, nonce)
 }
 
 // ---------------------------------------------------------------- settle

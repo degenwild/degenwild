@@ -82,8 +82,8 @@ pub mod degenwild {
         crate::instructions::jackpot::handle_leave_jackpot(ctx, mode)
     }
 
-    pub fn draw_jackpot(ctx: Context<DrawJackpot>, mode: u8) -> Result<()> {
-        crate::instructions::jackpot::handle_draw_jackpot(ctx, mode)
+    pub fn draw_jackpot(ctx: Context<DrawJackpot>, mode: u8, nonce: u64) -> Result<()> {
+        crate::instructions::jackpot::handle_draw_jackpot(ctx, mode, nonce)
     }
 
     pub fn settle_jackpot<'info>(ctx: Context<'info, SettleJackpot<'info>>, mode: u8) -> Result<()> {

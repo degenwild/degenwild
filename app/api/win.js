@@ -3342,8 +3342,18 @@ var u64 = getU64Decoder();
 var same = (a, d) => d.length <= a.length && Array.from(d).every((x, i) => a[i] === x);
 var cache = /* @__PURE__ */ new Map();
 async function fetchJackpotEntries(rpc, round) {
-  const hit = cache.get(round);
-  if (hit) return hit;
+  return (await replay(rpc, round)).entries;
+}
+function replay(rpc, round) {
+  let hit = cache.get(round);
+  if (!hit) {
+    hit = load(rpc, round);
+    cache.set(round, hit);
+    hit.catch(() => cache.delete(round));
+  }
+  return hit;
+}
+async function load(rpc, round) {
   const sigs = await rpc.getSignaturesForAddress(round, { limit: 200, commitment: "confirmed" }).send();
   const ok = sigs.filter((s2) => s2.err === null).reverse();
   const txs = [];
@@ -3351,6 +3361,7 @@ async function fetchJackpotEntries(rpc, round) {
     txs.push(...await Promise.all(ok.slice(i, i + 6).map((s2) => getTx(rpc, s2.signature).catch(() => null))));
   }
   let entries = [];
+  let drawNonce = null;
   for (const tx of txs) {
     if (!tx) continue;
     const msg = tx.transaction.message;
@@ -3370,11 +3381,12 @@ async function fetchJackpotEntries(rpc, round) {
         else entries.push({ player, amount });
       } else if (same(data, LEAVE_JACKPOT_DISCRIMINATOR) || same(data, LEGACY_LEAVE_WHALE_JACKPOT_DISCRIMINATOR)) {
         entries = [];
+      } else if (same(data, DRAW_JACKPOT_DISCRIMINATOR)) {
+        drawNonce = data.length >= 17 ? u64.decode(data, 9) : null;
       }
     }
   }
-  cache.set(round, entries);
-  return entries;
+  return { entries, drawNonce };
 }
 function getTx(rpc, signature) {
   return rpc.getTransaction(signature, { maxSupportedTransactionVersion: 1, encoding: "json", commitment: "confirmed" }).send().then((t) => {

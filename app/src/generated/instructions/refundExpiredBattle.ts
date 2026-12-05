@@ -115,6 +115,10 @@ export type RefundExpiredBattleInput<
 > = {
   /** Closed after both stakes are returned; rent goes back to the creator. */
   battle: TAccountBattle;
+  /**
+   * player reassign their own wallet to another program and block the payout and the refund (both stakes stuck).
+   * Lamports are credited directly, which works for any account.
+   */
   creator: TAccountCreator;
   opponent: TAccountOpponent;
   randomnessRequest: TAccountRandomnessRequest;
@@ -228,6 +232,10 @@ export type ParsedRefundExpiredBattleInstruction<
   accounts: {
     /** Closed after both stakes are returned; rent goes back to the creator. */
     battle: TAccountMetas[0];
+    /**
+     * player reassign their own wallet to another program and block the payout and the refund (both stakes stuck).
+     * Lamports are credited directly, which works for any account.
+     */
     creator: TAccountMetas[1];
     opponent: TAccountMetas[2];
     randomnessRequest: TAccountMetas[3];

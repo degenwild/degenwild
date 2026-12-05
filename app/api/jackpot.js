@@ -11786,7 +11786,8 @@ function getDrawJackpotInstructionDataEncoder() {
   return transformEncoder(
     getStructEncoder([
       ["discriminator", fixEncoderSize(getBytesEncoder(), 8)],
-      ["mode", getU8Encoder()]
+      ["mode", getU8Encoder()],
+      ["nonce", getU64Encoder()]
     ]),
     (value) => ({ ...value, discriminator: DRAW_JACKPOT_DISCRIMINATOR })
   );
@@ -12468,21 +12469,24 @@ async function fetchJackpot(rpc, mode = "degen") {
     round: r.exists && r.data.entries.length > 0 ? { ...r.data, address: roundAddress } : null
   };
 }
-async function jackpotOraoSeed(round, roundId) {
-  const [seedAddr] = await getProgramDerivedAddress({
-    programAddress: DEGENWILD_PROGRAM_ADDRESS,
-    seeds: [utf8.encode("degenwild-jackpot-v1"), addrEnc.encode(round), getU64Encoder().encode(roundId)]
-  });
+async function jackpotOraoSeed(round, roundId, nonce) {
+  const seeds = [utf8.encode("degenwild-jackpot-v1"), addrEnc.encode(round), getU64Encoder().encode(roundId)];
+  if (nonce !== null) seeds.push(getU64Encoder().encode(nonce));
+  const [seedAddr] = await getProgramDerivedAddress({ programAddress: DEGENWILD_PROGRAM_ADDRESS, seeds });
   return new Uint8Array(addrEnc.encode(seedAddr));
 }
-async function buildDrawJackpot(rpc, drawer, round, roundId, mode = "degen") {
+function randomDrawNonce() {
+  const b = crypto.getRandomValues(new Uint8Array(8));
+  return b.reduce((n, x) => n << 8n | BigInt(x), 0n);
+}
+async function buildDrawJackpot(rpc, drawer, round, roundId, mode = "degen", nonce = randomDrawNonce()) {
   const orao = await fetchOraoNetwork(rpc);
-  const seed = await jackpotOraoSeed(round, roundId);
+  const seed = await jackpotOraoSeed(round, roundId, nonce);
   const [randomnessRequest] = await getProgramDerivedAddress({
     programAddress: ORAO_VRF_PROGRAM,
     seeds: [utf8.encode("orao-vrf-randomness-request"), seed]
   });
-  const args = { drawer, jackpotState: await jackpotStateAddress(mode), round, oraoTreasury: orao.treasury, randomnessRequest, mode: modeArg(mode) };
+  const args = { drawer, jackpotState: await jackpotStateAddress(mode), round, oraoTreasury: orao.treasury, randomnessRequest, mode: modeArg(mode), nonce };
   return await getDrawJackpotInstructionAsync(args);
 }
 async function fetchRandomnessBytes(rpc, account) {

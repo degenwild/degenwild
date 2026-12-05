@@ -123,6 +123,10 @@ export type SettleBattleAsyncInput<
 > = {
   /** Closed after payout; its rent reserve goes back to the creator who paid it. */
   battle: TAccountBattle;
+  /**
+   * player reassign their own wallet to another program and block the payout and the refund (both stakes stuck).
+   * Lamports are credited directly, which works for any account.
+   */
   creator: TAccountCreator;
   opponent: TAccountOpponent;
   randomnessRequest: TAccountRandomnessRequest;
@@ -283,6 +287,10 @@ export type SettleBattleInput<
 > = {
   /** Closed after payout; its rent reserve goes back to the creator who paid it. */
   battle: TAccountBattle;
+  /**
+   * player reassign their own wallet to another program and block the payout and the refund (both stakes stuck).
+   * Lamports are credited directly, which works for any account.
+   */
   creator: TAccountCreator;
   opponent: TAccountOpponent;
   randomnessRequest: TAccountRandomnessRequest;
@@ -430,6 +438,10 @@ export type ParsedSettleBattleInstruction<
   accounts: {
     /** Closed after payout; its rent reserve goes back to the creator who paid it. */
     battle: TAccountMetas[0];
+    /**
+     * player reassign their own wallet to another program and block the payout and the refund (both stakes stuck).
+     * Lamports are credited directly, which works for any account.
+     */
     creator: TAccountMetas[1];
     opponent: TAccountMetas[2];
     randomnessRequest: TAccountMetas[3];

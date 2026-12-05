@@ -15,6 +15,8 @@ import {
   getProgramDerivedAddress,
   getStructDecoder,
   getStructEncoder,
+  getU64Decoder,
+  getU64Encoder,
   getU8Decoder,
   getU8Encoder,
   SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS,
@@ -103,15 +105,20 @@ export type DrawJackpotInstruction<
 export type DrawJackpotInstructionData = {
   discriminator: ReadonlyUint8Array;
   mode: number;
+  nonce: bigint;
 };
 
-export type DrawJackpotInstructionDataArgs = { mode: number };
+export type DrawJackpotInstructionDataArgs = {
+  mode: number;
+  nonce: number | bigint;
+};
 
 export function getDrawJackpotInstructionDataEncoder(): FixedSizeEncoder<DrawJackpotInstructionDataArgs> {
   return transformEncoder(
     getStructEncoder([
       ["discriminator", fixEncoderSize(getBytesEncoder(), 8)],
       ["mode", getU8Encoder()],
+      ["nonce", getU64Encoder()],
     ]),
     (value) => ({ ...value, discriminator: DRAW_JACKPOT_DISCRIMINATOR }),
   );
@@ -121,6 +128,7 @@ export function getDrawJackpotInstructionDataDecoder(): FixedSizeDecoder<DrawJac
   return getStructDecoder([
     ["discriminator", fixDecoderSize(getBytesDecoder(), 8)],
     ["mode", getU8Decoder()],
+    ["nonce", getU64Decoder()],
   ]);
 }
 
@@ -159,6 +167,7 @@ export type DrawJackpotAsyncInput<
   oraoProgram?: TAccountOraoProgram;
   systemProgram?: TAccountSystemProgram;
   mode: DrawJackpotInstructionDataArgs["mode"];
+  nonce: DrawJackpotInstructionDataArgs["nonce"];
 };
 
 export async function getDrawJackpotInstructionAsync<
@@ -378,6 +387,7 @@ export type DrawJackpotInput<
   oraoProgram?: TAccountOraoProgram;
   systemProgram?: TAccountSystemProgram;
   mode: DrawJackpotInstructionDataArgs["mode"];
+  nonce: DrawJackpotInstructionDataArgs["nonce"];
 };
 
 export function getDrawJackpotInstruction<

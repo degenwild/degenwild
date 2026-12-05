@@ -14,7 +14,7 @@ export function HowDialog({ game, onClose }: { game: 'coinflip' | 'jackpot'; onC
         </p>
         <p>
           <b>2. The countdown.</b> When a second player joins, a 2-minute timer starts and the ring around the center drains. Up to
-          30 players can jump in until it hits zero. The gold inside the wheel rises as the pot grows.
+          24 players can jump in until it hits zero. The gold inside the wheel rises as the pot grows.
         </p>
         <p>
           <b>3. The spin.</b> The wheel spins on a provably fair random number. Whoever's slice stops under the pointer at the top

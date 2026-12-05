@@ -2,10 +2,13 @@
 // The round account is closed after payout, so the entries only live on in its history:
 // every enter_jackpot / enter_whale_jackpot (player = account 0, amount = u64 after the discriminator) adds to an entry,
 // and leave_jackpot (only possible when alone) empties the round again.
+// The draw_jackpot call also carries the drawer's nonce (mode u8 + nonce u64 after the discriminator), which is part
+// of the ORAO seed; draws before the nonce upgrade have no nonce bytes.
 import { type Address, type Signature, getBase58Encoder, getU64Decoder } from '@solana/kit';
 import type { AppClient } from './client';
 import {
   DEGENWILD_PROGRAM_ADDRESS,
+  DRAW_JACKPOT_DISCRIMINATOR,
   ENTER_JACKPOT_DISCRIMINATOR,
   LEAVE_JACKPOT_DISCRIMINATOR,
 } from './generated';
@@ -18,11 +21,29 @@ const b58 = getBase58Encoder();
 const u64 = getU64Decoder();
 const same = (a: Uint8Array, d: ArrayLike<number>) => d.length <= a.length && Array.from(d).every((x, i) => a[i] === x);
 
-const cache = new Map<string, ReplayEntry[]>();
+type Replay = { entries: ReplayEntry[]; drawNonce: bigint | null };
+const cache = new Map<string, Promise<Replay>>();
 
 export async function fetchJackpotEntries(rpc: Rpc, round: Address): Promise<ReplayEntry[]> {
-  const hit = cache.get(round);
-  if (hit) return hit;
+  return (await replay(rpc, round)).entries;
+}
+
+/** The nonce of the round's draw, or null for rounds drawn before the nonce upgrade (old seed without it). */
+export async function fetchJackpotDrawNonce(rpc: Rpc, round: Address): Promise<bigint | null> {
+  return (await replay(rpc, round)).drawNonce;
+}
+
+function replay(rpc: Rpc, round: Address): Promise<Replay> {
+  let hit = cache.get(round);
+  if (!hit) {
+    hit = load(rpc, round);
+    cache.set(round, hit);
+    hit.catch(() => cache.delete(round));
+  }
+  return hit;
+}
+
+async function load(rpc: Rpc, round: Address): Promise<Replay> {
   const sigs = await rpc.getSignaturesForAddress(round, { limit: 200, commitment: 'confirmed' }).send();
   const ok = sigs.filter((s) => s.err === null).reverse(); // oldest first
   const txs: (Awaited<ReturnType<typeof getTx>> | null)[] = [];
@@ -31,6 +52,7 @@ export async function fetchJackpotEntries(rpc: Rpc, round: Address): Promise<Rep
   }
 
   let entries: ReplayEntry[] = [];
+  let drawNonce: bigint | null = null;
   for (const tx of txs) {
     if (!tx) continue;
     const msg = tx.transaction.message;
@@ -50,11 +72,12 @@ export async function fetchJackpotEntries(rpc: Rpc, round: Address): Promise<Rep
         else entries.push({ player, amount });
       } else if (same(data, LEAVE_JACKPOT_DISCRIMINATOR) || same(data, LEGACY_LEAVE_WHALE_JACKPOT_DISCRIMINATOR)) {
         entries = [];
+      } else if (same(data, DRAW_JACKPOT_DISCRIMINATOR)) {
+        drawNonce = data.length >= 17 ? u64.decode(data, 9) : null;
       }
     }
   }
-  cache.set(round, entries);
-  return entries;
+  return { entries, drawNonce };
 }
 
 function getTx(rpc: Rpc, signature: Signature) {

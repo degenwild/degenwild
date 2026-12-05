@@ -18,11 +18,11 @@ import {
   verifySignature,
 } from '@solana/kit';
 import type { AppClient } from './client';
-import { type BattleView, jackpotWinner, opponentOf } from './chain';
+import { type BattleView, jackpotOraoSeed, jackpotWinner, opponentOf } from './chain';
 import { ORAO_VRF_PROGRAM } from './config';
 import { CREATE_BATTLE_DISCRIMINATOR, DEGENWILD_PROGRAM_ADDRESS, getCreateBattleInstructionDataDecoder } from './generated';
 import type { JackpotResult } from './history';
-import { fetchJackpotEntries } from './jackpotReplay';
+import { fetchJackpotDrawNonce, fetchJackpotEntries } from './jackpotReplay';
 
 type Rpc = AppClient['rpc'];
 
@@ -199,12 +199,10 @@ export async function verifyCoinflip(rpc: Rpc, b: BattleView, shown?: Address | 
 export async function verifyJackpot(rpc: Rpc, r: JackpotResult): Promise<VerifyReport> {
   const report: VerifyReport = { ok: false, steps: [], responseTxs: [] };
   const steps = report.steps;
-  // Seed: mirrors jackpot_seed() in jackpot.rs (same for Degen and Whale rounds).
-  const [seedAddr] = await getProgramDerivedAddress({
-    programAddress: DEGENWILD_PROGRAM_ADDRESS,
-    seeds: [utf8.encode('degenwild-jackpot-v1'), addrEnc.encode(r.round), getU64Encoder().encode(r.roundId)],
-  });
-  const rnd = await verifyOrao(rpc, new Uint8Array(addrEnc.encode(seedAddr)), steps, report);
+  // Seed: mirrors jackpot_seed() in jackpot.rs (same for Degen and Whale rounds): round + id + the drawer's nonce,
+  // read from the draw transaction (rounds drawn before the nonce upgrade have none).
+  const nonce = await fetchJackpotDrawNonce(rpc, r.round);
+  const rnd = await verifyOrao(rpc, await jackpotOraoSeed(r.round, r.roundId, nonce), steps, report);
   if (!rnd) return finish(report);
 
   const entries = await fetchJackpotEntries(rpc, r.round);
