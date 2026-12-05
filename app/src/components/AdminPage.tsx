@@ -17,6 +17,7 @@ import { LaunchPlan } from './LaunchPlan';
 import { LaunchControl } from './LaunchControl';
 import { DemoPlayersAdmin, TopWalletsAdmin } from './DemoPlayersAdmin';
 import { MarketingAdmin } from './MarketingAdmin';
+import { OutreachAdmin } from './OutreachAdmin';
 import { AccessAdmin } from './AccessAdmin';
 import { KycAdmin } from './KycAdmin';
 import type { Instruction, TransactionSigner } from '@solana/kit';
@@ -650,6 +651,7 @@ export function AdminPage({
       )}
 
       {tab === 'marketing' && <MarketingAdmin admin={admin} />}
+      {tab === 'marketing' && <OutreachAdmin admin={admin} />}
 
       {tab === 'access' && (
         <>

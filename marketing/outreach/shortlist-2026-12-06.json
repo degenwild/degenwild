@@ -1,0 +1,50 @@
+[
+  {
+    "name": "Solana Memecoin Tracker",
+    "platform": "x",
+    "handle": "@whalecount",
+    "profile_url": "https://x.com/whalecount",
+    "contact": "X DM (open)",
+    "contact_kind": "x_dm",
+    "followers": null,
+    "niche": "Solana memecoin daily tracking and updates",
+    "why": "Search snippet of the X profile says it posts daily Solana memecoin updates and that DMs are open for feedback and collaboration. Audience is Solana degens, which matches the arena.",
+    "tier": "micro",
+    "risk_notes": "Follower count, activity level and any paid-promo history not verified (only one search snippet; a second search could not corroborate it). Check the live profile before sending.",
+    "pitch": "Hi, DegenWild team here. You post daily Solana memecoin updates, so you know what the trenches want: fast, fair PvP. DegenWild is a coinflip + jackpot wheel arena on Solana with escrowed stakes and ORAO VRF, and a Verify button that re-checks every result on-chain. It is on devnet with free play money today; mainnet comes later. Would you try it and cover it if you like it? Open to your rates, or we can discuss a referral idea. Any paid post should be disclosed (#ad). degenwild.app - DegenWild team",
+    "follow_up": "Hi, DegenWild team following up on our DM. Happy to send a short brief or a free devnet walkthrough, no commitment. Any paid post disclosed as #ad. degenwild.app - DegenWild team",
+    "evidence_urls": ["https://x.com/whalecount?lang=en"]
+  },
+  {
+    "name": "Darky",
+    "platform": "x",
+    "handle": "@Darky1k",
+    "profile_url": "https://x.com/Darky1k",
+    "contact": "X DM (open)",
+    "contact_kind": "x_dm",
+    "followers": null,
+    "niche": "Solana meme trader / KOL, covers new launchpads and tokens",
+    "why": "Bio per search snippet reads meme trader and KOL with a DM for partnerships line, and a recent post introduced a Solana launchpad (HOSTPAY), so he covers new Solana products.",
+    "tier": "micro",
+    "risk_notes": "Unverified: follower count, track record, disclosure habits. Searches for him returned no independent coverage. Vet his past paid posts and any KOL-launched tokens before paying anything.",
+    "pitch": "Hi Darky, DegenWild team here. I saw you cover new Solana products like HOSTPAY, so this might be your lane: DegenWild is a PvP coinflip + jackpot wheel arena on Solana. Stakes sit in escrow, randomness is ORAO VRF, and a Verify button re-checks every result on-chain. Live on devnet with free play money now; mainnet comes later. Want early access to try it? Open to your rates for a post or video, or we can discuss a referral idea. Paid posts disclosed (#ad) please. degenwild.app - DegenWild team",
+    "follow_up": "Hi Darky, DegenWild team bumping our DM. Glad to share a quick walkthrough or a short brief if useful. Any paid post disclosed (#ad). degenwild.app - DegenWild team",
+    "evidence_urls": ["https://x.com/Darky1k/status/2128829805906784630", "https://x.com/whalecount?lang=en"]
+  },
+  {
+    "name": "Solana Degen Hub",
+    "platform": "youtube",
+    "handle": "Solana Degen Hub (channel name, no @handle confirmed)",
+    "profile_url": "https://www.youtube.com/channel/UCGKmRoFbV5AmE0uyXdAIS1g",
+    "contact": null,
+    "contact_kind": null,
+    "followers": null,
+    "niche": "Solana memecoin education, beginner to pro",
+    "why": "Channel describes itself as everything about Solana memecoins from beginner to pro and lists a Telegram link in its description (per search snippet), so it is reachable and on-topic.",
+    "tier": "micro",
+    "risk_notes": "No @handle was confirmed, so the channel name is used; use the channel URL. Telegram link exists but the actual handle was not extracted. Subscriber count unknown. Confirm the channel is active and not unrelated before contacting.",
+    "pitch": "Hi, DegenWild team here. Your channel covers Solana memecoins from beginner to pro, so a new PvP arena may suit your viewers. DegenWild is a coinflip + jackpot wheel on Solana: escrowed stakes, ORAO VRF randomness, and a Verify button that re-checks every result on-chain. It is on devnet with free play money right now, so you can try it risk-free; mainnet comes later. Would you do a review or walkthrough? Open to your rates, or we can discuss a referral idea. Paid content disclosed (#ad). degenwild.app - DegenWild team",
+    "follow_up": "Hi, DegenWild team following up. Happy to set you up with a free devnet walkthrough and answer any questions. Paid content disclosed (#ad). degenwild.app - DegenWild team",
+    "evidence_urls": ["https://www.youtube.com/channel/UCGKmRoFbV5AmE0uyXdAIS1g"]
+  }
+]

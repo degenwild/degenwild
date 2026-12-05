@@ -2412,3 +2412,19 @@ img.coin-svg.coin-silver{box-shadow:0 1.5px 0 #9aa1ab,0 3px 0 #4e545c,0 4px 7px 
 .lb-ca{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0 4px}
 .lb-ca a{color:#a79b9b;font:700 12px Inter,sans-serif;text-decoration:none}.lb-ca a:hover{color:#fff}
 @media(max-width:760px){.launch-main{flex-wrap:wrap}.launch-ca{padding:4px 7px}.launch-ca i{display:none}.lb-ca .launch-ca code{font-size:11px}}
+/* #admin → Marketing: influencer outreach */
+.outreach .or-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.outreach .or-tabs b{margin-left:4px}.or-due{color:#ffcc4d;font-style:normal}
+.or-item{border:1px solid #2c2020;border-radius:10px;padding:12px 14px;margin:10px 0;background:#0e0b0b}
+.or-item.due{border-color:#ffcc4d88}
+.or-item header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.or-item header a{color:#ff6b72;text-decoration:none;font-weight:700}
+.or-item p{margin:6px 0;font-size:13px;color:#d7cfcf}
+.or-tag{padding:2px 7px;border-radius:5px;background:#1d1515;color:#a79b9b;font-size:11px}
+.or-tag.stretch{color:#ffcc4d}.or-tag.contact{color:#3ddc84;overflow-wrap:anywhere}
+.or-niche{color:#a79b9b !important}.or-risk{color:#ff6b72 !important}
+.or-ev{display:flex;gap:10px}.or-ev a{color:#a79b9b;font-size:12px}
+.or-pitch{white-space:pre-wrap;font:13px/1.5 Inter,sans-serif;background:#151010;border-radius:8px;padding:10px;margin:8px 0;color:#fff}
+.or-actions{display:flex;flex-wrap:wrap;gap:6px}
+.or-edit{display:grid;gap:8px}.or-edit label{display:grid;gap:4px;font:700 11px Inter,sans-serif;color:#a79b9b}
+.or-edit textarea,.or-edit input{padding:8px 10px;border-radius:8px;border:1px solid #3a292a;background:#0d0a0a;color:#fff;font:13px Inter,sans-serif}
