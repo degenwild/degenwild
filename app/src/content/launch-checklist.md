@@ -314,6 +314,7 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
   done: A clear GO (or NO-GO with reasons) from security, funding and stability.
 
 ## Phase E · Security & technical readiness
+> Finish before the coin launches: the mainnet switch can come within the first hour after launch (as soon as the 4 SOL fund is in).
 - [ ] {f-review} Review every money instruction: escrow create / join / settle / refund for coinflips, jackpot enter / draw / pay.
   mode: claude
   check: Read programs/degenwild/src: escrow create/join/settle/refund, jackpot enter/draw/pay. Report each check performed and each finding with file:line; PARTIAL if anything is unreviewed. Do not modify the program.

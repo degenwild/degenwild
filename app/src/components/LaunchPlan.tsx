@@ -73,21 +73,31 @@ function outcome(b: Bridge, t: Task): Outcome | null {
   }
 }
 
-/** Launch-critical: everything before the coin, the launch minute and the first 48 hours (Phase A + B). Ranked first. */
-const CRITICAL = /before the coin|launch minute|phase a\b|phase b\b/i;
-export const isCritical = (t: Task) => CRITICAL.test(t.section);
+/** Launch timeline. The mainnet switch can come within the first hour after the coin, so security (E) is finished before
+ *  the coin, and the GO / NO-GO (D) and the switch (F) follow straight after the launch checks (A). Devnet upkeep (B) and
+ *  growth (C) come after. Everything up to F is launch-critical. */
+const TIMELINE: RegExp[] = [/before the coin/i, /phase e\b/i, /launch minute/i, /phase a\b/i, /phase d\b/i, /phase f\b/i, /phase b\b/i, /phase c\b/i];
+const LAST_CRITICAL = 5;
+const phaseRank = (title: string) => {
+  const i = TIMELINE.findIndex((re) => re.test(title));
+  return i < 0 ? -1 : i; // unknown sections (Done history) keep their place at the top
+};
+const critSection = (title: string) => {
+  const r = phaseRank(title);
+  return r >= 0 && r <= LAST_CRITICAL;
+};
+export const isCritical = (t: Task) => critSection(t.section);
 
 /** Ready = open, not blocked, every dependency done. Order: launch-critical first, then in progress, then overdue, then roadmap order (milestones first within a phase). */
 export function planOf(chk: Chk) {
   const now = Date.now();
   const all = chk.sections.flatMap((s) => s.tasks);
-  const secIdx = new Map(chk.sections.map((s, i) => [s.title, i]));
   const open = all.filter((t) => chk.status(t) !== 'done');
   const blocked = open.filter((t) => chk.status(t) === 'blocked');
   const ready = open.filter((t) => chk.status(t) !== 'blocked' && chk.depsOpen(t).length === 0);
   const key = (t: Task) => {
     const st = chk.status(t);
-    return [isCritical(t) ? 0 : 1, st === 'doing' || st === 'verify' ? 0 : 1, t.due !== undefined && now > t.due ? 0 : 1, secIdx.get(t.section) ?? 99, t.milestone ? 0 : 1, t.order];
+    return [isCritical(t) ? 0 : 1, st === 'doing' || st === 'verify' ? 0 : 1, t.due !== undefined && now > t.due ? 0 : 1, phaseRank(t.section), t.milestone ? 0 : 1, t.order];
   };
   ready.sort((a, b) => {
     const x = key(a), y = key(b);
@@ -359,9 +369,7 @@ function TaskRow({ chk, b, t, open, onToggle }: { chk: Chk; b: Bridge; t: Task; 
 }
 
 function AllTasks({ chk, b, current, focus }: { chk: Chk; b: Bridge; current?: string; focus: { id: string; n: number } | null }) {
-  const [openSec, setOpenSec] = useState<Set<string>>(
-    () => new Set([...(current ? [current] : []), ...chk.sections.filter((s) => CRITICAL.test(s.title) && s.tasks.some((t) => chk.status(t) !== 'done')).map((s) => s.title)]),
-  );
+  const [openSec, setOpenSec] = useState<Set<string>>(() => new Set(current ? [current] : []));
   const [openTask, setOpenTask] = useState<string | null>(null);
   useEffect(() => {
     const t = focus && chk.byId.get(focus.id);
@@ -379,17 +387,17 @@ function AllTasks({ chk, b, current, focus }: { chk: Chk; b: Bridge; current?: s
   };
   return (
     <div className="lp-all">
-      {chk.sections.map((s) => {
+      {[...chk.sections].sort((a, b) => phaseRank(a.title) - phaseRank(b.title)).map((s) => {
         const done = s.tasks.filter((t) => chk.status(t) === 'done');
         const left = s.tasks.length - done.length;
         const isOpen = openSec.has(s.title);
         const pct = s.tasks.length ? (done.length / s.tasks.length) * 100 : 0;
         return (
-          <section key={s.title} className={`lp-sec ${isOpen ? 'open' : ''} ${CRITICAL.test(s.title) && left ? 'crit' : ''}`}>
+          <section key={s.title} className={`lp-sec ${isOpen ? 'open' : ''} ${critSection(s.title) && left ? 'crit' : ''}`}>
             <button type="button" className="lp-sec-head" onClick={() => setOpenSec((o) => flip(o, s.title))} aria-expanded={isOpen}>
               <span className="lp-chev">{isOpen ? '▾' : '▸'}</span>
               <span className="lp-sec-title">{s.title}</span>
-              {CRITICAL.test(s.title) && left > 0 && <span className="lp-tag crit">Launch-critical</span>}
+              {critSection(s.title) && left > 0 && <span className="lp-tag crit">Launch-critical</span>}
               <span className="lp-sec-bar">
                 <i style={{ width: `${pct}%` }} />
               </span>
