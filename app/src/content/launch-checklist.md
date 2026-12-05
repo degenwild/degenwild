@@ -315,13 +315,14 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
 
 ## Phase E · Security & technical readiness
 > Finish before the coin launches: the mainnet switch can come within the first hour after launch (as soon as the 4 SOL fund is in).
-- [ ] {f-review} Review every money instruction: escrow create / join / settle / refund for coinflips, jackpot enter / draw / pay.
+- [x] {f-review} Review every money instruction: escrow create / join / settle / refund for coinflips, jackpot enter / draw / pay.
   mode: claude
   check: Read programs/degenwild/src: escrow create/join/settle/refund, jackpot enter/draw/pay. Report each check performed and each finding with file:line; PARTIAL if anything is unreviewed. Do not modify the program.
   was: 7. Mainnet: blocked until legal is clear|Security review of every money path + all program tests passing.
   who: claude
   why: Every SOL moves through these instructions; one bug here can lose player funds.
   done: Every money instruction is reviewed and findings are written down.
+  note: Reviewed 5 Dec. 3 findings fixed + live on devnet (Squads #4, commit f05bd33): jackpot draw could be frozen by a pre-created ORAO request (now a draw nonce), a reassigned player wallet could block coinflip settle/refund (fixed), jackpot capped at 24 players so the refund fits one tx. 79 program tests pass; devnet coinflip + jackpot round settled after the upgrade.
 - [ ] {f-vrf} ORAO VRF: randomness can't be predicted or re-rolled; draws can't be settled before the result is fulfilled.
   mode: claude
   check: Review the ORAO VRF usage in programs/degenwild/src: request seed handling, fulfilment check before settle, no re-roll path. Report evidence with file:line.

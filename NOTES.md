@@ -74,6 +74,14 @@ Brand is written **DegenWild** (one word), **DEGENWILD** in all-caps spots.
   round (draw, ORAO, settle 0.0965 of 0.1) all OK. Squads #1 = dead v0 buffer C1bu… (approved, can never execute).
   Upgrade flow: write-buffer (CLI) -> set-buffer-authority to vault -> scratchpad-style propose script (vault tx +
   proposal + CLI approve) -> owner approves in #admin -> Launch "Program upgrades" card -> CLI executes.
+- Security fixes (5 Dec, LIVE on devnet via Squads #4; program extended +10,240 B first, v3 = 382,648 B):
+  draw_jackpot takes a `nonce` (u64, after `mode`) that goes into the ORAO seed: a predictable seed let anyone pre-create
+  the ORAO request and freeze the round. Clients pick a random nonce (chain.ts randomDrawNonce); a front-run nonce just
+  fails and the keeper retries next tick. verify.ts reads the nonce from the draw tx (jackpotReplay.ts); rounds drawn
+  before the upgrade (<= 600) have none and use the old seed. Coinflip settle/refund take creator/opponent as
+  UncheckedAccount (address-checked) so a reassigned wallet can't block payout. JACKPOT_MAX_PLAYERS 30 -> 24 (refund
+  tx: 27 players = 1222 B fits, 28 does not). Tests: 79 pass; tests/test_jackpot_draw.rs CPIs into
+  tests/fixtures/orao_vrf_v2.so, a v2 build of the orao-solana-vrf 0.8.1 crate (real devnet ORAO is v3, LiteSVM can't load it).
 - Leaderboard / points for a devnet "play-money season", stats panel, waitlist.
 - $WILD holder leaderboard: built (`app/api/holders.ts`, `src/components/LeaderboardPage.tsx`). Set `WILD_MINT` in `src/config.ts` once the coin exists.
 - Admin pause switch, lower max stake for any future mainnet, multisig for keys.
@@ -213,7 +221,7 @@ api/sweep.js, `crons` in vercel.json) was deleted at the owner's request. Platfo
 
 ## Jackpot (2026-11-15)
 - Program: `programs/degenwild/src/instructions/jackpot.rs` (init/enter/leave/draw/settle/refund), tests in `tests/test_jackpot.rs`.
-  Each lamport is a ticket; 0.01-10 SOL per player, max 30 players; 120 s countdown starts at the 2nd player; ORAO picks
+  Each lamport is a ticket; 0.01-10 SOL per player, max 24 players (was 30 until 5 Dec); 120 s countdown starts at the 2nd player; ORAO picks
   the ticket; winner gets pot - 3.5%; first entrant gets the round's rent back. Upgraded on devnet 2026-11-15 (414,792-byte
   program account after `solana program extend ... 100000`). Jackpot state initialized (round 1 played by `scripts/jackpot-e2e.mts`).
 - Keeper: `app/server/jackpot.ts` -> `app/api/jackpot.js` (bundled by `npm run build:api`). Draws after the countdown
