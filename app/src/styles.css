@@ -2205,3 +2205,18 @@ img.coin-svg.coin-silver{box-shadow:0 1.5px 0 #9aa1ab,0 3px 0 #4e545c,0 4px 7px 
 .side-trust{display:flex;flex-wrap:wrap;gap:4px 12px;margin:0 0 10px;padding:0 2px;font:700 11px 'Barlow Condensed',sans-serif;letter-spacing:1.2px;text-transform:uppercase}
 .side-trust a{color:#8f8484;text-decoration:none}
 .side-trust a:hover{color:#ff3038}
+/* Sidebar tidy (5 Dec): tighter menu, never cut off on short screens, even footer links */
+.sidebar{padding:22px 16px 14px}
+.sidebar .brand{margin:0 4px 30px}
+.sidebar .nav-label{padding:0 12px 8px}
+.sidebar .side-nav{gap:3px}
+.app-shell .sidebar .nav-link,.sidebar .nav-link{padding:11px 12px;font-size:14px;border-radius:7px}
+.sidebar .lw-card{margin-top:auto}
+.sidebar .lw-card+.sidebar-bottom{margin-top:12px}
+.sidebar .side-faq{border-radius:8px;margin:0 0 8px}
+.side-trust{display:grid;grid-template-columns:1.5fr 1.15fr .7fr;gap:6px;margin:0 0 4px;padding:0}
+.side-trust a{display:flex;align-items:center;justify-content:center;height:28px;border:1px solid #241f20;border-radius:7px;color:#8f8484;font:700 10.5px 'Barlow Condensed',sans-serif;letter-spacing:1px;white-space:nowrap}
+.side-trust a:hover{color:#fff;border-color:#ff303866}
+.sidebar .sidebar-status{padding:12px 5px 8px;margin-top:8px}
+@media(max-height:800px){.sidebar .brand{margin-bottom:18px}.sidebar .brand-logo{max-width:150px}.sidebar .nav-link{padding:9px 12px}.sidebar .side-faq small{display:none}}
+@media(min-width:1600px){.app-shell .sidebar .nav-link{font-size:15px;padding:12px 12px}}
