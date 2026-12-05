@@ -9,7 +9,7 @@ import { domainOf, pumpUrlOf, refreshSiteSettings, useSiteSettings, wildMintOf }
 
 const PREFIX = 'DegenWild admin settings\n';
 /** Mainnet deploy: ~3.05 SOL stays in the program account, ~3 SOL is a temporary upload buffer (returned). */
-const MAINNET_COST_SOL = 3.1;
+const MAINNET_COST_SOL = 2.55;
 const MAINNET_ON_HAND_SOL = 6;
 const B58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const MARKETING_PREFIX = 'DegenWild marketing\n';

@@ -60,7 +60,11 @@ Brand is written **DegenWild** (one word), **DEGENWILD** in all-caps spots.
 - **Stay on devnet / play money.** No mainnet until there is a security audit and legal advice.
   Owner is in Switzerland: online casino games need a Swiss concession (BGS Art. 130 makes unlicensed operation an offence).
 - Declined: launching a memecoin to fund a short mainnet run and then going offline (looks like a rug pull).
-- Mainnet deploy would need ~3.1 SOL at once (~1.53 SOL locked) with `opt-level = "z"` (301 KB); not applied yet.
+- Mainnet budget (5 Dec, mainnet rent): `opt-level = "z"` applied in Cargo.toml (466,040 B standard build; default opt was 552,064 B).
+  z: 65 tests pass; compute +30-70% vs default (max ~41k CU, well under 200k). "s" = 500 KB, +15-38%.
+  No spare room (owner: grow later with `solana program extend`). At once: program 2.37 + upload buffer 2.37 (refunded)
+  + fees/setup ~0.07 + keeper (house wallet) 0.1 = ~4.9 SOL; ~2.55 spent/locked. Degen Bot paused 48 h (HOUSE_PAUSED_UNTIL),
+  then ~5 SOL bankroll. z build not yet run on devnet (needs a Squads upgrade) - smoke test there before mainnet.
 
 ## Ideas not built yet
 - Leaderboard / points for a devnet "play-money season", stats panel, waitlist.
@@ -178,7 +182,7 @@ enter/leave instructions (Whale replays showed an empty wheel). UI not yet click
 ## Launch control on #admin (2026-11-27)
 - `components/LaunchControl.tsx` (+ `content/launch-checklist.md`, ticks in localStorage `dw-admin-checklist`):
   1) Domain, 2) Coin (contract address + creator wallet), 3) creator-rewards tracker vs ~6 SOL on hand for the mainnet
-  deploy (~3.1 SOL spent: program account at 504,693 bytes + ~100 KB headroom = ~3.05 SOL rent; upload buffer comes back).
+  deploy (~2.55 SOL spent/locked with the z build, see Decisions; upload buffer comes back).
   Copy-ready Discord/X posts fill in domain + CA.
 - Live settings: Supabase table `public.site_settings` (migration 0004, single row, public read, no public write).
   Written only by Vercel `api/site-settings.ts` after an ed25519 check of a message signed by PLATFORM_ADMIN (5 min window).
