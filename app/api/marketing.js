@@ -3352,7 +3352,7 @@ async function POST(req) {
       return new Response("bad signature", { status: 401 });
     const d2 = await setupFull().catch(() => null);
     const ctx = d2 ? await policyContext(d2.store, d2.env).catch(() => null) : null;
-    const facts = { site: "https://www.degenwild.app", verifiedMint: ctx?.verifiedMint ?? null, mintReason: ctx?.mintReason ?? "", x: process.env.X_HANDLE ? `https://x.com/${process.env.X_HANDLE}` : void 0 };
+    const facts = { site: "https://www.degenwild.app", verifiedMint: ctx?.verifiedMint ?? null, mintReason: ctx?.mintReason ?? "", x: `https://x.com/${d2?.env.xHandle ?? "DegenWild"}` };
     return reply(200, handleInteraction(JSON.parse(body), facts));
   }
   const d = await setupFull();

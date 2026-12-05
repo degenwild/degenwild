@@ -120,16 +120,18 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
   check: Public site_settings: wild_mint and creator_wallet both set and valid base58; /api/creator-rewards returns that creator.
   was: 4. Launch minute|Copy the contract address → paste it here under "Coin" with the creator wallet → Apply. Banner turns LIVE + Buy, $WILD leaderboard + rewards tracker switch on.
   after: launch-create
-  note: Banner turns LIVE + Buy; $WILD leaderboard and the Mainnet fund bar switch on.
+  note: Done by Claude on "GO — THAT'S OUR CA: <address>" (app/scripts/launch, brand/launch/GO.md), or the #admin Launch $WILD button as backup. Banner turns LIVE + Buy + CA; $WILD leaderboard and the Mainnet fund bar switch on.
   why: The site only shows the Buy button, holder leaderboard and fund bar once it knows the coin.
   done: The banner shows LIVE + Buy, and the leaderboard and fund bar are on.
 - [ ] {launch-tell-claude} Send Claude the contract address: Claude verifies the mint, Buy link, leaderboard and fund tracker (Phase A).
+  note: The one command: GO — THAT'S OUR CA: <address>. Claude runs brand/launch/GO.md end to end.
   mode: user
   check: Owner sends the contract address in the Claude session.
   after: launch-apply
   why: Claude can only verify the launch once it has the real contract address.
   done: Claude has the contract address and starts the Phase A checks.
 - [ ] {launch-discord} Discord: contract address in #official-links FIRST, then the launch post in #announcements.
+  note: Queued by GO (launch pack, approved by your GO): #official-links first, then #announcements (@everyone) and #wild-info. Pinning stays manual.
   mode: external
   check: Publishing the official contract address is the owner's call. PASS only with evidence: a published marketing_posts row (discord) containing the verified mint, or a message link the owner provides.
   was: 4. Launch minute|Discord: contract address in #official-links FIRST, then the launch post in #announcements.
@@ -137,6 +139,7 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
   why: Posting the CA in #official-links first gives people one trusted source and beats fake CAs.
   done: The CA is in #official-links and the launch post is in #announcements.
 - [ ] {launch-x} X: launch post + thread, pin it.
+  note: Queued by GO via Buffer: CA tweet + 3-part thread (fits 280 by X counting). Pinning stays manual.
   mode: external
   check: PASS only with evidence: a published marketing_posts row (x) or a post URL the owner provides. Never claim it from memory.
   was: 4. Launch minute|X: launch post + thread, pin it.

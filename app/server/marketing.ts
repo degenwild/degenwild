@@ -83,7 +83,7 @@ export async function POST(req: Request): Promise<Response> {
       return new Response('bad signature', { status: 401 });
     const d = await setupFull().catch(() => null);
     const ctx = d ? await policyContext(d.store, d.env).catch(() => null) : null;
-    const facts = { site: 'https://www.degenwild.app', verifiedMint: ctx?.verifiedMint ?? null, mintReason: ctx?.mintReason ?? '', x: process.env.X_HANDLE ? `https://x.com/${process.env.X_HANDLE}` : undefined };
+    const facts = { site: 'https://www.degenwild.app', verifiedMint: ctx?.verifiedMint ?? null, mintReason: ctx?.mintReason ?? '', x: `https://x.com/${d?.env.xHandle ?? 'DegenWild'}` }; // X_HANDLE is unset in prod: /links showed no X link
     return reply(200, handleInteraction(JSON.parse(body), facts));
   }
 

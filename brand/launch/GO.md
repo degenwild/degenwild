@@ -1,0 +1,65 @@
+# $WILD launch: the GO playbook
+
+Trigger: the owner says **"GO — THAT'S OUR CA: <address>"** in the Claude session. That message is the approval to
+publish everything listed under step 3 and to deploy step 4. No new audit, no questions unless a check fails.
+Prepared and rehearsed 5 Dec 2026 (see "Rehearsed" below).
+
+## Fixed facts
+
+| What | Value |
+|---|---|
+| Creator wallet (must have created the coin) | `F2jA8w3eXc3RCafwip94XnfKYY4jfFFAxWEmQq4wgRwV` |
+| Network | Solana **mainnet**, pump.fun program `6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P` |
+| Site | https://www.degenwild.app (arena stays devnet until the mainnet switch) |
+| X | https://x.com/DegenWild (posts go through Buffer) |
+| Discord | #official-links, #announcements, #wild-info (bot posts via marketing-tick, every minute) |
+
+## Steps Claude runs
+
+1. **Verify** (read-only, mainnet): `node app/scripts/launch/run.mjs check <CA>`.
+   Must print `VERIFIED`: valid address, mint exists on mainnet, owned by SPL Token / Token-2022, a real pump.fun
+   BondingCurve account, creator = F2jA…gRwV, pump.fun page 200, no other coin saved.
+   Any FAIL: stop everything, tell the owner exactly which check failed. Never publish an unverified address.
+2. **Already launched from #admin?** If `site_settings.wild_mint` = CA and `marketing_posts` has `launch:<CA>:%` rows,
+   skip step 3 (the button did it).
+3. **Site switch + launch pack** (approved by GO): `node app/scripts/launch/run.mjs sql <CA>` → run the SQL on Supabase
+   (project `qotqwwthqdkarnvymxfy`). It saves wild_mint + creator_wallet (banner LIVE + Buy + CA chip, $WILD
+   leaderboard, Mainnet fund bar, Discord `/ca`), and queues 8 approved posts:
+   - +0 min Discord #official-links: links + CA (first, so every other post can point there)
+   - +1 min X: CA tweet + 3-part thread; Discord #announcements (@everyone)
+   - +2 min Discord #wild-info
+   - +24 h X day 1 · +48 h X safety PSA · +48.5 h Discord safety · +72 h X day 3
+4. **Static pages** (deploy approved by GO): `node app/scripts/launch/stamp.mjs <CA>` (transparency page, llms.txt,
+   FAQ "Where is the official contract address?" which also feeds Discord `/faq`, roadmap "$WILD token" → LIVE).
+   Then `cd app && VITE_RPC_URL= npm run build`, review `git diff`, commit, push (Vercel deploys).
+5. **Verify live** (each one checked, not assumed):
+   - `marketing_posts` launch rows: `published` with external ids/urls within ~3 min (else read `last_error`)
+   - site_settings: wild_mint = CA; live site banner shows LIVE + Buy + CA chip
+   - `GET /api/holders?mint=<CA>`: 200, holders listed, no pool/curve account at #1
+   - `GET /api/creator-rewards`: creator = F2jA…gRwV, numbers returned
+   - `https://pump.fun/coin/<CA>` 200; `https://www.degenwild.app/transparency/` shows the CA after deploy
+   - curl all links in the posts (site, pump.fun, X, Discord invite)
+6. **Records**: NOTES.md (CA, time, creator), tick checklist tasks with evidence (launch-create, launch-apply,
+   launch-tell-claude, launch-discord, launch-x when published, a-token, a-buy, a-admin, a-board, a-links), push.
+7. **Report**: one short list: done + verified / waiting / needs the owner.
+
+## Owner only (Claude can't)
+
+- Create the coin on pump.fun from the creator wallet (dev buy).
+- Pin the X launch post; pin the #official-links message in Discord.
+- Optional: put the CA in the X bio.
+
+## Watch-outs
+
+- Posts still say "arena on devnet". If the mainnet switch happens soon after launch, cancel or rewrite queued posts
+  that would then be wrong: #13 (X, jackpot, 20:00 UTC) and `launch:<CA>:x-day3` (+72 h).
+- Public mainnet RPC rate-limits; the GO scripts read `MAINNET_RPC_URL` if set (production uses the Helius key server-side).
+- Do NOT post a CA anywhere manually before step 1 passes. Fake CAs appear within minutes of every launch.
+
+## Rehearsed (5 Dec 2026, live mainnet data, nothing written)
+
+`run.mjs rehearse` on a real pump.fun coin: 12/12 PASS: verify, save, 8 posts queued approved, CA first in
+#official-links, X parts ≤ 280 by X counting, no foreign address, wrong creator refused, non-pump token refused,
+missing mint refused, double press queues nothing new. `run.mjs sql` output inserted cleanly into a temp copy of
+`marketing_posts`. `stamp.mjs` dry run + real run on a copy: all anchors found, second run changes nothing.
+Holder API on a real coin: bonding curve excluded. Creator-rewards API on a real creator: rewards read correctly.
