@@ -20,8 +20,8 @@
 
 The next thing we ship. Holding $WILD will unlock:
 
-- **2.5% fee on your wins** instead of 3.5% when you hold 250K $WILD
-- **Unique username**, for holders of 250K $WILD
+- **2.5% fee on your wins** instead of 3.5% when you hold 100K $WILD
+- **Unique username**, for holders of 100K $WILD
 - **Weekly SOL wager race**, open to holders only
 - **Holder badges and name colors** in the arena
 - **Exclusive coin skins** and **jackpot wheel patterns**

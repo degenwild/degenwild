@@ -43,7 +43,7 @@ export async function POST(): Promise<Response> {
   try {
     const house = await createKeyPairSignerFromBytes(new Uint8Array(JSON.parse(secret) as number[]));
     const c = await makeClient(house);
-    // Side job: keep the $WILD holder minimum (fee + usernames) at HOLDER_PERKS.minWild (250K) (throttled, usually a no-op).
+    // Side job: keep the $WILD holder minimum (fee + usernames) at HOLDER_PERKS.minWild (100K) (throttled, usually a no-op).
     try {
       const ix = await holderMinUpdate(c.rpc, house);
       if (ix) await c.sendTransaction([ix]);

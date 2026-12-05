@@ -255,7 +255,7 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
   mode: claude
   check: Review the ORAO VRF usage in programs/degenwild/src: request seed handling, fulfilment check before settle, no re-roll path. Report evidence with file:line.
   who: claude
-- [ ] {f-fees} Fee maths: house fee, holder fee (2.5%, 250K $WILD min; usernames need the same) and jackpot cuts add up, no rounding loss or overflow.
+- [ ] {f-fees} Fee maths: house fee, holder fee (2.5%, 100K $WILD min; usernames need the same) and jackpot cuts add up, no rounding loss or overflow.
   mode: claude
   check: Review fee maths in the program (checked arithmetic, rounding, basis points) and confirm with the existing tests in programs/degenwild/tests.
   who: claude
@@ -329,7 +329,7 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
 - [ ] {g-init} Initialize platform (real fee treasury), Degen + Whale jackpots (`init_jackpot` mode 0 and 1). Holder fee comes with the 48 h upgrade.
   mode: external
   check: Owner approves each init transaction. Verify read-only: the platform, jackpot and holder-fee PDAs exist on mainnet.
-  was: 9. Mainnet: switch (Claude prepares, you approve each step)|Initialize platform (real fee treasury), Degen + Whale jackpots, holder fee (REAL $WILD mint, 250K min, 2.5%). Usernames need it too: nobody can claim a name until it is enabled..
+  was: 9. Mainnet: switch (Claude prepares, you approve each step)|Initialize platform (real fee treasury), Degen + Whale jackpots, holder fee (REAL $WILD mint, 100K min, 2.5%). Usernames need it too: nobody can claim a name until it is enabled..
   who: both
   after: g-deploy, g-setup-sol
 - [ ] {g-vercel} Vercel: mainnet RPC + VITE_CLUSTER=mainnet; keeper devnet guards lifted; HOUSE_PAUSED_UNTIL = switch time + 48 h (Degen Bot sits out the first 48 hours on mainnet).
@@ -348,7 +348,7 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
   check: Claude prepares the buffer + Squads proposal; the owner approves. Verify read-only: the program size on mainnet grew to the full build.
   who: both
   after: g-mainnet-at
-- [ ] {h-holder-init} Initialize the holder fee config on mainnet (REAL $WILD mint, 250K min, 2.5%). Usernames need it too: nobody can claim a name until it is enabled..
+- [ ] {h-holder-init} Initialize the holder fee config on mainnet (REAL $WILD mint, 100K min, 2.5%). Usernames need it too: nobody can claim a name until it is enabled..
   mode: external
   check: Owner approves the init transaction. Verify read-only: the holder-fee PDA exists on mainnet.
   who: both

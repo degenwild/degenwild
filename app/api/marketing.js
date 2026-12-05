@@ -118,7 +118,7 @@ The DegenWild community token, launched on pump.fun. **Coinflip and jackpot are 
 
 ### What do $WILD holders get?
 - Your name on the top 100 holder leaderboard.
-- **From mainnet**: hold **250K $WILD** for a 2.5% fee on your wins instead of 3.5%, and a **unique username** (both 48 h after the mainnet switch).
+- **From mainnet**: hold **100K $WILD** for a 2.5% fee on your wins instead of 3.5%, and a **unique username** (both 48 h after the mainnet switch).
 - **From mainnet**: entry to the weekly wager race (hold 1M $WILD).
 - Later: rewards, holder badges and colours, coin skins, wheel patterns and votes on new features.
 
@@ -2577,7 +2577,7 @@ Buy: ${pump}
 Contract address: ${links} is the only place we post it.
 Holder leaderboard, live: ${SITE}/#leaderboard
 
-**What holders get:** hold 250K $WILD and pay 2.5% instead of 3.5% when you win, plus a unique username. Hold 1M for the weekly SOL wager race. All start on mainnet.
+**What holders get:** hold 100K $WILD and pay 2.5% instead of 3.5% when you win, plus a unique username. Hold 1M for the weekly SOL wager race. All start on mainnet.
 
 **Devnet first:** the arena runs on devnet with free play money while we fund the move to mainnet. Jump in now and learn the arena before it counts.
 
@@ -2598,7 +2598,7 @@ Flip, spin, climb. See you in the arena.`
 The DegenWild community token, live on pump.fun: ${pump}
 Contract address: ${links} only. Anything else is fake.
 
-**Do I need $WILD to play?** No. Anyone can play. $WILD gives holders perks on top: 2.5% fee instead of 3.5% on wins and a unique username with 250K $WILD, and the weekly SOL wager race with 1M. All start on mainnet.
+**Do I need $WILD to play?** No. Anyone can play. $WILD gives holders perks on top: 2.5% fee instead of 3.5% on wins and a unique username with 100K $WILD, and the weekly SOL wager race with 1M. All start on mainnet.
 **Holder leaderboard:** ${SITE}/#leaderboard`
         }
       ]
@@ -2617,7 +2617,7 @@ Contract address: ${links} only. Anything else is fake.
 CA: ${mint}
 
 \u2192 live holder leaderboard on degenwild.app
-\u2192 250K $WILD: 2.5% fee instead of 3.5% + a unique username (mainnet)
+\u2192 100K $WILD: 2.5% fee instead of 3.5% + a unique username (mainnet)
 \u2192 weekly SOL wager race for holders (mainnet)
 \u2192 arena on devnet (free play) for now
 
@@ -2647,7 +2647,7 @@ PvP coinflip + jackpot on Solana. player vs player, 50/50, winner takes the pot.
 
 holders are already showing up on the live leaderboard: ${SITE.replace("https://www.", "")}/#leaderboard
 
-hold 250K $WILD for 2.5% fees instead of 3.5% + a unique username. 1M gets you into the weekly SOL wager race (all on mainnet).
+hold 100K $WILD for 2.5% fees instead of 3.5% + a unique username. 1M gets you into the weekly SOL wager race (all on mainnet).
 
 CA: ${mint}`
         }

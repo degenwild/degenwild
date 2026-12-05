@@ -61,7 +61,7 @@ export const HOLDER_PERKS = {
   feeBps: 250n, // 2.5%
   /** Whole $WILD tokens a player must hold for the lower fee and a unique username (fixed amount, not USD; the
    *  keeper syncs the on-chain holder minimum to this). */
-  minWild: 250_000,
+  minWild: 100_000,
   /** $WILD needed to be eligible for the weekly SOL wager race (stays 1M). */
   raceMinWild: 1_000_000 as number | null,
   /** Race: coinflip wagers against the same opponent count up to this many SOL per race (anti self-play). */
