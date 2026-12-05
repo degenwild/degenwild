@@ -118,7 +118,7 @@ The DegenWild community token, launched on pump.fun. **Coinflip and jackpot are 
 
 ### What do $WILD holders get?
 - Your name on the top 100 holder leaderboard.
-- **From mainnet**: hold **250K $WILD** for a 2.5% fee on your wins instead of 3.5%, and a **unique username** (both 48 h after the mainnet switch). A name you claim stays yours if you sell later.
+- **From mainnet**: hold **250K $WILD** for a 2.5% fee on your wins instead of 3.5%, and a **unique username** (both 48 h after the mainnet switch).
 - **From mainnet**: entry to the weekly wager race (hold 1M $WILD).
 - Later: rewards, holder badges and colours, coin skins, wheel patterns and votes on new features.
 

@@ -355,6 +355,19 @@ export default function App() {
   }, [refreshBalance]);
 
   // -------------------------------------------------------- sending
+  // Toast lives in the top layer (manual popover), re-shown per message so it sits above any open <dialog>.
+  const toastRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = toastRef.current;
+    if (!el?.showPopover) return;
+    try {
+      if (el.matches(':popover-open')) el.hidePopover();
+      el.showPopover();
+    } catch {
+      /* popover unsupported: falls back to the plain fixed toast */
+    }
+  }, [toast.msg]);
+
   const send = useCallback(
     async (label: string, build: () => Promise<Instruction> | Instruction, success: string): Promise<boolean> => {
       if (!connected && !demo) {
@@ -1251,7 +1264,7 @@ export default function App() {
       </main>
 
       {busySince !== null && !demo && <WalletWaitPill since={busySince} />}
-      <div className={`toast ${toast.msg ? 'show' : ''}`} role="status" aria-live="polite">
+      <div ref={toastRef} popover="manual" className={`toast ${toast.msg ? 'show' : ''}`} role="status" aria-live="polite">
         {toast.msg?.text}
         {toast.msg?.link && (
           <>

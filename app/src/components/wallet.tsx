@@ -102,7 +102,7 @@ export function ProfileDialog(props: {
       <>
       {!props.current && (
         <p className="username-soon">
-          Usernames are for <b>$WILD holders</b>: hold {compactWild(HOLDER_PERKS.minWild)} $WILD to claim one. Your name stays yours if you sell later.
+          Usernames are for <b>$WILD holders</b>: hold {compactWild(HOLDER_PERKS.minWild)} $WILD to claim one.
         </p>
       )}
       <form
