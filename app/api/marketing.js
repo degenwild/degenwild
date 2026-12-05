@@ -2616,10 +2616,12 @@ Contract address: ${links} only. Anything else is fake.
 
 CA: ${mint}
 
-\u2192 live holder leaderboard on degenwild.app
-\u2192 100K $WILD: 2.5% fee instead of 3.5% + a unique username (mainnet)
-\u2192 weekly SOL wager race for holders (mainnet)
-\u2192 arena on devnet (free play) for now
+holder perks (from mainnet):
+\u2192 100K: 2.5% fee instead of 3.5% + unique username
+\u2192 1M: weekly SOL wager race
+\u2192 live holder leaderboard: degenwild.app
+
+arena on devnet (free play) for now.
 
 ${pump}`
         },

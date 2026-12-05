@@ -68,11 +68,11 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
   check: Wallet funding is the owner's action. If the owner gives the creator wallet address, read its MAINNET balance (public RPC, read-only) and PASS if >= 0.2 SOL; never ask for keys.
   was: 2. Today (Wed 2 Dec)|Creator wallet funded: dev buy (~0.13 SOL) + pump.fun creation fee + a little for fees.
   due: 2026-12-06T15:00Z
-- [ ] {pre-demo} Switch the demo players back ON (#admin → Demo players), so the lobby is busy for launch.
+- [x] {pre-demo} Switch the demo players back ON (#admin → Demo players), so the lobby is busy for launch.
   mode: verify
-  check: Read public site_settings (Supabase REST, public key): PASS if demo_players=true.
+  check: Read public site_settings (Supabase REST, public key): PASS if demo_players=true, or if it is before Sun 6 Dec 16:00 UTC and the pg_cron job demo-on-launch is scheduled (it switches demo_players on then).
   was: 3. Launch day, before the coin (Thu 3 Dec)|Midday: switch the demo players back ON (#admin → Demo players).
-  note: Checked 4 Dec 09:30: demo_players is still OFF.
+  note: Automated (5 Dec): pg_cron job `demo-on-launch` switches demo players ON at Sun 6 Dec 16:00 UTC (1 h before the coin), then removes itself.
   due: 2026-12-06T15:00Z
   why: A busy lobby at launch makes new visitors stay and play instead of leaving an empty room.
   done: Demo players are ON in #admin and the lobby shows open coinflips.

@@ -115,6 +115,16 @@ function loadLocal(sections: Section[]): Local {
   } catch {
     /* storage unavailable */
   }
+  // one-time (5 Dec): pre-demo is now automated (pg_cron demo-on-launch) and DONE in the file; drop a stale local status
+  try {
+    if (!localStorage.getItem('dw-admin-repair-2')) {
+      if (local['pre-demo']?.s && local['pre-demo'].s !== 'done') local['pre-demo'] = { ...local['pre-demo'], s: undefined };
+      localStorage.setItem(STORE, JSON.stringify(local));
+      localStorage.setItem('dw-admin-repair-2', '1');
+    }
+  } catch {
+    /* storage unavailable */
+  }
   return local;
 }
 
