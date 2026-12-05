@@ -44,22 +44,27 @@ type Row = { index: bigint; proposal: Address; status: string; approved: Address
 /** Short description of a vault transaction: spots BPF loader upgrades, else lists the programs it calls. */
 function describe(d: Uint8Array): string {
   try {
+    const dv = new DataView(d.buffer, d.byteOffset, d.byteLength);
     let o = 8 + 32 + 32 + 8 + 1 + 1 + 1;
-    const eph = new DataView(d.buffer, d.byteOffset).getUint32(o, true);
-    o += 4 + eph + 3; // ephemeral bumps, then num_signers / writable signers / writable non-signers
-    const nKeys = d[o++];
+    const u32 = () => {
+      const v = dv.getUint32(o, true);
+      o += 4;
+      return v;
+    };
+    o += u32() + 3; // ephemeral signer bumps, then num_signers / writable signers / writable non-signers
+    const nKeys = u32();
     const keys: Address[] = [];
     for (let i = 0; i < nKeys; i++, o += 32) keys.push(addrDec.decode(d.slice(o, o + 32)));
-    const nIx = d[o++];
+    const nIx = u32();
     const parts: string[] = [];
     for (let i = 0; i < nIx; i++) {
       const prog = keys[d[o++]];
-      const nAcc = d[o++];
+      const nAcc = u32();
       const accs = Array.from(d.slice(o, o + nAcc)).map((k) => keys[k]);
       o += nAcc;
-      const len = d[o] | (d[o + 1] << 8);
-      const data = d.slice(o + 2, o + 2 + len);
-      o += 2 + len;
+      const len = u32();
+      const data = d.slice(o, o + len);
+      o += len;
       if (prog === BPF_UPGRADEABLE && data[0] === 3) parts.push(`Upgrade program ${short(accs[1])} from buffer ${short(accs[2])}`);
       else if (prog === BPF_UPGRADEABLE && data[0] === 4) parts.push(`Change upgrade authority of ${short(accs[0])}`);
       else parts.push(`Call ${short(prog)}`);
