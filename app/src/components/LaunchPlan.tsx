@@ -2,6 +2,7 @@
 // Same data, same local ticks/notes (useChecklist) and the same Claude bridge (DO / CHECK through the local ops worker).
 // Nothing here marks a task done by itself: only a CHECK that PASSes (nextStatus) or your own tick does.
 import { useEffect, useState } from 'react';
+import { LaunchDay } from './LaunchDay';
 import { CLUSTER } from '../config';
 import { type Chk, LABEL_OF, type Status, type Task, WHO_OF, inline } from './Checklist';
 import { type Bridge, BridgeBar, type Entry, TaskActions, TaskResult, nextStatus, useBridge } from './ClaudeBridge';
@@ -487,6 +488,7 @@ export function LaunchPlan({ chk }: { chk: Chk }) {
   return (
     <section className="panel adm-card lp">
       <Overview chk={chk} plan={plan} b={b} />
+      <LaunchDay chk={chk} onOpen={openTask} />
       <Working chk={chk} b={b} onOpen={openTask} />
 
       {next ? (
