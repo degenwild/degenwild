@@ -357,7 +357,7 @@ function TaskRow({ chk, b, t, open, onToggle }: { chk: Chk; b: Bridge; t: Task; 
             {st === 'blocked' && <span className="lp-tag over">Blocked</span>}
             {(st === 'doing' || st === 'verify') && <span className="lp-tag">{LABEL_OF[st]}</span>}
             {st !== 'done' && deps.length > 0 && <span className="lp-tag dim">Waiting</span>}
-            {o && <span className={`lp-tag res ${o.tone}`}>{o.label}</span>}
+            {o && !(st === 'blocked' && o.label === 'Blocked') && <span className={`lp-tag res ${o.tone}`}>{o.label}</span>}
             <span className="lp-who">{t.mode === 'claude' ? 'Claude' : t.mode === 'user' || t.mode === 'external' ? 'You' : t.mode === 'verify' ? 'You + check' : 'Both'}</span>
             <span className="lp-chev">{open ? '▾' : '▸'}</span>
           </span>

@@ -69,7 +69,7 @@ const READ_ONLY_BASH = [
   'curl *', 'gh repo view *', 'gh api repos/degenwild/*', 'git status*', 'git log*', 'git diff*', 'git remote*', 'git show*', 'ls *', 'cat *', 'head *', 'tail *', 'wc *',
   'grep *', 'rg *', 'find *', 'jq *', 'ffprobe *', 'date*', 'dig *', 'nslookup *',
   'solana balance *', 'solana account *', 'solana program show *', 'solana address*', 'solana config get*',
-  'node app/scripts/marketing/queue.mjs report*', 'node app/scripts/marketing/queue.mjs check *', 'node app/scripts/ops-worker/smoke.mjs*',
+  'node app/scripts/marketing/queue.mjs report*', 'node app/scripts/marketing/queue.mjs check *', 'node app/scripts/ops-worker/smoke.mjs*', 'node app/scripts/site-smoke.mjs*',
   'cargo test*', 'npm test*', 'npm run build*', 'npm run lint*', 'npx tsc*', 'npx vite build*',
 ];
 const NEVER = [
