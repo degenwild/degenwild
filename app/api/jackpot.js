@@ -3745,6 +3745,16 @@ var require_websocket_server = __commonJS({
   }
 });
 
+// server/cluster.ts
+var MAINNET = process.env.VITE_CLUSTER === "mainnet";
+var RPC_URL = MAINNET ? process.env.MAINNET_RPC_URL ?? "" : process.env.FAUCET_RPC_URL ?? "https://api.devnet.solana.com";
+function clusterProblem() {
+  if (!RPC_URL) return "MAINNET_RPC_URL is not set.";
+  if (MAINNET && /devnet/i.test(RPC_URL)) return "Mainnet mode with a devnet RPC.";
+  if (!MAINNET && /mainnet/i.test(RPC_URL)) return "Devnet mode with a mainnet RPC.";
+  return null;
+}
+
 // node_modules/@solana/errors/dist/index.node.mjs
 var SOLANA_ERROR__BLOCK_HEIGHT_EXCEEDED = 1;
 var SOLANA_ERROR__INVALID_NONCE = 2;
@@ -12276,8 +12286,8 @@ var DEFAULT_RPC = {
   localnet: "http://127.0.0.1:8899",
   mainnet: "https://api.mainnet-beta.solana.com"
 };
-var useProxy = CLUSTER === "devnet" && !import.meta.env?.VITE_RPC_URL && !import.meta.env?.VITE_PAGES && typeof location !== "undefined" && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-var RPC_URL = useProxy ? `${location.origin}/api/rpc` : import.meta.env?.VITE_RPC_URL ?? DEFAULT_RPC[CLUSTER];
+var useProxy = (CLUSTER === "devnet" || CLUSTER === "mainnet") && !import.meta.env?.VITE_RPC_URL && !import.meta.env?.VITE_PAGES && typeof location !== "undefined" && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+var RPC_URL2 = useProxy ? `${location.origin}/api/rpc` : import.meta.env?.VITE_RPC_URL ?? DEFAULT_RPC[CLUSTER];
 var CHAIN = import.meta.env?.VITE_WALLET_CHAIN ?? `solana:${CLUSTER}`;
 var PLATFORM_ADMIN = address("4VUJ1pCqT1TWQhKFSyDC7EP9HkEAUSGrcaBpYhCEfx7b");
 var HOUSE_WALLET = address("CMSsRH5GeVceA6Ck3nhi63C8o6ZgJQR3mujypXHF7sqo");
@@ -12567,7 +12577,6 @@ async function holderMinUpdate(rpc, keeper) {
 }
 
 // server/jackpot.ts
-var RPC_URL2 = process.env.FAUCET_RPC_URL ?? "https://api.devnet.solana.com";
 var REFUND_TIMEOUT_SLOTS2 = 750n;
 var busyUntil = 0;
 var json = (status, message, step2 = "none") => new Response(JSON.stringify({ message, step: step2 }), {
@@ -12575,7 +12584,7 @@ var json = (status, message, step2 = "none") => new Response(JSON.stringify({ me
   headers: { "content-type": "application/json", "cache-control": "no-store" }
 });
 async function POST() {
-  if (/mainnet/i.test(RPC_URL2)) return json(403, "Devnet only.");
+  if (clusterProblem()) return json(503, clusterProblem());
   const secret = process.env.FAUCET_SECRET_KEY;
   if (!secret) return json(503, "The jackpot keeper is not set up yet.");
   if (Date.now() < busyUntil) return json(200, "Working on it\u2026", "busy");
@@ -12613,7 +12622,7 @@ async function POST() {
 function GET() {
   return json(405, "POST to advance the jackpot.");
 }
-var makeClient = async (house) => createClient().use(signer(house)).use(solanaRpc({ rpcUrl: RPC_URL2, transactionConfig: { version: 0 } }));
+var makeClient = async (house) => createClient().use(signer(house)).use(solanaRpc({ rpcUrl: RPC_URL, transactionConfig: { version: 0 } }));
 async function step(c, house, mode) {
   const { round } = await fetchJackpot(c.rpc, mode);
   if (!round) return { message: "No active round.", step: "none" };

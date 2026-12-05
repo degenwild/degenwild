@@ -1,8 +1,11 @@
 // Vercel function: forwards the site's Solana JSON-RPC calls to a private RPC (Helius),
 // so the API key stays on the server and visitors aren't rate-limited by the public devnet RPC.
 //
-// Env: FAUCET_RPC_URL  the private devnet RPC URL (with key). Devnet only.
-const UPSTREAM = process.env.FAUCET_RPC_URL ?? 'https://api.devnet.solana.com';
+// Env: FAUCET_RPC_URL   the private devnet RPC URL (with key), used by default.
+//      VITE_CLUSTER=mainnet + MAINNET_RPC_URL  the private mainnet RPC instead (after the mainnet switch).
+// A URL naming the other cluster is refused (half-done env change).
+const MAINNET = process.env.VITE_CLUSTER === 'mainnet';
+const UPSTREAM = MAINNET ? (process.env.MAINNET_RPC_URL ?? '') : (process.env.FAUCET_RPC_URL ?? 'https://api.devnet.solana.com');
 
 // Only what the site uses.
 const ALLOWED = new Set([
@@ -37,7 +40,8 @@ const reply = (status: number, body: unknown) =>
   });
 
 export async function POST(req: Request): Promise<Response> {
-  if (/mainnet/i.test(UPSTREAM)) return reply(403, { error: 'devnet only' });
+  if (!UPSTREAM) return reply(503, { error: 'MAINNET_RPC_URL is not set' });
+  if (MAINNET ? /devnet/i.test(UPSTREAM) : /mainnet/i.test(UPSTREAM)) return reply(503, { error: 'RPC does not match the cluster' });
   const text = await req.text();
   if (text.length > 200_000) return reply(413, { error: 'request too large' });
   let body: RpcCall | RpcCall[];

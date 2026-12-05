@@ -28,6 +28,7 @@ import {
   getU32Encoder,
   getU64Encoder,
 } from '@solana/kit';
+import { MAINNET, RPC_URL } from './cluster.ts';
 import { solanaRpc } from '@solana/kit-plugin-rpc';
 import { signer } from '@solana/kit-plugin-signer';
 import { type BattleView, buildCreate, buildEnterJackpot, buildJoin, describeError, fetchAllBattles, fetchJackpot } from '../src/chain.ts';
@@ -35,7 +36,6 @@ import { BattleStatus, JackpotStatus } from '../src/generated/index.ts';
 import { POST as jackpotKeeper } from './jackpot.ts';
 import { POST as settleKeeper } from './settle.ts';
 
-const RPC_URL = process.env.FAUCET_RPC_URL ?? 'https://api.devnet.solana.com';
 const SUPABASE_URL = 'https://qotqwwthqdkarnvymxfy.supabase.co'; // = src/chat.ts
 const SUPABASE_KEY = 'sb_publishable_h_Lw-h0OKGHDLhu9LvpVSA_VOX4jurl'; // public read key, = src/chat.ts
 
@@ -206,7 +206,7 @@ export async function GET(): Promise<Response> {
     const bals = await balances(c.rpc, s.demos.map((d) => d.address));
     return reply(200, {
       enabled: await enabled(),
-      devnet: !/mainnet/i.test(RPC_URL),
+      devnet: !MAINNET && !/mainnet/i.test(RPC_URL),
       house: s.house.address,
       float: Number(FLOAT),
       wallets: s.demos.map((d, i) => ({ address: d.address, lamports: Number(bals[i]) })),
@@ -217,7 +217,7 @@ export async function GET(): Promise<Response> {
 }
 
 export async function POST(): Promise<Response> {
-  if (/mainnet/i.test(RPC_URL)) return reply(403, { message: 'Devnet only.' });
+  if (MAINNET || /mainnet/i.test(RPC_URL)) return reply(403, { message: 'Devnet only.' });
   if (!(await enabled())) return reply(200, { message: 'Demo players are off.', actions: ['off'], active: 0 });
   if (Date.now() < busyUntil || Date.now() - lastRunAt < MIN_GAP_MS) {
     // Several instances run at once: one that hasn't done a pass lately re-reads the shared count instead of a stale one.

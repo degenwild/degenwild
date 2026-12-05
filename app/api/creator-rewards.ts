@@ -9,6 +9,7 @@ const SUPABASE_URL = 'https://qotqwwthqdkarnvymxfy.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_h_Lw-h0OKGHDLhu9LvpVSA_VOX4jurl'; // public (read-only) key, same as the site's
 const RPC =
   process.env.HOLDERS_RPC_URL ??
+  process.env.MAINNET_RPC_URL ??
   (process.env.FAUCET_RPC_URL?.includes('devnet') ? process.env.FAUCET_RPC_URL.replace('devnet', 'mainnet') : undefined) ??
   'https://api.mainnet-beta.solana.com';
 const PUMP = address('6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P');

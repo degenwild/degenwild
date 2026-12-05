@@ -5,7 +5,8 @@
 //
 //   POST /api/jackpot      -> { message, step }
 //
-// Env: FAUCET_SECRET_KEY (house wallet), FAUCET_RPC_URL (private devnet RPC). Devnet only.
+// Env: FAUCET_SECRET_KEY (house wallet); RPC from server/cluster.ts (devnet, or mainnet with VITE_CLUSTER=mainnet).
+import { RPC_URL, clusterProblem } from './cluster.ts';
 import { createClient, createKeyPairSignerFromBytes } from '@solana/kit';
 import { solanaRpc } from '@solana/kit-plugin-rpc';
 import { signer } from '@solana/kit-plugin-signer';
@@ -22,7 +23,6 @@ import {
 import { JackpotStatus } from '../src/generated/index.ts';
 import { holderMinUpdate } from './holderMin.ts';
 
-const RPC_URL = process.env.FAUCET_RPC_URL ?? 'https://api.devnet.solana.com';
 const REFUND_TIMEOUT_SLOTS = 750n;
 let busyUntil = 0;
 
@@ -33,7 +33,7 @@ const json = (status: number, message: string, step = 'none') =>
   });
 
 export async function POST(): Promise<Response> {
-  if (/mainnet/i.test(RPC_URL)) return json(403, 'Devnet only.');
+  if (clusterProblem()) return json(503, clusterProblem()!);
   const secret = process.env.FAUCET_SECRET_KEY;
   if (!secret) return json(503, 'The jackpot keeper is not set up yet.');
   // One step at a time per instance; callers poll every few seconds anyway.

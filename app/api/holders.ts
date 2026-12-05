@@ -7,6 +7,7 @@
 // Self-contained on purpose: Vercel loads api/*.ts without bundling, so no imports from ../src.
 const RPC =
   process.env.HOLDERS_RPC_URL ??
+  process.env.MAINNET_RPC_URL ??
   (process.env.FAUCET_RPC_URL?.includes('devnet') ? process.env.FAUCET_RPC_URL.replace('devnet', 'mainnet') : undefined) ??
   'https://api.mainnet-beta.solana.com';
 

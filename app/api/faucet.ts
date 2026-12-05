@@ -59,7 +59,7 @@ function transferIx(from: Parameters<typeof setTransactionMessageFeePayerSigner>
 }
 
 export async function POST(req: Request): Promise<Response> {
-  if (/mainnet/i.test(RPC_URL)) return json(403, 'The faucet only runs on devnet.');
+  if (process.env.VITE_CLUSTER === 'mainnet' || /mainnet/i.test(RPC_URL)) return json(403, 'The faucet only runs on devnet.');
   const secret = process.env.FAUCET_SECRET_KEY;
   if (!secret) return json(503, 'The demo faucet is not set up yet.');
 

@@ -3745,6 +3745,16 @@ var require_websocket_server = __commonJS({
   }
 });
 
+// server/cluster.ts
+var MAINNET = process.env.VITE_CLUSTER === "mainnet";
+var RPC_URL = MAINNET ? process.env.MAINNET_RPC_URL ?? "" : process.env.FAUCET_RPC_URL ?? "https://api.devnet.solana.com";
+function clusterProblem() {
+  if (!RPC_URL) return "MAINNET_RPC_URL is not set.";
+  if (MAINNET && /devnet/i.test(RPC_URL)) return "Mainnet mode with a devnet RPC.";
+  if (!MAINNET && /mainnet/i.test(RPC_URL)) return "Devnet mode with a mainnet RPC.";
+  return null;
+}
+
 // node_modules/@solana/errors/dist/index.node.mjs
 var SOLANA_ERROR__BLOCK_HEIGHT_EXCEEDED = 1;
 var SOLANA_ERROR__INVALID_NONCE = 2;
@@ -12196,8 +12206,8 @@ var DEFAULT_RPC = {
   localnet: "http://127.0.0.1:8899",
   mainnet: "https://api.mainnet-beta.solana.com"
 };
-var useProxy = CLUSTER === "devnet" && !import.meta.env?.VITE_RPC_URL && !import.meta.env?.VITE_PAGES && typeof location !== "undefined" && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-var RPC_URL = useProxy ? `${location.origin}/api/rpc` : import.meta.env?.VITE_RPC_URL ?? DEFAULT_RPC[CLUSTER];
+var useProxy = (CLUSTER === "devnet" || CLUSTER === "mainnet") && !import.meta.env?.VITE_RPC_URL && !import.meta.env?.VITE_PAGES && typeof location !== "undefined" && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+var RPC_URL2 = useProxy ? `${location.origin}/api/rpc` : import.meta.env?.VITE_RPC_URL ?? DEFAULT_RPC[CLUSTER];
 var CHAIN = import.meta.env?.VITE_WALLET_CHAIN ?? `solana:${CLUSTER}`;
 var PLATFORM_ADMIN = address("4VUJ1pCqT1TWQhKFSyDC7EP9HkEAUSGrcaBpYhCEfx7b");
 var HOUSE_WALLET = address("CMSsRH5GeVceA6Ck3nhi63C8o6ZgJQR3mujypXHF7sqo");
@@ -12431,7 +12441,6 @@ async function fetchRandomnessBytes(rpc, account) {
 }
 
 // server/house.ts
-var RPC_URL2 = process.env.FAUCET_RPC_URL ?? "https://api.devnet.solana.com";
 var HOUSE_MAX = BigInt(Math.round(Number(process.env.HOUSE_MAX_SOL ?? 0.5) * 1e9));
 var RESERVE = 20000000n;
 var PAUSED_UNTIL = Date.parse(process.env.HOUSE_PAUSED_UNTIL ?? "") || 0;
@@ -12443,7 +12452,7 @@ var json = (status, message, extra = {}) => new Response(JSON.stringify({ messag
 });
 var sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function POST(req) {
-  if (/mainnet/i.test(RPC_URL2)) return json(403, "The house only plays on devnet.");
+  if (clusterProblem()) return json(503, clusterProblem());
   const secret = process.env.FAUCET_SECRET_KEY;
   if (!secret) return json(503, "The house is not set up yet.");
   if (Date.now() < PAUSED_UNTIL)
@@ -12459,7 +12468,7 @@ async function POST(req) {
   lastByIp.set(ip, Date.now());
   try {
     const house = await createKeyPairSignerFromBytes(new Uint8Array(JSON.parse(secret)));
-    const c = await createClient().use(signer(house)).use(solanaRpc({ rpcUrl: RPC_URL2, transactionConfig: { version: 0 } }));
+    const c = await createClient().use(signer(house)).use(solanaRpc({ rpcUrl: RPC_URL, transactionConfig: { version: 0 } }));
     let battle;
     for (let i = 0; i < 6 && !battle; i++) {
       if (i) await sleep(1e3);

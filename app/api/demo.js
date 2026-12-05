@@ -11164,6 +11164,16 @@ function sendAndConfirmTransactionFactory({
   };
 }
 
+// server/cluster.ts
+var MAINNET = process.env.VITE_CLUSTER === "mainnet";
+var RPC_URL = MAINNET ? process.env.MAINNET_RPC_URL ?? "" : process.env.FAUCET_RPC_URL ?? "https://api.devnet.solana.com";
+function clusterProblem() {
+  if (!RPC_URL) return "MAINNET_RPC_URL is not set.";
+  if (MAINNET && /devnet/i.test(RPC_URL)) return "Mainnet mode with a devnet RPC.";
+  if (!MAINNET && /mainnet/i.test(RPC_URL)) return "Devnet mode with a mainnet RPC.";
+  return null;
+}
+
 // node_modules/@solana/kit-plugin-instruction-plan/dist/index.node.mjs
 function transactionPlanner(transactionPlanner2) {
   return (client) => {
@@ -12806,8 +12816,8 @@ var DEFAULT_RPC = {
   localnet: "http://127.0.0.1:8899",
   mainnet: "https://api.mainnet-beta.solana.com"
 };
-var useProxy = CLUSTER === "devnet" && !import.meta.env?.VITE_RPC_URL && !import.meta.env?.VITE_PAGES && typeof location !== "undefined" && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-var RPC_URL = useProxy ? `${location.origin}/api/rpc` : import.meta.env?.VITE_RPC_URL ?? DEFAULT_RPC[CLUSTER];
+var useProxy = (CLUSTER === "devnet" || CLUSTER === "mainnet") && !import.meta.env?.VITE_RPC_URL && !import.meta.env?.VITE_PAGES && typeof location !== "undefined" && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+var RPC_URL2 = useProxy ? `${location.origin}/api/rpc` : import.meta.env?.VITE_RPC_URL ?? DEFAULT_RPC[CLUSTER];
 var CHAIN = import.meta.env?.VITE_WALLET_CHAIN ?? `solana:${CLUSTER}`;
 var PLATFORM_ADMIN = address("4VUJ1pCqT1TWQhKFSyDC7EP9HkEAUSGrcaBpYhCEfx7b");
 var HOUSE_WALLET = address("CMSsRH5GeVceA6Ck3nhi63C8o6ZgJQR3mujypXHF7sqo");
@@ -13200,7 +13210,6 @@ async function holderMinUpdate(rpc, keeper) {
 }
 
 // server/jackpot.ts
-var RPC_URL2 = process.env.FAUCET_RPC_URL ?? "https://api.devnet.solana.com";
 var REFUND_TIMEOUT_SLOTS2 = 750n;
 var busyUntil = 0;
 var json = (status, message, step2 = "none") => new Response(JSON.stringify({ message, step: step2 }), {
@@ -13208,7 +13217,7 @@ var json = (status, message, step2 = "none") => new Response(JSON.stringify({ me
   headers: { "content-type": "application/json", "cache-control": "no-store" }
 });
 async function POST() {
-  if (/mainnet/i.test(RPC_URL2)) return json(403, "Devnet only.");
+  if (clusterProblem()) return json(503, clusterProblem());
   const secret = process.env.FAUCET_SECRET_KEY;
   if (!secret) return json(503, "The jackpot keeper is not set up yet.");
   if (Date.now() < busyUntil) return json(200, "Working on it\u2026", "busy");
@@ -13243,7 +13252,7 @@ async function POST() {
     busyUntil = 0;
   }
 }
-var makeClient = async (house) => createClient().use(signer(house)).use(solanaRpc({ rpcUrl: RPC_URL2, transactionConfig: { version: 0 } }));
+var makeClient = async (house) => createClient().use(signer(house)).use(solanaRpc({ rpcUrl: RPC_URL, transactionConfig: { version: 0 } }));
 async function step(c, house, mode) {
   const { round } = await fetchJackpot(c.rpc, mode);
   if (!round) return { message: "No active round.", step: "none" };
@@ -13266,7 +13275,6 @@ async function step(c, house, mode) {
 }
 
 // server/settle.ts
-var RPC_URL3 = process.env.FAUCET_RPC_URL ?? "https://api.devnet.solana.com";
 var MAX_PER_CALL = 4;
 var busyUntil2 = 0;
 var json2 = (status, message, settled = 0, refunded = 0) => new Response(JSON.stringify({ message, settled, refunded }), {
@@ -13274,7 +13282,7 @@ var json2 = (status, message, settled = 0, refunded = 0) => new Response(JSON.st
   headers: { "content-type": "application/json", "cache-control": "no-store" }
 });
 async function POST2() {
-  if (/mainnet/i.test(RPC_URL3)) return json2(403, "Devnet only.");
+  if (clusterProblem()) return json2(503, clusterProblem());
   const secret = process.env.FAUCET_SECRET_KEY;
   if (!secret) return json2(503, "The settle keeper is not set up yet.");
   if (Date.now() < busyUntil2) return json2(200, "Working on it\u2026");
@@ -13283,7 +13291,7 @@ async function POST2() {
   let refunded = 0;
   try {
     const house = await createKeyPairSignerFromBytes(new Uint8Array(JSON.parse(secret)));
-    const c = await createClient().use(signer(house)).use(solanaRpc({ rpcUrl: RPC_URL3, transactionConfig: { version: 0 } }));
+    const c = await createClient().use(signer(house)).use(solanaRpc({ rpcUrl: RPC_URL, transactionConfig: { version: 0 } }));
     const pending = (await fetchAllBattles(c.rpc)).filter((b) => b.status === 2 /* RandomnessPending */);
     if (!pending.length) return json2(200, "Nothing to settle.");
     const slot = await c.rpc.getSlot({ commitment: "confirmed" }).send();
@@ -13312,7 +13320,6 @@ async function POST2() {
 }
 
 // server/demo.ts
-var RPC_URL4 = process.env.FAUCET_RPC_URL ?? "https://api.devnet.solana.com";
 var SUPABASE_URL = "https://qotqwwthqdkarnvymxfy.supabase.co";
 var SUPABASE_KEY = "sb_publishable_h_Lw-h0OKGHDLhu9LvpVSA_VOX4jurl";
 var DEMO_WALLETS = 30;
@@ -13395,7 +13402,7 @@ function transferIx(from, to, lamports2) {
     data
   };
 }
-var clientFor = (s3) => createClient().use(signer(s3)).use(solanaRpc({ rpcUrl: RPC_URL4, transactionConfig: { version: 0 } }));
+var clientFor = (s3) => createClient().use(signer(s3)).use(solanaRpc({ rpcUrl: RPC_URL, transactionConfig: { version: 0 } }));
 async function enabled() {
   if (Date.now() - enabledCache.at < 3e4) return enabledCache.on;
   try {
@@ -13450,7 +13457,7 @@ async function GET() {
     const bals = await balances(c.rpc, s3.demos.map((d) => d.address));
     return reply(200, {
       enabled: await enabled(),
-      devnet: !/mainnet/i.test(RPC_URL4),
+      devnet: !MAINNET && !/mainnet/i.test(RPC_URL),
       house: s3.house.address,
       float: Number(FLOAT),
       wallets: s3.demos.map((d, i) => ({ address: d.address, lamports: Number(bals[i]) }))
@@ -13460,7 +13467,7 @@ async function GET() {
   }
 }
 async function POST3() {
-  if (/mainnet/i.test(RPC_URL4)) return reply(403, { message: "Devnet only." });
+  if (MAINNET || /mainnet/i.test(RPC_URL)) return reply(403, { message: "Devnet only." });
   if (!await enabled()) return reply(200, { message: "Demo players are off.", actions: ["off"], active: 0 });
   if (Date.now() < busyUntil3 || Date.now() - lastRunAt < MIN_GAP_MS) {
     if (Date.now() - activeAt > 3e4) {

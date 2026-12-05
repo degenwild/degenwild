@@ -9,6 +9,8 @@ export type SiteSettings = {
   creator_wallet: string | null;
   domain: string | null;
   demo_players?: boolean;
+  /** off-chain maintenance page (mainnet switch), on top of the on-chain pause */
+  maintenance?: boolean;
   /** when the arena switched to mainnet (usernames + holder fee follow 48 h later) */
   mainnet_at?: string | null;
   usernames_live?: boolean;
@@ -33,7 +35,7 @@ const listeners = new Set<(s: SiteSettings) => void>();
 
 /** Fetches the latest settings (deduplicated); everyone using the hook is updated. */
 export function refreshSiteSettings(): Promise<SiteSettings> {
-  loading ??= fetch(`${SUPABASE_URL}/rest/v1/site_settings?id=eq.1&select=wild_mint,creator_wallet,domain,demo_players,mainnet_at,usernames_live,holder_live,updated_at`, { headers: { apikey: SUPABASE_KEY } })
+  loading ??= fetch(`${SUPABASE_URL}/rest/v1/site_settings?id=eq.1&select=wild_mint,creator_wallet,domain,demo_players,maintenance,mainnet_at,usernames_live,holder_live,updated_at`, { headers: { apikey: SUPABASE_KEY } })
     .then((r) => (r.ok ? r.json() : []))
     .then(([row]: SiteSettings[]) => {
       if (row) {

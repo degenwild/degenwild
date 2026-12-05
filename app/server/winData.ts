@@ -1,11 +1,11 @@
 // Reads a win straight from its payout transaction (coinflip settle or jackpot settle), so a share card can't be faked.
 // Shared by /api/card (the image) and /api/win (the share page X reads).
+import { RPC_URL } from './cluster.ts';
 import { type Address, type Signature, createSolanaRpc } from '@solana/kit';
 import { fetchAllUsernames } from '../src/chain.ts';
 import { parseEvents } from '../src/history.ts';
 import { fetchJackpotEntries } from '../src/jackpotReplay.ts';
 
-const RPC_URL = process.env.FAUCET_RPC_URL ?? 'https://api.devnet.solana.com';
 export const SIG = /^[1-9A-HJ-NP-Za-km-z]{64,90}$/;
 
 export type Win = {

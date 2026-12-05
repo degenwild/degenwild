@@ -4,13 +4,22 @@ import { useEffect, useState } from 'react';
 import { client } from '../client';
 import { fetchPaused } from '../chain';
 import { CLUSTER, DISCORD_INVITE } from '../config';
+import { refreshSiteSettings, useSiteSettings } from '../siteSettings';
 
-/** Polls the pause account every 30 s (and when the tab comes back). null = not known yet. */
+/**
+ * Maintenance is on when the on-chain pause is on OR the off-chain flag (site_settings.maintenance, used across the
+ * mainnet switch, where the new program starts unpaused) is set. Polls every 30 s and when the tab comes back.
+ * null = not known yet.
+ */
 export function usePaused(): boolean | null {
   const [paused, setPaused] = useState<boolean | null>(null);
+  const flag = useSiteSettings().maintenance === true;
   useEffect(() => {
     let live = true;
-    const check = () => fetchPaused(client.rpc).then((p) => live && setPaused(p), () => {});
+    const check = () => {
+      void refreshSiteSettings();
+      return fetchPaused(client.rpc).then((p) => live && setPaused(p), () => {});
+    };
     void check();
     const id = setInterval(check, 30_000);
     const onVis = () => document.visibilityState === 'visible' && void check();
@@ -21,7 +30,7 @@ export function usePaused(): boolean | null {
       document.removeEventListener('visibilitychange', onVis);
     };
   }, []);
-  return paused;
+  return flag || paused;
 }
 
 export function Maintenance({ onContinue, onAdminConnect }: { onContinue: () => void; onAdminConnect?: () => void }) {

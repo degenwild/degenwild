@@ -7,14 +7,14 @@
 //
 //   POST /api/settle      -> { message, settled, refunded }
 //
-// Env: FAUCET_SECRET_KEY (house wallet), FAUCET_RPC_URL (private devnet RPC). Devnet only.
+// Env: FAUCET_SECRET_KEY (house wallet); RPC from server/cluster.ts (devnet, or mainnet with VITE_CLUSTER=mainnet).
+import { RPC_URL, clusterProblem } from './cluster.ts';
 import { createClient, createKeyPairSignerFromBytes } from '@solana/kit';
 import { solanaRpc } from '@solana/kit-plugin-rpc';
 import { signer } from '@solana/kit-plugin-signer';
 import { buildRefund, buildSettle, describeError, fetchAllBattles, fetchRandomness, refundDeadline } from '../src/chain.ts';
 import { BattleStatus } from '../src/generated/index.ts';
 
-const RPC_URL = process.env.FAUCET_RPC_URL ?? 'https://api.devnet.solana.com';
 /** At most this many transactions per call, so one request stays well inside the function timeout. */
 const MAX_PER_CALL = 4;
 let busyUntil = 0;
@@ -26,7 +26,7 @@ const json = (status: number, message: string, settled = 0, refunded = 0) =>
   });
 
 export async function POST(): Promise<Response> {
-  if (/mainnet/i.test(RPC_URL)) return json(403, 'Devnet only.');
+  if (clusterProblem()) return json(503, clusterProblem()!);
   const secret = process.env.FAUCET_SECRET_KEY;
   if (!secret) return json(503, 'The settle keeper is not set up yet.');
   // One pass at a time per instance; pages call again a few seconds later anyway.

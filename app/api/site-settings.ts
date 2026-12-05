@@ -1,7 +1,7 @@
 // Vercel function: the owner changes live site settings from #admin (no redeploy).
 //   POST /api/site-settings  { text, signature }
 //   GET  /api/site-settings?geo=1  -> { country, region, enabled, restricted, blocked, notes } for the visitor (IP location)
-// `text` is "DegenWild admin settings\n" + JSON { wild_mint?, creator_wallet?, domain?, demo_players?, geo_block_enabled?,
+// `text` is "DegenWild admin settings\n" + JSON { wild_mint?, creator_wallet?, domain?, demo_players?, maintenance?, geo_block_enabled?,
 // geo_blocked?, geo_notes?, ts }, signed with the
 // platform admin wallet (Phantom). We check the signature, the signer and the time (5 min), validate every field,
 // then update the single public.site_settings row with the service role key. Anyone can READ that row.
@@ -63,6 +63,10 @@ export async function POST(req: Request): Promise<Response> {
     const v = s.domain === '' || s.domain === null ? null : String(s.domain).trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
     if (v !== null && !DOMAIN.test(v)) return reply(400, { error: 'Not a valid domain (like degenwild.com).' });
     patch.domain = v;
+  }
+  if ('maintenance' in s) {
+    if (typeof s.maintenance !== 'boolean') return reply(400, { error: 'maintenance must be true or false.' });
+    patch.maintenance = s.maintenance;
   }
   if ('demo_players' in s) {
     if (typeof s.demo_players !== 'boolean') return reply(400, { error: 'demo_players must be true or false.' });
