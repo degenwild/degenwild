@@ -84,6 +84,17 @@ export async function POST(req: Request): Promise<Response> {
       return reply(400, { error: 'Bad country notes.' });
     patch.geo_notes = n;
   }
+  for (const k of ['usernames_live', 'holder_live'] as const) {
+    if (k in s) {
+      if (typeof s[k] !== 'boolean') return reply(400, { error: `${k} must be true or false.` });
+      patch[k] = s[k];
+    }
+  }
+  if ('mainnet_at' in s) {
+    const v = s.mainnet_at;
+    if (v !== null && (typeof v !== 'string' || Number.isNaN(Date.parse(v)))) return reply(400, { error: 'mainnet_at must be a date or null.' });
+    patch.mainnet_at = v === null ? null : new Date(v as string).toISOString();
+  }
   if (!Object.keys(patch).length) return reply(400, { error: 'Nothing to change.' });
 
   const res = await fetch(`${SUPABASE_URL}/rest/v1/site_settings?id=eq.1`, {

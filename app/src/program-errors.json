@@ -26,5 +26,6 @@
   "6024": "You can only leave a round you are alone in, before the countdown starts",
   "6025": "Refund accounts do not match the round's players",
   "6026": "Holder fee can't be higher than the normal fee",
-  "6027": "Only the admin or the keeper can change the holder minimum"
+  "6027": "Only the admin or the keeper can change the holder minimum",
+  "6028": "Unknown jackpot mode (0 = Degen, 1 = Whale)"
 }

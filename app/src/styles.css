@@ -2220,3 +2220,9 @@ img.coin-svg.coin-silver{box-shadow:0 1.5px 0 #9aa1ab,0 3px 0 #4e545c,0 4px 7px 
 .sidebar .sidebar-status{padding:12px 5px 8px;margin-top:8px}
 @media(max-height:800px){.sidebar .brand{margin-bottom:18px}.sidebar .brand-logo{max-width:150px}.sidebar .nav-link{padding:9px 12px}.sidebar .side-faq small{display:none}}
 @media(min-width:1600px){.app-shell .sidebar .nav-link{font-size:15px;padding:12px 12px}}
+/* Launch banner: features that follow 48 h after the mainnet switch */
+.launch-next{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:8px;border-top:1px solid #ff454d22;color:var(--muted);font-size:12px}
+.launch-next b{color:#fff;font-weight:700}
+.username-soon{padding:12px 14px;border:1px solid #3a2e14;border-radius:8px;background:#1a1408;color:#c9b88f;font-size:13px;line-height:1.5}
+.username-soon b{color:#ffd166}
+.lc-row>span,.lc-row>small{flex:1;align-self:center}

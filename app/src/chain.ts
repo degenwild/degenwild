@@ -41,20 +41,12 @@ import {
   type JackpotState,
   fetchMaybeJackpotRound,
   fetchMaybeJackpotState,
-  findJackpotStatePda,
   getDrawJackpotInstructionAsync,
-  getEnterJackpotInstructionAsync,
-  getInitJackpotInstructionAsync,
-  getLeaveJackpotInstructionAsync,
-  getRefundJackpotInstructionAsync,
+  getEnterJackpotInstruction,
+  getInitJackpotInstruction,
+  getLeaveJackpotInstruction,
+  getRefundJackpotInstruction,
   getSettleJackpotInstructionAsync,
-  findDrawWhaleJackpotJackpotStatePda,
-  getDrawWhaleJackpotInstructionAsync,
-  getEnterWhaleJackpotInstructionAsync,
-  getInitWhaleJackpotInstructionAsync,
-  getLeaveWhaleJackpotInstructionAsync,
-  getRefundWhaleJackpotInstructionAsync,
-  getSettleWhaleJackpotInstructionAsync,
   type HolderConfig,
   fetchMaybeHolderConfig,
   findHolderConfigPda,
@@ -497,6 +489,18 @@ export type JackpotView = {
 export type JackpotMode = 'degen' | 'whale';
 export const JACKPOT_MODES: JackpotMode[] = ['degen', 'whale'];
 
+/** On-chain jackpot mode (merged instructions take it as the last argument): 0 = Degen, 1 = Whale. */
+const modeArg = (mode: JackpotMode) => (mode === 'whale' ? 1 : 0);
+
+/** Jackpot state PDA per mode (seeds unchanged since the merge). */
+export async function jackpotStateAddress(mode: JackpotMode = 'degen'): Promise<Address> {
+  const [pda] = await getProgramDerivedAddress({
+    programAddress: DEGENWILD_PROGRAM_ADDRESS,
+    seeds: [utf8.encode(mode === 'whale' ? 'whale_jackpot_state' : 'jackpot_state')],
+  });
+  return pda;
+}
+
 export async function jackpotRoundAddress(roundId: bigint, mode: JackpotMode = 'degen'): Promise<Address> {
   const [pda] = await getProgramDerivedAddress({
     programAddress: DEGENWILD_PROGRAM_ADDRESS,
@@ -507,7 +511,7 @@ export async function jackpotRoundAddress(roundId: bigint, mode: JackpotMode = '
 
 /** Jackpot state + the current round (null round = nobody has entered yet). */
 export async function fetchJackpot(rpc: Rpc, mode: JackpotMode = 'degen'): Promise<JackpotView> {
-  const [statePda] = mode === 'whale' ? await findDrawWhaleJackpotJackpotStatePda() : await findJackpotStatePda();
+  const statePda = await jackpotStateAddress(mode);
   const st = await fetchMaybeJackpotState(rpc, statePda, { commitment: 'confirmed' });
   if (!st.exists) return { state: null, roundAddress: null, round: null };
   const roundAddress = await jackpotRoundAddress(st.data.currentRound, mode);
@@ -529,13 +533,13 @@ async function jackpotOraoSeed(round: Address, roundId: bigint): Promise<Uint8Ar
 }
 
 export async function buildEnterJackpot(player: TransactionSigner, amount: bigint, roundId: bigint, mode: JackpotMode = 'degen') {
-  const args = { player, round: await jackpotRoundAddress(roundId, mode), amount };
-  return (mode === 'whale' ? await getEnterWhaleJackpotInstructionAsync(args) : await getEnterJackpotInstructionAsync(args)) as Instruction;
+  const args = { player, jackpotState: await jackpotStateAddress(mode), round: await jackpotRoundAddress(roundId, mode), amount, mode: modeArg(mode) };
+  return getEnterJackpotInstruction(args) as Instruction;
 }
 
 export async function buildLeaveJackpot(player: TransactionSigner, roundId: bigint, mode: JackpotMode = 'degen') {
-  const args = { player, round: await jackpotRoundAddress(roundId, mode) };
-  return (mode === 'whale' ? await getLeaveWhaleJackpotInstructionAsync(args) : await getLeaveJackpotInstructionAsync(args)) as Instruction;
+  const args = { player, jackpotState: await jackpotStateAddress(mode), round: await jackpotRoundAddress(roundId, mode), mode: modeArg(mode) };
+  return getLeaveJackpotInstruction(args) as Instruction;
 }
 
 export async function buildDrawJackpot(rpc: Rpc, drawer: TransactionSigner, round: Address, roundId: bigint, mode: JackpotMode = 'degen') {
@@ -545,8 +549,8 @@ export async function buildDrawJackpot(rpc: Rpc, drawer: TransactionSigner, roun
     programAddress: ORAO_VRF_PROGRAM,
     seeds: [utf8.encode('orao-vrf-randomness-request'), seed],
   });
-  const args = { drawer, round, oraoTreasury: orao.treasury, randomnessRequest };
-  return (mode === 'whale' ? await getDrawWhaleJackpotInstructionAsync(args) : await getDrawJackpotInstructionAsync(args)) as Instruction;
+  const args = { drawer, jackpotState: await jackpotStateAddress(mode), round, oraoTreasury: orao.treasury, randomnessRequest, mode: modeArg(mode) };
+  return (await getDrawJackpotInstructionAsync(args)) as Instruction;
 }
 
 /** The 64 ORAO randomness bytes once fulfilled, else null. */
@@ -577,19 +581,19 @@ export async function buildSettleJackpot(rpc: Rpc, round: JackpotRound & { addre
   const { index } = jackpotWinner(round.entries, round.total, randomness);
   const winner = round.entries[index].player;
   const first = round.entries[0].player;
-  const sargs = { round: round.address, randomnessRequest: round.randomnessAccount, treasury };
-  const ix = (mode === 'whale' ? await getSettleWhaleJackpotInstructionAsync(sargs) : await getSettleJackpotInstructionAsync(sargs)) as Instruction;
+  const sargs = { jackpotState: await jackpotStateAddress(mode), round: round.address, randomnessRequest: round.randomnessAccount, treasury, mode: modeArg(mode) };
+  const ix = (await getSettleJackpotInstructionAsync(sargs)) as Instruction;
   const extra = [...new Set([winner, first])].map((address) => ({ address, role: AccountRole.WRITABLE }));
   return { ...ix, accounts: [...(ix.accounts ?? []), ...extra, ...(await holderExtras(rpc, winner))] } as Instruction;
 }
 
 export async function buildRefundJackpot(round: JackpotRound & { address: Address }, mode: JackpotMode = 'degen') {
-  const rargs = { round: round.address, randomnessRequest: round.randomnessAccount };
-  const ix = (mode === 'whale' ? await getRefundWhaleJackpotInstructionAsync(rargs) : await getRefundJackpotInstructionAsync(rargs)) as Instruction;
+  const rargs = { jackpotState: await jackpotStateAddress(mode), round: round.address, randomnessRequest: round.randomnessAccount, mode: modeArg(mode) };
+  const ix = getRefundJackpotInstruction(rargs) as Instruction;
   const extra = round.entries.map((e) => ({ address: e.player, role: AccountRole.WRITABLE }));
   return { ...ix, accounts: [...(ix.accounts ?? []), ...extra] } as Instruction;
 }
 
 export async function buildInitJackpot(payer: TransactionSigner, mode: JackpotMode = 'degen') {
-  return (mode === 'whale' ? await getInitWhaleJackpotInstructionAsync({ payer }) : await getInitJackpotInstructionAsync({ payer })) as Instruction;
+  return getInitJackpotInstruction({ payer, jackpotState: await jackpotStateAddress(mode), mode: modeArg(mode) }) as Instruction;
 }

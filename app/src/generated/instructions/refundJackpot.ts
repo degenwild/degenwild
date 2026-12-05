@@ -14,6 +14,8 @@ import {
   getBytesEncoder,
   getStructDecoder,
   getStructEncoder,
+  getU8Decoder,
+  getU8Encoder,
   SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS,
   SolanaError,
   transformEncoder,
@@ -36,7 +38,6 @@ import {
   type ResolvedInstructionAccount,
   type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
-import { findJackpotStatePda } from "../pdas";
 import { DEGENWILD_PROGRAM_ADDRESS } from "../programs";
 
 export const REFUND_JACKPOT_DISCRIMINATOR: ReadonlyUint8Array = new Uint8Array([
@@ -74,13 +75,17 @@ export type RefundJackpotInstruction<
 
 export type RefundJackpotInstructionData = {
   discriminator: ReadonlyUint8Array;
+  mode: number;
 };
 
-export type RefundJackpotInstructionDataArgs = {};
+export type RefundJackpotInstructionDataArgs = { mode: number };
 
 export function getRefundJackpotInstructionDataEncoder(): FixedSizeEncoder<RefundJackpotInstructionDataArgs> {
   return transformEncoder(
-    getStructEncoder([["discriminator", fixEncoderSize(getBytesEncoder(), 8)]]),
+    getStructEncoder([
+      ["discriminator", fixEncoderSize(getBytesEncoder(), 8)],
+      ["mode", getU8Encoder()],
+    ]),
     (value) => ({ ...value, discriminator: REFUND_JACKPOT_DISCRIMINATOR }),
   );
 }
@@ -88,6 +93,7 @@ export function getRefundJackpotInstructionDataEncoder(): FixedSizeEncoder<Refun
 export function getRefundJackpotInstructionDataDecoder(): FixedSizeDecoder<RefundJackpotInstructionData> {
   return getStructDecoder([
     ["discriminator", fixDecoderSize(getBytesDecoder(), 8)],
+    ["mode", getU8Decoder()],
   ]);
 }
 
@@ -101,109 +107,6 @@ export function getRefundJackpotInstructionDataCodec(): FixedSizeCodec<
   );
 }
 
-export type RefundJackpotAsyncInput<
-  TAccountJackpotState extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountRound extends InstructionAccountInput = InstructionAccountInput,
-  TAccountRandomnessRequest extends InstructionAccountInput =
-    InstructionAccountInput,
-> = {
-  jackpotState?: TAccountJackpotState;
-  round: TAccountRound;
-  randomnessRequest: TAccountRandomnessRequest;
-};
-
-export async function getRefundJackpotInstructionAsync<
-  TAccountJackpotState extends InstructionAccountInput,
-  TAccountRound extends InstructionAccountInput,
-  TAccountRandomnessRequest extends InstructionAccountInput,
-  TProgramAddress extends Address = typeof DEGENWILD_PROGRAM_ADDRESS,
->(
-  input: RefundJackpotAsyncInput<
-    TAccountJackpotState,
-    TAccountRound,
-    TAccountRandomnessRequest
-  >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
-): Promise<
-  RefundJackpotInstruction<
-    TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountJackpotState,
-      InstructionAccountInputAddress<TAccountJackpotState>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountRound,
-      InstructionAccountInputAddress<TAccountRound>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountRandomnessRequest,
-      InstructionAccountInputAddress<TAccountRandomnessRequest>
-    >
-  >
-> {
-  // Program address.
-  const programAddressInput =
-    config?.programAddress ?? DEGENWILD_PROGRAM_ADDRESS;
-  const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
-
-  // Original accounts.
-  const originalAccounts = {
-    jackpotState: {
-      value: input.jackpotState ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    round: { value: input.round ?? null, isSigner: false, isWritable: true },
-    randomnessRequest: {
-      value: input.randomnessRequest ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-  };
-  const accounts = originalAccounts as Record<
-    keyof typeof originalAccounts,
-    ResolvedInstructionAccount
-  >;
-
-  // Resolve default values.
-  if (!accounts.jackpotState.value) {
-    accounts.jackpotState.value = await findJackpotStatePda({ programAddress });
-  }
-
-  return Object.freeze({
-    accounts: [
-      getAccountMeta("jackpotState", accounts.jackpotState),
-      getAccountMeta("round", accounts.round),
-      getAccountMeta("randomnessRequest", accounts.randomnessRequest),
-    ],
-    data: getRefundJackpotInstructionDataEncoder().encode({}),
-    programAddress,
-  } as RefundJackpotInstruction<
-    TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountJackpotState,
-      InstructionAccountInputAddress<TAccountJackpotState>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountRound,
-      InstructionAccountInputAddress<TAccountRound>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountRandomnessRequest,
-      InstructionAccountInputAddress<TAccountRandomnessRequest>
-    >
-  >);
-}
-
 export type RefundJackpotInput<
   TAccountJackpotState extends InstructionAccountInput =
     InstructionAccountInput,
@@ -214,6 +117,7 @@ export type RefundJackpotInput<
   jackpotState: TAccountJackpotState;
   round: TAccountRound;
   randomnessRequest: TAccountRandomnessRequest;
+  mode: RefundJackpotInstructionDataArgs["mode"];
 };
 
 export function getRefundJackpotInstruction<
@@ -275,13 +179,18 @@ export function getRefundJackpotInstruction<
     ResolvedInstructionAccount
   >;
 
+  // Original args.
+  const args = { ...input };
+
   return Object.freeze({
     accounts: [
       getAccountMeta("jackpotState", accounts.jackpotState),
       getAccountMeta("round", accounts.round),
       getAccountMeta("randomnessRequest", accounts.randomnessRequest),
     ],
-    data: getRefundJackpotInstructionDataEncoder().encode({}),
+    data: getRefundJackpotInstructionDataEncoder().encode(
+      args as RefundJackpotInstructionDataArgs,
+    ),
     programAddress,
   } as RefundJackpotInstruction<
     TProgramAddress,

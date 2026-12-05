@@ -50,7 +50,7 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
   mode: user
   check: Owner decision, recorded 4 Dec. Nothing to verify technically.
   was: 7. Mainnet: blocked until legal is clear|Legal: real-money games of chance need a licence where you and your players are (Switzerland: BGS Art. 130). Get written advice from a lawyer, or run through a licensed operator, BEFORE anything below.
-- [x] {done-fund-bar} Site says devnet clearly: ARENA: DEVNET · Free to play + public 6 SOL "Mainnet fund" bar.
+- [x] {done-fund-bar} Site says devnet clearly: ARENA: DEVNET · Free to play + public 4 SOL "Mainnet fund" bar.
   mode: verify
   check: Fetch https://www.degenwild.app and the built JS: banner contains 'ARENA: DEVNET' and 'Free to play'; LaunchBanner.tsx has MAINNET_FUND_GOAL_SOL.
 
@@ -204,10 +204,10 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
   mode: user
   check: Owner collects player reports; Claude can look at Vercel logs only if the owner pastes them.
   after: launch-create
-- [ ] {b-rewards} Do NOT claim creator rewards before 6 SOL: the public fund bar counts only unclaimed rewards, claiming resets it.
+- [ ] {b-rewards} Do NOT claim creator rewards before 4 SOL: the public fund bar counts only unclaimed rewards, claiming resets it.
   mode: user
   check: Owner's rule. Verify only that /api/creator-rewards shows the rewards still unclaimed (not reset to ~0).
-  was: 6. First week|Do NOT claim creator rewards until they reach 6 SOL: the public "Mainnet fund" bar on the site counts only unclaimed rewards, so claiming would reset it.
+  was: 6. First week|Do NOT claim creator rewards until they reach 4 SOL: the public "Mainnet fund" bar on the site counts only unclaimed rewards, so claiming would reset it.
   after: launch-apply
 - [ ] {b-replies} Reply to early posts and buyers on X for the first hours.
   mode: user
@@ -236,9 +236,9 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
   after: launch-create
   due: 2026-12-11T20:00Z
 
-## Phase D · Mainnet GO / NO-GO (at 6 SOL)
-> Order: launch the coin first (devnet platform). Once creator rewards reach 6 SOL (the Mainnet fund goal), switch to mainnet. Legal is settled. One decision at that moment: security (Phase E) clear + fund goal hit + the platform running smoothly since launch.
-- [ ] {d-review} GO / NO-GO for the mainnet switch, as soon as 6 SOL of creator rewards are in: security (Phase E) is clear, the Mainnet fund goal is hit (Phase F) and the site has run without manual fixes since launch.
+## Phase D · Mainnet GO / NO-GO (at 4 SOL)
+> Order: launch the coin first (devnet platform). Once creator rewards reach 4 SOL (the Mainnet fund goal), switch to mainnet. Legal is settled. One decision at that moment: security (Phase E) clear + fund goal hit + the platform running smoothly since launch.
+- [ ] {d-review} GO / NO-GO for the mainnet switch, as soon as 4 SOL of creator rewards are in: security (Phase E) is clear, the Mainnet fund goal is hit (Phase F) and the site has run without manual fixes since launch.
   mode: external
   check: The GO/NO-GO decision is the owner's. Claude prepares the evidence pack (Phase E results, fund status from the creator wallet / fund bar, today's chain_tx: settled battles and jackpot rounds, no stuck rounds) and returns NEEDS_YOUR_ATTENTION.
   who: both
@@ -263,7 +263,7 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
   mode: claude
   check: Review admin/treasury instructions: signer checks, has_one constraints, PDA seeds and bumps. Report with file:line.
   who: claude
-- [ ] {f-tests} All program tests pass (create, settle, jackpot, whale jackpot, holder fee, username).
+- [ ] {f-tests} All program tests pass (create, settle, jackpot, whale jackpot, holder fee, username). 5 Dec: 67 pass on the full build; jackpot/battle tests also pass on the lean build.
   mode: claude
   check: Run the program test suite (cargo test in programs/degenwild, or the project's documented command in NOTES.md) and report pass/fail counts. Never deploy.
   who: claude
@@ -287,46 +287,46 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
   after: f-review, f-tests
 
 ## Phase F · Mainnet money & switch
-> Estimates from the current build (degenwild.so 504,648 bytes, mainnet rent 4 Dec). Re-measure right before deploying; nothing here is guaranteed.
-- [ ] {g-deploy-sol} ~5.8 SOL in the deploy wallet at deploy time: 3.08 SOL stays in the program account (493 KB program + 100 KB headroom), the 2.56 SOL upload buffer comes back right after. Net cost ~3.1 SOL.
+> Measured 5 Dec: lean launch build (`cargo build-sbf --features lean`, opt-level z, Whale merged into the jackpot instructions) = 331,736 bytes; mainnet rent 5 Dec. Re-measure right before deploying; nothing here is guaranteed.
+- [ ] {g-deploy-sol} ~3.4 SOL in the deploy wallet at deploy time: 1.69 SOL stays in the program account (lean build, no spare room: grow later with `solana program extend`), the 1.69 SOL upload buffer comes back right after.
   mode: external
   check: Funding is the owner's. If given the deploy wallet address, read its MAINNET balance (read-only).
   was: 8. Mainnet: money needed (when unblocked)|~6.2 SOL in the deploy wallet at deploy time: ~3.1 SOL stays in the program account, ~3 SOL upload buffer comes back right after.
-  note: 6 SOL launch budget: deploy ~3.1 net + setup 0.05 + ops 0.3 + house 2.4 = ~5.85 SOL. Rent checked 4 Dec with solana rent --url mainnet-beta (504,693 B = 2.564 SOL; 607,093 B = 3.085 SOL).
-- [ ] {g-setup-sol} ~0.05 SOL to set up the platform, Degen + Whale jackpot and holder-fee accounts.
+  note: 4 SOL goal: needed at once ~3.54 (program 1.69 + buffer 1.69 + setup/fees ~0.07 + keeper 0.1); ~1.86 is spent/locked. Rent 5 Dec: 331,781 B = 1.686 SOL; full build 415,877 B = 2.113 SOL.
+- [ ] {g-setup-sol} ~0.05 SOL to set up the platform and the Degen + Whale jackpot accounts (holder-fee account comes with the 48 h upgrade).
   mode: external
   check: Funding is the owner's.
   was: 8. Mainnet: money needed (when unblocked)|~0.05 SOL to set up the platform, Degen + Whale jackpot and holder-fee accounts.
-- [ ] {g-house-sol} House wallet (Degen Bot) bankroll at launch: ~2.4 SOL (the buffer refund after the deploy), with its biggest join lowered to 0.25 SOL (HOUSE_MAX_SOL in Vercel + HOUSE_MAX_LAMPORTS in config.ts). Raise both as fees come in.
+- [ ] {g-house-sol} House wallet: 0.1 SOL keeper money at launch (settles, refunds, jackpot draws). Degen Bot sits out the first 48 h; before HOUSE_PAUSED_UNTIL ends, add ~5 SOL bankroll (biggest join 0.25 SOL: HOUSE_MAX_SOL in Vercel + HOUSE_MAX_LAMPORTS in config.ts). Raise both as fees come in.
   mode: external
   check: Funding is the owner's. Read-only mainnet balance check of the house wallet once it exists.
   was: 8. Mainnet: money needed (when unblocked)|House wallet (Degen Bot) bankroll: 10-20 SOL (it joins battles up to 1 SOL and pays jackpot draws).
-- [ ] {g-ops-sol} Operational reserve: ~0.3 SOL for keeper fees + ORAO VRF request fees (the keeper pays each jackpot draw); top up from fees.
+- [ ] {g-ops-sol} Operational reserve: the 0.1 SOL keeper money covers hundreds of settles + ORAO fees (0.0005 SOL per jackpot draw); top up from fees.
   mode: external
   check: Funding is the owner's.
-- [ ] {g-race-sol} Wager race pool (20 SOL per week) is NOT in the 6 SOL: the first race starts once the fee treasury can cover a week's pool. Site/FAQ wording updated with the mainnet text (g-text).
+- [ ] {g-race-sol} Wager race pool (20 SOL per week) is NOT in the 4 SOL: the first race starts once the fee treasury can cover a week's pool. Site/FAQ wording updated with the mainnet text (g-text).
   mode: external
   check: Funding is the owner's.
-- [ ] {g-contingency} Contingency: whatever comes in above 6 SOL goes to the house bankroll first, then the ops reserve.
+- [ ] {g-contingency} Contingency: whatever comes in above 4 SOL goes to the 48 h upgrade (~2.6 SOL on hand, ~2.1 comes back) and the Degen Bot bankroll (~5 SOL).
   mode: external
   check: Funding is the owner's.
 - [ ] {g-rpc} Mainnet RPC: a free-tier key (e.g. Helius free) at launch, server-side only; paid plan (~$50/month) only once fees pay for it.
   mode: external
   check: Paid service: only after revenue and the owner's explicit approval ($0 budget until then).
   was: 8. Mainnet: money needed (when unblocked)|Paid mainnet RPC (Helius, ~$50/month).
-- [ ] {g-funded} Mainnet fund reached (6 SOL): claim creator rewards, post that the goal is hit.
+- [ ] {g-funded} Mainnet fund reached (4 SOL): claim creator rewards, post that the goal is hit.
   mode: verify
-  check: GET /api/creator-rewards: unclaimed + wallet >= 6 SOL (the Mainnet fund goal).
-  was: 6. First week|At 6 SOL: claim, then start the mainnet switch (sections 7-9). Post that the goal is hit.
+  check: GET /api/creator-rewards: unclaimed + wallet >= 4 SOL (the Mainnet fund goal).
+  was: 6. First week|At 4 SOL: claim, then start the mainnet switch (sections 7-9). Post that the goal is hit.
   after: b-rewards
   milestone
-- [ ] {g-deploy} Deploy the program to mainnet (same program ID) with ~100 KB headroom.
+- [ ] {g-deploy} Deploy the LEAN program to mainnet (same program ID, `--features lean`, no headroom).
   mode: external
   check: Mainnet deploy is never done by Claude without the owner's explicit approval in the session. Verify read-only: solana program show <program id> --url mainnet-beta.
   was: 9. Mainnet: switch (Claude prepares, you approve each step)|Deploy the program to mainnet (same program ID) with ~100 KB headroom.
   who: both
   after: d-review, f-plan, f-keys, g-funded, g-deploy-sol
-- [ ] {g-init} Initialize platform (real fee treasury), Degen + Whale jackpots, holder fee (REAL $WILD mint, 1M min, 2.5%).
+- [ ] {g-init} Initialize platform (real fee treasury), Degen + Whale jackpots (`init_jackpot` mode 0 and 1). Holder fee comes with the 48 h upgrade.
   mode: external
   check: Owner approves each init transaction. Verify read-only: the platform, jackpot and holder-fee PDAs exist on mainnet.
   was: 9. Mainnet: switch (Claude prepares, you approve each step)|Initialize platform (real fee treasury), Degen + Whale jackpots, holder fee (REAL $WILD mint, 1M min, 2.5%).
@@ -338,6 +338,26 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
   was: 9. Mainnet: switch (Claude prepares, you approve each step)|Vercel: mainnet RPC + VITE_CLUSTER=mainnet; keeper devnet guards lifted.
   who: both
   after: g-init, g-rpc
+- [ ] {g-mainnet-at} #admin → Launch control, box 4: press "Mainnet is live now" right after the switch (the banner starts the 48 h countdown for usernames + holder fee).
+  mode: external
+  check: Verify: site_settings.mainnet_at is set.
+  who: you
+  after: g-vercel
+- [ ] {h-upgrade} 48 h after the switch: upgrade the mainnet program to the full build (usernames + holder admin) through Squads, both keys sign. ~2.6 SOL on hand (buffer ~2.1 comes back, ~0.43 more rent via `solana program extend`).
+  mode: external
+  check: Claude prepares the buffer + Squads proposal; the owner approves. Verify read-only: the program size on mainnet grew to the full build.
+  who: both
+  after: g-mainnet-at
+- [ ] {h-holder-init} Initialize the holder fee config on mainnet (REAL $WILD mint, 1M min, 2.5%).
+  mode: external
+  check: Owner approves the init transaction. Verify read-only: the holder-fee PDA exists on mainnet.
+  who: both
+  after: h-upgrade
+- [ ] {h-launch} #admin → Launch control, box 4: "Launch usernames" and "Launch holder fee". The banner's NEXT line disappears when both are live.
+  mode: external
+  check: Verify: site_settings.usernames_live and holder_live are true.
+  who: you
+  after: h-upgrade, h-holder-init
 - [ ] {g-off} Off on mainnet: faucet, "Try it free" demo wallet, demo players (+ `select cron.unschedule('demo-players');`).
   mode: joint
   check: Claude prepares the code changes on a branch; the owner approves. Verify: faucet and demo endpoints refuse on mainnet, cron demo-players unscheduled.

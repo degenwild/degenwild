@@ -16,6 +16,8 @@ import {
   getStructEncoder,
   getU64Decoder,
   getU64Encoder,
+  getU8Decoder,
+  getU8Encoder,
   SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS,
   SolanaError,
   transformEncoder,
@@ -41,7 +43,6 @@ import {
   type ResolvedInstructionAccount,
   type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
-import { findJackpotStatePda } from "../pdas";
 import { DEGENWILD_PROGRAM_ADDRESS } from "../programs";
 
 export const ENTER_JACKPOT_DISCRIMINATOR: ReadonlyUint8Array = new Uint8Array([
@@ -86,15 +87,20 @@ export type EnterJackpotInstruction<
 export type EnterJackpotInstructionData = {
   discriminator: ReadonlyUint8Array;
   amount: bigint;
+  mode: number;
 };
 
-export type EnterJackpotInstructionDataArgs = { amount: number | bigint };
+export type EnterJackpotInstructionDataArgs = {
+  amount: number | bigint;
+  mode: number;
+};
 
 export function getEnterJackpotInstructionDataEncoder(): FixedSizeEncoder<EnterJackpotInstructionDataArgs> {
   return transformEncoder(
     getStructEncoder([
       ["discriminator", fixEncoderSize(getBytesEncoder(), 8)],
       ["amount", getU64Encoder()],
+      ["mode", getU8Encoder()],
     ]),
     (value) => ({ ...value, discriminator: ENTER_JACKPOT_DISCRIMINATOR }),
   );
@@ -104,6 +110,7 @@ export function getEnterJackpotInstructionDataDecoder(): FixedSizeDecoder<EnterJ
   return getStructDecoder([
     ["discriminator", fixDecoderSize(getBytesDecoder(), 8)],
     ["amount", getU64Decoder()],
+    ["mode", getU8Decoder()],
   ]);
 }
 
@@ -115,134 +122,6 @@ export function getEnterJackpotInstructionDataCodec(): FixedSizeCodec<
     getEnterJackpotInstructionDataEncoder(),
     getEnterJackpotInstructionDataDecoder(),
   );
-}
-
-export type EnterJackpotAsyncInput<
-  TAccountPlayer extends InstructionSignerInput = InstructionSignerInput,
-  TAccountJackpotState extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountRound extends InstructionAccountInput = InstructionAccountInput,
-  TAccountSystemProgram extends InstructionAccountInput =
-    InstructionAccountInput,
-> = {
-  player: TAccountPlayer;
-  jackpotState?: TAccountJackpotState;
-  /** The current round. Created by its first entrant, who pays (and later gets back) the rent. */
-  round: TAccountRound;
-  systemProgram?: TAccountSystemProgram;
-  amount: EnterJackpotInstructionDataArgs["amount"];
-};
-
-export async function getEnterJackpotInstructionAsync<
-  TAccountPlayer extends InstructionSignerInput,
-  TAccountJackpotState extends InstructionAccountInput,
-  TAccountRound extends InstructionAccountInput,
-  TAccountSystemProgram extends InstructionAccountInput,
-  TProgramAddress extends Address = typeof DEGENWILD_PROGRAM_ADDRESS,
->(
-  input: EnterJackpotAsyncInput<
-    TAccountPlayer,
-    TAccountJackpotState,
-    TAccountRound,
-    TAccountSystemProgram
-  >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
-): Promise<
-  EnterJackpotInstruction<
-    TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountPlayer,
-      InstructionAccountInputAddress<TAccountPlayer>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountJackpotState,
-      InstructionAccountInputAddress<TAccountJackpotState>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountRound,
-      InstructionAccountInputAddress<TAccountRound>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSystemProgram,
-      InstructionAccountInputAddress<TAccountSystemProgram>
-    >
-  >
-> {
-  // Program address.
-  const programAddressInput =
-    config?.programAddress ?? DEGENWILD_PROGRAM_ADDRESS;
-  const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
-
-  // Original accounts.
-  const originalAccounts = {
-    player: { value: input.player ?? null, isSigner: true, isWritable: true },
-    jackpotState: {
-      value: input.jackpotState ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    round: { value: input.round ?? null, isSigner: false, isWritable: true },
-    systemProgram: {
-      value: input.systemProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-  };
-  const accounts = originalAccounts as Record<
-    keyof typeof originalAccounts,
-    ResolvedInstructionAccount
-  >;
-
-  // Original args.
-  const args = { ...input };
-
-  // Resolve default values.
-  if (!accounts.jackpotState.value) {
-    accounts.jackpotState.value = await findJackpotStatePda({ programAddress });
-  }
-  if (!accounts.systemProgram.value) {
-    accounts.systemProgram.value =
-      "11111111111111111111111111111111" as Address<"11111111111111111111111111111111">;
-  }
-
-  return Object.freeze({
-    accounts: [
-      getAccountMeta("player", accounts.player),
-      getAccountMeta("jackpotState", accounts.jackpotState),
-      getAccountMeta("round", accounts.round),
-      getAccountMeta("systemProgram", accounts.systemProgram),
-    ],
-    data: getEnterJackpotInstructionDataEncoder().encode(
-      args as EnterJackpotInstructionDataArgs,
-    ),
-    programAddress,
-  } as EnterJackpotInstruction<
-    TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountPlayer,
-      InstructionAccountInputAddress<TAccountPlayer>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountJackpotState,
-      InstructionAccountInputAddress<TAccountJackpotState>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountRound,
-      InstructionAccountInputAddress<TAccountRound>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSystemProgram,
-      InstructionAccountInputAddress<TAccountSystemProgram>
-    >
-  >);
 }
 
 export type EnterJackpotInput<
@@ -259,6 +138,7 @@ export type EnterJackpotInput<
   round: TAccountRound;
   systemProgram?: TAccountSystemProgram;
   amount: EnterJackpotInstructionDataArgs["amount"];
+  mode: EnterJackpotInstructionDataArgs["mode"];
 };
 
 export function getEnterJackpotInstruction<

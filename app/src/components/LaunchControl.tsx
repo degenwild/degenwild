@@ -6,11 +6,18 @@ import type { TransactionSigner } from '@solana/kit';
 import { Checklist, NextActions, useChecklist } from './Checklist';
 import { signText } from '../chat';
 import { domainOf, pumpUrlOf, refreshSiteSettings, useSiteSettings, wildMintOf } from '../siteSettings';
+import { MAINNET_FUND_GOAL_SOL } from './LaunchBanner';
+import { FEATURE_DELAY_MS, dueText } from '../features';
 
 const PREFIX = 'DegenWild admin settings\n';
-/** Mainnet deploy: ~3.05 SOL stays in the program account, ~3 SOL is a temporary upload buffer (returned). */
-const MAINNET_COST_SOL = 2.55;
-const MAINNET_ON_HAND_SOL = 6;
+/**
+ * Mainnet deploy of the lean launch build (`--features lean`, 332 KB): 1.69 SOL stays in the program account, the same
+ * again is a temporary upload buffer (returned), + ~0.17 fees/setup/keeper. Needed at once ~3.54 SOL; goal = public fund bar.
+ * 48 h later the upgrade adding usernames + holder fee needs ~2.1 SOL buffer (returned) + ~0.43 SOL more rent.
+ */
+const MAINNET_COST_SOL = 1.86;
+const MAINNET_ON_HAND_SOL = MAINNET_FUND_GOAL_SOL;
+const UPGRADE_SOL = 2.6;
 const B58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const MARKETING_PREFIX = 'DegenWild marketing\n';
 /** The pump.fun account that creates $WILD (verified on mainnet 4 Dec). */
@@ -87,7 +94,7 @@ export function LaunchControl({ admin }: { admin: TransactionSigner | null }) {
     }
   };
 
-  const apply = async (label: string, patch: Record<string, string>) => {
+  const apply = async (label: string, patch: Record<string, unknown>) => {
     if (!admin) return setMsg({ ok: false, text: 'Connect the admin wallet first.' });
     setBusy(label);
     setMsg(null);
@@ -220,6 +227,64 @@ export function LaunchControl({ admin }: { admin: TransactionSigner | null }) {
               <small>Claim on pump.fun to move unclaimed rewards into the creator wallet. Updates every minute.</small>
             </>
           )}
+        </div>
+
+        <div className="lc-box">
+          <h3>4 · Mainnet + 48 h: usernames and holder fee</h3>
+          <p className="adm-muted">
+            Mainnet starts with the lean program (no usernames, no holder admin). 48 h later: upgrade the program with both
+            (Squads, both keys sign, ~{UPGRADE_SOL} SOL on hand, most of it comes back), then switch each one on here.
+          </p>
+          <div className="lc-row">
+            {settings.mainnet_at ? (
+              <small>
+                Mainnet since <b>{new Date(settings.mainnet_at).toLocaleString()}</b>. Due {dueText(settings.mainnet_at ? Date.parse(settings.mainnet_at) + FEATURE_DELAY_MS : null)}.
+              </small>
+            ) : (
+              <small>Not on mainnet yet. Press this right after the switch: the site banner starts the 48 h countdown.</small>
+            )}
+            <button
+              className="adm-btn ghost"
+              disabled={!!busy}
+              onClick={() => window.confirm(settings.mainnet_at ? 'Clear the mainnet switch time?' : 'Mark the mainnet switch as done now?') && void apply('Mainnet switch time', { mainnet_at: settings.mainnet_at ? null : new Date().toISOString() })}
+            >
+              {settings.mainnet_at ? 'Clear switch time' : 'Mainnet is live now'}
+            </button>
+          </div>
+          <div className="lc-row">
+            <span>
+              Usernames: <b>{settings.usernames_live ? 'LIVE' : 'off'}</b>
+            </span>
+            <button
+              className={`adm-btn ${settings.usernames_live ? 'ghost' : ''}`}
+              disabled={!!busy}
+              onClick={() =>
+                settings.usernames_live
+                  ? window.confirm('Hide usernames again?') && void apply('Usernames', { usernames_live: false })
+                  : window.confirm('Is the program upgrade with usernames live on mainnet? Players get the "Pick your name" prompt right away.') &&
+                    void apply('Usernames', { usernames_live: true })
+              }
+            >
+              {settings.usernames_live ? 'Turn off' : 'Launch usernames'}
+            </button>
+          </div>
+          <div className="lc-row">
+            <span>
+              Holder fee: <b>{settings.holder_live ? 'LIVE' : 'off'}</b>
+            </span>
+            <button
+              className={`adm-btn ${settings.holder_live ? 'ghost' : ''}`}
+              disabled={!!busy}
+              onClick={() =>
+                settings.holder_live
+                  ? window.confirm('Hide the holder fee discount again?') && void apply('Holder fee', { holder_live: false })
+                  : window.confirm('Is the upgrade live AND the holder config initialized with the real $WILD mint (#admin holder card)? The discount applies from the next settle.') &&
+                    void apply('Holder fee', { holder_live: true })
+              }
+            >
+              {settings.holder_live ? 'Turn off' : 'Launch holder fee'}
+            </button>
+          </div>
         </div>
       </div>
 

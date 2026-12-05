@@ -4,6 +4,7 @@ import { COINFLIP_FEE_BPS, HOLDER_PERKS, HOUSE_WALLET } from '../config';
 import { rankWagers, useFullHistory, wagersOf } from '../fullHistory';
 import { compactWild, fmtSol, short, type Names } from '../format';
 import { Avatar } from './Avatar';
+import { dueText, useLaunchFeatures } from '../features';
 
 const pctOf = (bps: bigint) => `${Number(bps) / 100}%`;
 const wildAmt = (n: number | null) => (n === null ? null : `${compactWild(n)} $WILD`);
@@ -53,6 +54,7 @@ function left(ms: number) {
 
 /** Gold strip on the game pages: the two holder perks coming with $WILD. */
 export function HolderPerksStrip({ onRace }: { onRace: () => void }) {
+  const f = useLaunchFeatures();
   return (
     <div className="hp-strip" role="note">
       <span className="hp-tag">$WILD HOLDERS</span>
@@ -69,7 +71,7 @@ export function HolderPerksStrip({ onRace }: { onRace: () => void }) {
       <button type="button" className="hp-link" onClick={onRace}>
         See the race →
       </button>
-      <span className="hp-soon">Starts on mainnet</span>
+      <span className="hp-soon">{f.holderLive ? 'Race starts on mainnet.' : `Fee discount starts ${dueText(f.dueAt)}. Race starts on mainnet.`}</span>
     </div>
   );
 }

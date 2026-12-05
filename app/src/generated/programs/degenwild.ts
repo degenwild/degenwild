@@ -66,23 +66,17 @@ import {
   getCreateProfileInstructionAsync,
   getDeleteProfileInstructionAsync,
   getDrawJackpotInstructionAsync,
-  getDrawWhaleJackpotInstructionAsync,
-  getEnterJackpotInstructionAsync,
-  getEnterWhaleJackpotInstructionAsync,
+  getEnterJackpotInstruction,
   getInitHolderConfigInstructionAsync,
   getInitializePlatformConfigInstructionAsync,
-  getInitJackpotInstructionAsync,
-  getInitWhaleJackpotInstructionAsync,
+  getInitJackpotInstruction,
   getJoinBattleInstructionAsync,
-  getLeaveJackpotInstructionAsync,
-  getLeaveWhaleJackpotInstructionAsync,
+  getLeaveJackpotInstruction,
   getRefundExpiredBattleInstruction,
-  getRefundJackpotInstructionAsync,
-  getRefundWhaleJackpotInstructionAsync,
+  getRefundJackpotInstruction,
   getSetHolderMinInstructionAsync,
   getSettleBattleInstructionAsync,
   getSettleJackpotInstructionAsync,
-  getSettleWhaleJackpotInstructionAsync,
   getUpdateHolderConfigInstructionAsync,
   getUpdateTreasuryInstructionAsync,
   parseAdminRemoveUsernameInstruction,
@@ -92,23 +86,17 @@ import {
   parseCreateProfileInstruction,
   parseDeleteProfileInstruction,
   parseDrawJackpotInstruction,
-  parseDrawWhaleJackpotInstruction,
   parseEnterJackpotInstruction,
-  parseEnterWhaleJackpotInstruction,
   parseInitHolderConfigInstruction,
   parseInitializePlatformConfigInstruction,
   parseInitJackpotInstruction,
-  parseInitWhaleJackpotInstruction,
   parseJoinBattleInstruction,
   parseLeaveJackpotInstruction,
-  parseLeaveWhaleJackpotInstruction,
   parseRefundExpiredBattleInstruction,
   parseRefundJackpotInstruction,
-  parseRefundWhaleJackpotInstruction,
   parseSetHolderMinInstruction,
   parseSettleBattleInstruction,
   parseSettleJackpotInstruction,
-  parseSettleWhaleJackpotInstruction,
   parseUpdateHolderConfigInstruction,
   parseUpdateTreasuryInstruction,
   type AdminRemoveUsernameInput,
@@ -118,16 +106,12 @@ import {
   type CreateProfileAsyncInput,
   type DeleteProfileAsyncInput,
   type DrawJackpotAsyncInput,
-  type DrawWhaleJackpotAsyncInput,
-  type EnterJackpotAsyncInput,
-  type EnterWhaleJackpotAsyncInput,
+  type EnterJackpotInput,
   type InitHolderConfigAsyncInput,
   type InitializePlatformConfigAsyncInput,
-  type InitJackpotAsyncInput,
-  type InitWhaleJackpotAsyncInput,
+  type InitJackpotInput,
   type JoinBattleAsyncInput,
-  type LeaveJackpotAsyncInput,
-  type LeaveWhaleJackpotAsyncInput,
+  type LeaveJackpotInput,
   type ParsedAdminRemoveUsernameInstruction,
   type ParsedCancelBattleInstruction,
   type ParsedChangeUsernameInstruction,
@@ -135,40 +119,30 @@ import {
   type ParsedCreateProfileInstruction,
   type ParsedDeleteProfileInstruction,
   type ParsedDrawJackpotInstruction,
-  type ParsedDrawWhaleJackpotInstruction,
   type ParsedEnterJackpotInstruction,
-  type ParsedEnterWhaleJackpotInstruction,
   type ParsedInitHolderConfigInstruction,
   type ParsedInitializePlatformConfigInstruction,
   type ParsedInitJackpotInstruction,
-  type ParsedInitWhaleJackpotInstruction,
   type ParsedJoinBattleInstruction,
   type ParsedLeaveJackpotInstruction,
-  type ParsedLeaveWhaleJackpotInstruction,
   type ParsedRefundExpiredBattleInstruction,
   type ParsedRefundJackpotInstruction,
-  type ParsedRefundWhaleJackpotInstruction,
   type ParsedSetHolderMinInstruction,
   type ParsedSettleBattleInstruction,
   type ParsedSettleJackpotInstruction,
-  type ParsedSettleWhaleJackpotInstruction,
   type ParsedUpdateHolderConfigInstruction,
   type ParsedUpdateTreasuryInstruction,
   type RefundExpiredBattleInput,
-  type RefundJackpotAsyncInput,
-  type RefundWhaleJackpotAsyncInput,
+  type RefundJackpotInput,
   type SetHolderMinAsyncInput,
   type SettleBattleAsyncInput,
   type SettleJackpotAsyncInput,
-  type SettleWhaleJackpotAsyncInput,
   type UpdateHolderConfigAsyncInput,
   type UpdateTreasuryAsyncInput,
 } from "../instructions";
 import {
   findBattlePda,
-  findDrawWhaleJackpotJackpotStatePda,
   findHolderConfigPda,
-  findJackpotStatePda,
   findNewClaimPda,
   findPlatformConfigPda,
   findProfilePda,
@@ -367,23 +341,17 @@ export enum DegenwildInstruction {
   CreateProfile,
   DeleteProfile,
   DrawJackpot,
-  DrawWhaleJackpot,
   EnterJackpot,
-  EnterWhaleJackpot,
   InitHolderConfig,
   InitJackpot,
-  InitWhaleJackpot,
   InitializePlatformConfig,
   JoinBattle,
   LeaveJackpot,
-  LeaveWhaleJackpot,
   RefundExpiredBattle,
   RefundJackpot,
-  RefundWhaleJackpot,
   SetHolderMin,
   SettleBattle,
   SettleJackpot,
-  SettleWhaleJackpot,
   UpdateHolderConfig,
   UpdateTreasury,
 }
@@ -473,34 +441,12 @@ export function identifyDegenwildInstruction(
     containsBytes(
       data,
       fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([20, 5, 215, 223, 69, 25, 9, 41]),
-      ),
-      0,
-    )
-  ) {
-    return DegenwildInstruction.DrawWhaleJackpot;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
         new Uint8Array([74, 241, 109, 6, 202, 151, 119, 121]),
       ),
       0,
     )
   ) {
     return DegenwildInstruction.EnterJackpot;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([55, 83, 152, 210, 117, 254, 212, 245]),
-      ),
-      0,
-    )
-  ) {
-    return DegenwildInstruction.EnterWhaleJackpot;
   }
   if (
     containsBytes(
@@ -523,17 +469,6 @@ export function identifyDegenwildInstruction(
     )
   ) {
     return DegenwildInstruction.InitJackpot;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([192, 42, 57, 25, 43, 199, 99, 73]),
-      ),
-      0,
-    )
-  ) {
-    return DegenwildInstruction.InitWhaleJackpot;
   }
   if (
     containsBytes(
@@ -572,17 +507,6 @@ export function identifyDegenwildInstruction(
     containsBytes(
       data,
       fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([17, 10, 235, 119, 106, 241, 175, 153]),
-      ),
-      0,
-    )
-  ) {
-    return DegenwildInstruction.LeaveWhaleJackpot;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
         new Uint8Array([128, 178, 0, 206, 82, 239, 250, 241]),
       ),
       0,
@@ -600,17 +524,6 @@ export function identifyDegenwildInstruction(
     )
   ) {
     return DegenwildInstruction.RefundJackpot;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([128, 7, 129, 212, 51, 55, 109, 180]),
-      ),
-      0,
-    )
-  ) {
-    return DegenwildInstruction.RefundWhaleJackpot;
   }
   if (
     containsBytes(
@@ -644,17 +557,6 @@ export function identifyDegenwildInstruction(
     )
   ) {
     return DegenwildInstruction.SettleJackpot;
-  }
-  if (
-    containsBytes(
-      data,
-      fixEncoderSize(getBytesEncoder(), 8).encode(
-        new Uint8Array([23, 116, 169, 84, 161, 8, 69, 78]),
-      ),
-      0,
-    )
-  ) {
-    return DegenwildInstruction.SettleWhaleJackpot;
   }
   if (
     containsBytes(
@@ -709,23 +611,14 @@ export type ParsedDegenwildInstruction<
       instructionType: DegenwildInstruction.DrawJackpot;
     } & ParsedDrawJackpotInstruction<TProgram>)
   | ({
-      instructionType: DegenwildInstruction.DrawWhaleJackpot;
-    } & ParsedDrawWhaleJackpotInstruction<TProgram>)
-  | ({
       instructionType: DegenwildInstruction.EnterJackpot;
     } & ParsedEnterJackpotInstruction<TProgram>)
-  | ({
-      instructionType: DegenwildInstruction.EnterWhaleJackpot;
-    } & ParsedEnterWhaleJackpotInstruction<TProgram>)
   | ({
       instructionType: DegenwildInstruction.InitHolderConfig;
     } & ParsedInitHolderConfigInstruction<TProgram>)
   | ({
       instructionType: DegenwildInstruction.InitJackpot;
     } & ParsedInitJackpotInstruction<TProgram>)
-  | ({
-      instructionType: DegenwildInstruction.InitWhaleJackpot;
-    } & ParsedInitWhaleJackpotInstruction<TProgram>)
   | ({
       instructionType: DegenwildInstruction.InitializePlatformConfig;
     } & ParsedInitializePlatformConfigInstruction<TProgram>)
@@ -736,17 +629,11 @@ export type ParsedDegenwildInstruction<
       instructionType: DegenwildInstruction.LeaveJackpot;
     } & ParsedLeaveJackpotInstruction<TProgram>)
   | ({
-      instructionType: DegenwildInstruction.LeaveWhaleJackpot;
-    } & ParsedLeaveWhaleJackpotInstruction<TProgram>)
-  | ({
       instructionType: DegenwildInstruction.RefundExpiredBattle;
     } & ParsedRefundExpiredBattleInstruction<TProgram>)
   | ({
       instructionType: DegenwildInstruction.RefundJackpot;
     } & ParsedRefundJackpotInstruction<TProgram>)
-  | ({
-      instructionType: DegenwildInstruction.RefundWhaleJackpot;
-    } & ParsedRefundWhaleJackpotInstruction<TProgram>)
   | ({
       instructionType: DegenwildInstruction.SetHolderMin;
     } & ParsedSetHolderMinInstruction<TProgram>)
@@ -756,9 +643,6 @@ export type ParsedDegenwildInstruction<
   | ({
       instructionType: DegenwildInstruction.SettleJackpot;
     } & ParsedSettleJackpotInstruction<TProgram>)
-  | ({
-      instructionType: DegenwildInstruction.SettleWhaleJackpot;
-    } & ParsedSettleWhaleJackpotInstruction<TProgram>)
   | ({
       instructionType: DegenwildInstruction.UpdateHolderConfig;
     } & ParsedUpdateHolderConfigInstruction<TProgram>)
@@ -820,25 +704,11 @@ export function parseDegenwildInstruction<TProgram extends string>(
         ...parseDrawJackpotInstruction(instruction),
       };
     }
-    case DegenwildInstruction.DrawWhaleJackpot: {
-      assertIsInstructionWithAccounts(instruction);
-      return {
-        instructionType: DegenwildInstruction.DrawWhaleJackpot,
-        ...parseDrawWhaleJackpotInstruction(instruction),
-      };
-    }
     case DegenwildInstruction.EnterJackpot: {
       assertIsInstructionWithAccounts(instruction);
       return {
         instructionType: DegenwildInstruction.EnterJackpot,
         ...parseEnterJackpotInstruction(instruction),
-      };
-    }
-    case DegenwildInstruction.EnterWhaleJackpot: {
-      assertIsInstructionWithAccounts(instruction);
-      return {
-        instructionType: DegenwildInstruction.EnterWhaleJackpot,
-        ...parseEnterWhaleJackpotInstruction(instruction),
       };
     }
     case DegenwildInstruction.InitHolderConfig: {
@@ -853,13 +723,6 @@ export function parseDegenwildInstruction<TProgram extends string>(
       return {
         instructionType: DegenwildInstruction.InitJackpot,
         ...parseInitJackpotInstruction(instruction),
-      };
-    }
-    case DegenwildInstruction.InitWhaleJackpot: {
-      assertIsInstructionWithAccounts(instruction);
-      return {
-        instructionType: DegenwildInstruction.InitWhaleJackpot,
-        ...parseInitWhaleJackpotInstruction(instruction),
       };
     }
     case DegenwildInstruction.InitializePlatformConfig: {
@@ -883,13 +746,6 @@ export function parseDegenwildInstruction<TProgram extends string>(
         ...parseLeaveJackpotInstruction(instruction),
       };
     }
-    case DegenwildInstruction.LeaveWhaleJackpot: {
-      assertIsInstructionWithAccounts(instruction);
-      return {
-        instructionType: DegenwildInstruction.LeaveWhaleJackpot,
-        ...parseLeaveWhaleJackpotInstruction(instruction),
-      };
-    }
     case DegenwildInstruction.RefundExpiredBattle: {
       assertIsInstructionWithAccounts(instruction);
       return {
@@ -902,13 +758,6 @@ export function parseDegenwildInstruction<TProgram extends string>(
       return {
         instructionType: DegenwildInstruction.RefundJackpot,
         ...parseRefundJackpotInstruction(instruction),
-      };
-    }
-    case DegenwildInstruction.RefundWhaleJackpot: {
-      assertIsInstructionWithAccounts(instruction);
-      return {
-        instructionType: DegenwildInstruction.RefundWhaleJackpot,
-        ...parseRefundWhaleJackpotInstruction(instruction),
       };
     }
     case DegenwildInstruction.SetHolderMin: {
@@ -930,13 +779,6 @@ export function parseDegenwildInstruction<TProgram extends string>(
       return {
         instructionType: DegenwildInstruction.SettleJackpot,
         ...parseSettleJackpotInstruction(instruction),
-      };
-    }
-    case DegenwildInstruction.SettleWhaleJackpot: {
-      assertIsInstructionWithAccounts(instruction);
-      return {
-        instructionType: DegenwildInstruction.SettleWhaleJackpot,
-        ...parseSettleWhaleJackpotInstruction(instruction),
       };
     }
     case DegenwildInstruction.UpdateHolderConfig: {
@@ -1025,36 +867,19 @@ export type DegenwildPluginInstructions = {
     config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getDrawJackpotInstructionAsync> &
     SelfPlanAndSendFunctions;
-  drawWhaleJackpot: (
-    input: DrawWhaleJackpotAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
-  ) => ReturnType<typeof getDrawWhaleJackpotInstructionAsync> &
-    SelfPlanAndSendFunctions;
   enterJackpot: (
-    input: EnterJackpotAsyncInput,
+    input: EnterJackpotInput,
     config?: { programAddress?: Address | HasAddress },
-  ) => ReturnType<typeof getEnterJackpotInstructionAsync> &
-    SelfPlanAndSendFunctions;
-  enterWhaleJackpot: (
-    input: EnterWhaleJackpotAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
-  ) => ReturnType<typeof getEnterWhaleJackpotInstructionAsync> &
-    SelfPlanAndSendFunctions;
+  ) => ReturnType<typeof getEnterJackpotInstruction> & SelfPlanAndSendFunctions;
   initHolderConfig: (
     input: InitHolderConfigAsyncInput,
     config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getInitHolderConfigInstructionAsync> &
     SelfPlanAndSendFunctions;
   initJackpot: (
-    input: MakeOptional<InitJackpotAsyncInput, "payer">,
+    input: MakeOptional<InitJackpotInput, "payer">,
     config?: { programAddress?: Address | HasAddress },
-  ) => ReturnType<typeof getInitJackpotInstructionAsync> &
-    SelfPlanAndSendFunctions;
-  initWhaleJackpot: (
-    input: MakeOptional<InitWhaleJackpotAsyncInput, "payer">,
-    config?: { programAddress?: Address | HasAddress },
-  ) => ReturnType<typeof getInitWhaleJackpotInstructionAsync> &
-    SelfPlanAndSendFunctions;
+  ) => ReturnType<typeof getInitJackpotInstruction> & SelfPlanAndSendFunctions;
   initializePlatformConfig: (
     input: InitializePlatformConfigAsyncInput,
     config?: { programAddress?: Address | HasAddress },
@@ -1066,29 +891,18 @@ export type DegenwildPluginInstructions = {
   ) => ReturnType<typeof getJoinBattleInstructionAsync> &
     SelfPlanAndSendFunctions;
   leaveJackpot: (
-    input: LeaveJackpotAsyncInput,
+    input: LeaveJackpotInput,
     config?: { programAddress?: Address | HasAddress },
-  ) => ReturnType<typeof getLeaveJackpotInstructionAsync> &
-    SelfPlanAndSendFunctions;
-  leaveWhaleJackpot: (
-    input: LeaveWhaleJackpotAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
-  ) => ReturnType<typeof getLeaveWhaleJackpotInstructionAsync> &
-    SelfPlanAndSendFunctions;
+  ) => ReturnType<typeof getLeaveJackpotInstruction> & SelfPlanAndSendFunctions;
   refundExpiredBattle: (
     input: RefundExpiredBattleInput,
     config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getRefundExpiredBattleInstruction> &
     SelfPlanAndSendFunctions;
   refundJackpot: (
-    input: RefundJackpotAsyncInput,
+    input: RefundJackpotInput,
     config?: { programAddress?: Address | HasAddress },
-  ) => ReturnType<typeof getRefundJackpotInstructionAsync> &
-    SelfPlanAndSendFunctions;
-  refundWhaleJackpot: (
-    input: RefundWhaleJackpotAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
-  ) => ReturnType<typeof getRefundWhaleJackpotInstructionAsync> &
+  ) => ReturnType<typeof getRefundJackpotInstruction> &
     SelfPlanAndSendFunctions;
   setHolderMin: (
     input: SetHolderMinAsyncInput,
@@ -1104,11 +918,6 @@ export type DegenwildPluginInstructions = {
     input: SettleJackpotAsyncInput,
     config?: { programAddress?: Address | HasAddress },
   ) => ReturnType<typeof getSettleJackpotInstructionAsync> &
-    SelfPlanAndSendFunctions;
-  settleWhaleJackpot: (
-    input: SettleWhaleJackpotAsyncInput,
-    config?: { programAddress?: Address | HasAddress },
-  ) => ReturnType<typeof getSettleWhaleJackpotInstructionAsync> &
     SelfPlanAndSendFunctions;
   updateHolderConfig: (
     input: UpdateHolderConfigAsyncInput,
@@ -1127,8 +936,6 @@ export type DegenwildPluginPdas = {
   newClaim: typeof findNewClaimPda;
   battle: typeof findBattlePda;
   usernameClaim: typeof findUsernameClaimPda;
-  jackpotState: typeof findJackpotStatePda;
-  drawWhaleJackpotJackpotState: typeof findDrawWhaleJackpotJackpotStatePda;
   platformConfig: typeof findPlatformConfigPda;
   holderConfig: typeof findHolderConfigPda;
 };
@@ -1217,26 +1024,10 @@ export function degenwildProgram(
                   instructionConfig?.programAddress ?? config.programAddress,
               }),
             ),
-          drawWhaleJackpot: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getDrawWhaleJackpotInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
-            ),
           enterJackpot: (input, instructionConfig) =>
             addSelfPlanAndSendFunctions(
               client,
-              getEnterJackpotInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
-            ),
-          enterWhaleJackpot: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getEnterWhaleJackpotInstructionAsync(input, {
+              getEnterJackpotInstruction(input, {
                 programAddress:
                   instructionConfig?.programAddress ?? config.programAddress,
               }),
@@ -1252,18 +1043,7 @@ export function degenwildProgram(
           initJackpot: (input, instructionConfig) =>
             addSelfPlanAndSendFunctions(
               client,
-              getInitJackpotInstructionAsync(
-                { ...input, payer: input.payer ?? client.payer },
-                {
-                  programAddress:
-                    instructionConfig?.programAddress ?? config.programAddress,
-                },
-              ),
-            ),
-          initWhaleJackpot: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getInitWhaleJackpotInstructionAsync(
+              getInitJackpotInstruction(
                 { ...input, payer: input.payer ?? client.payer },
                 {
                   programAddress:
@@ -1290,15 +1070,7 @@ export function degenwildProgram(
           leaveJackpot: (input, instructionConfig) =>
             addSelfPlanAndSendFunctions(
               client,
-              getLeaveJackpotInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
-            ),
-          leaveWhaleJackpot: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getLeaveWhaleJackpotInstructionAsync(input, {
+              getLeaveJackpotInstruction(input, {
                 programAddress:
                   instructionConfig?.programAddress ?? config.programAddress,
               }),
@@ -1314,15 +1086,7 @@ export function degenwildProgram(
           refundJackpot: (input, instructionConfig) =>
             addSelfPlanAndSendFunctions(
               client,
-              getRefundJackpotInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
-            ),
-          refundWhaleJackpot: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getRefundWhaleJackpotInstructionAsync(input, {
+              getRefundJackpotInstruction(input, {
                 programAddress:
                   instructionConfig?.programAddress ?? config.programAddress,
               }),
@@ -1347,14 +1111,6 @@ export function degenwildProgram(
             addSelfPlanAndSendFunctions(
               client,
               getSettleJackpotInstructionAsync(input, {
-                programAddress:
-                  instructionConfig?.programAddress ?? config.programAddress,
-              }),
-            ),
-          settleWhaleJackpot: (input, instructionConfig) =>
-            addSelfPlanAndSendFunctions(
-              client,
-              getSettleWhaleJackpotInstructionAsync(input, {
                 programAddress:
                   instructionConfig?.programAddress ?? config.programAddress,
               }),
@@ -1394,16 +1150,6 @@ export function degenwildProgram(
             }),
           usernameClaim: (seeds, pdaConfig) =>
             findUsernameClaimPda(seeds, {
-              programAddress:
-                pdaConfig?.programAddress ?? config.programAddress,
-            }),
-          jackpotState: (pdaConfig) =>
-            findJackpotStatePda({
-              programAddress:
-                pdaConfig?.programAddress ?? config.programAddress,
-            }),
-          drawWhaleJackpotJackpotState: (pdaConfig) =>
-            findDrawWhaleJackpotJackpotStatePda({
               programAddress:
                 pdaConfig?.programAddress ?? config.programAddress,
             }),

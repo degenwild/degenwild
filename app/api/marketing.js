@@ -20,7 +20,7 @@ You play against other players, not against us. The only exception is Degen Bot,
 Not yet. DegenWild currently runs on Solana **devnet**, where SOL is free play money with no value. You can try everything with the free demo wallet. Real SOL (mainnet) comes later, once the program has been fully checked and tested (see "Has the code been audited?" below).
 
 ### When does DegenWild move to mainnet?
-The arena is fully working on **devnet** today, with free play money, so everyone can try it with nothing at stake. The move to real SOL is funded by the **$WILD creator rewards**: the progress bar at the top of the site shows them live, read straight from mainnet. Once they reach **6 SOL**, we start the switch (deploying the program to mainnet and funding the house). Fees from devnet games are play money and don't count.
+The arena is fully working on **devnet** today, with free play money, so everyone can try it with nothing at stake. The move to real SOL is funded by the **$WILD creator rewards**: the progress bar at the top of the site shows them live, read straight from mainnet. Once they reach **4 SOL**, we start the switch (deploying the program to mainnet and funding the house). Fees from devnet games are play money and don't count.
 
 ### Who can play?
 Only adults: you must be **18 or older** and allowed to play games of chance where you live. That's your responsibility to check. You confirm you're 18+ when you connect a wallet.
@@ -1900,9 +1900,6 @@ var DRAW_JACKPOT_DISCRIMINATOR = new Uint8Array([
   136
 ]);
 
-// src/generated/instructions/drawWhaleJackpot.ts
-var DRAW_WHALE_JACKPOT_DISCRIMINATOR = new Uint8Array([20, 5, 215, 223, 69, 25, 9, 41]);
-
 // src/generated/instructions/enterJackpot.ts
 var ENTER_JACKPOT_DISCRIMINATOR = new Uint8Array([
   74,
@@ -1914,9 +1911,6 @@ var ENTER_JACKPOT_DISCRIMINATOR = new Uint8Array([
   119,
   121
 ]);
-
-// src/generated/instructions/enterWhaleJackpot.ts
-var ENTER_WHALE_JACKPOT_DISCRIMINATOR = new Uint8Array([55, 83, 152, 210, 117, 254, 212, 245]);
 
 // src/generated/instructions/initHolderConfig.ts
 var INIT_HOLDER_CONFIG_DISCRIMINATOR = new Uint8Array([208, 186, 193, 218, 54, 228, 234, 43]);
@@ -1935,9 +1929,6 @@ var INIT_JACKPOT_DISCRIMINATOR = new Uint8Array([
   207,
   179
 ]);
-
-// src/generated/instructions/initWhaleJackpot.ts
-var INIT_WHALE_JACKPOT_DISCRIMINATOR = new Uint8Array([192, 42, 57, 25, 43, 199, 99, 73]);
 
 // src/generated/instructions/joinBattle.ts
 var JOIN_BATTLE_DISCRIMINATOR = new Uint8Array([
@@ -1963,9 +1954,6 @@ var LEAVE_JACKPOT_DISCRIMINATOR = new Uint8Array([
   115
 ]);
 
-// src/generated/instructions/leaveWhaleJackpot.ts
-var LEAVE_WHALE_JACKPOT_DISCRIMINATOR = new Uint8Array([17, 10, 235, 119, 106, 241, 175, 153]);
-
 // src/generated/instructions/refundExpiredBattle.ts
 var REFUND_EXPIRED_BATTLE_DISCRIMINATOR = new Uint8Array([128, 178, 0, 206, 82, 239, 250, 241]);
 
@@ -1980,9 +1968,6 @@ var REFUND_JACKPOT_DISCRIMINATOR = new Uint8Array([
   184,
   119
 ]);
-
-// src/generated/instructions/refundWhaleJackpot.ts
-var REFUND_WHALE_JACKPOT_DISCRIMINATOR = new Uint8Array([128, 7, 129, 212, 51, 55, 109, 180]);
 
 // src/generated/instructions/setHolderMin.ts
 var SET_HOLDER_MIN_DISCRIMINATOR = new Uint8Array([
@@ -2019,9 +2004,6 @@ var SETTLE_JACKPOT_DISCRIMINATOR = new Uint8Array([
   199,
   239
 ]);
-
-// src/generated/instructions/settleWhaleJackpot.ts
-var SETTLE_WHALE_JACKPOT_DISCRIMINATOR = new Uint8Array([23, 116, 169, 84, 161, 8, 69, 78]);
 
 // src/generated/instructions/updateHolderConfig.ts
 var UPDATE_HOLDER_CONFIG_DISCRIMINATOR = new Uint8Array([137, 174, 11, 45, 157, 0, 40, 104]);
@@ -2063,6 +2045,7 @@ var DEGENWILD_ERROR__JACKPOT_CANNOT_LEAVE = 6024;
 var DEGENWILD_ERROR__JACKPOT_REFUND_ACCOUNTS_MISMATCH = 6025;
 var DEGENWILD_ERROR__HOLDER_FEE_TOO_HIGH = 6026;
 var DEGENWILD_ERROR__HOLDER_KEEPER_ONLY = 6027;
+var DEGENWILD_ERROR__INVALID_JACKPOT_MODE = 6028;
 var degenwildErrorMessages;
 if (process.env["NODE_ENV"] !== "production") {
   degenwildErrorMessages = {
@@ -2075,6 +2058,7 @@ if (process.env["NODE_ENV"] !== "production") {
     [DEGENWILD_ERROR__HOLDER_KEEPER_ONLY]: `Only the admin or the keeper can change the holder minimum`,
     [DEGENWILD_ERROR__INCORRECT_STAKE]: `Opponent stake must exactly match the creator's stake`,
     [DEGENWILD_ERROR__INSUFFICIENT_ESCROW]: `Battle escrow does not contain the expected pot`,
+    [DEGENWILD_ERROR__INVALID_JACKPOT_MODE]: `Unknown jackpot mode (0 = Degen, 1 = Whale)`,
     [DEGENWILD_ERROR__INVALID_PLATFORM_FEE]: `Platform fee configuration is invalid`,
     [DEGENWILD_ERROR__INVALID_SIDE]: `Side must be 0 (Heads) or 1 (Tails)`,
     [DEGENWILD_ERROR__JACKPOT_CANNOT_LEAVE]: `You can only leave a round you are alone in, before the countdown starts`,
@@ -2172,6 +2156,10 @@ function getWhaleJackpotSettledEventDecoder() {
   );
 }
 
+// src/legacyIx.ts
+var LEGACY_ENTER_WHALE_JACKPOT_DISCRIMINATOR = new Uint8Array([55, 83, 152, 210, 117, 254, 212, 245]);
+var LEGACY_LEAVE_WHALE_JACKPOT_DISCRIMINATOR = new Uint8Array([17, 10, 235, 119, 106, 241, 175, 153]);
+
 // src/history.ts
 var b64 = getBase64Encoder();
 var startsWith = (data, prefix) => {
@@ -2233,7 +2221,7 @@ var starts = (a, d) => d.length <= a.length && Array.from(d).every((x, i) => a[i
 var isEnter = (d58) => {
   try {
     const d = new Uint8Array(b58.encode(d58));
-    return starts(d, ENTER_JACKPOT_DISCRIMINATOR) || starts(d, ENTER_WHALE_JACKPOT_DISCRIMINATOR);
+    return starts(d, ENTER_JACKPOT_DISCRIMINATOR) || starts(d, LEGACY_ENTER_WHALE_JACKPOT_DISCRIMINATOR);
   } catch {
     return false;
   }

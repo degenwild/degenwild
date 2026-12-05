@@ -60,13 +60,14 @@ Brand is written **DegenWild** (one word), **DEGENWILD** in all-caps spots.
 - **Stay on devnet / play money.** No mainnet until there is a security audit and legal advice.
   Owner is in Switzerland: online casino games need a Swiss concession (BGS Art. 130 makes unlicensed operation an offence).
 - Declined: launching a memecoin to fund a short mainnet run and then going offline (looks like a rug pull).
-- Mainnet budget (5 Dec, mainnet rent): `opt-level = "z"` applied in Cargo.toml (466,040 B standard build; default opt was 552,064 B).
-  z: 65 tests pass; compute +30-70% vs default (max ~41k CU, well under 200k). "s" = 500 KB, +15-38%.
-  No spare room (owner: grow later with `solana program extend`). At once: program 2.37 + upload buffer 2.37 (refunded)
-  + fees/setup ~0.07 + keeper (house wallet) 0.1 = ~4.9 SOL; ~2.55 spent/locked. Degen Bot paused 48 h (HOUSE_PAUSED_UNTIL),
-  then ~5 SOL bankroll. z build not yet run on devnet (needs a Squads upgrade) - smoke test there before mainnet.
-
-## Ideas not built yet
+- Mainnet budget (5 Dec, mainnet rent): opt-level "z" in Cargo.toml. Whale merged into the Degen jackpot instructions
+  (branch `whale-merge-lean-launch`, NOT on master/devnet yet): init/enter/leave/draw/settle/refund_jackpot take `mode`
+  as the LAST arg (0 Degen, 1 Whale); PDA seeds per mode unchanged; Whale events kept. Old Whale enter/leave discriminators
+  live in app/src/legacyIx.ts for history/replay. `--features lean` leaves out usernames + holder admin.
+  Sizes: full 415,832 B (rent 2.11), lean 331,736 B (rent 1.69). Mainnet at once ~3.54 SOL (1.69 + 1.69 buffer + 0.17),
+  public Mainnet fund goal 4 SOL. 48 h later: Squads upgrade to the full build (~2.1 buffer back + ~0.43 rent),
+  init holder config, then #admin -> Launch control box 4 (site_settings.usernames_live / holder_live, mainnet_at; migration 0014).
+  Tests: 67 pass (full); jackpot/battle tests pass on lean. z compute +30-70% (max ~41k CU).
 - Leaderboard / points for a devnet "play-money season", stats panel, waitlist.
 - $WILD holder leaderboard: built (`app/api/holders.ts`, `src/components/LeaderboardPage.tsx`). Set `WILD_MINT` in `src/config.ts` once the coin exists.
 - Admin pause switch, lower max stake for any future mainnet, multisig for keys.

@@ -3,6 +3,9 @@
 //! are in, a JACKPOT_COUNTDOWN_SECS countdown starts; after it, anyone can request ORAO
 //! randomness ("draw"), and once it lands anyone can settle: the winner gets the pot minus
 //! the platform fee.
+//!
+//! Two modes share every instruction: `mode` 0 = Degen, 1 = Whale (bigger stakes). The mode picks the
+//! state/round PDAs (unchanged seeds per mode), the entry limits and the event type. `mode` is the last argument.
 
 use anchor_lang::prelude::*;
 
@@ -21,9 +24,28 @@ use crate::{
 const ORAO_CONFIG_SEED: &[u8] = b"orao-vrf-network-configuration";
 const ORAO_RANDOMNESS_SEED: &[u8] = b"orao-vrf-randomness-request";
 
+pub const MODE_DEGEN: u8 = 0;
+pub const MODE_WHALE: u8 = 1;
+
+/// State PDA seed for a mode (anything but Whale maps to Degen; handlers reject unknown modes).
+pub fn state_seed(mode: u8) -> &'static [u8] {
+    if mode == MODE_WHALE { WHALE_JACKPOT_STATE_SEED } else { JACKPOT_STATE_SEED }
+}
+
+/// Round PDA seed prefix for a mode.
+pub fn round_seed(mode: u8) -> &'static [u8] {
+    if mode == MODE_WHALE { WHALE_JACKPOT_ROUND_SEED } else { JACKPOT_ROUND_SEED }
+}
+
+fn check_mode(mode: u8) -> Result<()> {
+    require!(mode == MODE_DEGEN || mode == MODE_WHALE, ErrorCode::InvalidJackpotMode);
+    Ok(())
+}
+
 // ---------------------------------------------------------------- init (once)
 
 #[derive(Accounts)]
+#[instruction(mode: u8)]
 pub struct InitJackpot<'info> {
     #[account(mut)]
     pub payer: Signer<'info>,
@@ -32,7 +54,7 @@ pub struct InitJackpot<'info> {
         init,
         payer = payer,
         space = 8 + JackpotState::INIT_SPACE,
-        seeds = [JACKPOT_STATE_SEED],
+        seeds = [state_seed(mode)],
         bump
     )]
     pub jackpot_state: Account<'info, JackpotState>,
@@ -49,18 +71,20 @@ macro_rules! init_body {
     }};
 }
 
-pub fn handle_init_jackpot(ctx: Context<InitJackpot>) -> Result<()> {
+pub fn handle_init_jackpot(ctx: Context<InitJackpot>, mode: u8) -> Result<()> {
+    check_mode(mode)?;
     init_body!(ctx)
 }
 
 // ---------------------------------------------------------------- enter
 
 #[derive(Accounts)]
+#[instruction(amount: u64, mode: u8)]
 pub struct EnterJackpot<'info> {
     #[account(mut)]
     pub player: Signer<'info>,
 
-    #[account(seeds = [JACKPOT_STATE_SEED], bump = jackpot_state.bump)]
+    #[account(seeds = [state_seed(mode)], bump = jackpot_state.bump)]
     pub jackpot_state: Account<'info, JackpotState>,
 
     /// The current round. Created by its first entrant, who pays (and later gets back) the rent.
@@ -68,7 +92,7 @@ pub struct EnterJackpot<'info> {
         init_if_needed,
         payer = player,
         space = 8 + JackpotRound::INIT_SPACE,
-        seeds = [JACKPOT_ROUND_SEED, &jackpot_state.current_round.to_le_bytes()],
+        seeds = [round_seed(mode), &jackpot_state.current_round.to_le_bytes()],
         bump
     )]
     pub round: Account<'info, JackpotRound>,
@@ -140,25 +164,32 @@ macro_rules! enter_body {
     }};
 }
 
-pub fn handle_enter_jackpot(ctx: Context<EnterJackpot>, amount: u64) -> Result<()> {
-    enter_body!(ctx, amount, JACKPOT_MIN_ENTRY_LAMPORTS, JACKPOT_MAX_ENTRY_LAMPORTS)
+pub fn handle_enter_jackpot(ctx: Context<EnterJackpot>, amount: u64, mode: u8) -> Result<()> {
+    check_mode(mode)?;
+    let (min, max) = if mode == MODE_WHALE {
+        (WHALE_JACKPOT_MIN_ENTRY_LAMPORTS, WHALE_JACKPOT_MAX_ENTRY_LAMPORTS)
+    } else {
+        (JACKPOT_MIN_ENTRY_LAMPORTS, JACKPOT_MAX_ENTRY_LAMPORTS)
+    };
+    enter_body!(ctx, amount, min, max)
 }
 
 // ---------------------------------------------------------------- leave (alone, before countdown)
 
 #[derive(Accounts)]
+#[instruction(mode: u8)]
 pub struct LeaveJackpot<'info> {
     #[account(mut)]
     pub player: Signer<'info>,
 
-    #[account(seeds = [JACKPOT_STATE_SEED], bump = jackpot_state.bump)]
+    #[account(seeds = [state_seed(mode)], bump = jackpot_state.bump)]
     pub jackpot_state: Account<'info, JackpotState>,
 
     /// Closed: the stake and the rent both go back to the only player.
     #[account(
         mut,
         close = player,
-        seeds = [JACKPOT_ROUND_SEED, &jackpot_state.current_round.to_le_bytes()],
+        seeds = [round_seed(mode), &jackpot_state.current_round.to_le_bytes()],
         bump = round.bump
     )]
     pub round: Account<'info, JackpotRound>,
@@ -179,24 +210,26 @@ macro_rules! leave_body {
     }};
 }
 
-pub fn handle_leave_jackpot(ctx: Context<LeaveJackpot>) -> Result<()> {
+pub fn handle_leave_jackpot(ctx: Context<LeaveJackpot>, mode: u8) -> Result<()> {
+    check_mode(mode)?;
     leave_body!(ctx)
 }
 
 // ---------------------------------------------------------------- draw (request randomness)
 
 #[derive(Accounts)]
+#[instruction(mode: u8)]
 pub struct DrawJackpot<'info> {
     /// Anyone can draw once the countdown is over; they pay ORAO's small request fee.
     #[account(mut)]
     pub drawer: Signer<'info>,
 
-    #[account(seeds = [JACKPOT_STATE_SEED], bump = jackpot_state.bump)]
+    #[account(seeds = [state_seed(mode)], bump = jackpot_state.bump)]
     pub jackpot_state: Account<'info, JackpotState>,
 
     #[account(
         mut,
-        seeds = [JACKPOT_ROUND_SEED, &jackpot_state.current_round.to_le_bytes()],
+        seeds = [round_seed(mode), &jackpot_state.current_round.to_le_bytes()],
         bump = round.bump
     )]
     pub round: Account<'info, JackpotRound>,
@@ -270,7 +303,8 @@ macro_rules! draw_body {
     }};
 }
 
-pub fn handle_draw_jackpot(ctx: Context<DrawJackpot>) -> Result<()> {
+pub fn handle_draw_jackpot(ctx: Context<DrawJackpot>, mode: u8) -> Result<()> {
+    check_mode(mode)?;
     draw_body!(ctx)
 }
 
@@ -300,13 +334,14 @@ pub fn jackpot_ticket(randomness: &[u8; 64], total: u64) -> Option<u64> {
 }
 
 #[derive(Accounts)]
+#[instruction(mode: u8)]
 pub struct SettleJackpot<'info> {
-    #[account(mut, seeds = [JACKPOT_STATE_SEED], bump = jackpot_state.bump)]
+    #[account(mut, seeds = [state_seed(mode)], bump = jackpot_state.bump)]
     pub jackpot_state: Account<'info, JackpotState>,
 
     #[account(
         mut,
-        seeds = [JACKPOT_ROUND_SEED, &jackpot_state.current_round.to_le_bytes()],
+        seeds = [round_seed(mode), &jackpot_state.current_round.to_le_bytes()],
         bump = round.bump
     )]
     pub round: Account<'info, JackpotRound>,
@@ -353,7 +388,7 @@ fn debit(info: &AccountInfo, lamports: u64) -> Result<()> {
 }
 
 macro_rules! settle_body {
-    ($ctx:ident, $event:ident) => {{
+    ($ctx:ident, $mode:ident) => {{
         let round = &$ctx.accounts.round;
         require!(round.status == JackpotStatus::Drawing, ErrorCode::JackpotNotDrawing);
         require!(
@@ -422,16 +457,12 @@ macro_rules! settle_body {
             .checked_add(1)
             .ok_or(error!(ErrorCode::ArithmeticOverflow))?;
     
-        emit!($event {
-            round: $ctx.accounts.round.key(),
-            round_id,
-            winner,
-            total,
-            payout,
-            fee,
-            ticket,
-            players,
-        });
+        let round_key = $ctx.accounts.round.key();
+        if $mode == MODE_WHALE {
+            emit!(WhaleJackpotSettled { round: round_key, round_id, winner, total, payout, fee, ticket, players });
+        } else {
+            emit!(JackpotSettled { round: round_key, round_id, winner, total, payout, fee, ticket, players });
+        }
     
         round_info.assign(&anchor_lang::system_program::ID);
         round_info.resize(0)?;
@@ -439,20 +470,22 @@ macro_rules! settle_body {
     }};
 }
 
-pub fn handle_settle_jackpot<'info>(ctx: Context<'info, SettleJackpot<'info>>) -> Result<()> {
-    settle_body!(ctx, JackpotSettled)
+pub fn handle_settle_jackpot<'info>(ctx: Context<'info, SettleJackpot<'info>>, mode: u8) -> Result<()> {
+    check_mode(mode)?;
+    settle_body!(ctx, mode)
 }
 
 // ---------------------------------------------------------------- refund (randomness never arrived)
 
 #[derive(Accounts)]
+#[instruction(mode: u8)]
 pub struct RefundJackpot<'info> {
-    #[account(mut, seeds = [JACKPOT_STATE_SEED], bump = jackpot_state.bump)]
+    #[account(mut, seeds = [state_seed(mode)], bump = jackpot_state.bump)]
     pub jackpot_state: Account<'info, JackpotState>,
 
     #[account(
         mut,
-        seeds = [JACKPOT_ROUND_SEED, &jackpot_state.current_round.to_le_bytes()],
+        seeds = [round_seed(mode), &jackpot_state.current_round.to_le_bytes()],
         bump = round.bump
     )]
     pub round: Account<'info, JackpotRound>,
@@ -463,7 +496,7 @@ pub struct RefundJackpot<'info> {
 }
 
 macro_rules! refund_body {
-    ($ctx:ident, $event:ident) => {{
+    ($ctx:ident, $mode:ident) => {{
         let round = &$ctx.accounts.round;
         require!(round.status == JackpotStatus::Drawing, ErrorCode::JackpotNotDrawing);
         require!(
@@ -500,7 +533,12 @@ macro_rules! refund_body {
             .checked_add(1)
             .ok_or(error!(ErrorCode::ArithmeticOverflow))?;
     
-        emit!($event { round: $ctx.accounts.round.key(), round_id, total });
+        let round_key = $ctx.accounts.round.key();
+        if $mode == MODE_WHALE {
+            emit!(WhaleJackpotRefunded { round: round_key, round_id, total });
+        } else {
+            emit!(JackpotRefunded { round: round_key, round_id, total });
+        }
     
         round_info.assign(&anchor_lang::system_program::ID);
         round_info.resize(0)?;
@@ -508,177 +546,9 @@ macro_rules! refund_body {
     }};
 }
 
-pub fn handle_refund_jackpot<'info>(ctx: Context<'info, RefundJackpot<'info>>) -> Result<()> {
-    refund_body!(ctx, JackpotRefunded)
-}
-
-// ---------------------------------------------------------------- whale mode
-// A second, separate jackpot for bigger stakes (WHALE_JACKPOT_MIN/MAX_ENTRY_LAMPORTS). Same rules and the
-// same handler code as above (the *_body! macros); only its own state/round PDAs, limits and events differ.
-
-#[derive(Accounts)]
-pub struct WhaleInitJackpot<'info> {
-    #[account(mut)]
-    pub payer: Signer<'info>,
-
-    #[account(
-        init,
-        payer = payer,
-        space = 8 + JackpotState::INIT_SPACE,
-        seeds = [WHALE_JACKPOT_STATE_SEED],
-        bump
-    )]
-    pub jackpot_state: Account<'info, JackpotState>,
-
-    pub system_program: Program<'info, System>,
-}
-
-#[derive(Accounts)]
-pub struct WhaleEnterJackpot<'info> {
-    #[account(mut)]
-    pub player: Signer<'info>,
-
-    #[account(seeds = [WHALE_JACKPOT_STATE_SEED], bump = jackpot_state.bump)]
-    pub jackpot_state: Account<'info, JackpotState>,
-
-    /// The current round. Created by its first entrant, who pays (and later gets back) the rent.
-    #[account(
-        init_if_needed,
-        payer = player,
-        space = 8 + JackpotRound::INIT_SPACE,
-        seeds = [WHALE_JACKPOT_ROUND_SEED, &jackpot_state.current_round.to_le_bytes()],
-        bump
-    )]
-    pub round: Account<'info, JackpotRound>,
-
-    pub system_program: Program<'info, System>,
-}
-
-#[derive(Accounts)]
-pub struct WhaleLeaveJackpot<'info> {
-    #[account(mut)]
-    pub player: Signer<'info>,
-
-    #[account(seeds = [WHALE_JACKPOT_STATE_SEED], bump = jackpot_state.bump)]
-    pub jackpot_state: Account<'info, JackpotState>,
-
-    /// Closed: the stake and the rent both go back to the only player.
-    #[account(
-        mut,
-        close = player,
-        seeds = [WHALE_JACKPOT_ROUND_SEED, &jackpot_state.current_round.to_le_bytes()],
-        bump = round.bump
-    )]
-    pub round: Account<'info, JackpotRound>,
-}
-
-#[derive(Accounts)]
-pub struct WhaleDrawJackpot<'info> {
-    /// Anyone can draw once the countdown is over; they pay ORAO's small request fee.
-    #[account(mut)]
-    pub drawer: Signer<'info>,
-
-    #[account(seeds = [WHALE_JACKPOT_STATE_SEED], bump = jackpot_state.bump)]
-    pub jackpot_state: Account<'info, JackpotState>,
-
-    #[account(
-        mut,
-        seeds = [WHALE_JACKPOT_ROUND_SEED, &jackpot_state.current_round.to_le_bytes()],
-        bump = round.bump
-    )]
-    pub round: Account<'info, JackpotRound>,
-
-    #[account(
-        mut,
-        seeds = [ORAO_CONFIG_SEED],
-        bump,
-        seeds::program = orao_solana_vrf::ID
-    )]
-    pub orao_network_state: Account<'info, orao_solana_vrf::state::NetworkState>,
-
-    /// CHECK: Must match the SOL treasury configured in ORAO's network state.
-    #[account(mut, constraint = orao_network_state.config.treasury == orao_treasury.key())]
-    pub orao_treasury: UncheckedAccount<'info>,
-
-    /// CHECK: Address is checked against the PDA derived from our seed.
-    #[account(mut)]
-    pub randomness_request: UncheckedAccount<'info>,
-
-    /// CHECK: Must be the official ORAO executable program account.
-    #[account(address = orao_solana_vrf::ID)]
-    pub orao_program: UncheckedAccount<'info>,
-
-    pub system_program: Program<'info, System>,
-}
-
-#[derive(Accounts)]
-pub struct WhaleSettleJackpot<'info> {
-    #[account(mut, seeds = [WHALE_JACKPOT_STATE_SEED], bump = jackpot_state.bump)]
-    pub jackpot_state: Account<'info, JackpotState>,
-
-    #[account(
-        mut,
-        seeds = [WHALE_JACKPOT_ROUND_SEED, &jackpot_state.current_round.to_le_bytes()],
-        bump = round.bump
-    )]
-    pub round: Account<'info, JackpotRound>,
-
-    #[account(
-        seeds = [ORAO_RANDOMNESS_SEED, &round.randomness_seed],
-        bump,
-        seeds::program = orao_solana_vrf::ID,
-        address = round.randomness_account
-    )]
-    pub randomness_request: Account<'info, orao_solana_vrf::state::RandomnessV2>,
-
-    #[account(seeds = [PLATFORM_CONFIG_SEED], bump = platform_config.bump)]
-    pub platform_config: Account<'info, PlatformConfig>,
-
-    #[account(mut, address = platform_config.treasury)]
-    pub treasury: SystemAccount<'info>,
-    // remaining_accounts (writable): the winner, then the first entrant (rent payer).
-    // They may be the same wallet; pass it once in that case.
-}
-
-#[derive(Accounts)]
-pub struct WhaleRefundJackpot<'info> {
-    #[account(mut, seeds = [WHALE_JACKPOT_STATE_SEED], bump = jackpot_state.bump)]
-    pub jackpot_state: Account<'info, JackpotState>,
-
-    #[account(
-        mut,
-        seeds = [WHALE_JACKPOT_ROUND_SEED, &jackpot_state.current_round.to_le_bytes()],
-        bump = round.bump
-    )]
-    pub round: Account<'info, JackpotRound>,
-
-    #[account(address = round.randomness_account)]
-    pub randomness_request: Account<'info, orao_solana_vrf::state::RandomnessV2>,
-    // remaining_accounts (writable): every player, in entry order.
-}
-
-pub fn handle_init_whale_jackpot(ctx: Context<WhaleInitJackpot>) -> Result<()> {
-    init_body!(ctx)
-}
-
-pub fn handle_enter_whale_jackpot(ctx: Context<WhaleEnterJackpot>, amount: u64) -> Result<()> {
-    enter_body!(ctx, amount, WHALE_JACKPOT_MIN_ENTRY_LAMPORTS, WHALE_JACKPOT_MAX_ENTRY_LAMPORTS)
-}
-
-pub fn handle_leave_whale_jackpot(ctx: Context<WhaleLeaveJackpot>) -> Result<()> {
-    leave_body!(ctx)
-}
-
-pub fn handle_draw_whale_jackpot(ctx: Context<WhaleDrawJackpot>) -> Result<()> {
-    draw_body!(ctx)
-}
-
-pub fn handle_settle_whale_jackpot<'info>(ctx: Context<'info, WhaleSettleJackpot<'info>>) -> Result<()> {
-    settle_body!(ctx, WhaleJackpotSettled)
-}
-
-pub fn handle_refund_whale_jackpot<'info>(ctx: Context<'info, WhaleRefundJackpot<'info>>) -> Result<()> {
-    refund_body!(ctx, WhaleJackpotRefunded)
+pub fn handle_refund_jackpot<'info>(ctx: Context<'info, RefundJackpot<'info>>, mode: u8) -> Result<()> {
+    check_mode(mode)?;
+    refund_body!(ctx, mode)
 }
 
 #[cfg(test)]

@@ -40,6 +40,7 @@ import { KycClaim } from './components/KycClaim';
 import { useGeo } from './geo';
 import { type BurnerClient, DEMO_ENABLED, burnerClient, callHouse, demoIdle, forgetBurner, loadBurner, requestDemoSol, returnDemoSol, touchDemo } from './burner';
 import { HolderPerksStrip } from './components/HolderPerks';
+import { dueText, useLaunchFeatures } from './features';
 import { News, newsUnseen } from './components/News';
 import { fmtUsd, useSolPrice } from './price';
 import { pollWhileVisible } from './visible';
@@ -218,6 +219,7 @@ export default function App() {
   const [treasury, setTreasury] = useState<Address | null | undefined>(undefined);
   const [namesLoaded, setNamesLoaded] = useState(false);
   const [profileOpen, setProfileOpen] = useState<'first' | 'edit' | 'afterGame' | null>(null);
+  const feats = useLaunchFeatures();
   const [match, setMatch] = useState<BattleView | null>(null);
   const [matchRnd, setMatchRnd] = useState<Randomness | undefined>(undefined);
   const [matchClaimed, setMatchClaimed] = useState(false);
@@ -486,9 +488,9 @@ export default function App() {
   // First connect: ask for a username once names have loaded, unless they chose "later" this session.
   const myName = me ? names.get(me) : undefined;
   useEffect(() => {
-    if (me && namesLoaded && !myName && !skippedUsername(me) && !welcomeOpen) setProfileOpen((p) => p ?? 'first');
+    if (me && feats.usernames && namesLoaded && !myName && !skippedUsername(me) && !welcomeOpen) setProfileOpen((p) => p ?? 'first');
     if (!me) setProfileOpen(null);
-  }, [me, namesLoaded, myName, welcomeOpen]);
+  }, [me, namesLoaded, myName, welcomeOpen, feats.usernames]);
 
   // After my first finished game this visit (coinflip I was in, or a jackpot round I entered), ask once more for a name.
   const loadedAt = useRef(Date.now() / 1000);
@@ -517,14 +519,14 @@ export default function App() {
     if (flip || jp) setPlayedGame(true);
   }, [me, results, jackpotResults, playedGame]);
   useEffect(() => {
-    if (!playedGame || !me || myName || !namesLoaded || match || profileOpen || nudgedAfterGame(me)) return;
+    if (!feats.usernames || !playedGame || !me || myName || !namesLoaded || match || profileOpen || nudgedAfterGame(me)) return;
     // Let the result / wheel celebration finish first.
     const id = window.setTimeout(() => {
       markNudged(me);
       setProfileOpen((p) => p ?? 'afterGame');
     }, 6000);
     return () => window.clearTimeout(id);
-  }, [playedGame, me, myName, namesLoaded, match, profileOpen]);
+  }, [playedGame, me, myName, namesLoaded, match, profileOpen, feats.usernames]);
 
   // Match pop-up: open when a battle I'm in has just been joined. Skip ones that were joined
   // long before this page loaded (~60s), so reloading doesn't replay old matches.
@@ -1348,6 +1350,7 @@ export default function App() {
           current={myName}
           busy={busy}
           onExitDemo={demo ? exitDemo : undefined}
+          soon={feats.usernames ? undefined : dueText(feats.dueAt)}
           onClose={() => {
             if (profileOpen === 'first') skipUsername(me);
             setProfileOpen(null);

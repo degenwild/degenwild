@@ -2,7 +2,8 @@
 // and turns verified on-chain results into post drafts. Only real players count: Degen Bot (house) and the devnet demo
 // players are excluded. Players are named by their on-chain username, else a shortened address (never the full one).
 import { type Signature, getBase58Encoder } from '@solana/kit';
-import { ENTER_JACKPOT_DISCRIMINATOR, ENTER_WHALE_JACKPOT_DISCRIMINATOR } from '../../src/generated/index.ts';
+import { ENTER_JACKPOT_DISCRIMINATOR } from '../../src/generated/index.ts';
+import { LEGACY_ENTER_WHALE_JACKPOT_DISCRIMINATOR } from '../../src/legacyIx.ts';
 import { type GameResult, type JackpotResult, parseEvents } from '../../src/history.ts';
 import type { NewPost, Store } from './store.ts';
 
@@ -33,7 +34,7 @@ const starts = (a: Uint8Array, d: ArrayLike<number>) => d.length <= a.length && 
 export const isEnter = (d58: string) => {
   try {
     const d = new Uint8Array(b58.encode(d58));
-    return starts(d, ENTER_JACKPOT_DISCRIMINATOR) || starts(d, ENTER_WHALE_JACKPOT_DISCRIMINATOR);
+    return starts(d, ENTER_JACKPOT_DISCRIMINATOR) || starts(d, LEGACY_ENTER_WHALE_JACKPOT_DISCRIMINATOR);
   } catch {
     return false;
   }

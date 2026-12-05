@@ -13,14 +13,13 @@ import { CLUSTER, HOUSE_WALLET } from './config';
 import {
   DEGENWILD_PROGRAM_ADDRESS,
   ENTER_JACKPOT_DISCRIMINATOR,
-  ENTER_WHALE_JACKPOT_DISCRIMINATOR,
   LEAVE_JACKPOT_DISCRIMINATOR,
-  LEAVE_WHALE_JACKPOT_DISCRIMINATOR,
 } from './generated';
+import { LEGACY_ENTER_WHALE_JACKPOT_DISCRIMINATOR, LEGACY_LEAVE_WHALE_JACKPOT_DISCRIMINATOR } from './legacyIx';
 
 /** Enter / leave instructions of either pot (Degen and Whale Mode use the same account order: player, state, round). */
-const isEnter = (d: Uint8Array) => starts(d, ENTER_JACKPOT_DISCRIMINATOR) || starts(d, ENTER_WHALE_JACKPOT_DISCRIMINATOR);
-const isLeave = (d: Uint8Array) => starts(d, LEAVE_JACKPOT_DISCRIMINATOR) || starts(d, LEAVE_WHALE_JACKPOT_DISCRIMINATOR);
+const isEnter = (d: Uint8Array) => starts(d, ENTER_JACKPOT_DISCRIMINATOR) || starts(d, LEGACY_ENTER_WHALE_JACKPOT_DISCRIMINATOR);
+const isLeave = (d: Uint8Array) => starts(d, LEAVE_JACKPOT_DISCRIMINATOR) || starts(d, LEGACY_LEAVE_WHALE_JACKPOT_DISCRIMINATOR);
 import { type GameResult, type JackpotResult, parseEvents } from './history';
 import { SUPABASE_KEY, SUPABASE_URL } from './chat';
 

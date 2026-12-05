@@ -4,7 +4,17 @@ import { useEffect, useState } from 'react';
 import { SUPABASE_KEY, SUPABASE_URL } from './chat';
 import { WILD_MINT } from './config';
 
-export type SiteSettings = { wild_mint: string | null; creator_wallet: string | null; domain: string | null; demo_players?: boolean; updated_at?: string };
+export type SiteSettings = {
+  wild_mint: string | null;
+  creator_wallet: string | null;
+  domain: string | null;
+  demo_players?: boolean;
+  /** when the arena switched to mainnet (usernames + holder fee follow 48 h later) */
+  mainnet_at?: string | null;
+  usernames_live?: boolean;
+  holder_live?: boolean;
+  updated_at?: string;
+};
 
 const KEY = 'dw-site-settings';
 const EMPTY: SiteSettings = { wild_mint: null, creator_wallet: null, domain: null };
@@ -23,7 +33,7 @@ const listeners = new Set<(s: SiteSettings) => void>();
 
 /** Fetches the latest settings (deduplicated); everyone using the hook is updated. */
 export function refreshSiteSettings(): Promise<SiteSettings> {
-  loading ??= fetch(`${SUPABASE_URL}/rest/v1/site_settings?id=eq.1&select=wild_mint,creator_wallet,domain,demo_players,updated_at`, { headers: { apikey: SUPABASE_KEY } })
+  loading ??= fetch(`${SUPABASE_URL}/rest/v1/site_settings?id=eq.1&select=wild_mint,creator_wallet,domain,demo_players,mainnet_at,usernames_live,holder_live,updated_at`, { headers: { apikey: SUPABASE_KEY } })
     .then((r) => (r.ok ? r.json() : []))
     .then(([row]: SiteSettings[]) => {
       if (row) {
