@@ -53,7 +53,7 @@ fn send(svm: &mut LiteSVM, ix: Instruction, payer: &Keypair) -> Result<(), Strin
 fn init(svm: &mut LiteSVM, payer: &Keypair) {
     let ix = Instruction::new_with_bytes(
         degenwild::id(),
-        &degenwild::instruction::InitJackpot {}.data(),
+        &degenwild::instruction::InitJackpot { mode: 0 }.data(),
         degenwild::accounts::InitJackpot {
             payer: payer.pubkey(),
             jackpot_state: state_pda(),
@@ -67,7 +67,7 @@ fn init(svm: &mut LiteSVM, payer: &Keypair) {
 fn enter(svm: &mut LiteSVM, player: &Keypair, round_id: u64, amount: u64) -> Result<(), String> {
     let ix = Instruction::new_with_bytes(
         degenwild::id(),
-        &degenwild::instruction::EnterJackpot { amount }.data(),
+        &degenwild::instruction::EnterJackpot { amount, mode: 0 }.data(),
         degenwild::accounts::EnterJackpot {
             player: player.pubkey(),
             jackpot_state: state_pda(),
@@ -82,7 +82,7 @@ fn enter(svm: &mut LiteSVM, player: &Keypair, round_id: u64, amount: u64) -> Res
 fn leave(svm: &mut LiteSVM, player: &Keypair, round_id: u64) -> Result<(), String> {
     let ix = Instruction::new_with_bytes(
         degenwild::id(),
-        &degenwild::instruction::LeaveJackpot {}.data(),
+        &degenwild::instruction::LeaveJackpot { mode: 0 }.data(),
         degenwild::accounts::LeaveJackpot {
             player: player.pubkey(),
             jackpot_state: state_pda(),
@@ -286,7 +286,7 @@ fn settle(d: &mut Drawn, extra: &[Pubkey]) -> Result<(), String> {
     }
     .to_account_metas(None);
     metas.extend(extra.iter().map(|k| AccountMeta::new(*k, false)));
-    let ix = Instruction::new_with_bytes(degenwild::id(), &degenwild::instruction::SettleJackpot {}.data(), metas);
+    let ix = Instruction::new_with_bytes(degenwild::id(), &degenwild::instruction::SettleJackpot { mode: 0 }.data(), metas);
     let caller = d.caller.insecure_clone();
     send(&mut d.svm, ix, &caller)
 }
@@ -345,7 +345,7 @@ fn refund(d: &mut Drawn, accounts: &[Pubkey]) -> Result<(), String> {
     }
     .to_account_metas(None);
     metas.extend(accounts.iter().map(|k| AccountMeta::new(*k, false)));
-    let ix = Instruction::new_with_bytes(degenwild::id(), &degenwild::instruction::RefundJackpot {}.data(), metas);
+    let ix = Instruction::new_with_bytes(degenwild::id(), &degenwild::instruction::RefundJackpot { mode: 0 }.data(), metas);
     let caller = d.caller.insecure_clone();
     send(&mut d.svm, ix, &caller)
 }

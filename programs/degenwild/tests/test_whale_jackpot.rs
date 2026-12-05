@@ -63,8 +63,8 @@ fn send(svm: &mut LiteSVM, ix: Instruction, payer: &Keypair) -> Result<(), Strin
 fn init_whale(svm: &mut LiteSVM, payer: &Keypair) {
     let ix = Instruction::new_with_bytes(
         degenwild::id(),
-        &degenwild::instruction::InitWhaleJackpot {}.data(),
-        degenwild::accounts::WhaleInitJackpot { payer: payer.pubkey(), jackpot_state: whale_state(), system_program: system_program::ID }
+        &degenwild::instruction::InitJackpot { mode: 1 }.data(),
+        degenwild::accounts::InitJackpot { payer: payer.pubkey(), jackpot_state: whale_state(), system_program: system_program::ID }
             .to_account_metas(None),
     );
     send(svm, ix, payer).unwrap();
@@ -73,7 +73,7 @@ fn init_whale(svm: &mut LiteSVM, payer: &Keypair) {
 fn init_degen(svm: &mut LiteSVM, payer: &Keypair) {
     let ix = Instruction::new_with_bytes(
         degenwild::id(),
-        &degenwild::instruction::InitJackpot {}.data(),
+        &degenwild::instruction::InitJackpot { mode: 0 }.data(),
         degenwild::accounts::InitJackpot { payer: payer.pubkey(), jackpot_state: degen_state(), system_program: system_program::ID }
             .to_account_metas(None),
     );
@@ -83,8 +83,8 @@ fn init_degen(svm: &mut LiteSVM, payer: &Keypair) {
 fn enter_whale(svm: &mut LiteSVM, player: &Keypair, round_id: u64, amount: u64) -> Result<(), String> {
     let ix = Instruction::new_with_bytes(
         degenwild::id(),
-        &degenwild::instruction::EnterWhaleJackpot { amount }.data(),
-        degenwild::accounts::WhaleEnterJackpot {
+        &degenwild::instruction::EnterJackpot { amount, mode: 1 }.data(),
+        degenwild::accounts::EnterJackpot {
             player: player.pubkey(),
             jackpot_state: whale_state(),
             round: whale_round(round_id),
@@ -98,7 +98,7 @@ fn enter_whale(svm: &mut LiteSVM, player: &Keypair, round_id: u64, amount: u64) 
 fn enter_degen(svm: &mut LiteSVM, player: &Keypair, round_id: u64, amount: u64) -> Result<(), String> {
     let ix = Instruction::new_with_bytes(
         degenwild::id(),
-        &degenwild::instruction::EnterJackpot { amount }.data(),
+        &degenwild::instruction::EnterJackpot { amount, mode: 0 }.data(),
         degenwild::accounts::EnterJackpot {
             player: player.pubkey(),
             jackpot_state: degen_state(),
@@ -113,8 +113,8 @@ fn enter_degen(svm: &mut LiteSVM, player: &Keypair, round_id: u64, amount: u64) 
 fn leave_whale(svm: &mut LiteSVM, player: &Keypair, round_id: u64) -> Result<(), String> {
     let ix = Instruction::new_with_bytes(
         degenwild::id(),
-        &degenwild::instruction::LeaveWhaleJackpot {}.data(),
-        degenwild::accounts::WhaleLeaveJackpot { player: player.pubkey(), jackpot_state: whale_state(), round: whale_round(round_id) }
+        &degenwild::instruction::LeaveJackpot { mode: 1 }.data(),
+        degenwild::accounts::LeaveJackpot { player: player.pubkey(), jackpot_state: whale_state(), round: whale_round(round_id) }
             .to_account_metas(None),
     );
     send(svm, ix, player)
@@ -258,7 +258,7 @@ fn drawn(ticket: u64, fulfilled: bool) -> Drawn {
 }
 
 fn settle(d: &mut Drawn, extra: &[Pubkey]) -> Result<(), String> {
-    let mut metas = degenwild::accounts::WhaleSettleJackpot {
+    let mut metas = degenwild::accounts::SettleJackpot {
         jackpot_state: whale_state(),
         round: whale_round(1),
         randomness_request: d.request,
@@ -267,7 +267,7 @@ fn settle(d: &mut Drawn, extra: &[Pubkey]) -> Result<(), String> {
     }
     .to_account_metas(None);
     metas.extend(extra.iter().map(|k| AccountMeta::new(*k, false)));
-    let ix = Instruction::new_with_bytes(degenwild::id(), &degenwild::instruction::SettleWhaleJackpot {}.data(), metas);
+    let ix = Instruction::new_with_bytes(degenwild::id(), &degenwild::instruction::SettleJackpot { mode: 1 }.data(), metas);
     let caller = d.caller.insecure_clone();
     send(&mut d.svm, ix, &caller)
 }
@@ -296,4 +296,46 @@ fn whale_settle_rejects_the_wrong_winner_and_waits_for_randomness() {
     let mut d2 = drawn(SOL, false);
     assert!(settle(&mut d2, &[p1, p2]).is_err());
     assert!(!closed(&d2.svm, &whale_round(1)));
+}
+
+// ---------------------------------------------------------------- merged instructions: mode checks
+
+#[test]
+fn unknown_mode_is_rejected() {
+    let mut svm = svm();
+    let a = funded(&mut svm, 200);
+    init_whale(&mut svm, &a);
+    // mode 2 maps to the Degen PDAs but must still be refused.
+    let ix = Instruction::new_with_bytes(
+        degenwild::id(),
+        &degenwild::instruction::EnterJackpot { amount: SOL, mode: 2 }.data(),
+        degenwild::accounts::EnterJackpot {
+            player: a.pubkey(),
+            jackpot_state: degen_state(),
+            round: degen_round(1),
+            system_program: system_program::ID,
+        }
+        .to_account_metas(None),
+    );
+    assert!(send(&mut svm, ix, &a).is_err(), "mode 2");
+}
+
+#[test]
+fn whale_mode_cannot_use_degen_accounts() {
+    let mut svm = svm();
+    let a = funded(&mut svm, 200);
+    init_whale(&mut svm, &a);
+    // Whale mode with the Degen state/round PDAs fails the seed check.
+    let ix = Instruction::new_with_bytes(
+        degenwild::id(),
+        &degenwild::instruction::EnterJackpot { amount: 3 * SOL, mode: 1 }.data(),
+        degenwild::accounts::EnterJackpot {
+            player: a.pubkey(),
+            jackpot_state: degen_state(),
+            round: degen_round(1),
+            system_program: system_program::ID,
+        }
+        .to_account_metas(None),
+    );
+    assert!(send(&mut svm, ix, &a).is_err(), "whale mode on degen PDAs");
 }

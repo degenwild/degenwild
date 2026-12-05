@@ -14,6 +14,8 @@ import {
   getBytesEncoder,
   getStructDecoder,
   getStructEncoder,
+  getU8Decoder,
+  getU8Encoder,
   SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS,
   SolanaError,
   transformEncoder,
@@ -36,7 +38,7 @@ import {
   type ResolvedInstructionAccount,
   type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
-import { findJackpotStatePda, findPlatformConfigPda } from "../pdas";
+import { findPlatformConfigPda } from "../pdas";
 import { DEGENWILD_PROGRAM_ADDRESS } from "../programs";
 
 export const SETTLE_JACKPOT_DISCRIMINATOR: ReadonlyUint8Array = new Uint8Array([
@@ -82,13 +84,17 @@ export type SettleJackpotInstruction<
 
 export type SettleJackpotInstructionData = {
   discriminator: ReadonlyUint8Array;
+  mode: number;
 };
 
-export type SettleJackpotInstructionDataArgs = {};
+export type SettleJackpotInstructionDataArgs = { mode: number };
 
 export function getSettleJackpotInstructionDataEncoder(): FixedSizeEncoder<SettleJackpotInstructionDataArgs> {
   return transformEncoder(
-    getStructEncoder([["discriminator", fixEncoderSize(getBytesEncoder(), 8)]]),
+    getStructEncoder([
+      ["discriminator", fixEncoderSize(getBytesEncoder(), 8)],
+      ["mode", getU8Encoder()],
+    ]),
     (value) => ({ ...value, discriminator: SETTLE_JACKPOT_DISCRIMINATOR }),
   );
 }
@@ -96,6 +102,7 @@ export function getSettleJackpotInstructionDataEncoder(): FixedSizeEncoder<Settl
 export function getSettleJackpotInstructionDataDecoder(): FixedSizeDecoder<SettleJackpotInstructionData> {
   return getStructDecoder([
     ["discriminator", fixDecoderSize(getBytesDecoder(), 8)],
+    ["mode", getU8Decoder()],
   ]);
 }
 
@@ -119,11 +126,12 @@ export type SettleJackpotAsyncInput<
     InstructionAccountInput,
   TAccountTreasury extends InstructionAccountInput = InstructionAccountInput,
 > = {
-  jackpotState?: TAccountJackpotState;
+  jackpotState: TAccountJackpotState;
   round: TAccountRound;
   randomnessRequest: TAccountRandomnessRequest;
   platformConfig?: TAccountPlatformConfig;
   treasury: TAccountTreasury;
+  mode: SettleJackpotInstructionDataArgs["mode"];
 };
 
 export async function getSettleJackpotInstructionAsync<
@@ -209,10 +217,10 @@ export async function getSettleJackpotInstructionAsync<
     ResolvedInstructionAccount
   >;
 
+  // Original args.
+  const args = { ...input };
+
   // Resolve default values.
-  if (!accounts.jackpotState.value) {
-    accounts.jackpotState.value = await findJackpotStatePda({ programAddress });
-  }
   if (!accounts.platformConfig.value) {
     accounts.platformConfig.value = await findPlatformConfigPda({
       programAddress,
@@ -227,7 +235,9 @@ export async function getSettleJackpotInstructionAsync<
       getAccountMeta("platformConfig", accounts.platformConfig),
       getAccountMeta("treasury", accounts.treasury),
     ],
-    data: getSettleJackpotInstructionDataEncoder().encode({}),
+    data: getSettleJackpotInstructionDataEncoder().encode(
+      args as SettleJackpotInstructionDataArgs,
+    ),
     programAddress,
   } as SettleJackpotInstruction<
     TProgramAddress,
@@ -269,6 +279,7 @@ export type SettleJackpotInput<
   randomnessRequest: TAccountRandomnessRequest;
   platformConfig: TAccountPlatformConfig;
   treasury: TAccountTreasury;
+  mode: SettleJackpotInstructionDataArgs["mode"];
 };
 
 export function getSettleJackpotInstruction<
@@ -352,6 +363,9 @@ export function getSettleJackpotInstruction<
     ResolvedInstructionAccount
   >;
 
+  // Original args.
+  const args = { ...input };
+
   return Object.freeze({
     accounts: [
       getAccountMeta("jackpotState", accounts.jackpotState),
@@ -360,7 +374,9 @@ export function getSettleJackpotInstruction<
       getAccountMeta("platformConfig", accounts.platformConfig),
       getAccountMeta("treasury", accounts.treasury),
     ],
-    data: getSettleJackpotInstructionDataEncoder().encode({}),
+    data: getSettleJackpotInstructionDataEncoder().encode(
+      args as SettleJackpotInstructionDataArgs,
+    ),
     programAddress,
   } as SettleJackpotInstruction<
     TProgramAddress,

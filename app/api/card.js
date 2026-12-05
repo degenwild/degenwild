@@ -2975,9 +2975,6 @@ var DRAW_JACKPOT_DISCRIMINATOR = new Uint8Array([
   136
 ]);
 
-// src/generated/instructions/drawWhaleJackpot.ts
-var DRAW_WHALE_JACKPOT_DISCRIMINATOR = new Uint8Array([20, 5, 215, 223, 69, 25, 9, 41]);
-
 // src/generated/instructions/enterJackpot.ts
 var ENTER_JACKPOT_DISCRIMINATOR = new Uint8Array([
   74,
@@ -2989,9 +2986,6 @@ var ENTER_JACKPOT_DISCRIMINATOR = new Uint8Array([
   119,
   121
 ]);
-
-// src/generated/instructions/enterWhaleJackpot.ts
-var ENTER_WHALE_JACKPOT_DISCRIMINATOR = new Uint8Array([55, 83, 152, 210, 117, 254, 212, 245]);
 
 // src/generated/instructions/initHolderConfig.ts
 var INIT_HOLDER_CONFIG_DISCRIMINATOR = new Uint8Array([208, 186, 193, 218, 54, 228, 234, 43]);
@@ -3010,9 +3004,6 @@ var INIT_JACKPOT_DISCRIMINATOR = new Uint8Array([
   207,
   179
 ]);
-
-// src/generated/instructions/initWhaleJackpot.ts
-var INIT_WHALE_JACKPOT_DISCRIMINATOR = new Uint8Array([192, 42, 57, 25, 43, 199, 99, 73]);
 
 // src/generated/instructions/joinBattle.ts
 var JOIN_BATTLE_DISCRIMINATOR = new Uint8Array([
@@ -3038,9 +3029,6 @@ var LEAVE_JACKPOT_DISCRIMINATOR = new Uint8Array([
   115
 ]);
 
-// src/generated/instructions/leaveWhaleJackpot.ts
-var LEAVE_WHALE_JACKPOT_DISCRIMINATOR = new Uint8Array([17, 10, 235, 119, 106, 241, 175, 153]);
-
 // src/generated/instructions/refundExpiredBattle.ts
 var REFUND_EXPIRED_BATTLE_DISCRIMINATOR = new Uint8Array([128, 178, 0, 206, 82, 239, 250, 241]);
 
@@ -3055,9 +3043,6 @@ var REFUND_JACKPOT_DISCRIMINATOR = new Uint8Array([
   184,
   119
 ]);
-
-// src/generated/instructions/refundWhaleJackpot.ts
-var REFUND_WHALE_JACKPOT_DISCRIMINATOR = new Uint8Array([128, 7, 129, 212, 51, 55, 109, 180]);
 
 // src/generated/instructions/setHolderMin.ts
 var SET_HOLDER_MIN_DISCRIMINATOR = new Uint8Array([
@@ -3094,9 +3079,6 @@ var SETTLE_JACKPOT_DISCRIMINATOR = new Uint8Array([
   199,
   239
 ]);
-
-// src/generated/instructions/settleWhaleJackpot.ts
-var SETTLE_WHALE_JACKPOT_DISCRIMINATOR = new Uint8Array([23, 116, 169, 84, 161, 8, 69, 78]);
 
 // src/generated/instructions/updateHolderConfig.ts
 var UPDATE_HOLDER_CONFIG_DISCRIMINATOR = new Uint8Array([137, 174, 11, 45, 157, 0, 40, 104]);
@@ -3138,6 +3120,7 @@ var DEGENWILD_ERROR__JACKPOT_CANNOT_LEAVE = 6024;
 var DEGENWILD_ERROR__JACKPOT_REFUND_ACCOUNTS_MISMATCH = 6025;
 var DEGENWILD_ERROR__HOLDER_FEE_TOO_HIGH = 6026;
 var DEGENWILD_ERROR__HOLDER_KEEPER_ONLY = 6027;
+var DEGENWILD_ERROR__INVALID_JACKPOT_MODE = 6028;
 var degenwildErrorMessages;
 if (process.env["NODE_ENV"] !== "production") {
   degenwildErrorMessages = {
@@ -3150,6 +3133,7 @@ if (process.env["NODE_ENV"] !== "production") {
     [DEGENWILD_ERROR__HOLDER_KEEPER_ONLY]: `Only the admin or the keeper can change the holder minimum`,
     [DEGENWILD_ERROR__INCORRECT_STAKE]: `Opponent stake must exactly match the creator's stake`,
     [DEGENWILD_ERROR__INSUFFICIENT_ESCROW]: `Battle escrow does not contain the expected pot`,
+    [DEGENWILD_ERROR__INVALID_JACKPOT_MODE]: `Unknown jackpot mode (0 = Degen, 1 = Whale)`,
     [DEGENWILD_ERROR__INVALID_PLATFORM_FEE]: `Platform fee configuration is invalid`,
     [DEGENWILD_ERROR__INVALID_SIDE]: `Side must be 0 (Heads) or 1 (Tails)`,
     [DEGENWILD_ERROR__JACKPOT_CANNOT_LEAVE]: `You can only leave a round you are alone in, before the countdown starts`,
@@ -3350,6 +3334,10 @@ function parseEvents(logs, signature, blockTime) {
   return { games: out, jackpots };
 }
 
+// src/legacyIx.ts
+var LEGACY_ENTER_WHALE_JACKPOT_DISCRIMINATOR = new Uint8Array([55, 83, 152, 210, 117, 254, 212, 245]);
+var LEGACY_LEAVE_WHALE_JACKPOT_DISCRIMINATOR = new Uint8Array([17, 10, 235, 119, 106, 241, 175, 153]);
+
 // src/jackpotReplay.ts
 var b58 = getBase58Encoder();
 var u64 = getU64Decoder();
@@ -3376,13 +3364,13 @@ async function fetchJackpotEntries(rpc, round) {
     for (const ix of msg.instructions) {
       if (keys[ix.programIdIndex] !== DEGENWILD_PROGRAM_ADDRESS) continue;
       const data = new Uint8Array(b58.encode(ix.data));
-      if (same(data, ENTER_JACKPOT_DISCRIMINATOR) || same(data, ENTER_WHALE_JACKPOT_DISCRIMINATOR)) {
+      if (same(data, ENTER_JACKPOT_DISCRIMINATOR) || same(data, LEGACY_ENTER_WHALE_JACKPOT_DISCRIMINATOR)) {
         const player = keys[ix.accounts[0]];
         const amount = u64.decode(data, 8);
         const e4 = entries.find((x) => x.player === player);
         if (e4) e4.amount += amount;
         else entries.push({ player, amount });
-      } else if (same(data, LEAVE_JACKPOT_DISCRIMINATOR) || same(data, LEAVE_WHALE_JACKPOT_DISCRIMINATOR)) {
+      } else if (same(data, LEAVE_JACKPOT_DISCRIMINATOR) || same(data, LEGACY_LEAVE_WHALE_JACKPOT_DISCRIMINATOR)) {
         entries = [];
       }
     }

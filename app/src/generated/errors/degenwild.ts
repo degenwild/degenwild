@@ -71,6 +71,8 @@ export const DEGENWILD_ERROR__JACKPOT_REFUND_ACCOUNTS_MISMATCH = 0x1789; // 6025
 export const DEGENWILD_ERROR__HOLDER_FEE_TOO_HIGH = 0x178a; // 6026
 /** HolderKeeperOnly: Only the admin or the keeper can change the holder minimum */
 export const DEGENWILD_ERROR__HOLDER_KEEPER_ONLY = 0x178b; // 6027
+/** InvalidJackpotMode: Unknown jackpot mode (0 = Degen, 1 = Whale) */
+export const DEGENWILD_ERROR__INVALID_JACKPOT_MODE = 0x178c; // 6028
 
 export type DegenwildError =
   | typeof DEGENWILD_ERROR__ARITHMETIC_OVERFLOW
@@ -82,6 +84,7 @@ export type DegenwildError =
   | typeof DEGENWILD_ERROR__HOLDER_KEEPER_ONLY
   | typeof DEGENWILD_ERROR__INCORRECT_STAKE
   | typeof DEGENWILD_ERROR__INSUFFICIENT_ESCROW
+  | typeof DEGENWILD_ERROR__INVALID_JACKPOT_MODE
   | typeof DEGENWILD_ERROR__INVALID_PLATFORM_FEE
   | typeof DEGENWILD_ERROR__INVALID_SIDE
   | typeof DEGENWILD_ERROR__JACKPOT_CANNOT_LEAVE
@@ -114,6 +117,7 @@ if (process.env["NODE_ENV"] !== "production") {
     [DEGENWILD_ERROR__HOLDER_KEEPER_ONLY]: `Only the admin or the keeper can change the holder minimum`,
     [DEGENWILD_ERROR__INCORRECT_STAKE]: `Opponent stake must exactly match the creator's stake`,
     [DEGENWILD_ERROR__INSUFFICIENT_ESCROW]: `Battle escrow does not contain the expected pot`,
+    [DEGENWILD_ERROR__INVALID_JACKPOT_MODE]: `Unknown jackpot mode (0 = Degen, 1 = Whale)`,
     [DEGENWILD_ERROR__INVALID_PLATFORM_FEE]: `Platform fee configuration is invalid`,
     [DEGENWILD_ERROR__INVALID_SIDE]: `Side must be 0 (Heads) or 1 (Tails)`,
     [DEGENWILD_ERROR__JACKPOT_CANNOT_LEAVE]: `You can only leave a round you are alone in, before the countdown starts`,

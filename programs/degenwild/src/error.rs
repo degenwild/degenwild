@@ -85,4 +85,7 @@ pub enum ErrorCode {
 
     #[msg("Only the admin or the keeper can change the holder minimum")]
     HolderKeeperOnly,
+
+    #[msg("Unknown jackpot mode (0 = Degen, 1 = Whale)")]
+    InvalidJackpotMode,
 }

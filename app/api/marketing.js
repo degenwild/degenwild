@@ -22,9 +22,6 @@ Not yet. DegenWild currently runs on Solana **devnet**, where SOL is free play m
 ### When does DegenWild move to mainnet?
 The arena is fully working on **devnet** today, with free play money, so everyone can try it with nothing at stake. The move to real SOL is funded by the **$WILD creator rewards**: the progress bar at the top of the site shows them live, read straight from mainnet. Once they reach **6 SOL**, we start the switch (deploying the program to mainnet and funding the house). Fees from devnet games are play money and don't count.
 
-### Are all players on devnet real?
-No. While DegenWild is on devnet, some games are played by automated demo wallets to show how the arena works. They'll be switched off on mainnet.
-
 ### Who can play?
 Only adults: you must be **18 or older** and allowed to play games of chance where you live. That's your responsibility to check. You confirm you're 18+ when you connect a wallet.
 
@@ -141,6 +138,9 @@ Every coinflip and jackpot you play, with three rules to keep it fair:
 - Games against Degen Bot don't count.
 
 We check the top 25 before every payout.
+
+### Are all players on devnet real?
+No. While DegenWild is on devnet, some games are played by automated demo wallets to show how the arena works. They'll be switched off on mainnet.
 
 ## Wallet, data and privacy
 
@@ -1900,9 +1900,6 @@ var DRAW_JACKPOT_DISCRIMINATOR = new Uint8Array([
   136
 ]);
 
-// src/generated/instructions/drawWhaleJackpot.ts
-var DRAW_WHALE_JACKPOT_DISCRIMINATOR = new Uint8Array([20, 5, 215, 223, 69, 25, 9, 41]);
-
 // src/generated/instructions/enterJackpot.ts
 var ENTER_JACKPOT_DISCRIMINATOR = new Uint8Array([
   74,
@@ -1914,9 +1911,6 @@ var ENTER_JACKPOT_DISCRIMINATOR = new Uint8Array([
   119,
   121
 ]);
-
-// src/generated/instructions/enterWhaleJackpot.ts
-var ENTER_WHALE_JACKPOT_DISCRIMINATOR = new Uint8Array([55, 83, 152, 210, 117, 254, 212, 245]);
 
 // src/generated/instructions/initHolderConfig.ts
 var INIT_HOLDER_CONFIG_DISCRIMINATOR = new Uint8Array([208, 186, 193, 218, 54, 228, 234, 43]);
@@ -1935,9 +1929,6 @@ var INIT_JACKPOT_DISCRIMINATOR = new Uint8Array([
   207,
   179
 ]);
-
-// src/generated/instructions/initWhaleJackpot.ts
-var INIT_WHALE_JACKPOT_DISCRIMINATOR = new Uint8Array([192, 42, 57, 25, 43, 199, 99, 73]);
 
 // src/generated/instructions/joinBattle.ts
 var JOIN_BATTLE_DISCRIMINATOR = new Uint8Array([
@@ -1963,9 +1954,6 @@ var LEAVE_JACKPOT_DISCRIMINATOR = new Uint8Array([
   115
 ]);
 
-// src/generated/instructions/leaveWhaleJackpot.ts
-var LEAVE_WHALE_JACKPOT_DISCRIMINATOR = new Uint8Array([17, 10, 235, 119, 106, 241, 175, 153]);
-
 // src/generated/instructions/refundExpiredBattle.ts
 var REFUND_EXPIRED_BATTLE_DISCRIMINATOR = new Uint8Array([128, 178, 0, 206, 82, 239, 250, 241]);
 
@@ -1980,9 +1968,6 @@ var REFUND_JACKPOT_DISCRIMINATOR = new Uint8Array([
   184,
   119
 ]);
-
-// src/generated/instructions/refundWhaleJackpot.ts
-var REFUND_WHALE_JACKPOT_DISCRIMINATOR = new Uint8Array([128, 7, 129, 212, 51, 55, 109, 180]);
 
 // src/generated/instructions/setHolderMin.ts
 var SET_HOLDER_MIN_DISCRIMINATOR = new Uint8Array([
@@ -2019,9 +2004,6 @@ var SETTLE_JACKPOT_DISCRIMINATOR = new Uint8Array([
   199,
   239
 ]);
-
-// src/generated/instructions/settleWhaleJackpot.ts
-var SETTLE_WHALE_JACKPOT_DISCRIMINATOR = new Uint8Array([23, 116, 169, 84, 161, 8, 69, 78]);
 
 // src/generated/instructions/updateHolderConfig.ts
 var UPDATE_HOLDER_CONFIG_DISCRIMINATOR = new Uint8Array([137, 174, 11, 45, 157, 0, 40, 104]);
@@ -2063,6 +2045,7 @@ var DEGENWILD_ERROR__JACKPOT_CANNOT_LEAVE = 6024;
 var DEGENWILD_ERROR__JACKPOT_REFUND_ACCOUNTS_MISMATCH = 6025;
 var DEGENWILD_ERROR__HOLDER_FEE_TOO_HIGH = 6026;
 var DEGENWILD_ERROR__HOLDER_KEEPER_ONLY = 6027;
+var DEGENWILD_ERROR__INVALID_JACKPOT_MODE = 6028;
 var degenwildErrorMessages;
 if (process.env["NODE_ENV"] !== "production") {
   degenwildErrorMessages = {
@@ -2075,6 +2058,7 @@ if (process.env["NODE_ENV"] !== "production") {
     [DEGENWILD_ERROR__HOLDER_KEEPER_ONLY]: `Only the admin or the keeper can change the holder minimum`,
     [DEGENWILD_ERROR__INCORRECT_STAKE]: `Opponent stake must exactly match the creator's stake`,
     [DEGENWILD_ERROR__INSUFFICIENT_ESCROW]: `Battle escrow does not contain the expected pot`,
+    [DEGENWILD_ERROR__INVALID_JACKPOT_MODE]: `Unknown jackpot mode (0 = Degen, 1 = Whale)`,
     [DEGENWILD_ERROR__INVALID_PLATFORM_FEE]: `Platform fee configuration is invalid`,
     [DEGENWILD_ERROR__INVALID_SIDE]: `Side must be 0 (Heads) or 1 (Tails)`,
     [DEGENWILD_ERROR__JACKPOT_CANNOT_LEAVE]: `You can only leave a round you are alone in, before the countdown starts`,
@@ -2172,6 +2156,10 @@ function getWhaleJackpotSettledEventDecoder() {
   );
 }
 
+// src/legacyIx.ts
+var LEGACY_ENTER_WHALE_JACKPOT_DISCRIMINATOR = new Uint8Array([55, 83, 152, 210, 117, 254, 212, 245]);
+var LEGACY_LEAVE_WHALE_JACKPOT_DISCRIMINATOR = new Uint8Array([17, 10, 235, 119, 106, 241, 175, 153]);
+
 // src/history.ts
 var b64 = getBase64Encoder();
 var startsWith = (data, prefix) => {
@@ -2233,7 +2221,7 @@ var starts = (a, d) => d.length <= a.length && Array.from(d).every((x, i) => a[i
 var isEnter = (d58) => {
   try {
     const d = new Uint8Array(b58.encode(d58));
-    return starts(d, ENTER_JACKPOT_DISCRIMINATOR) || starts(d, ENTER_WHALE_JACKPOT_DISCRIMINATOR);
+    return starts(d, ENTER_JACKPOT_DISCRIMINATOR) || starts(d, LEGACY_ENTER_WHALE_JACKPOT_DISCRIMINATOR);
   } catch {
     return false;
   }
@@ -2308,7 +2296,7 @@ ${link}`
   const d = `**Big flip.** ${w} won a ${sol(pot)} SOL coinflip vs ${l} (landed ${side}). ${label}
 ${link}`;
   return [
-    { platform: "discord", target: "arena", category: "gameplay", parts: [{ text: d }], scheduled_at: (/* @__PURE__ */ new Date()).toISOString(), dedupe_key: `flip:${g.signature}:discord`, source: "event:big-flip", rank: Number(pot) / 1e9 },
+    { platform: "discord", target: "wins", category: "gameplay", parts: [{ text: d }], scheduled_at: (/* @__PURE__ */ new Date()).toISOString(), dedupe_key: `flip:${g.signature}:discord`, source: "event:big-flip", rank: Number(pot) / 1e9 },
     { platform: "x", target: null, category: "gameplay", parts: [{ text: x }], scheduled_at: (/* @__PURE__ */ new Date()).toISOString(), dedupe_key: `flip:${g.signature}:x`, source: "event:big-flip", rank: Number(pot) / 1e9 }
   ];
 }
@@ -2334,7 +2322,7 @@ ${link}`
   const d = `**Jackpot hit.** ${w} took the ${pot} pot: ${sol(j.total)} SOL from ${j.players} players (round #${j.roundId}). ${label}
 ${link}`;
   return [
-    { platform: "discord", target: "arena", category: "gameplay", parts: [{ text: d }], scheduled_at: (/* @__PURE__ */ new Date()).toISOString(), dedupe_key: `jackpot:${j.signature}:discord`, source: "event:big-jackpot", rank: Number(j.total) / 1e9 },
+    { platform: "discord", target: "wins", category: "gameplay", parts: [{ text: d }], scheduled_at: (/* @__PURE__ */ new Date()).toISOString(), dedupe_key: `jackpot:${j.signature}:discord`, source: "event:big-jackpot", rank: Number(j.total) / 1e9 },
     { platform: "x", target: null, category: "gameplay", parts: [{ text: x }], scheduled_at: (/* @__PURE__ */ new Date()).toISOString(), dedupe_key: `jackpot:${j.signature}:x`, source: "event:big-jackpot", rank: Number(j.total) / 1e9 }
   ];
 }
@@ -2643,18 +2631,77 @@ PvP coinflip + jackpot on Solana. player vs player, 50/50, winner takes the pot.
         { text: `jump in: degenwild.app` }
       ]
     },
+    // ---- follow-ups: day 1-3 after launch (same click, spread out so nobody gets spammed) ----
     {
-      delayMin: 12,
-      platform: "discord",
-      target: "arena",
-      category: "hype",
+      delayMin: 60 * 24,
+      platform: "x",
+      target: null,
+      category: "token",
       source: src,
-      dedupe_key: key("arena"),
+      dedupe_key: key("x-day1"),
       parts: [
         {
-          text: `$WILD is out. The arena is open: devnet, free play money, real opponents.
-Call your flip or throw into the jackpot: ${SITE}
-Contract address in ${links}.`
+          text: `day 1 of $WILD.
+
+holders are already showing up on the live leaderboard: ${SITE.replace("https://www.", "")}/#leaderboard
+
+hold 1M $WILD for 2.5% fees instead of 3.5% + the weekly SOL wager race (both on mainnet).
+
+CA: ${mint}`
+        }
+      ]
+    },
+    {
+      delayMin: 60 * 48,
+      platform: "x",
+      target: null,
+      category: "token",
+      source: src,
+      dedupe_key: key("x-safety"),
+      parts: [
+        {
+          text: `PSA: the only $WILD contract address is
+
+${mint}
+
+we never DM first. no presale, no airdrop claim sites, no "support" accounts. anyone offering free $WILD for a wallet signature is a scammer.
+
+official links: ${SITE.replace("https://www.", "")}`
+        }
+      ]
+    },
+    {
+      delayMin: 60 * 48 + 30,
+      platform: "discord",
+      target: "announcements",
+      category: "token",
+      source: src,
+      dedupe_key: key("announcements-safety"),
+      parts: [
+        {
+          text: `**Stay safe out there**
+Fake $WILD tokens and fake support accounts show up after every launch. The rules don't change:
+- The contract address is only in ${links}. Type \`/ca\` anywhere to get it from the bot.
+- We never DM first. Staff will never ask for your recovery words or a wallet signature.
+- No presale, no airdrop claim site.
+See something sketchy? Report it to a mod.`
+        }
+      ]
+    },
+    {
+      delayMin: 60 * 72,
+      platform: "x",
+      target: null,
+      category: "gameplay",
+      source: src,
+      dedupe_key: key("x-day3"),
+      parts: [
+        {
+          text: `$WILD has a home: the DegenWild arena.
+
+1v1 coinflip. jackpot wheel. ORAO VRF on every result, verify it yourself.
+
+on devnet with free play money while we build toward mainnet. get your reps in now: ${SITE.replace("https://www.", "")}`
         }
       ]
     }
@@ -2793,7 +2840,8 @@ async function enqueue(d, input, ctx, ownerApproved = false) {
     await d.store.log("warn", "refused", { source: input.source, platform: input.platform, errors: v.errors, text: input.parts[0]?.text.slice(0, 200) });
     return { ok: false, reason: "refused", errors: v.errors };
   }
-  const routine = ownerApproved || !v.sensitive.length && d.env.autopublish;
+  const autoWin = input.platform === "discord" && input.target === "wins" && input.source.startsWith("event:");
+  const routine = ownerApproved || !v.sensitive.length && (d.env.autopublish || autoWin);
   const row = {
     platform: input.platform,
     target: input.platform === "discord" ? input.target ?? null : null,
@@ -3210,6 +3258,9 @@ async function verify(text, sigB58, signer = ADMIN) {
     return false;
   }
 }
+var ISO3 = Object.fromEntries(
+  "AFG:AF ALA:AX ALB:AL DZA:DZ ASM:AS AND:AD AGO:AO AIA:AI ATA:AQ ATG:AG ARG:AR ARM:AM ABW:AW AUS:AU AUT:AT AZE:AZ BHS:BS BHR:BH BGD:BD BRB:BB BLR:BY BEL:BE BLZ:BZ BEN:BJ BMU:BM BTN:BT BOL:BO BES:BQ BIH:BA BWA:BW BVT:BV BRA:BR IOT:IO BRN:BN BGR:BG BFA:BF BDI:BI CPV:CV KHM:KH CMR:CM CAN:CA CYM:KY CAF:CF TCD:TD CHL:CL CHN:CN CXR:CX CCK:CC COL:CO COM:KM COG:CG COD:CD COK:CK CRI:CR CIV:CI HRV:HR CUB:CU CUW:CW CYP:CY CZE:CZ DNK:DK DJI:DJ DMA:DM DOM:DO ECU:EC EGY:EG SLV:SV GNQ:GQ ERI:ER EST:EE SWZ:SZ ETH:ET FLK:FK FRO:FO FJI:FJ FIN:FI FRA:FR GUF:GF PYF:PF ATF:TF GAB:GA GMB:GM GEO:GE DEU:DE GHA:GH GIB:GI GRC:GR GRL:GL GRD:GD GLP:GP GUM:GU GTM:GT GGY:GG GIN:GN GNB:GW GUY:GY HTI:HT HMD:HM VAT:VA HND:HN HKG:HK HUN:HU ISL:IS IND:IN IDN:ID IRN:IR IRQ:IQ IRL:IE IMN:IM ISR:IL ITA:IT JAM:JM JPN:JP JEY:JE JOR:JO KAZ:KZ KEN:KE KIR:KI PRK:KP KOR:KR KWT:KW KGZ:KG LAO:LA LVA:LV LBN:LB LSO:LS LBR:LR LBY:LY LIE:LI LTU:LT LUX:LU MAC:MO MDG:MG MWI:MW MYS:MY MDV:MV MLI:ML MLT:MT MHL:MH MTQ:MQ MRT:MR MUS:MU MYT:YT MEX:MX FSM:FM MDA:MD MCO:MC MNG:MN MNE:ME MSR:MS MAR:MA MOZ:MZ MMR:MM NAM:NA NRU:NR NPL:NP NLD:NL NCL:NC NZL:NZ NIC:NI NER:NE NGA:NG NIU:NU NFK:NF MKD:MK MNP:MP NOR:NO OMN:OM PAK:PK PLW:PW PSE:PS PAN:PA PNG:PG PRY:PY PER:PE PHL:PH PCN:PN POL:PL PRT:PT PRI:PR QAT:QA REU:RE ROU:RO RUS:RU RWA:RW BLM:BL SHN:SH KNA:KN LCA:LC MAF:MF SPM:PM VCT:VC WSM:WS SMR:SM STP:ST SAU:SA SEN:SN SRB:RS SYC:SC SLE:SL SGP:SG SXM:SX SVK:SK SVN:SI SLB:SB SOM:SO ZAF:ZA SGS:GS SSD:SS ESP:ES LKA:LK SDN:SD SUR:SR SJM:SJ SWE:SE CHE:CH SYR:SY TWN:TW TJK:TJ TZA:TZ THA:TH TLS:TL TGO:TG TKL:TK TON:TO TTO:TT TUN:TN TUR:TR TKM:TM TCA:TC TUV:TV UGA:UG UKR:UA ARE:AE GBR:GB USA:US UMI:UM URY:UY UZB:UZ VUT:VU VEN:VE VNM:VN VGB:VG VIR:VI WLF:WF ESH:EH YEM:YE ZMB:ZM ZWE:ZW XKX:XK".split(" ").map((p) => p.split(":"))
+);
 
 // server/marketing.ts
 var PREFIX = "DegenWild marketing\n";

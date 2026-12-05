@@ -14,6 +14,8 @@ import {
   getBytesEncoder,
   getStructDecoder,
   getStructEncoder,
+  getU8Decoder,
+  getU8Encoder,
   SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS,
   SolanaError,
   transformEncoder,
@@ -39,7 +41,6 @@ import {
   type ResolvedInstructionAccount,
   type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
-import { findJackpotStatePda } from "../pdas";
 import { DEGENWILD_PROGRAM_ADDRESS } from "../programs";
 
 export const INIT_JACKPOT_DISCRIMINATOR: ReadonlyUint8Array = new Uint8Array([
@@ -77,13 +78,19 @@ export type InitJackpotInstruction<
     ]
   >;
 
-export type InitJackpotInstructionData = { discriminator: ReadonlyUint8Array };
+export type InitJackpotInstructionData = {
+  discriminator: ReadonlyUint8Array;
+  mode: number;
+};
 
-export type InitJackpotInstructionDataArgs = {};
+export type InitJackpotInstructionDataArgs = { mode: number };
 
 export function getInitJackpotInstructionDataEncoder(): FixedSizeEncoder<InitJackpotInstructionDataArgs> {
   return transformEncoder(
-    getStructEncoder([["discriminator", fixEncoderSize(getBytesEncoder(), 8)]]),
+    getStructEncoder([
+      ["discriminator", fixEncoderSize(getBytesEncoder(), 8)],
+      ["mode", getU8Encoder()],
+    ]),
     (value) => ({ ...value, discriminator: INIT_JACKPOT_DISCRIMINATOR }),
   );
 }
@@ -91,6 +98,7 @@ export function getInitJackpotInstructionDataEncoder(): FixedSizeEncoder<InitJac
 export function getInitJackpotInstructionDataDecoder(): FixedSizeDecoder<InitJackpotInstructionData> {
   return getStructDecoder([
     ["discriminator", fixDecoderSize(getBytesDecoder(), 8)],
+    ["mode", getU8Decoder()],
   ]);
 }
 
@@ -104,113 +112,6 @@ export function getInitJackpotInstructionDataCodec(): FixedSizeCodec<
   );
 }
 
-export type InitJackpotAsyncInput<
-  TAccountPayer extends InstructionSignerInput = InstructionSignerInput,
-  TAccountJackpotState extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountSystemProgram extends InstructionAccountInput =
-    InstructionAccountInput,
-> = {
-  payer: TAccountPayer;
-  jackpotState?: TAccountJackpotState;
-  systemProgram?: TAccountSystemProgram;
-};
-
-export async function getInitJackpotInstructionAsync<
-  TAccountPayer extends InstructionSignerInput,
-  TAccountJackpotState extends InstructionAccountInput,
-  TAccountSystemProgram extends InstructionAccountInput,
-  TProgramAddress extends Address = typeof DEGENWILD_PROGRAM_ADDRESS,
->(
-  input: InitJackpotAsyncInput<
-    TAccountPayer,
-    TAccountJackpotState,
-    TAccountSystemProgram
-  >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
-): Promise<
-  InitJackpotInstruction<
-    TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountPayer,
-      InstructionAccountInputAddress<TAccountPayer>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountJackpotState,
-      InstructionAccountInputAddress<TAccountJackpotState>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSystemProgram,
-      InstructionAccountInputAddress<TAccountSystemProgram>
-    >
-  >
-> {
-  // Program address.
-  const programAddressInput =
-    config?.programAddress ?? DEGENWILD_PROGRAM_ADDRESS;
-  const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
-
-  // Original accounts.
-  const originalAccounts = {
-    payer: { value: input.payer ?? null, isSigner: true, isWritable: true },
-    jackpotState: {
-      value: input.jackpotState ?? null,
-      isSigner: false,
-      isWritable: true,
-    },
-    systemProgram: {
-      value: input.systemProgram ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-  };
-  const accounts = originalAccounts as Record<
-    keyof typeof originalAccounts,
-    ResolvedInstructionAccount
-  >;
-
-  // Resolve default values.
-  if (!accounts.jackpotState.value) {
-    accounts.jackpotState.value = await findJackpotStatePda({ programAddress });
-  }
-  if (!accounts.systemProgram.value) {
-    accounts.systemProgram.value =
-      "11111111111111111111111111111111" as Address<"11111111111111111111111111111111">;
-  }
-
-  return Object.freeze({
-    accounts: [
-      getAccountMeta("payer", accounts.payer),
-      getAccountMeta("jackpotState", accounts.jackpotState),
-      getAccountMeta("systemProgram", accounts.systemProgram),
-    ],
-    data: getInitJackpotInstructionDataEncoder().encode({}),
-    programAddress,
-  } as InitJackpotInstruction<
-    TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountPayer,
-      InstructionAccountInputAddress<TAccountPayer>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountJackpotState,
-      InstructionAccountInputAddress<TAccountJackpotState>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountSystemProgram,
-      InstructionAccountInputAddress<TAccountSystemProgram>
-    >
-  >);
-}
-
 export type InitJackpotInput<
   TAccountPayer extends InstructionSignerInput = InstructionSignerInput,
   TAccountJackpotState extends InstructionAccountInput =
@@ -221,6 +122,7 @@ export type InitJackpotInput<
   payer: TAccountPayer;
   jackpotState: TAccountJackpotState;
   systemProgram?: TAccountSystemProgram;
+  mode: InitJackpotInstructionDataArgs["mode"];
 };
 
 export function getInitJackpotInstruction<
@@ -282,6 +184,9 @@ export function getInitJackpotInstruction<
     ResolvedInstructionAccount
   >;
 
+  // Original args.
+  const args = { ...input };
+
   // Resolve default values.
   if (!accounts.systemProgram.value) {
     accounts.systemProgram.value =
@@ -294,7 +199,9 @@ export function getInitJackpotInstruction<
       getAccountMeta("jackpotState", accounts.jackpotState),
       getAccountMeta("systemProgram", accounts.systemProgram),
     ],
-    data: getInitJackpotInstructionDataEncoder().encode({}),
+    data: getInitJackpotInstructionDataEncoder().encode(
+      args as InitJackpotInstructionDataArgs,
+    ),
     programAddress,
   } as InitJackpotInstruction<
     TProgramAddress,

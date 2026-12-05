@@ -15,6 +15,8 @@ import {
   getProgramDerivedAddress,
   getStructDecoder,
   getStructEncoder,
+  getU8Decoder,
+  getU8Encoder,
   SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS,
   SolanaError,
   transformEncoder,
@@ -40,7 +42,6 @@ import {
   type ResolvedInstructionAccount,
   type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
-import { findJackpotStatePda } from "../pdas";
 import { DEGENWILD_PROGRAM_ADDRESS } from "../programs";
 
 export const DRAW_JACKPOT_DISCRIMINATOR: ReadonlyUint8Array = new Uint8Array([
@@ -99,13 +100,19 @@ export type DrawJackpotInstruction<
     ]
   >;
 
-export type DrawJackpotInstructionData = { discriminator: ReadonlyUint8Array };
+export type DrawJackpotInstructionData = {
+  discriminator: ReadonlyUint8Array;
+  mode: number;
+};
 
-export type DrawJackpotInstructionDataArgs = {};
+export type DrawJackpotInstructionDataArgs = { mode: number };
 
 export function getDrawJackpotInstructionDataEncoder(): FixedSizeEncoder<DrawJackpotInstructionDataArgs> {
   return transformEncoder(
-    getStructEncoder([["discriminator", fixEncoderSize(getBytesEncoder(), 8)]]),
+    getStructEncoder([
+      ["discriminator", fixEncoderSize(getBytesEncoder(), 8)],
+      ["mode", getU8Encoder()],
+    ]),
     (value) => ({ ...value, discriminator: DRAW_JACKPOT_DISCRIMINATOR }),
   );
 }
@@ -113,6 +120,7 @@ export function getDrawJackpotInstructionDataEncoder(): FixedSizeEncoder<DrawJac
 export function getDrawJackpotInstructionDataDecoder(): FixedSizeDecoder<DrawJackpotInstructionData> {
   return getStructDecoder([
     ["discriminator", fixDecoderSize(getBytesDecoder(), 8)],
+    ["mode", getU8Decoder()],
   ]);
 }
 
@@ -143,13 +151,14 @@ export type DrawJackpotAsyncInput<
 > = {
   /** Anyone can draw once the countdown is over; they pay ORAO's small request fee. */
   drawer: TAccountDrawer;
-  jackpotState?: TAccountJackpotState;
+  jackpotState: TAccountJackpotState;
   round: TAccountRound;
   oraoNetworkState?: TAccountOraoNetworkState;
   oraoTreasury: TAccountOraoTreasury;
   randomnessRequest: TAccountRandomnessRequest;
   oraoProgram?: TAccountOraoProgram;
   systemProgram?: TAccountSystemProgram;
+  mode: DrawJackpotInstructionDataArgs["mode"];
 };
 
 export async function getDrawJackpotInstructionAsync<
@@ -264,10 +273,10 @@ export async function getDrawJackpotInstructionAsync<
     ResolvedInstructionAccount
   >;
 
+  // Original args.
+  const args = { ...input };
+
   // Resolve default values.
-  if (!accounts.jackpotState.value) {
-    accounts.jackpotState.value = await findJackpotStatePda({ programAddress });
-  }
   if (!accounts.oraoNetworkState.value) {
     accounts.oraoNetworkState.value = await getProgramDerivedAddress({
       programAddress:
@@ -303,7 +312,9 @@ export async function getDrawJackpotInstructionAsync<
       getAccountMeta("oraoProgram", accounts.oraoProgram),
       getAccountMeta("systemProgram", accounts.systemProgram),
     ],
-    data: getDrawJackpotInstructionDataEncoder().encode({}),
+    data: getDrawJackpotInstructionDataEncoder().encode(
+      args as DrawJackpotInstructionDataArgs,
+    ),
     programAddress,
   } as DrawJackpotInstruction<
     TProgramAddress,
@@ -366,6 +377,7 @@ export type DrawJackpotInput<
   randomnessRequest: TAccountRandomnessRequest;
   oraoProgram?: TAccountOraoProgram;
   systemProgram?: TAccountSystemProgram;
+  mode: DrawJackpotInstructionDataArgs["mode"];
 };
 
 export function getDrawJackpotInstruction<
@@ -478,6 +490,9 @@ export function getDrawJackpotInstruction<
     ResolvedInstructionAccount
   >;
 
+  // Original args.
+  const args = { ...input };
+
   // Resolve default values.
   if (!accounts.oraoProgram.value) {
     accounts.oraoProgram.value =
@@ -499,7 +514,9 @@ export function getDrawJackpotInstruction<
       getAccountMeta("oraoProgram", accounts.oraoProgram),
       getAccountMeta("systemProgram", accounts.systemProgram),
     ],
-    data: getDrawJackpotInstructionDataEncoder().encode({}),
+    data: getDrawJackpotInstructionDataEncoder().encode(
+      args as DrawJackpotInstructionDataArgs,
+    ),
     programAddress,
   } as DrawJackpotInstruction<
     TProgramAddress,

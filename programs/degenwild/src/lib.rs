@@ -50,78 +50,61 @@ pub mod degenwild {
         crate::instructions::platform_config::handle_update_treasury(ctx)
     }
 
+    #[cfg(not(feature = "lean"))]
     pub fn create_profile(ctx: Context<CreateProfile>, username: String) -> Result<()> {
         crate::instructions::username::handle_create_profile(ctx, username)
     }
 
+    #[cfg(not(feature = "lean"))]
     pub fn change_username(ctx: Context<ChangeUsername>, new_username: String) -> Result<()> {
         crate::instructions::username::handle_change_username(ctx, new_username)
     }
 
+    #[cfg(not(feature = "lean"))]
     pub fn delete_profile(ctx: Context<DeleteProfile>) -> Result<()> {
         crate::instructions::username::handle_delete_profile(ctx)
     }
 
+    #[cfg(not(feature = "lean"))]
     pub fn admin_remove_username(ctx: Context<AdminRemoveUsername>) -> Result<()> {
         crate::instructions::username::handle_admin_remove_username(ctx)
     }
 
-    pub fn init_jackpot(ctx: Context<InitJackpot>) -> Result<()> {
-        crate::instructions::jackpot::handle_init_jackpot(ctx)
+    pub fn init_jackpot(ctx: Context<InitJackpot>, mode: u8) -> Result<()> {
+        crate::instructions::jackpot::handle_init_jackpot(ctx, mode)
     }
 
-    pub fn enter_jackpot(ctx: Context<EnterJackpot>, amount: u64) -> Result<()> {
-        crate::instructions::jackpot::handle_enter_jackpot(ctx, amount)
+    pub fn enter_jackpot(ctx: Context<EnterJackpot>, amount: u64, mode: u8) -> Result<()> {
+        crate::instructions::jackpot::handle_enter_jackpot(ctx, amount, mode)
     }
 
-    pub fn leave_jackpot(ctx: Context<LeaveJackpot>) -> Result<()> {
-        crate::instructions::jackpot::handle_leave_jackpot(ctx)
+    pub fn leave_jackpot(ctx: Context<LeaveJackpot>, mode: u8) -> Result<()> {
+        crate::instructions::jackpot::handle_leave_jackpot(ctx, mode)
     }
 
-    pub fn draw_jackpot(ctx: Context<DrawJackpot>) -> Result<()> {
-        crate::instructions::jackpot::handle_draw_jackpot(ctx)
+    pub fn draw_jackpot(ctx: Context<DrawJackpot>, mode: u8) -> Result<()> {
+        crate::instructions::jackpot::handle_draw_jackpot(ctx, mode)
     }
 
-    pub fn settle_jackpot<'info>(ctx: Context<'info, SettleJackpot<'info>>) -> Result<()> {
-        crate::instructions::jackpot::handle_settle_jackpot(ctx)
+    pub fn settle_jackpot<'info>(ctx: Context<'info, SettleJackpot<'info>>, mode: u8) -> Result<()> {
+        crate::instructions::jackpot::handle_settle_jackpot(ctx, mode)
     }
 
-    pub fn refund_jackpot<'info>(ctx: Context<'info, RefundJackpot<'info>>) -> Result<()> {
-        crate::instructions::jackpot::handle_refund_jackpot(ctx)
+    pub fn refund_jackpot<'info>(ctx: Context<'info, RefundJackpot<'info>>, mode: u8) -> Result<()> {
+        crate::instructions::jackpot::handle_refund_jackpot(ctx, mode)
     }
 
-    pub fn init_whale_jackpot(ctx: Context<WhaleInitJackpot>) -> Result<()> {
-        crate::instructions::jackpot::handle_init_whale_jackpot(ctx)
-    }
-
-    pub fn enter_whale_jackpot(ctx: Context<WhaleEnterJackpot>, amount: u64) -> Result<()> {
-        crate::instructions::jackpot::handle_enter_whale_jackpot(ctx, amount)
-    }
-
-    pub fn leave_whale_jackpot(ctx: Context<WhaleLeaveJackpot>) -> Result<()> {
-        crate::instructions::jackpot::handle_leave_whale_jackpot(ctx)
-    }
-
-    pub fn draw_whale_jackpot(ctx: Context<WhaleDrawJackpot>) -> Result<()> {
-        crate::instructions::jackpot::handle_draw_whale_jackpot(ctx)
-    }
-
-    pub fn settle_whale_jackpot<'info>(ctx: Context<'info, WhaleSettleJackpot<'info>>) -> Result<()> {
-        crate::instructions::jackpot::handle_settle_whale_jackpot(ctx)
-    }
-
-    pub fn refund_whale_jackpot<'info>(ctx: Context<'info, WhaleRefundJackpot<'info>>) -> Result<()> {
-        crate::instructions::jackpot::handle_refund_whale_jackpot(ctx)
-    }
-
+    #[cfg(not(feature = "lean"))]
     pub fn init_holder_config(ctx: Context<InitHolderConfig>, args: HolderSettings) -> Result<()> {
         crate::instructions::holder::handle_init_holder_config(ctx, args)
     }
 
+    #[cfg(not(feature = "lean"))]
     pub fn update_holder_config(ctx: Context<UpdateHolderConfig>, args: HolderSettings) -> Result<()> {
         crate::instructions::holder::handle_update_holder_config(ctx, args)
     }
 
+    #[cfg(not(feature = "lean"))]
     pub fn set_holder_min(ctx: Context<SetHolderMin>, min_amount: u64) -> Result<()> {
         crate::instructions::holder::handle_set_holder_min(ctx, min_amount)
     }

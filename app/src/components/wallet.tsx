@@ -58,6 +58,8 @@ export function ProfileDialog(props: {
   onDelete: () => void;
   /** Set when playing with the in-browser demo wallet. */
   onExitDemo?: () => void;
+  /** Mainnet, first 48 h: usernames are not live yet ("in 31 h 12 min" etc.). */
+  soon?: string;
 }) {
   const [name, setName] = useState(props.current ?? '');
   const [taken, setTaken] = useState<boolean | null>(null);
@@ -92,6 +94,12 @@ export function ProfileDialog(props: {
           ? 'Other players will see this instead of your wallet address.'
           : <>Wallet <code>{short(props.me)}</code></>}
       </p>
+      {props.soon ? (
+        <p className="username-soon">
+          <b>Unique usernames arrive {props.soon}.</b> Until then other players see your wallet address.
+        </p>
+      ) : (
+      <>
       <form
         className="username-form"
         onSubmit={(e) => {
@@ -119,6 +127,8 @@ export function ProfileDialog(props: {
         Stored on-chain. Costs ~0.0025 SOL rent, fully refunded if you delete it. Offensive or impersonating names can be
         removed by DegenWild.
       </p>
+      </>
+      )}
       <div className="dialog-actions">
         {props.first ? (
           <button className="link-btn" onClick={props.onClose}>Maybe later</button>

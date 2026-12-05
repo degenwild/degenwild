@@ -94,7 +94,7 @@ export function Welcome({ onClose }: { onClose: () => void }) {
             </h2>
             <p>Every stake, every flip and every payout is a Solana transaction anyone can check. No hidden odds.</p>
             <p className="welcome-devnet">
-              <b>Live on devnet with free play money.</b> $WILD creator rewards fund the move to mainnet: at 6 SOL we start the switch.
+              <b>Live on devnet with free play money.</b> $WILD creator rewards fund the move to mainnet: at 4 SOL we start the switch.
             </p>
           </>
         )}

@@ -14,6 +14,8 @@ import {
   getBytesEncoder,
   getStructDecoder,
   getStructEncoder,
+  getU8Decoder,
+  getU8Encoder,
   SOLANA_ERROR__PROGRAM_CLIENTS__INSUFFICIENT_ACCOUNT_METAS,
   SolanaError,
   transformEncoder,
@@ -39,7 +41,6 @@ import {
   type ResolvedInstructionAccount,
   type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
-import { findJackpotStatePda } from "../pdas";
 import { DEGENWILD_PROGRAM_ADDRESS } from "../programs";
 
 export const LEAVE_JACKPOT_DISCRIMINATOR: ReadonlyUint8Array = new Uint8Array([
@@ -76,13 +77,19 @@ export type LeaveJackpotInstruction<
     ]
   >;
 
-export type LeaveJackpotInstructionData = { discriminator: ReadonlyUint8Array };
+export type LeaveJackpotInstructionData = {
+  discriminator: ReadonlyUint8Array;
+  mode: number;
+};
 
-export type LeaveJackpotInstructionDataArgs = {};
+export type LeaveJackpotInstructionDataArgs = { mode: number };
 
 export function getLeaveJackpotInstructionDataEncoder(): FixedSizeEncoder<LeaveJackpotInstructionDataArgs> {
   return transformEncoder(
-    getStructEncoder([["discriminator", fixEncoderSize(getBytesEncoder(), 8)]]),
+    getStructEncoder([
+      ["discriminator", fixEncoderSize(getBytesEncoder(), 8)],
+      ["mode", getU8Encoder()],
+    ]),
     (value) => ({ ...value, discriminator: LEAVE_JACKPOT_DISCRIMINATOR }),
   );
 }
@@ -90,6 +97,7 @@ export function getLeaveJackpotInstructionDataEncoder(): FixedSizeEncoder<LeaveJ
 export function getLeaveJackpotInstructionDataDecoder(): FixedSizeDecoder<LeaveJackpotInstructionData> {
   return getStructDecoder([
     ["discriminator", fixDecoderSize(getBytesDecoder(), 8)],
+    ["mode", getU8Decoder()],
   ]);
 }
 
@@ -103,105 +111,6 @@ export function getLeaveJackpotInstructionDataCodec(): FixedSizeCodec<
   );
 }
 
-export type LeaveJackpotAsyncInput<
-  TAccountPlayer extends InstructionSignerInput = InstructionSignerInput,
-  TAccountJackpotState extends InstructionAccountInput =
-    InstructionAccountInput,
-  TAccountRound extends InstructionAccountInput = InstructionAccountInput,
-> = {
-  player: TAccountPlayer;
-  jackpotState?: TAccountJackpotState;
-  /** Closed: the stake and the rent both go back to the only player. */
-  round: TAccountRound;
-};
-
-export async function getLeaveJackpotInstructionAsync<
-  TAccountPlayer extends InstructionSignerInput,
-  TAccountJackpotState extends InstructionAccountInput,
-  TAccountRound extends InstructionAccountInput,
-  TProgramAddress extends Address = typeof DEGENWILD_PROGRAM_ADDRESS,
->(
-  input: LeaveJackpotAsyncInput<
-    TAccountPlayer,
-    TAccountJackpotState,
-    TAccountRound
-  >,
-  config?: {
-    programAddress?: TProgramAddress | { readonly address: TProgramAddress };
-  },
-): Promise<
-  LeaveJackpotInstruction<
-    TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountPlayer,
-      InstructionAccountInputAddress<TAccountPlayer>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountJackpotState,
-      InstructionAccountInputAddress<TAccountJackpotState>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountRound,
-      InstructionAccountInputAddress<TAccountRound>
-    >
-  >
-> {
-  // Program address.
-  const programAddressInput =
-    config?.programAddress ?? DEGENWILD_PROGRAM_ADDRESS;
-  const programAddress =
-    typeof programAddressInput === "string"
-      ? programAddressInput
-      : programAddressInput.address;
-
-  // Account meta helper.
-  const getAccountMeta = getAccountMetaFactory(programAddress, "programId");
-
-  // Original accounts.
-  const originalAccounts = {
-    player: { value: input.player ?? null, isSigner: true, isWritable: true },
-    jackpotState: {
-      value: input.jackpotState ?? null,
-      isSigner: false,
-      isWritable: false,
-    },
-    round: { value: input.round ?? null, isSigner: false, isWritable: true },
-  };
-  const accounts = originalAccounts as Record<
-    keyof typeof originalAccounts,
-    ResolvedInstructionAccount
-  >;
-
-  // Resolve default values.
-  if (!accounts.jackpotState.value) {
-    accounts.jackpotState.value = await findJackpotStatePda({ programAddress });
-  }
-
-  return Object.freeze({
-    accounts: [
-      getAccountMeta("player", accounts.player),
-      getAccountMeta("jackpotState", accounts.jackpotState),
-      getAccountMeta("round", accounts.round),
-    ],
-    data: getLeaveJackpotInstructionDataEncoder().encode({}),
-    programAddress,
-  } as LeaveJackpotInstruction<
-    TProgramAddress,
-    ResolvedInstructionAccountMeta<
-      TAccountPlayer,
-      InstructionAccountInputAddress<TAccountPlayer>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountJackpotState,
-      InstructionAccountInputAddress<TAccountJackpotState>
-    >,
-    ResolvedInstructionAccountMeta<
-      TAccountRound,
-      InstructionAccountInputAddress<TAccountRound>
-    >
-  >);
-}
-
 export type LeaveJackpotInput<
   TAccountPlayer extends InstructionSignerInput = InstructionSignerInput,
   TAccountJackpotState extends InstructionAccountInput =
@@ -212,6 +121,7 @@ export type LeaveJackpotInput<
   jackpotState: TAccountJackpotState;
   /** Closed: the stake and the rent both go back to the only player. */
   round: TAccountRound;
+  mode: LeaveJackpotInstructionDataArgs["mode"];
 };
 
 export function getLeaveJackpotInstruction<
@@ -265,13 +175,18 @@ export function getLeaveJackpotInstruction<
     ResolvedInstructionAccount
   >;
 
+  // Original args.
+  const args = { ...input };
+
   return Object.freeze({
     accounts: [
       getAccountMeta("player", accounts.player),
       getAccountMeta("jackpotState", accounts.jackpotState),
       getAccountMeta("round", accounts.round),
     ],
-    data: getLeaveJackpotInstructionDataEncoder().encode({}),
+    data: getLeaveJackpotInstructionDataEncoder().encode(
+      args as LeaveJackpotInstructionDataArgs,
+    ),
     programAddress,
   } as LeaveJackpotInstruction<
     TProgramAddress,

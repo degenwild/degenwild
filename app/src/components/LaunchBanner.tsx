@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { pumpUrlOf, useSiteSettings } from '../siteSettings';
+import { dueText, useLaunchFeatures } from '../features';
 
 /** pump.fun page of the $WILD coin comes from the live site settings (set the contract address on #admin). */
 
@@ -8,7 +9,7 @@ import { pumpUrlOf, useSiteSettings } from '../siteSettings';
  * /api/creator-rewards) reach this many SOL. Rule: the creator does NOT claim until the goal is hit, so the
  * unclaimed balance is the whole meter. Devnet platform fees are play money and don't count.
  */
-export const MAINNET_FUND_GOAL_SOL = 6;
+export const MAINNET_FUND_GOAL_SOL = 4;
 
 /** Unclaimed creator rewards in SOL (bonding curve + PumpSwap vaults), refreshed every minute; null until known. */
 function useMainnetFund(creatorSet: boolean) {
@@ -42,6 +43,15 @@ export function LaunchBanner() {
   const have = fund ?? 0;
   const reached = have >= MAINNET_FUND_GOAL_SOL;
   const pct = Math.min(100, (have / MAINNET_FUND_GOAL_SOL) * 100);
+  const feats = useLaunchFeatures();
+  // re-render every minute so the 48 h countdown moves
+  const [, tick] = useState(0);
+  useEffect(() => {
+    if (feats.allLive || feats.dueAt === null) return;
+    const id = window.setInterval(() => tick((n) => n + 1), 60_000);
+    return () => window.clearInterval(id);
+  }, [feats.allLive, feats.dueAt]);
+  const next = [!feats.holderLive && '$WILD holder fee discount', !feats.usernamesLive && 'unique usernames'].filter(Boolean).join(' + ');
 
   return (
     <div className="launch-banner" role="status">
@@ -80,6 +90,12 @@ export function LaunchBanner() {
           </b>
         </span>
       </span>
+      {next && (
+        <span className="launch-next">
+          <span className="launch-live-tag soon">NEXT</span>
+          <b>{next.charAt(0).toUpperCase() + next.slice(1)}</b> arrive {dueText(feats.dueAt)}
+        </span>
+      )}
     </div>
   );
 }
