@@ -48,4 +48,20 @@ mod tests {
 
         assert_eq!(fee + payout, pot);
     }
+
+    #[test]
+    fn no_lamport_is_lost_and_nothing_overflows_at_either_rate() {
+        // Normal (3.5%) and $WILD holder (2.5%) fee, from dust up to the largest possible pot.
+        for bps in [0, 250, COINFLIP_FEE_BPS] {
+            for pot in [0, 1, 28, 29, 39, 40, 9_999, 10_001, 100_000_000, 1_200_000_000_000, u64::MAX] {
+                let (fee, payout) = calculate_fee(pot, bps).unwrap();
+                // Rounded down, so any fraction of a lamport stays with the winner.
+                assert_eq!(fee as u128, pot as u128 * bps as u128 / 10_000);
+                assert_eq!(fee.checked_add(payout), Some(pot));
+            }
+        }
+        // A fee above 100% is refused instead of wrapping.
+        assert_eq!(calculate_fee(1_000, 20_000), None);
+        assert_eq!(calculate_fee(u64::MAX, u64::MAX), None);
+    }
 }

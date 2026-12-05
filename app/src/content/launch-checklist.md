@@ -330,12 +330,13 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
   why: If randomness can be predicted or re-rolled, the games are not fair.
   done: Confirmed that draws can't be predicted, re-rolled or settled early.
   note: 5 Dec: both ORAO seeds now include a nonce picked at draw/join time (Squads #4 jackpot, #5 coinflip), so nobody can pre-create the request and block a draw or a joiner. Settle requires a fulfilled request from our own client + seed (jackpot.rs settle, settle_battle.rs); no re-roll path (draw only from Open, refund only after timeout). Tests: 83 pass. Devnet: jackpot round 602 + a coinflip vs Degen Bot joined with nonces, settled, and Verify fairness passes; pre-upgrade games still verify.
-- [ ] {f-fees} Fee maths: house fee, holder fee (2.5%, 100K $WILD min; usernames need the same) and jackpot cuts add up, no rounding loss or overflow.
+- [x] {f-fees} Fee maths: house fee, holder fee (2.5%, 100K $WILD min; usernames need the same) and jackpot cuts add up, no rounding loss or overflow.
   mode: claude
   check: Review fee maths in the program (checked arithmetic, rounding, basis points) and confirm with the existing tests in programs/degenwild/tests.
   who: claude
   why: Fee bugs either cheat players or leak treasury funds.
   done: House, holder and jackpot fees add up with no rounding loss or overflow.
+  note: 5 Dec: no bug. Fee = pot x bps / 10,000 rounded down (u128, checked), fee + payout = pot always; coinflip + both jackpots 3.5%, 2.5% for a 100K $WILD holder winner; refunds return exact stakes. New test fee.rs no_lamport_is_lost_and_nothing_overflows_at_either_rate (dust to u64::MAX, both rates, >100% refused); 84 program tests pass. Known limit: settling is open to anyone and the 2.5% needs the winner's $WILD accounts in the settle tx. Our keeper, Degen Bot and the site always pass them (chain.ts holderExtras); a third party settling first without them makes a holder pay 3.5% (extra 1% to the treasury, settler gains nothing).
 - [ ] {f-admin} Treasury + admin controls: who can change fees, the treasury and pause; PDA seeds and account checks.
   mode: claude
   check: Review admin/treasury instructions: signer checks, has_one constraints, PDA seeds and bumps. Report with file:line.
