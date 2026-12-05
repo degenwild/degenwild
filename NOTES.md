@@ -104,6 +104,10 @@ Brand is written **DegenWild** (one word), **DEGENWILD** in all-caps spots.
   opponent, shown on the site as "Degen Bot" (`HOUSE_WALLET` in `src/config.ts`). Vercel env `FAUCET_SECRET_KEY`
   holds its key (set for Production + Preview). Top it up from the CLI wallet.
 - Faucet `app/api/faucet.ts`: sends FAUCET_DRIP_SOL (default 0.4) to near-empty wallets, or what it can spare (min 0.2).
+- Faucet drain (5 Dec 22:04-22:10 UTC): 36 fresh wallets, same-second bursts, 14.4 devnet SOL swept to `Eurisa8z…`. The
+  per-instance in-memory limits don't survive a burst. Now: house reserve 20 SOL, and a shared locked claim check
+  `public.faucet_claim` (migration 0016_faucet_limits.sql: IP 1/10 min + 3/day, wallet 1/day, 20/h, 120/day). The
+  faucet falls back to the old limits until 0016 is applied. GO playbook for the coin: brand/launch/GO.md.
   1 per IP per 10 min, 60/h per instance.
 - House `app/server/house.ts` (bundled to `app/api/house.js` by `npm run build:api`, commit both): "Play house" button on your own open battle; the house joins and settles right away (no PC needed).
 - RPC: the deployed site calls `app/api/rpc.ts`, which forwards to Vercel env `FAUCET_RPC_URL` (Helius devnet URL; also used by faucet + house). Websockets use public devnet.
