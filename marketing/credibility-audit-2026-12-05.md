@@ -151,7 +151,7 @@ Nothing has been changed yet: this is the findings and priorities step.
 
 **Test re-run after a fresh build (`cargo build-sbf --arch v2 && cargo test`):** 65 passed, 0 failed, 5 ignored.
 
-**The build doesn't match what's deployed.** The fresh local build is 552,064 bytes (sha256 `3218f6dd…`). The devnet program dumps to 504,633 bytes after the trailing padding is stripped (sha256 `724d1dee…`). Today nobody, including us, can show that the deployed bytecode equals the repository. A reproducible build (`solana-verify build`, Docker) and a redeploy from it would fix that before mainnet. That's item 9.
+**The build doesn't match what's deployed.** The fresh local build is 552,064 bytes (sha256 `3218f6dd…`). The devnet program dumps to 504,633 bytes after the trailing padding is stripped (sha256 `724d1dee…`). Today nobody, including us, can show that the deployed bytecode equals the repository. The standard build (`cargo build-sbf`, the way devnet deploys are built) doesn't match either: 549,968 bytes, sha256 `e7182cdf…`. So the deployed program came from older code or a different toolchain, not just different build flags. A reproducible build (`solana-verify build`, Docker) and a redeploy from it would fix that before mainnet. That's item 9.
 
 ## 7. Draft response to the LarpCheck report
 
