@@ -11,9 +11,11 @@
 //     note: free text               (shown under the task)
 //     was: 2. Today (Wed 2 Dec)|old task text   (old checklist key: carries your old tick over)
 //     milestone                     (highlighted)
+//     why: plain-English reason      (shown as "Why this matters")
+//     done: success criteria         (shown as "Done when")
 import { useMemo, useState } from 'react';
 import checklistSource from '../content/launch-checklist.md?raw';
-import { type Bridge, BridgeBar, MODE_LABEL, type Mode, TaskActions, TaskResult, nextStatus, useBridge } from './ClaudeBridge';
+import { MODE_LABEL, type Mode } from './ClaudeBridge';
 
 export type Status = 'todo' | 'doing' | 'verify' | 'blocked' | 'done';
 type Who = 'you' | 'claude' | 'both';
@@ -22,8 +24,10 @@ export type Task = {
   milestone: boolean; section: string; order: number;
   /** who may execute it via the Claude bridge, and how CHECK verifies it (from the file) */
   mode: Mode; check?: string;
+  /** plain-English context for the guided plan */
+  why?: string; done?: string;
 };
-type Section = { title: string; intro?: string; tasks: Task[] };
+export type Section = { title: string; intro?: string; tasks: Task[] };
 
 const MARK: Record<string, Status> = { ' ': 'todo', '~': 'doing', '?': 'verify', '!': 'blocked', x: 'done', X: 'done' };
 const LABEL: Record<Status, string> = { todo: 'TODO', doing: 'IN PROGRESS', verify: 'NEEDS VERIFICATION', blocked: 'BLOCKED', done: 'DONE' };
@@ -40,7 +44,7 @@ export function parseChecklist(md: string): Section[] {
   for (const raw of md.split('\n')) {
     const h = raw.match(/^##\s+(.*)/);
     const it = raw.match(/^- \[( |~|\?|!|x|X)\]\s+(?:\{([\w-]+)\}\s+)?(.*)/);
-    const attr = raw.match(/^\s{2,}(who|after|due|note|was|milestone|mode|check)\b:?\s*(.*)$/);
+    const attr = raw.match(/^\s{2,}(who|after|due|note|was|milestone|mode|check|why|done)\b:?\s*(.*)$/);
     const intro = raw.match(/^>\s?(.*)/);
     if (h) {
       out.push({ title: h[1].trim(), tasks: [] });
@@ -59,6 +63,8 @@ export function parseChecklist(md: string): Section[] {
       else if (k === 'milestone') last.milestone = true;
       else if (k === 'mode' && v in MODE_LABEL) last.mode = v as Mode;
       else if (k === 'check') last.check = v;
+      else if (k === 'why') last.why = v;
+      else if (k === 'done') last.done = v;
     } else if (intro && out.length && !out[out.length - 1].tasks.length) {
       out[out.length - 1].intro = intro[1];
     }
@@ -130,189 +136,8 @@ export function useChecklist() {
   const depsOpen = (t: Task) => t.after.map((d) => byId.get(d)).filter((d): d is Task => !!d && status(d) !== 'done');
   return { sections, local, byId, status, setStatus, setNote, depsOpen };
 }
-type Chk = ReturnType<typeof useChecklist>;
 
-const shortDue = (ms: number) =>
-  new Date(ms).toLocaleString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC';
-const plain = (s: string) => s.replace(/\*\*|`/g, '');
-const cut = (s: string, n = 48) => (plain(s).length > n ? `${plain(s).slice(0, n - 1)}…` : plain(s));
-
-function Chips({ chk, t, now }: { chk: Chk; t: Task; now: number }) {
-  const st = chk.status(t);
-  const overdue = t.due !== undefined && st !== 'done' && now > t.due;
-  return (
-    <>
-      <span className={`chk-who ${t.who}`}>{WHO_LABEL[t.who]}</span>
-      {t.due !== undefined && st !== 'done' && <span className={`chk-due ${overdue ? 'over' : ''}`}>{overdue ? 'OVERDUE · ' : ''}{shortDue(t.due)}</span>}
-    </>
-  );
-}
-
-/** The next 3-5 things to do: open, not blocked, dependencies done; overdue first, then due date, then roadmap order. */
-export function NextActions({ chk }: { chk: Chk }) {
-  const now = Date.now();
-  const all = chk.sections.flatMap((s) => s.tasks);
-  const open = all.filter((t) => chk.status(t) !== 'done');
-  const ready = open.filter((t) => chk.status(t) !== 'blocked' && chk.depsOpen(t).length === 0);
-  const rank = (t: Task) => [t.due !== undefined && now > t.due ? 0 : 1, t.due ?? Infinity, t.order] as const;
-  ready.sort((a, b) => {
-    const x = rank(a), y = rank(b);
-    return x[0] - y[0] || x[1] - y[1] || x[2] - y[2];
-  });
-  const mine = ready.filter((t) => t.who !== 'claude').slice(0, 5);
-  const claude = ready.filter((t) => t.who === 'claude').slice(0, 3);
-  const waiting = open.filter((t) => chk.status(t) !== 'blocked' && chk.depsOpen(t).length > 0).length;
-  const blocked = open.filter((t) => chk.status(t) === 'blocked').length;
-  const go = (id: string) => document.getElementById(`chk-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-
-  return (
-    <div className="chk-next">
-      <div className="chk-next-head">
-        <h3>Next actions</h3>
-        <span className="adm-muted">
-          {waiting} waiting on other tasks · {blocked} blocked · {open.length} open in total
-        </span>
-      </div>
-      {mine.length === 0 ? (
-        <p className="adm-muted">Nothing for you right now.</p>
-      ) : (
-        <ol>
-          {mine.map((t) => (
-            <li key={t.id} className={t.milestone ? 'ms' : ''}>
-              <button type="button" onClick={() => go(t.id)}>
-                <span className="chk-phase">{t.section}</span>
-                <span className="chk-next-text" dangerouslySetInnerHTML={{ __html: inline(t.text) }} />
-                <span className="chk-next-meta">
-                  <span className={`chk-status ${chk.status(t)}`}>{LABEL[chk.status(t)]}</span>
-                  <Chips chk={chk} t={t} now={now} />
-                  {t.after.length > 0 && <span className="chk-dep ok">after {t.after.map((d) => cut(chk.byId.get(d)?.text ?? d, 28)).join(', ')} ✓</span>}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ol>
-      )}
-      {claude.length > 0 && (
-        <div className="chk-next-claude">
-          <b>Claude can do next</b> (just ask):{' '}
-          {claude.map((t, i) => (
-            <span key={t.id}>
-              {i > 0 && ' · '}
-              <button type="button" onClick={() => go(t.id)}>{cut(t.text, 60)}</button>
-            </span>
-          ))}
-        </div>
-      )}
-    </div>
-  );
-}
-
-function Row({ chk, t, now, b }: { chk: Chk; t: Task; now: number; b: Bridge }) {
-  const st = chk.status(t);
-  const deps = chk.depsOpen(t);
-  const myNote = chk.local[t.id]?.n ?? '';
-  const [editing, setEditing] = useState(false);
-  const ops = (
-    <span className="chk-ops">
-      <span className={`ops-mode ${t.mode}`}>{MODE_LABEL[t.mode]}</span>
-      <TaskActions b={b} t={t} ctx={{ status: st, note: myNote || undefined, depStatus: Object.fromEntries(t.after.map((d) => [d, chk.byId.get(d) ? chk.status(chk.byId.get(d)!) : 'todo'])) }} />
-    </span>
-  );
-  return (
-    <div id={`chk-${t.id}`} className={`chk-row ${st} ${t.milestone ? 'ms' : ''}`}>
-      <input type="checkbox" checked={st === 'done'} onChange={(e) => chk.setStatus(t, e.target.checked ? 'done' : t.status === 'done' ? 'todo' : t.status)} aria-label="Done" />
-      <div className="chk-body">
-        <span className="chk-text">
-          {t.milestone && <b className="chk-star">★ MILESTONE</b>}
-          <span dangerouslySetInnerHTML={{ __html: inline(t.text) }} />
-        </span>
-        <span className="chk-meta">
-          <select className={`chk-status ${st}`} value={st} onChange={(e) => chk.setStatus(t, e.target.value as Status)} aria-label="Status">
-            {(Object.keys(LABEL) as Status[]).map((s) => (
-              <option key={s} value={s}>{LABEL[s]}</option>
-            ))}
-          </select>
-          <Chips chk={chk} t={t} now={now} />
-          {deps.length > 0 && <span className="chk-dep">waiting on: {deps.map((d) => cut(d.text, 34)).join(' · ')}</span>}
-          <button type="button" className="chk-note-btn" onClick={() => setEditing((v) => !v)}>{myNote ? 'edit note' : '+ note'}</button>
-          {st !== 'done' && ops}
-        </span>
-        {st === 'done' && ops}
-        <TaskResult b={b} t={t} />
-        {t.note && <small className="chk-note" dangerouslySetInnerHTML={{ __html: inline(t.note) }} />}
-        {editing ? (
-          <textarea
-            className="chk-note-edit"
-            defaultValue={myNote}
-            autoFocus
-            rows={2}
-            placeholder="Your note (saved on this device)"
-            onBlur={(e) => {
-              chk.setNote(t, e.target.value);
-              setEditing(false);
-            }}
-          />
-        ) : (
-          myNote && <small className="chk-note mine">Note: {myNote}</small>
-        )}
-      </div>
-    </div>
-  );
-}
-
-export function Checklist({ chk }: { chk: Chk }) {
-  const now = Date.now();
-  // results from the Claude bridge move the status (CHECK + PASS is the only way to DONE from Claude)
-  const b = useBridge((id, e) => {
-    const t = chk.byId.get(id);
-    if (!t) return;
-    const s = nextStatus(e, chk.status(t));
-    if (s) chk.setStatus(t, s);
-  });
-  const all = chk.sections.flatMap((s) => s.tasks);
-  const done = all.filter((t) => chk.status(t) === 'done').length;
-  // ticked tasks are archived under each section ("N done · show"), so the open work stays on screen
-  const [open, setOpen] = useState<Set<string>>(() => new Set());
-  const toggle = (title: string) =>
-    setOpen((o) => {
-      const n = new Set(o);
-      if (n.has(title)) n.delete(title);
-      else n.add(title);
-      return n;
-    });
-  return (
-    <>
-      <h3 className="lc-sub">
-        Roadmap checklist <span className="adm-muted">{done} / {all.length} done · your ticks, statuses and notes are saved on this device</span>
-      </h3>
-      <BridgeBar b={b} />
-      <div className="chk">
-        {chk.sections.map((s) => {
-          const d = s.tasks.filter((t) => chk.status(t) === 'done').length;
-          return (
-            <section key={s.title} className="chk-sec">
-              <h4>
-                {s.title} <span>{d} / {s.tasks.length}</span>
-              </h4>
-              {s.intro && d < s.tasks.length && <p className="chk-intro" dangerouslySetInnerHTML={{ __html: inline(s.intro) }} />}
-              {s.tasks
-                .filter((t) => chk.status(t) !== 'done')
-                .map((t) => (
-                  <Row key={t.id} chk={chk} t={t} now={now} b={b} />
-                ))}
-              {d > 0 && (
-                <button className="chk-archive" onClick={() => toggle(s.title)} aria-expanded={open.has(s.title)}>
-                  {open.has(s.title) ? '▾' : '▸'} {d === s.tasks.length ? 'All done' : `${d} done`} · {open.has(s.title) ? 'hide' : 'show'}
-                </button>
-              )}
-              {open.has(s.title) &&
-                s.tasks
-                  .filter((t) => chk.status(t) === 'done')
-                  .map((t) => <Row key={t.id} chk={chk} t={t} now={now} b={b} />)}
-            </section>
-          );
-        })}
-      </div>
-    </>
-  );
-}
+export const LABEL_OF = LABEL;
+export const WHO_OF = WHO_LABEL;
+export type Chk = ReturnType<typeof useChecklist>;
+export { inline };

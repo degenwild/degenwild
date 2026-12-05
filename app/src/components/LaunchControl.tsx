@@ -1,9 +1,8 @@
 // #admin: launch control. Live site settings (domain, $WILD contract address, creator wallet) changed with one
 // signed click, the one-click $WILD launch (saves the coin + queues the launch posts), the creator-rewards tracker, and the
-// launch & operations roadmap (Checklist.tsx; statuses, ticks and notes saved on this device).
+// launch & operations roadmap now lives in the Launch plan tab (LaunchPlan.tsx).
 import { useEffect, useState } from 'react';
 import type { TransactionSigner } from '@solana/kit';
-import { Checklist, NextActions, useChecklist } from './Checklist';
 import { signText } from '../chat';
 import { domainOf, pumpUrlOf, refreshSiteSettings, useSiteSettings, wildMintOf } from '../siteSettings';
 import { MAINNET_FUND_GOAL_SOL } from './LaunchBanner';
@@ -114,7 +113,6 @@ export function LaunchControl({ admin }: { admin: TransactionSigner | null }) {
   };
 
 
-  const chk = useChecklist();
 
   const unclaimed = (rewards?.bondingVaultSol ?? 0) + (rewards?.ammVaultSol ?? 0);
   const onHand = unclaimed + (rewards?.walletSol ?? 0);
@@ -127,8 +125,6 @@ export function LaunchControl({ admin }: { admin: TransactionSigner | null }) {
         <span className="adm-muted">Changes go live on the site in seconds. Each one asks your admin wallet to sign a message (no transaction, no fee).</span>
       </div>
       {msg && <div className={`lc-msg ${msg.ok ? 'ok' : 'bad'}`}>{msg.text}</div>}
-
-      <NextActions chk={chk} />
 
       <div className="lc-grid">
         <div className="lc-box">
@@ -288,7 +284,6 @@ export function LaunchControl({ admin }: { admin: TransactionSigner | null }) {
         </div>
       </div>
 
-      <Checklist chk={chk} />
     </section>
   );
 }

@@ -11,6 +11,8 @@ import { fmtUsd, useSolPrice } from '../price';
 import { type WalletStats, fetchWalletStats, useOnlineBreakdown } from '../chat';
 import { HolderFeeAdmin } from './HolderFeeAdmin';
 import { SquadsAdmin } from './SquadsAdmin';
+import { useChecklist } from './Checklist';
+import { LaunchPlan } from './LaunchPlan';
 import { LaunchControl } from './LaunchControl';
 import { DemoPlayersAdmin, TopWalletsAdmin } from './DemoPlayersAdmin';
 import { MarketingAdmin } from './MarketingAdmin';
@@ -421,9 +423,10 @@ function PnlChart({ pts }: { pts: number[] }) {
 
 // ---------------------------------------------------------------- page
 
-type AdminTab = 'overview' | 'launch' | 'marketing' | 'access' | 'demo' | 'players' | 'wallets';
+type AdminTab = 'plan' | 'overview' | 'launch' | 'marketing' | 'access' | 'demo' | 'players' | 'wallets';
 /** The dashboard is split into these sections (one shows at a time; the choice is remembered on this device). */
 const ADMIN_TABS: { key: AdminTab; icon: string; label: string; sub: string }[] = [
+  { key: 'plan', icon: '🎯', label: 'Launch plan', sub: 'Your next step' },
   { key: 'overview', icon: '📊', label: 'Overview', sub: 'Fees, volume, activity' },
   { key: 'launch', icon: '🚀', label: 'Launch & $WILD', sub: 'Domain, coin, holder fee' },
   { key: 'marketing', icon: '📣', label: 'Marketing', sub: 'Approve posts, Discord, X' },
@@ -458,14 +461,9 @@ export function AdminPage({
   const online = useOnlineBreakdown();
   const ws = useWalletStats();
   const { data: cache, scanning, error, refresh, rescan } = useFullHistory();
-  const [tab, setTab] = useState<AdminTab>(() => {
-    try {
-      const t = localStorage.getItem('dw-admin-tab') as AdminTab | null;
-      return t && ADMIN_TABS.some((x) => x.key === t) ? t : 'overview';
-    } catch {
-      return 'overview';
-    }
-  });
+  // Always opens on the launch plan: where things stand and the next step, first.
+  const [tab, setTab] = useState<AdminTab>('plan');
+  const chk = useChecklist();
   const pickTab = (t: AdminTab) => {
     setTab(t);
     try {
@@ -637,6 +635,8 @@ export function AdminPage({
         </section>
         </>
       )}
+
+      {tab === 'plan' && <LaunchPlan chk={chk} />}
 
       {tab === 'launch' && (
         <>
