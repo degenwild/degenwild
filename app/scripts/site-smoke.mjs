@@ -42,6 +42,11 @@ for (const [device, viewport] of Object.entries(viewports)) {
     });
     const response = await page.goto(`${BASE}/#${view}`, { waitUntil: 'domcontentloaded', timeout: 30000 });
     await page.waitForTimeout(12000);
+    // Close the first-visit welcome dialog (local only) so the screenshot shows the page behind it.
+    await page.keyboard.press('Escape');
+    const close = page.getByRole('button', { name: /close|×|✕/i }).first();
+    if (await close.isVisible().catch(() => false)) await close.click().catch(() => {});
+    await page.waitForTimeout(1500);
     const text = await page.locator('body').innerText();
     const shot = join(tmpdir(), `degenwild-smoke-${device}-${view}.png`);
     await page.screenshot({ path: shot });
