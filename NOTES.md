@@ -82,6 +82,10 @@ Brand is written **DegenWild** (one word), **DEGENWILD** in all-caps spots.
   UncheckedAccount (address-checked) so a reassigned wallet can't block payout. JACKPOT_MAX_PLAYERS 30 -> 24 (refund
   tx: 27 players = 1222 B fits, 28 does not). Tests: 79 pass; tests/test_jackpot_draw.rs CPIs into
   tests/fixtures/orao_vrf_v2.so, a v2 build of the orao-solana-vrf 0.8.1 crate (real devnet ORAO is v3, LiteSVM can't load it).
+- Coinflip join nonce (5 Dec, LIVE via Squads #5): join_battle(amount, nonce); seed = coinflip-v1 + battle + id +
+  opponent + nonce (same front-run issue: a known seed let anyone lock e.g. Degen Bot out of a battle). buildJoin picks
+  a random nonce; verify.ts reads it from the join tx (amount u64 + nonce u64 after the discriminator), older games use
+  the old seed. Tests: 83 pass (tests/test_join_battle.rs). Verify retries RPC reads on 429 (src/rpcRetry.ts).
 - Leaderboard / points for a devnet "play-money season", stats panel, waitlist.
 - $WILD holder leaderboard: built (`app/api/holders.ts`, `src/components/LeaderboardPage.tsx`). Set `WILD_MINT` in `src/config.ts` once the coin exists.
 - Admin pause switch, lower max stake for any future mainnet, multisig for keys.

@@ -323,13 +323,13 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
   why: Every SOL moves through these instructions; one bug here can lose player funds.
   done: Every money instruction is reviewed and findings are written down.
   note: Reviewed 5 Dec. 3 findings fixed + live on devnet (Squads #4, commit f05bd33): jackpot draw could be frozen by a pre-created ORAO request (now a draw nonce), a reassigned player wallet could block coinflip settle/refund (fixed), jackpot capped at 24 players so the refund fits one tx. 79 program tests pass; devnet coinflip + jackpot round settled after the upgrade.
-- [ ] {f-vrf} ORAO VRF: randomness can't be predicted or re-rolled; draws can't be settled before the result is fulfilled.
+- [x] {f-vrf} ORAO VRF: randomness can't be predicted or re-rolled; draws can't be settled before the result is fulfilled.
   mode: claude
   check: Review the ORAO VRF usage in programs/degenwild/src: request seed handling, fulfilment check before settle, no re-roll path. Report evidence with file:line.
   who: claude
   why: If randomness can be predicted or re-rolled, the games are not fair.
   done: Confirmed that draws can't be predicted, re-rolled or settled early.
-  note: 5 Dec: jackpot seed fixed (draw nonce, live). Open: coinflip join seed (battle + id + opponent) is predictable too, so anyone can pre-create the ORAO request and block one wallet (e.g. Degen Bot) from joining a battle. No funds stuck (battle stays open, creator can cancel). Fix = a join nonce, needs a program upgrade.
+  note: 5 Dec: both ORAO seeds now include a nonce picked at draw/join time (Squads #4 jackpot, #5 coinflip), so nobody can pre-create the request and block a draw or a joiner. Settle requires a fulfilled request from our own client + seed (jackpot.rs settle, settle_battle.rs); no re-roll path (draw only from Open, refund only after timeout). Tests: 83 pass. Devnet: jackpot round 602 + a coinflip vs Degen Bot joined with nonces, settled, and Verify fairness passes; pre-upgrade games still verify.
 - [ ] {f-fees} Fee maths: house fee, holder fee (2.5%, 100K $WILD min; usernames need the same) and jackpot cuts add up, no rounding loss or overflow.
   mode: claude
   check: Review fee maths in the program (checked arithmetic, rounding, basis points) and confirm with the existing tests in programs/degenwild/tests.
