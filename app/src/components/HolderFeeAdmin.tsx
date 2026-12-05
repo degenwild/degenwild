@@ -20,7 +20,7 @@ const toWhole = (raw: bigint) => (Number(raw) / 10 ** WILD_DECIMALS).toLocaleStr
 export function HolderFeeAdmin({ admin, run }: { admin: TransactionSigner; run: Run }) {
   const [cfg, setCfg] = useState<HolderConfigView | null | undefined>(undefined);
   const [mint, setMint] = useState('');
-  const [min, setMin] = useState('');
+  const [min, setMin] = useState(String(HOLDER_PERKS.minWild));
   const [fee, setFee] = useState(String(Number(HOLDER_PERKS.feeBps)));
   const [keeper, setKeeper] = useState<string>(HOUSE_WALLET);
   const [enabled, setEnabled] = useState(false);
@@ -73,7 +73,7 @@ export function HolderFeeAdmin({ admin, run }: { admin: TransactionSigner; run: 
       </label>
       <label>
         Minimum (whole $WILD)
-        <input value={min} onChange={(e) => setMin(e.target.value)} placeholder="e.g. 1000000" inputMode="decimal" />
+        <input value={min} onChange={(e) => setMin(e.target.value)} placeholder={`e.g. ${HOLDER_PERKS.minWild}`} inputMode="decimal" />
       </label>
       <label>
         Holder fee (basis points, 250 = 2.5%)

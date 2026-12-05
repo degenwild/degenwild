@@ -96,7 +96,7 @@ No. The outcome comes from ORAO's random number and the rules above, enforced by
 ## Fees and money
 
 ### What are the fees?
-**3.5% of the pot**, in both coinflip and jackpot, taken only when a game is paid out. It goes to the platform treasury. Refunds and cancellations have no fee. Once DegenWild is on mainnet, winners who hold **1M $WILD** pay **2.5%** instead.
+**3.5% of the pot**, in both coinflip and jackpot, taken only when a game is paid out. It goes to the platform treasury. Refunds and cancellations have no fee. Once DegenWild is on mainnet, winners who hold **100K $WILD** pay **2.5%** instead.
 
 In plain numbers: on average, a player gets back **96.5%** of what they stake over many games. That 3.5% is how the platform makes money. There's no other hidden edge.
 
