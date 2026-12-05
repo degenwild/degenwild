@@ -140,7 +140,9 @@ export function useChecklist() {
     }
   };
   const byId = useMemo(() => new Map(sections.flatMap((s) => s.tasks.map((t) => [t.id, t] as const))), [sections]);
-  const status = (t: Task): Status => local[t.id]?.s ?? t.status;
+  // A task ticked [x] in launch-checklist.md (with evidence) is done everywhere: an older status saved in this
+  // browser (e.g. from an earlier Run with Claude) must not hide that.
+  const status = (t: Task): Status => (t.status === 'done' ? 'done' : (local[t.id]?.s ?? t.status));
   const setStatus = (t: Task, s: Status) => save({ ...local, [t.id]: { ...local[t.id], s: s === t.status ? undefined : s } });
   const setNote = (t: Task, n: string) => save({ ...local, [t.id]: { ...local[t.id], n: n.trim() || undefined } });
   const depsOpen = (t: Task) => t.after.map((d) => byId.get(d)).filter((d): d is Task => !!d && status(d) !== 'done');

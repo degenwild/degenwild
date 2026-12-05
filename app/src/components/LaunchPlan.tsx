@@ -54,6 +54,8 @@ function outcome(b: Bridge, t: Task): Outcome | null {
     return { label: 'Running', tone: 'busy', text: j.status === 'queued' ? `Queued #${j.queuePosition}` : `${j.action === 'do' ? 'Working' : 'Checking'} · ${j.operation} · ${j.steps} steps` };
   const e: Entry | undefined = b.last[t.id];
   if (!e) return null;
+  // Done in the checklist: an older failed/partial run is history, not the task's state.
+  if (t.status === 'done' && e.result !== 'PASS') return null;
   const text = e.error ?? e.summary ?? undefined;
   switch (e.result) {
     case 'PASS':
