@@ -51,6 +51,12 @@ Prepared and rehearsed 5 Dec 2026 (see "Rehearsed" below).
 
 ## Watch-outs
 
+- Claude Code's auto-mode safety check refused a production `site_settings` write on 5 Dec. If step 3's SQL is refused
+  on launch night, do NOT work around it: the owner presses **#admin → Launch $WILD** (one Phantom signature does
+  the same: verify, save, queue the same 8 posts), and Claude continues from step 4.
+- Never exercised in production before launch: a multi-part X thread via Buffer, a bot post in #official-links and
+  #wild-info, and an @everyone ping (needs the bot's "Mention Everyone" permission). Step 5 checks each one; a failed X
+  thread is re-sent as single tweets, a failed Discord post means fixing the bot's channel permissions, then retry in #admin.
 - Posts still say "arena on devnet". If the mainnet switch happens soon after launch, cancel or rewrite queued posts
   that would then be wrong: #13 (X, jackpot, 20:00 UTC) and `launch:<CA>:x-day3` (+72 h).
 - Public mainnet RPC rate-limits; the GO scripts read `MAINNET_RPC_URL` if set (production uses the Helius key server-side).
