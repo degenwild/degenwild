@@ -28,7 +28,7 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
 - [x] {done-sweep} House wallet sweep removed (2 Dec): nothing moves SOL out of the house automatically any more.
   mode: verify
   check: grep app/vercel.json for crons and app/api + app/server for sweep code; PASS if no automatic transfer out of the house wallet exists.
-- [x] {done-launch-time} Launch time decided: Sun 6 Dec 18:00 CET (17:00 UTC). Was Fri 4 Dec ~20:00 UTC; moved by the owner on 5 Dec.
+- [x] {done-launch-time} Launch time decided: Sun 6 Dec 20:00 CET (19:00 UTC). Moved by the owner on 5 Dec (was 18:00 CET, before that Fri 4 Dec ~20:00 UTC).
   mode: user
   check: Owner decision.
 - [x] {done-race-pool} Wager race decided: 20 SOL every week, first race starts at the mainnet switch (site + FAQ updated).
@@ -59,7 +59,7 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
   mode: user
   check: X profile can't be read for free (X API is paid). Return NEEDS_YOUR_ATTENTION asking the owner to confirm, unless Buffer metadata shows the profile.
   was: 2. Today (Wed 2 Dec)|X: Edit profile → Website = degenwild.app; bio + banner set.
-  due: 2026-12-06T15:00Z
+  due: 2026-12-06T17:00Z
   why: People who find DegenWild on X need one click to the real site, or they land on fakes.
   done: Your X profile links to degenwild.app and shows the bio and banner.
 - [x] {pre-creator-wallet} Creator wallet funded: dev buy (~0.13 SOL) + pump.fun creation fee + a little for fees.
@@ -67,20 +67,20 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
   mode: external
   check: Wallet funding is the owner's action. If the owner gives the creator wallet address, read its MAINNET balance (public RPC, read-only) and PASS if >= 0.2 SOL; never ask for keys.
   was: 2. Today (Wed 2 Dec)|Creator wallet funded: dev buy (~0.13 SOL) + pump.fun creation fee + a little for fees.
-  due: 2026-12-06T15:00Z
+  due: 2026-12-06T17:00Z
 - [x] {pre-demo} Switch the demo players back ON (#admin → Demo players), so the lobby is busy for launch.
   mode: verify
-  check: Read public site_settings (Supabase REST, public key): PASS if demo_players=true, or if it is before Sun 6 Dec 16:00 UTC and the pg_cron job demo-on-launch is scheduled (it switches demo_players on then).
+  check: Read public site_settings (Supabase REST, public key): PASS if demo_players=true, or if it is before Sun 6 Dec 18:00 UTC and the pg_cron job demo-on-launch is scheduled (it switches demo_players on then).
   was: 3. Launch day, before the coin (Thu 3 Dec)|Midday: switch the demo players back ON (#admin → Demo players).
-  note: Automated (5 Dec): pg_cron job `demo-on-launch` switches demo players ON at Sun 6 Dec 16:00 UTC (1 h before the coin), then removes itself.
-  due: 2026-12-06T15:00Z
+  note: Automated (5 Dec): pg_cron job `demo-on-launch` switches demo players ON at Sun 6 Dec 18:00 UTC (1 h before the coin), then removes itself.
+  due: 2026-12-06T17:00Z
   why: A busy lobby at launch makes new visitors stay and play instead of leaving an empty room.
   done: Demo players are ON in #admin and the lobby shows open coinflips.
 - [ ] {pre-teaser-post} Post the launch teaser (Discord #announcements + X) a few hours before the coin.
   mode: user
   check: Posting from the owner's accounts. PASS only with evidence (a marketing_posts row published to Discord, or a post URL the owner gives).
   was: 3. Launch day, before the coin (Thu 3 Dec)|Afternoon: post the showcase video (Discord #announcements + X).
-  due: 2026-12-06T16:00Z
+  due: 2026-12-06T18:00Z
   why: The teaser builds hype so people are watching when the coin goes live.
   done: The teaser is posted in Discord #announcements and on X.
 - [ ] {pre-site-test} Open the site once more: lobby, a coinflip vs Degen Bot, a jackpot round, chat sign-in.
@@ -88,7 +88,7 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
   check: Run a headless Playwright smoke test of https://www.degenwild.app (lobby renders, jackpot page renders, no console errors). Read-only: never connect a wallet or send a transaction. Chat sign-in and an actual flip need the owner: report those as NEEDS_YOUR_ATTENTION.
   was: 3. Launch day, before the coin (Thu 3 Dec)|Open the site once more: lobby, a coinflip vs Degen Bot, a jackpot round, chat sign-in.
   who: both
-  due: 2026-12-06T16:30Z
+  due: 2026-12-06T18:30Z
   why: A last check catches anything broken before the launch traffic arrives.
   done: Lobby, a coinflip vs Degen Bot, a jackpot round and chat sign-in all work.
 - [?] {pre-phantom} Phantom "domain is new" warning: if still shown, send brand/launch/phantom-review-request.md as a GitHub issue on phantom/blocklist.
@@ -105,13 +105,13 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
   why: Unused secrets are clutter and a small risk; removing them keeps the setup clean.
   done: CRON_SECRET, SWEEP_TO and SWEEP_RESERVE_SOL are gone from Vercel.
 
-## Launch minute (Sun 6 Dec 18:00 CET = 17:00 UTC)
+## Launch minute (Sun 6 Dec 20:00 CET = 19:00 UTC)
 - [ ] {launch-create} Create $WILD on pump.fun from the creator wallet, with your dev buy.
   mode: external
   check: Token creation is the owner's action. Verify: site_settings.wild_mint is set, the mint exists on Solana MAINNET (getAccountInfo, owner = SPL Token program) and pump.fun's bonding curve PDA ['bonding-curve', mint] (program 6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P) exists.
   was: 4. Launch minute|Create $WILD on pump.fun from the creator wallet, with your dev buy.
   after: pre-creator-wallet
-  due: 2026-12-06T17:00Z
+  due: 2026-12-06T19:00Z
   milestone
   why: $WILD is what funds the mainnet switch: creator rewards from trading pay for it.
   done: $WILD exists on pump.fun with your dev buy.
@@ -298,7 +298,7 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
   check: Run node app/scripts/marketing/queue.mjs report week and save it to marketing/reports/. PASS when the report exists with real numbers.
   who: claude
   after: launch-create
-  due: 2026-12-13T17:00Z
+  due: 2026-12-13T19:00Z
   why: A day-7 snapshot shows whether launch week worked and sets the baseline for mainnet.
   done: A report with players, battles, jackpot rounds, SOL wagered and fees.
 

@@ -17,33 +17,33 @@ type Stop = {
 };
 
 const T = (h: number, m = 0) => Date.UTC(2026, 11, 6, h, m);
-const LAUNCH = T(17);
+const LAUNCH = T(19);
 
 const STOPS: Stop[] = [
   {
     at: T(9),
-    until: T(15),
+    until: T(17),
     who: ['you'],
     title: 'Morning prep',
     lines: ['X profile: website degenwild.app, bio, banner', 'Phantom ready with the creator wallet + dev-buy SOL'],
     tasks: ['pre-x-profile', 'pre-phantom'],
   },
   {
-    at: T(15),
+    at: T(17),
     who: ['auto'],
     title: 'Teaser goes out',
     lines: ['X + Discord #announcements post automatically (already approved)', 'You: check both are live'],
     tasks: ['pre-teaser-post'],
   },
   {
-    at: T(16),
+    at: T(18),
     who: ['auto'],
     title: 'Demo players switch on',
     lines: ['The arena fills with live coinflips + jackpot action', 'Automatic, nothing to do'],
   },
   {
-    at: T(16, 15),
-    until: T(17),
+    at: T(18, 15),
+    until: T(19),
     who: ['you'],
     title: 'Final site check',
     lines: ['Open the site: lobby, a flip vs Degen Bot, a jackpot round, chat sign-in'],
@@ -63,8 +63,8 @@ const STOPS: Stop[] = [
     tasks: ['launch-create', 'launch-apply', 'launch-tell-claude', 'launch-discord', 'launch-x'],
   },
   {
-    at: T(17, 5),
-    until: T(18),
+    at: T(19, 5),
+    until: T(20),
     who: ['claude'],
     title: 'First-hour checks',
     lines: ['Mint, Buy button, holder leaderboard, fund bar, CA pinned in Discord, all links', 'You: pin the X post, hype in #arena'],
@@ -77,7 +77,7 @@ const STOPS: Stop[] = [
     lines: ['Scheduled post #13 goes out automatically'],
   },
   {
-    at: T(21),
+    at: T(22),
     when: 'At 4 SOL',
     who: ['you', 'claude'],
     title: 'Mainnet switch',

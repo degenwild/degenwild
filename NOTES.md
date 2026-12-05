@@ -4,7 +4,7 @@ Last updated 2026-12-01. Read this first in a new session.
 
 ## Open items (2026-12-01 evening, pick up here)
 **Jackpot page:** the ape mascot (SVG rig, painted scene, art-sheet layers, 3D attempt) was REMOVED on 2 Dec at the owner's request. The jackpot page is back to its pre-ape state (as of commit 4de6f84): plain wheel, its own pointer, the panels. Don't bring the ape back unless asked.
-Domain degenwild.app LIVE. $WILD launch on pump.fun set for **Sun 6 Dec 18:00 CET = 17:00 UTC** (owner, 5 Dec; was Fri 4 Dec ~20:00 UTC, before that Thu 3 Dec). Mainnet switch may follow within the first hour (as soon as the 4 SOL fund is in). Legal is settled (owner, 4 Dec); mainnet goes live once the Mainnet fund goal is hit. Posts: brand/launch/launch-posts.md.
+Domain degenwild.app LIVE. $WILD launch on pump.fun set for **Sun 6 Dec 20:00 CET = 19:00 UTC** (owner, 5 Dec evening; was 18:00 CET, before that Fri 4 Dec ~20:00 UTC, Thu 3 Dec). Mainnet switch may follow within the first hour (as soon as the 4 SOL fund is in). Legal is settled (owner, 4 Dec); mainnet goes live once the Mainnet fund goal is hit. Posts: brand/launch/launch-posts.md.
 Full launch steps: #admin → Launch & $WILD → Checklist (app/src/content/launch-checklist.md).
 0. History sync: CAUGHT UP 21:49 UTC 1 Dec (2,888 tx, gap closed) via history-sync v8 + private RPC proxy, pg_cron every
    30 s. If it ever lags: net._http_response ("busy" = another run holds the lock; LOCK_S 140).
@@ -175,7 +175,7 @@ Fees: #admin Demo players card has "Send fees to house wallet" (update_treasury,
 back to the house; switch back before/at mainnet (mainnet program init sets its own treasury anyway).
 Watch the private RPC (Helius) credit use: ~4k demo passes/day, each ~10-20 RPC calls.
 At launch: #admin switch OFF, then `select cron.unschedule('demo-players');` in Supabase.
-One-off pg_cron job `demo-on-launch` (added 5 Dec) sets site_settings.demo_players = true at Sun 6 Dec 16:00 UTC (1 h before the coin), then unschedules itself.
+One-off pg_cron job `demo-on-launch` (added 5 Dec) sets site_settings.demo_players = true at Sun 6 Dec 18:00 UTC (1 h before the coin), then unschedules itself.
 Disclosed in the FAQ ("Are all players on devnet real?"). MUST stay off / be removed for mainnet. Local test: `scripts/demo-check.mts`.
 Visitor "Try it free" wallets: if unused for 24 h, their SOL goes back to the house on the next visit (burner.ts demoIdle).
 
