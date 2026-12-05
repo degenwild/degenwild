@@ -3,7 +3,7 @@
 > Player-vs-player coinflip and jackpot on Solana. Stakes are held in on-chain program escrow, results come from ORAO VRF, and the program pays winners directly. Status on 2026-12-05: live on Solana DEVNET with free play money only; NOT deployed on mainnet; the $WILD token has NOT launched; no independent security audit.
 
 ## Facts (devnet)
-- Program ID: 6Gv48CrXyPgqNtJsPgAW95ynm6CvbvjkB5x2p3ru2dYV (upgradeable; upgrade authority 6CsGWY2TppwQM6SavjfuWRqedVCHspEnWT6NgsjF6GmU, a single team wallet)
+- Program ID: 6Gv48CrXyPgqNtJsPgAW95ynm6CvbvjkB5x2p3ru2dYV (upgradeable; upgrade authority Ht9m7DSjPYhJ7DaMaYpiVyNbtWDYxUYRUF3pV2Tdr8xi, the vault of Squads v4 multisig 4qWagAapqX3SPzrvRxtQkpFXQyaQcKeEkSUfZiu1Ga7e: 2 of 2 signatures, both keys held by the founder)
 - Platform config PDA: 133kXFd8snnFSENUjjg49ChokKGF1ChTmBMtyLFsV5qq (admin 4VUJ1pCqT1TWQhKFSyDC7EP9HkEAUSGrcaBpYhCEfx7b, treasury CMSsRH5GeVceA6Ck3nhi63C8o6ZgJQR3mujypXHF7sqo, fee 350 bps)
 - Randomness: ORAO VRF program VRFzZoJdhFWL8rkvu87LpKM3RbcVezpMEc6X5GVDr7y
 - Fee: 3.5% of the pot on payout; no fee on cancel or refund

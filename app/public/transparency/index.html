@@ -94,7 +94,7 @@
       <a href="https://explorer.solana.com/address/6Gv48CrXyPgqNtJsPgAW95ynm6CvbvjkB5x2p3ru2dYV?cluster=devnet">Solana Explorer</a> ·
       <a href="https://solscan.io/account/6Gv48CrXyPgqNtJsPgAW95ynm6CvbvjkB5x2p3ru2dYV?cluster=devnet">Solscan</a></td></tr>
     <tr><th>Program type</th><td>Upgradeable (BPF Loader Upgradeable). Program data account <code>6KQgA6GhP3d5SMoEmeRjZPCWyYTikFanxbHGHswZHgNQ</code></td></tr>
-    <tr><th>Upgrade authority</th><td><code>6CsGWY2TppwQM6SavjfuWRqedVCHspEnWT6NgsjF6GmU</code>: a single wallet held by the team. Whoever holds the upgrade authority can replace the program.</td></tr>
+    <tr><th>Upgrade authority</th><td>Squads v4 multisig vault <code><a href="https://explorer.solana.com/address/Ht9m7DSjPYhJ7DaMaYpiVyNbtWDYxUYRUF3pV2Tdr8xi?cluster=devnet" rel="noopener">Ht9m7DSjPYhJ7DaMaYpiVyNbtWDYxUYRUF3pV2Tdr8xi</a></code> (multisig <code><a href="https://explorer.solana.com/address/4qWagAapqX3SPzrvRxtQkpFXQyaQcKeEkSUfZiu1Ga7e?cluster=devnet" rel="noopener">4qWagAapqX3SPzrvRxtQkpFXQyaQcKeEkSUfZiu1Ga7e</a></code>). <b>2 of 2</b> signatures are needed to replace the program, with no time lock and no config authority. Both member keys belong to the founder: a Phantom wallet (<code>4VUJ…fx7b</code>, also the platform admin) and a separate development machine key (<code>6CsG…6GmU</code>). This stops a single leaked key from changing the program; it does not make the team independent signers. Moved from a single wallet on 5 Dec 2026.</td></tr>
     <tr><th>Platform config</th><td><code>133kXFd8snnFSENUjjg49ChokKGF1ChTmBMtyLFsV5qq</code> (PDA, seed <code>"platform_config"</code>). Stores the admin, the treasury and the 350 bps fee.</td></tr>
     <tr><th>Platform admin</th><td><code>4VUJ1pCqT1TWQhKFSyDC7EP9HkEAUSGrcaBpYhCEfx7b</code></td></tr>
     <tr><th>Fee treasury</th><td><code>CMSsRH5GeVceA6Ck3nhi63C8o6ZgJQR3mujypXHF7sqo</code>. Also the wallet Degen Bot (the house player) plays from.
@@ -133,7 +133,7 @@
   <table>
     <tr><th>Admin can</th><td>Change the treasury address, change the $WILD holder-fee settings, remove an offensive username.</td></tr>
     <tr><th>Admin cannot</th><td>Move escrowed stakes, pick or change a winner, or skip a payout. There is no instruction for any of these.</td></tr>
-    <tr><th>Upgrade authority can</th><td>Replace the program code. This is the main trust assumption today: the authority is one team wallet (see above).</td></tr>
+    <tr><th>Upgrade authority can</th><td>Replace the program code. This is the main trust assumption today: the authority is a 2-of-2 Squads multisig whose two keys are both held by the founder (see above).</td></tr>
   </table>
 
   <h2>Verify a game yourself</h2>

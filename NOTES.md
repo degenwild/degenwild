@@ -42,7 +42,7 @@ Brand is written **DegenWild** (one word), **DEGENWILD** in all-caps spots.
 - `app/README.md`: how to run, build and test.
 
 ## Deployed (devnet only)
-- Program `6Gv48CrXyPgqNtJsPgAW95ynm6CvbvjkB5x2p3ru2dYV` on **devnet**. Upgrade authority: CLI wallet `6CsG…6GmU`.
+- Program `6Gv48CrXyPgqNtJsPgAW95ynm6CvbvjkB5x2p3ru2dYV` on **devnet**. Upgrade authority (since 5 Dec 2026): Squads v4 vault `Ht9m7DSjPYhJ7DaMaYpiVyNbtWDYxUYRUF3pV2Tdr8xi` of 2-of-2 multisig `4qWagAapqX3SPzrvRxtQkpFXQyaQcKeEkSUfZiu1Ga7e` (members: Phantom `4VUJ…` + CLI `6CsG…`; no time lock, no config authority). Upgrades now go through a Squads proposal (write a buffer with the CLI, set its authority to the vault, propose + approve with both keys, execute). `solana program deploy` from the CLI alone no longer works.
 - Platform admin + fee treasury: Phantom `4VUJ…fx7b` (username "degen"). Platform config initialized on devnet.
 - Site: **https://degenwild.app** (bought 2026-11-30; apex 308 → www.degenwild.app; also degenwild.vercel.app). Vercel, auto-deploys every push to `master`, root `app`.
   Also a copy on GitHub Pages (`gh-pages` branch, ddd00001.github.io/degenwild), built with `npm run build:pages`.

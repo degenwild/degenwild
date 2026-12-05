@@ -46,7 +46,7 @@ Nothing has been changed yet: this is the findings and priorities step.
 - **Devnet:**
   - Upgradeable (BPFLoaderUpgradeable).
   - ProgramData `6KQgA6GhP3d5SMoEmeRjZPCWyYTikFanxbHGHswZHgNQ`.
-  - **Upgrade authority: a single wallet** `6CsGWY2TppwQM6SavjfuWRqedVCHspEnWT6NgsjF6GmU`.
+  - **Upgrade authority: a single wallet** `6CsGWY2TppwQM6SavjfuWRqedVCHspEnWT6NgsjF6GmU`. *Update 5 Dec: moved to Squads v4 2-of-2 multisig vault `Ht9m7DSjPYhJ7DaMaYpiVyNbtWDYxUYRUF3pV2Tdr8xi` (multisig `4qWagAapqX3SPzrvRxtQkpFXQyaQcKeEkSUfZiu1Ga7e`); both keys held by the founder.*
   - Last deployed in slot 526,728,767, size 514,792 bytes.
 - **Mainnet:** not deployed.
 - **Instructions:**
