@@ -86,6 +86,12 @@ Brand is written **DegenWild** (one word), **DEGENWILD** in all-caps spots.
   opponent + nonce (same front-run issue: a known seed let anyone lock e.g. Degen Bot out of a battle). buildJoin picks
   a random nonce; verify.ts reads it from the join tx (amount u64 + nonce u64 after the discriminator), older games use
   the old seed. Tests: 83 pass (tests/test_join_battle.rs). Verify retries RPC reads on 429 (src/rpcRetry.ts).
+- Emergency pause (5 Dec, LIVE via Squads #6; program extended to 403,376 B first): `set_paused(bool)`, platform admin
+  only, PDA [b"pause"] (PauseState { paused, bump }), created on first use; missing = running. create_battle,
+  join_battle and enter_jackpot take a `pause_state` account (seeds-checked) and refuse with PlatformPaused (6030);
+  cancel/settle/refund/leave/draw don't read it. Site: usePaused() polls every 30 s -> components/Maintenance.tsx
+  (full page, #admin never covered, "Manage my open games" continues with a bottom strip); #admin -> Launch ->
+  Emergency pause card (PauseAdmin.tsx). In the lean build too (lean 319,560 B, full 399,088 B). Tests: 86 pass.
 - Leaderboard / points for a devnet "play-money season", stats panel, waitlist.
 - $WILD holder leaderboard: built (`app/api/holders.ts`, `src/components/LeaderboardPage.tsx`). Set `WILD_MINT` in `src/config.ts` once the coin exists.
 - Admin pause switch, lower max stake for any future mainnet, multisig for keys.
