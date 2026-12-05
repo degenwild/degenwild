@@ -296,6 +296,12 @@ export const server = createServer(async (req, res) => {
   if (url.pathname === '/health') return send(res, origin, 200, { ok: true, paired: tokenOk(req.headers.authorization), busy: !!running, queued: queue.length });
   if (!tokenOk(req.headers.authorization)) return send(res, origin, 401, { error: 'bad or missing pairing token' });
 
+  // active jobs (queued + running), so #admin can pick them up again after a page refresh
+  if (req.method === 'GET' && url.pathname === '/jobs') {
+    const recent = Date.now() - 60 * 60_000; // finished in the last hour: results the page may have missed
+    const list = [...jobs.values()].filter((j) => j.status === 'queued' || j.status === 'running' || (j.finishedAt && Date.parse(j.finishedAt) > recent));
+    return send(res, origin, 200, { jobs: list.map(view) });
+  }
   if (req.method === 'POST' && url.pathname === '/jobs') {
     let body = '';
     for await (const c of req) {

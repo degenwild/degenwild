@@ -133,7 +133,7 @@ function Overview({ chk, plan, b }: { chk: Chk; plan: ReturnType<typeof planOf>;
       <div className="lp-facts">
         <span><em>Phase</em> {phase ? phaseName(phase) : 'All done'}</span>
         <span><em>Network</em> <b className={`lp-net ${CLUSTER}`}>{CLUSTER.toUpperCase()}</b></span>
-        <span><em>Claude</em> <b className={`lp-dot ${b.state}`}>{b.state === 'ready' ? 'Connected' : b.state === 'checking' ? 'Checking…' : 'Not connected'}</b></span>
+        <span><em>Claude</em> <b className={`lp-dot ${b.state}`}>{b.state === 'ready' ? (b.running.length ? `Working on ${b.running.length}` : 'Connected') : b.state === 'checking' ? 'Checking…' : 'Not connected'}</b></span>
         <span className={plan.blocked.length ? 'lp-warn' : ''}>
           <em>Blockers</em> {plan.blocked.length ? plan.blocked.map((t) => plain(t.text).slice(0, 40)).join(' · ') : 'None'}
         </span>
@@ -427,6 +427,43 @@ function AllTasks({ chk, b, current, focus }: { chk: Chk; b: Bridge; current?: s
   );
 }
 
+/** Every Claude job the worker is running or has queued: survives page refreshes (the bridge re-syncs from the worker). */
+function Working({ chk, b, onOpen }: { chk: Chk; b: Bridge; onOpen: (id: string) => void }) {
+  const [, tick] = useState(0);
+  useEffect(() => {
+    if (!b.running.length) return;
+    const t = setInterval(() => tick((n) => n + 1), 1000);
+    return () => clearInterval(t);
+  }, [b.running.length]);
+  if (!b.running.length) return null;
+  const list = [...b.running].sort((x, y) => (x.status === 'running' ? 0 : 1) - (y.status === 'running' ? 0 : 1) || x.queuePosition - y.queuePosition);
+  return (
+    <div className="lp-working">
+      <span className="lp-eyebrow">Claude is working</span>
+      {list.map((j) => {
+        const t = chk.byId.get(j.taskId);
+        const secs = j.startedAt ? Math.max(0, Math.round((Date.now() - Date.parse(j.startedAt)) / 1000)) : 0;
+        return (
+          <div key={j.id} className={`lp-job ${j.status}`}>
+            <span className="lp-job-dot" />
+            <button type="button" className="lp-job-title" onClick={() => onOpen(j.taskId)}>
+              {t ? plain(t.text) : j.taskId}
+            </button>
+            <span className="lp-job-meta">
+              {j.status === 'queued'
+                ? `Queued #${j.queuePosition}`
+                : `${j.action === 'do' ? 'Doing' : 'Checking'} · ${j.operation} · ${j.steps} steps · ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`}
+            </span>
+            <button type="button" className="lp-link" onClick={() => b.cancel(j.taskId)}>
+              Stop
+            </button>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export function LaunchPlan({ chk }: { chk: Chk }) {
   // Bridge results move statuses exactly as before: only CHECK + PASS gives DONE; a DO run never does.
   const b = useBridge((id, e) => {
@@ -448,6 +485,7 @@ export function LaunchPlan({ chk }: { chk: Chk }) {
   return (
     <section className="panel adm-card lp">
       <Overview chk={chk} plan={plan} b={b} />
+      <Working chk={chk} b={b} onOpen={openTask} />
 
       {next ? (
         <NextStep chk={chk} b={b} t={next} />

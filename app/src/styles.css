@@ -2334,3 +2334,11 @@ img.coin-svg.coin-silver{box-shadow:0 1.5px 0 #9aa1ab,0 3px 0 #4e545c,0 4px 7px 
   .lp-detail{padding-left:12px}.lp-detail dl{grid-template-columns:1fr}
   .lp-who,.lp-sec-bar{display:none}
 }
+.lp-working{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:10px;background:#16130c;border-left:3px solid #ffd166}
+.lp-working .lp-eyebrow{color:#ffd166}
+.lp-job{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.lp-job-dot{width:8px;height:8px;border-radius:50%;background:#ffd166;animation:opsPulse 1.2s ease-in-out infinite}
+.lp-job.queued .lp-job-dot{background:#6f6767;animation:none}
+.lp-job-title{flex:1 1 280px;min-width:0;padding:0;border:0;background:none;color:#fff;font:600 13px/1.4 Inter,sans-serif;text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lp-job-title:hover{text-decoration:underline}
+.lp-job-meta{color:#bfb2b2;font:500 12px Inter,sans-serif}

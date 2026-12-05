@@ -33,7 +33,7 @@ export type Entry = {
   files_changed: string[];
   error: string | null;
 };
-type Job = {
+export type Job = {
   id: string;
   taskId: string;
   action: 'do' | 'check';
@@ -82,6 +82,9 @@ export function useBridge(onResult: (taskId: string, e: Entry) => void) {
   const [last, setLast] = useState<Record<string, Entry>>(() => read(LAST_KEY, {}));
   const cb = useRef(onResult);
   cb.current = onResult;
+  const lastRef = useRef(last);
+  lastRef.current = last;
+  const seen = useRef(new Set<string>(Object.values(last).map((e) => e.jobId)));
 
   const call = useCallback(
     async <T,>(path: string, init: RequestInit = {}): Promise<T> => {
@@ -97,6 +100,26 @@ export function useBridge(onResult: (taskId: string, e: Entry) => void) {
     try {
       const h = await call<{ paired: boolean }>('/health');
       setState(h.paired ? 'ready' : 'unpaired');
+      // pick up jobs that were started before a page refresh (or in another tab): the poller below then follows them
+      if (h.paired) {
+        const r = await call<{ jobs: Job[] }>('/jobs').catch(() => null);
+        const active = (r?.jobs ?? []).filter((j) => j.status === 'queued' || j.status === 'running');
+        if (active.length) setJobs((m) => ({ ...m, ...Object.fromEntries(active.map((j) => [j.taskId, j])) }));
+        // results that finished while this page was closed: record them once (same path as a live result)
+        for (const j of r?.jobs ?? []) {
+          if ((j.status !== 'done' && j.status !== 'error') || !j.entry) continue;
+          if (seen.current.has(j.entry.jobId)) continue;
+          seen.current.add(j.entry.jobId);
+          const known = lastRef.current[j.taskId];
+          if (known && Date.parse(known.finishedAt ?? known.at) >= Date.parse(j.entry.finishedAt ?? j.entry.at)) continue;
+          setLast((m) => {
+            const next = { ...m, [j.taskId]: j.entry! };
+            localStorage.setItem(LAST_KEY, JSON.stringify(next));
+            return next;
+          });
+          cb.current(j.taskId, j.entry);
+        }
+      }
     } catch {
       setState('offline');
     }
@@ -122,6 +145,7 @@ export function useBridge(onResult: (taskId: string, e: Entry) => void) {
             localStorage.setItem(LAST_KEY, JSON.stringify(next));
             return next;
           });
+          seen.current.add(v.entry.jobId);
           cb.current(v.taskId, v.entry);
         }
       }
@@ -130,8 +154,17 @@ export function useBridge(onResult: (taskId: string, e: Entry) => void) {
   }, [active.map((j) => j.id).join(','), call]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const run = async (t: Task, action: 'do' | 'check', ctx: { status: Status; note?: string; depStatus: Record<string, Status> }) => {
-    const v = await call<Job>('/jobs', { method: 'POST', body: JSON.stringify({ taskId: t.id, action, ...ctx }) });
-    setJobs((m) => ({ ...m, [t.id]: v }));
+    try {
+      const v = await call<Job>('/jobs', { method: 'POST', body: JSON.stringify({ taskId: t.id, action, ...ctx }) });
+      setJobs((m) => ({ ...m, [t.id]: v }));
+    } catch (e) {
+      // already running (e.g. started before a refresh): re-sync so its progress shows instead of an error
+      if (e instanceof Error && /already has a job/.test(e.message)) {
+        await probe();
+        return;
+      }
+      throw e;
+    }
   };
   const cancel = async (taskId: string) => {
     const j = jobs[taskId];
@@ -145,7 +178,8 @@ export function useBridge(onResult: (taskId: string, e: Entry) => void) {
     setToken(tok.trim());
     setState('checking');
   };
-  return { url, state, jobs, last, run, cancel, history, pair, probe };
+  const running = Object.values(jobs).filter((j) => j.status === 'queued' || j.status === 'running');
+  return { url, state, jobs, running, last, run, cancel, history, pair, probe };
 }
 export type Bridge = ReturnType<typeof useBridge>;
 
