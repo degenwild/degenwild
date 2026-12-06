@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { DISCORD_INVITE } from '../config';
 
 // Everything the pump.fun "Create coin" form asks for, ready to copy. Nothing here signs or sends anything.
 const CREATOR = '72JLDY8iPkSpHCxqMEFTRAC26JRTujqJ2DVnz9p3yYNs';
@@ -14,7 +13,6 @@ const FIELDS: { label: string; value: string; multi?: boolean }[] = [
   },
   { label: 'Website', value: 'https://degenwild.app' },
   { label: 'X / Twitter', value: 'https://x.com/DegenWild' },
-  { label: 'Telegram (use the Discord invite)', value: DISCORD_INVITE },
 ];
 
 const FILES = [
