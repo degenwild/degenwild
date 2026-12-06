@@ -2482,3 +2482,7 @@ img.coin-svg.coin-silver{box-shadow:0 1.5px 0 #9aa1ab,0 3px 0 #4e545c,0 4px 7px 
 .launch-banner .launch-fund-bar{height:4px;box-shadow:none;background:#ffffff14}
 .launch-banner .launch-fund b{font-size:14px}
 @media(max-width:760px){.launch-banner .launch-ca{padding-left:0;border-left:0}.launch-banner .launch-fund{padding-left:10px}}
+.launch-banner .launch-fund-bar{width:72px}
+.launch-banner .launch-ca code{font-size:11.5px;letter-spacing:-.01em}
+.launch-banner .launch-main{gap:10px 14px}
+@media(max-width:1560px){.launch-banner.has-ca .launch-play{display:none}}

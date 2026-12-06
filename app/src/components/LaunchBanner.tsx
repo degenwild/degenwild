@@ -64,7 +64,7 @@ export function LaunchBanner() {
   const pct = Math.min(100, (have / MAINNET_FUND_GOAL_SOL) * 100);
 
   return (
-    <div className="launch-banner" role="status">
+    <div className={`launch-banner ${WILD_PUMP_URL ? 'has-ca' : ''}`} role="status">
       <div className="launch-main">
         {WILD_PUMP_URL ? (
           <>
@@ -73,7 +73,7 @@ export function LaunchBanner() {
               Buy $WILD on pump.fun
               <img className="launch-logo" src={LOGO} alt="" width={22} height={22} />
             </a>
-            <CopyCA mint={mint} />
+            <CopyCA mint={mint} long />
           </>
         ) : (
           <>
