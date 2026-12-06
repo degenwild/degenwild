@@ -57,6 +57,8 @@ Brand is written **DegenWild** (one word), **DEGENWILD** in all-caps spots.
 - Devnet SOL: the RPC faucet is closed; use faucet.solana.com with GitHub sign-in (worked), or Jumpbit.
 
 ## Decisions
+- Vercel Hobby = max 12 serverless functions, and `app/api/` already has 12. A 13th file there makes EVERY deploy fail
+  (6 Dec: the outreach endpoint did). New endpoints go behind an existing one, e.g. `api/marketing?task=...`.
 - **Stay on devnet / play money.** No mainnet until there is a security audit and legal advice.
   Owner is in Switzerland: online casino games need a Swiss concession (BGS Art. 130 makes unlicensed operation an offence).
 - Declined: launching a memecoin to fund a short mainnet run and then going offline (looks like a rug pull).
