@@ -28,7 +28,7 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
 - [x] {done-sweep} House wallet sweep removed (2 Dec): nothing moves SOL out of the house automatically any more.
   mode: verify
   check: grep app/vercel.json for crons and app/api + app/server for sweep code; PASS if no automatic transfer out of the house wallet exists.
-- [x] {done-launch-time} Launch time decided: Mon 7 Dec, 19:00-21:00 CET (exact time TBD). Moved by the owner on 6 Dec evening (was Sun 6 Dec 21:00, before that 20:00 CET; on 5 Dec it was 18:00 CET, before that Fri 4 Dec ~20:00 UTC).
+- [x] {done-launch-time} Launch time decided: Mon 7 Dec 20:00 CET (19:00 UTC). Moved by the owner on 6 Dec evening (was Sun 6 Dec 21:00, before that 20:00 CET; on 5 Dec it was 18:00 CET, before that Fri 4 Dec ~20:00 UTC).
   mode: user
   check: Owner decision.
 - [x] {done-race-pool} Wager race decided: 20 SOL every week, first race starts at the mainnet switch (site + FAQ updated).
@@ -105,13 +105,13 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
   why: Unused secrets are clutter and a small risk; removing them keeps the setup clean.
   done: CRON_SECRET, SWEEP_TO and SWEEP_RESERVE_SOL are gone from Vercel.
 
-## Launch minute (Mon 7 Dec, 19:00-21:00 CET, time TBD)
+## Launch minute (Mon 7 Dec 20:00 CET = 19:00 UTC)
 - [ ] {launch-create} Create $WILD on pump.fun from the creator wallet, with your dev buy.
   mode: external
   check: Token creation is the owner's action. Verify: site_settings.wild_mint is set, the mint exists on Solana MAINNET (getAccountInfo, owner = SPL Token program) and pump.fun's bonding curve PDA ['bonding-curve', mint] (program 6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P) exists.
   was: 4. Launch minute|Create $WILD on pump.fun from the creator wallet, with your dev buy.
   after: pre-creator-wallet
-  due: 2026-12-06T20:00Z
+  due: 2026-12-07T19:00Z
   milestone
   why: $WILD is what funds the mainnet switch: creator rewards from trading pay for it.
   done: $WILD exists on pump.fun with your dev buy.
