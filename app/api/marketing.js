@@ -1683,7 +1683,7 @@ function getMaxSize(codec) {
 }
 var getBase16Decoder = () => createDecoder({
   read(bytes, offset) {
-    const value = bytes.slice(offset).reduce((str, byte) => str + byte.toString(16).padStart(2, "0"), "");
+    const value = bytes.slice(offset).reduce((str2, byte) => str2 + byte.toString(16).padStart(2, "0"), "");
     return [value, bytes.length];
   }
 });
@@ -3292,10 +3292,127 @@ var ISO3 = Object.fromEntries(
   "AFG:AF ALA:AX ALB:AL DZA:DZ ASM:AS AND:AD AGO:AO AIA:AI ATA:AQ ATG:AG ARG:AR ARM:AM ABW:AW AUS:AU AUT:AT AZE:AZ BHS:BS BHR:BH BGD:BD BRB:BB BLR:BY BEL:BE BLZ:BZ BEN:BJ BMU:BM BTN:BT BOL:BO BES:BQ BIH:BA BWA:BW BVT:BV BRA:BR IOT:IO BRN:BN BGR:BG BFA:BF BDI:BI CPV:CV KHM:KH CMR:CM CAN:CA CYM:KY CAF:CF TCD:TD CHL:CL CHN:CN CXR:CX CCK:CC COL:CO COM:KM COG:CG COD:CD COK:CK CRI:CR CIV:CI HRV:HR CUB:CU CUW:CW CYP:CY CZE:CZ DNK:DK DJI:DJ DMA:DM DOM:DO ECU:EC EGY:EG SLV:SV GNQ:GQ ERI:ER EST:EE SWZ:SZ ETH:ET FLK:FK FRO:FO FJI:FJ FIN:FI FRA:FR GUF:GF PYF:PF ATF:TF GAB:GA GMB:GM GEO:GE DEU:DE GHA:GH GIB:GI GRC:GR GRL:GL GRD:GD GLP:GP GUM:GU GTM:GT GGY:GG GIN:GN GNB:GW GUY:GY HTI:HT HMD:HM VAT:VA HND:HN HKG:HK HUN:HU ISL:IS IND:IN IDN:ID IRN:IR IRQ:IQ IRL:IE IMN:IM ISR:IL ITA:IT JAM:JM JPN:JP JEY:JE JOR:JO KAZ:KZ KEN:KE KIR:KI PRK:KP KOR:KR KWT:KW KGZ:KG LAO:LA LVA:LV LBN:LB LSO:LS LBR:LR LBY:LY LIE:LI LTU:LT LUX:LU MAC:MO MDG:MG MWI:MW MYS:MY MDV:MV MLI:ML MLT:MT MHL:MH MTQ:MQ MRT:MR MUS:MU MYT:YT MEX:MX FSM:FM MDA:MD MCO:MC MNG:MN MNE:ME MSR:MS MAR:MA MOZ:MZ MMR:MM NAM:NA NRU:NR NPL:NP NLD:NL NCL:NC NZL:NZ NIC:NI NER:NE NGA:NG NIU:NU NFK:NF MKD:MK MNP:MP NOR:NO OMN:OM PAK:PK PLW:PW PSE:PS PAN:PA PNG:PG PRY:PY PER:PE PHL:PH PCN:PN POL:PL PRT:PT PRI:PR QAT:QA REU:RE ROU:RO RUS:RU RWA:RW BLM:BL SHN:SH KNA:KN LCA:LC MAF:MF SPM:PM VCT:VC WSM:WS SMR:SM STP:ST SAU:SA SEN:SN SRB:RS SYC:SC SLE:SL SGP:SG SXM:SX SVK:SK SVN:SI SLB:SB SOM:SO ZAF:ZA SGS:GS SSD:SS ESP:ES LKA:LK SDN:SD SUR:SR SJM:SJ SWE:SE CHE:CH SYR:SY TWN:TW TJK:TJ TZA:TZ THA:TH TLS:TL TGO:TG TKL:TK TON:TO TTO:TT TUN:TN TUR:TR TKM:TM TCA:TC TUV:TV UGA:UG UKR:UA ARE:AE GBR:GB USA:US UMI:UM URY:UY UZB:UZ VUT:VU VEN:VE VNM:VN VGB:VG VIR:VI WLF:WF ESH:EH YEM:YE ZMB:ZM ZWE:ZW XKX:XK".split(" ").map((p) => p.split(":"))
 );
 
-// server/marketing.ts
-var PREFIX = "DegenWild marketing\n";
-var maxDuration = 60;
+// server/outreach.ts
+var SUPABASE_URL2 = "https://qotqwwthqdkarnvymxfy.supabase.co";
+var ADMIN2 = "4VUJ1pCqT1TWQhKFSyDC7EP9HkEAUSGrcaBpYhCEfx7b";
+var PREFIX = "DegenWild outreach\n";
+var ACT_AGE = 5 * 6e4;
+var LIST_AGE = 12 * 36e5;
+var STATUS = {
+  approve: "approved",
+  skip: "skipped",
+  unskip: "draft",
+  sent: "sent",
+  replied: "replied",
+  deal: "deal",
+  declined: "declined"
+};
+var STAMP = { approve: "approved_at", sent: "sent_at", replied: "replied_at", followed_up: "followed_up_at" };
+var COLS = "id,created_at,updated_at,name,platform,handle,profile_url,contact,contact_kind,followers,niche,why,tier,risk_notes,evidence_urls,pitch,follow_up,status,approved_at,sent_at,followed_up_at,replied_at,terms,notes,source";
 var reply = (status, body) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+async function verify2(text, sigB58) {
+  try {
+    const pub = new Uint8Array(getAddressEncoder().encode(address(ADMIN2)));
+    const sig = new Uint8Array(getBase58Encoder().encode(sigB58));
+    const key = await crypto.subtle.importKey("raw", pub, { name: "Ed25519" }, false, ["verify"]);
+    return await crypto.subtle.verify("Ed25519", key, sig, new TextEncoder().encode(text));
+  } catch {
+    return false;
+  }
+}
+function db(path, init = {}) {
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
+  return fetch(`${SUPABASE_URL2}/rest/v1/${path}`, {
+    ...init,
+    headers: { apikey: key, authorization: `Bearer ${key}`, "content-type": "application/json", ...init.headers ?? {} }
+  });
+}
+async function secretOk(given) {
+  if (!given) return false;
+  let secret = process.env.MARKETING_SECRET ?? "";
+  if (!secret) {
+    const r = await db("marketing_state?key=eq.cron_secret&select=value");
+    const [row] = r.ok ? await r.json() : [];
+    secret = typeof row?.value === "string" ? row.value : "";
+  }
+  return !!secret && secret.length === given.length && [...secret].reduce((n, c, i) => n | c.charCodeAt(0) ^ given.charCodeAt(i), 0) === 0;
+}
+var str = (v, max) => typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null;
+function clean(x) {
+  const handle = str(x.handle, 80);
+  const pitch = str(x.pitch, 1200);
+  const platform = str(x.platform, 20)?.toLowerCase() ?? null;
+  if (!handle || !pitch || !platform || !str(x.name, 120)) return null;
+  const urls = Array.isArray(x.evidence_urls) ? x.evidence_urls.filter((u) => typeof u === "string" && /^https:\/\//.test(u)).slice(0, 8) : [];
+  const profile = str(x.profile_url, 300);
+  return {
+    name: str(x.name, 120),
+    platform,
+    handle,
+    profile_url: profile && /^https:\/\//.test(profile) ? profile : null,
+    contact: str(x.contact, 200),
+    contact_kind: str(x.contact_kind, 20),
+    followers: typeof x.followers === "number" && Number.isFinite(x.followers) ? Math.round(x.followers) : null,
+    niche: str(x.niche, 200),
+    why: str(x.why, 600),
+    tier: str(x.tier, 20),
+    risk_notes: str(x.risk_notes, 400),
+    evidence_urls: urls,
+    pitch,
+    follow_up: str(x.follow_up, 600),
+    source: str(x.source, 40) ?? "agent"
+  };
+}
+async function outreachPOST(req, task) {
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return reply(503, { error: "Outreach is not set up (service key missing)." });
+  const body = await req.json().catch(() => null);
+  if (!body) return reply(400, { error: "Bad request." });
+  if (task === "enqueue") {
+    if (!await secretOk(req.headers.get("x-marketing-secret"))) return reply(401, { error: "Bad secret." });
+    const items = (Array.isArray(body.items) ? body.items : []).slice(0, 100).map((x) => clean(x)).filter((x) => !!x);
+    if (!items.length) return reply(400, { error: "No valid items." });
+    const r2 = await db("outreach?on_conflict=platform,handle", { method: "POST", headers: { prefer: "resolution=ignore-duplicates,return=representation" }, body: JSON.stringify(items) });
+    if (!r2.ok) return reply(502, { error: `db ${r2.status}` });
+    const added = (await r2.json()).length;
+    return reply(200, { added, skipped: items.length - added });
+  }
+  const text = String(body.text ?? "");
+  if (!text.startsWith(PREFIX) || text.length > 4e3) return reply(400, { error: "Bad request." });
+  if (!await verify2(text, String(body.signature ?? ""))) return reply(401, { error: "Only the admin wallet can do this." });
+  let a;
+  try {
+    a = JSON.parse(text.slice(PREFIX.length));
+  } catch {
+    return reply(400, { error: "Bad request." });
+  }
+  const action = String(a.action ?? "");
+  const age = Date.now() - Number(a.ts ?? 0);
+  if (!(age >= -6e4 && age < (action === "list" ? LIST_AGE : ACT_AGE))) return reply(400, { error: "Signature expired, sign again." });
+  if (action === "list") {
+    const r2 = await db(`outreach?select=${COLS}&order=status.asc,tier.asc,followers.desc.nullslast&limit=500`);
+    return r2.ok ? reply(200, { items: await r2.json() }) : reply(502, { error: `db ${r2.status}` });
+  }
+  const id = Number(a.id);
+  if (!Number.isInteger(id) || id <= 0) return reply(400, { error: "Bad id." });
+  const now = (/* @__PURE__ */ new Date()).toISOString();
+  const patch = { updated_at: now };
+  if (action === "edit") {
+    for (const k of ["pitch", "follow_up", "terms", "notes"]) if (k in a) patch[k] = typeof a[k] === "string" ? a[k].slice(0, 1200) : null;
+    if ("pitch" in a && !str(a.pitch, 1200)) return reply(400, { error: "The pitch cannot be empty." });
+  } else if (action in STATUS || action === "followed_up") {
+    if (action in STATUS) patch.status = STATUS[action];
+    if (STAMP[action]) patch[STAMP[action]] = now;
+  } else return reply(400, { error: "Unknown action." });
+  const r = await db(`outreach?id=eq.${id}`, { method: "PATCH", headers: { prefer: "return=representation" }, body: JSON.stringify(patch) });
+  if (!r.ok) return reply(502, { error: `db ${r.status}` });
+  const [row] = await r.json();
+  return row ? reply(200, { item: row }) : reply(404, { error: "Not found." });
+}
+
+// server/marketing.ts
+var PREFIX2 = "DegenWild marketing\n";
+var maxDuration = 60;
+var reply2 = (status, body) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
 function setup() {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!key) return null;
@@ -3310,13 +3427,13 @@ async function setupFull() {
   return { store: d.store, env: envFromProcess({ ...merged, ...process.env }) };
 }
 var same = (a, b) => a.length === b.length && [...a].reduce((n, c, i) => n | c.charCodeAt(0) ^ b.charCodeAt(i), 0) === 0;
-var secretOk = async (req, store) => {
+var secretOk2 = async (req, store) => {
   const s2 = process.env.MARKETING_SECRET ?? await store.getState("cron_secret").catch(() => null);
   return !!s2 && s2.length >= 24 && same(req.headers.get("x-marketing-secret") ?? "", s2);
 };
 async function GET(req) {
   const task = new URL(req.url).searchParams.get("task");
-  if (task !== "overview") return reply(404, { error: "Unknown task." });
+  if (task !== "overview") return reply2(404, { error: "Unknown task." });
   const d = await setupFull().catch(() => setup());
   const e2 = d?.env ?? envFromProcess();
   const base = {
@@ -3333,16 +3450,17 @@ async function GET(req) {
       xVia: e2.buffer ? e2.buffer.draftOnly ? "buffer-drafts" : "buffer" : "manual"
     }
   };
-  if (!d) return reply(200, { ...base, ready: false });
+  if (!d) return reply2(200, { ...base, ready: false });
   try {
     const [lastTick, token, events, buffer] = await Promise.all([d.store.getState("last-tick"), d.store.getState("token"), d.store.getState("events"), d.store.getState("buffer-check")]);
-    return reply(200, { ...base, ready: true, lastTick, token, buffer, scanner: events ? { ready: events.ready, slot: events.slot } : null });
+    return reply2(200, { ...base, ready: true, lastTick, token, buffer, scanner: events ? { ready: events.ready, slot: events.slot } : null });
   } catch (err) {
-    return reply(200, { ...base, ready: false, error: String(err).includes("marketing_state") ? "Database tables missing (migration 0011 not applied)." : "Database error." });
+    return reply2(200, { ...base, ready: false, error: String(err).includes("marketing_state") ? "Database tables missing (migration 0011 not applied)." : "Database error." });
   }
 }
 async function POST(req) {
   const task = new URL(req.url).searchParams.get("task");
+  if (task === "outreach" || task === "outreach-enqueue") return outreachPOST(req, task === "outreach-enqueue" ? "enqueue" : null);
   if (task === "discord") {
     const body = await req.text();
     const d0 = await setupFull().catch(() => null);
@@ -3353,22 +3471,22 @@ async function POST(req) {
     const d2 = await setupFull().catch(() => null);
     const ctx = d2 ? await policyContext(d2.store, d2.env).catch(() => null) : null;
     const facts = { site: "https://www.degenwild.app", verifiedMint: ctx?.verifiedMint ?? null, mintReason: ctx?.mintReason ?? "", x: `https://x.com/${d2?.env.xHandle ?? "DegenWild"}` };
-    return reply(200, handleInteraction(JSON.parse(body), facts));
+    return reply2(200, handleInteraction(JSON.parse(body), facts));
   }
   const d = await setupFull();
-  if (!d) return reply(503, { error: "Not set up: SUPABASE_SERVICE_ROLE_KEY missing." });
+  if (!d) return reply2(503, { error: "Not set up: SUPABASE_SERVICE_ROLE_KEY missing." });
   if (task === "tick") {
-    if (!await secretOk(req, d.store)) return reply(401, { error: "Bad secret." });
+    if (!await secretOk2(req, d.store)) return reply2(401, { error: "Bad secret." });
     try {
-      return reply(200, await tick(d));
+      return reply2(200, await tick(d));
     } catch (e2) {
-      return reply(500, { error: String(e2?.stack ?? e2).slice(0, 600) });
+      return reply2(500, { error: String(e2?.stack ?? e2).slice(0, 600) });
     }
   }
   if (task === "enqueue") {
-    if (!await secretOk(req, d.store)) return reply(401, { error: "Bad secret." });
+    if (!await secretOk2(req, d.store)) return reply2(401, { error: "Bad secret." });
     const body = await req.json().catch(() => null);
-    if (!Array.isArray(body?.posts) || body.posts.length > 50) return reply(400, { error: "Body: { posts: [...] } (max 50)." });
+    if (!Array.isArray(body?.posts) || body.posts.length > 50) return reply2(400, { error: "Body: { posts: [...] } (max 50)." });
     const ctx = await policyContext(d.store, d.env);
     const results = [];
     for (const p of body.posts) {
@@ -3378,24 +3496,24 @@ async function POST(req) {
       }
       results.push(await enqueue(d, p, ctx));
     }
-    return reply(200, { results });
+    return reply2(200, { results });
   }
   if (task === "admin") {
     const body = await req.json().catch(() => null);
     const text = String(body?.text ?? "");
-    if (!text.startsWith(PREFIX) || text.length > 8e3) return reply(400, { error: "Bad request." });
-    if (!await verify(text, String(body?.signature ?? ""))) return reply(401, { error: "Only the admin wallet can do this." });
+    if (!text.startsWith(PREFIX2) || text.length > 8e3) return reply2(400, { error: "Bad request." });
+    if (!await verify(text, String(body?.signature ?? ""))) return reply2(401, { error: "Only the admin wallet can do this." });
     let a;
     try {
-      a = JSON.parse(text.slice(PREFIX.length));
+      a = JSON.parse(text.slice(PREFIX2.length));
     } catch {
-      return reply(400, { error: "Bad action." });
+      return reply2(400, { error: "Bad action." });
     }
-    if (typeof a.ts !== "number" || Math.abs(Date.now() - a.ts) > 5 * 6e4) return reply(400, { error: "Signature expired, try again." });
+    if (typeof a.ts !== "number" || Math.abs(Date.now() - a.ts) > 5 * 6e4) return reply2(400, { error: "Signature expired, try again." });
     const r = await adminAction(d, a);
-    return reply(r.ok ? 200 : 400, r);
+    return reply2(r.ok ? 200 : 400, r);
   }
-  return reply(404, { error: "Unknown task." });
+  return reply2(404, { error: "Unknown task." });
 }
 export {
   GET,

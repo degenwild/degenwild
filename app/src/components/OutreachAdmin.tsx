@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { TransactionSigner } from '@solana/kit';
 import { signText } from '../chat';
 
-const API = '/api/outreach';
+const API = '/api/marketing?task=outreach';
 const PREFIX = 'DegenWild outreach\n';
 const SESSION = 'dw-outreach-list-sig';
 const FOLLOW_UP_DAYS = 3;

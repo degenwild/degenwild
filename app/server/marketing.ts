@@ -12,6 +12,7 @@ import { type AdminAction, adminAction, enqueue, envFromProcess, policyContext, 
 import { handleInteraction, verifyInteraction } from './marketing/discord.ts';
 import { SupabaseStore } from './marketing/store.ts';
 import { verify } from '../api/site-settings.ts';
+import { outreachPOST } from './outreach.ts';
 
 const PREFIX = 'DegenWild marketing\n';
 /** Vercel: allow up to 60 s (the first ticks read the on-chain history in chunks). */
@@ -73,6 +74,7 @@ export async function GET(req: Request): Promise<Response> {
 
 export async function POST(req: Request): Promise<Response> {
   const task = new URL(req.url).searchParams.get('task');
+  if (task === 'outreach' || task === 'outreach-enqueue') return outreachPOST(req, task === 'outreach-enqueue' ? 'enqueue' : null);
 
   if (task === 'discord') {
     const body = await req.text();

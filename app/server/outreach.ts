@@ -1,15 +1,14 @@
-// Vercel function: influencer outreach for #admin → Marketing. Nothing here contacts anyone: the owner approves a pitch,
+// Influencer outreach (served by api/marketing: Vercel Hobby allows 12 functions, so this rides on that one) for #admin → Marketing. Nothing here contacts anyone: the owner approves a pitch,
 // then sends it himself (mail draft or copy + open profile) and marks it sent. Table public.outreach (migration 0017),
 // service role only.
 //
-//   POST /api/outreach?task=enqueue  agents add researched drafts. Header x-marketing-secret (same secret as the
+//   POST /api/marketing?task=outreach-enqueue  agents add researched drafts. Header x-marketing-secret (same secret as the
 //                                    marketing cron). Body { items: [...] }. Existing (platform, handle) rows are kept.
-//   POST /api/outreach               #admin: { text, signature } signed by the admin wallet.
+//   POST /api/marketing?task=outreach          #admin: { text, signature } signed by the admin wallet.
 //                                    text = "DegenWild outreach\n" + JSON { action, id?, ..., ts }
 //     action list                    signature valid 12 h, so #admin signs once per session
 //     action approve|skip|unskip|sent|followed_up|replied|deal|declined   status changes (5 min signature)
 //     action edit { pitch?, follow_up?, terms?, notes? }
-// Self-contained on purpose (Vercel loads api/*.ts without bundling): verify() is the same as api/site-settings.ts.
 import { address, getAddressEncoder, getBase58Encoder } from '@solana/kit';
 
 const SUPABASE_URL = 'https://qotqwwthqdkarnvymxfy.supabase.co';
@@ -91,9 +90,8 @@ function clean(x: Record<string, unknown>) {
   };
 }
 
-export async function POST(req: Request): Promise<Response> {
+export async function outreachPOST(req: Request, task: 'enqueue' | null): Promise<Response> {
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return reply(503, { error: 'Outreach is not set up (service key missing).' });
-  const task = new URL(req.url).searchParams.get('task');
   const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
   if (!body) return reply(400, { error: 'Bad request.' });
 
@@ -141,8 +139,4 @@ export async function POST(req: Request): Promise<Response> {
   if (!r.ok) return reply(502, { error: `db ${r.status}` });
   const [row] = (await r.json()) as unknown[];
   return row ? reply(200, { item: row }) : reply(404, { error: 'Not found.' });
-}
-
-export function GET(): Response {
-  return reply(405, { error: 'POST only.' });
 }
