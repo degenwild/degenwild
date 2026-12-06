@@ -52,8 +52,8 @@ export function LeaderboardPage({ names, me }: { names: Names; me?: Address }) {
           $WILD <em>LEADERBOARD.</em>
         </h1>
         <p>
-          The top 100 $WILD holders, live from Solana. $WILD is getting playable features in the arena, and holders will be
-          able to earn rewards. Climb the board.
+          The top 100 $WILD holders, live from Solana. $WILD is getting playable features in the arena, and holders
+          unlock perks. Climb the board.
         </p>
         {WILD_MINT && (
           <div className="lb-ca">
@@ -123,7 +123,7 @@ export function LeaderboardPage({ names, me }: { names: Names; me?: Address }) {
           })
         )}
       </section>
-      <p className="lb-foot">Includes the pump.fun bonding curve and liquidity pool accounts. Not financial advice.</p>
+      <p className="lb-foot">Wallets only: the pump.fun bonding curve and liquidity pool accounts are left out. Not financial advice.</p>
     </div>
   );
 }
