@@ -2461,3 +2461,24 @@ img.coin-svg.coin-silver{box-shadow:0 1.5px 0 #9aa1ab,0 3px 0 #4e545c,0 4px 7px 
 .launch-buy:hover{filter:brightness(1.1)}
 .launch-buy .launch-logo{filter:none}
 @media(max-width:760px){.launch-buy{padding:4px 6px 4px 9px;font-size:11px;gap:6px}}
+/* ---- Launch banner, clean pass (6 Dec): one line, no boxed chips ---- */
+.launch-banner .launch-live-tag{padding:0;border:0;background:none;font-size:11px;letter-spacing:.14em}
+.launch-banner .launch-live-tag.soon{background:none;border:0}
+.launch-banner .launch-live-tag.soon::before{content:'';width:7px;height:7px;border-radius:50%;background:#ffd166;box-shadow:0 0 8px #ffd16699}
+.launch-banner .launch-buy{padding:0;background:none;box-shadow:none;color:#3ddc84;font-size:12.5px;letter-spacing:.06em;gap:7px}
+.launch-banner .launch-buy:hover{filter:none;color:#6ff0a8;text-shadow:0 0 12px #3ddc8466}
+.launch-banner .launch-buy .launch-logo{width:18px;height:18px}
+.launch-banner .launch-ca{padding:0 0 0 12px;border:0;border-left:1px solid #ffffff1f;border-radius:0;background:none;box-shadow:none;gap:6px}
+.launch-banner .launch-ca span{color:var(--muted);font-size:10px;letter-spacing:.12em}
+.launch-banner .launch-ca code{font-size:12px;color:#e9dede}
+.launch-banner .launch-ca i{font-size:10px;color:#7d7373;text-transform:uppercase;letter-spacing:.08em}
+.launch-banner .launch-ca:hover{box-shadow:none}.launch-banner .launch-ca:hover code{color:#fff}.launch-banner .launch-ca:hover i{color:#ff6b72}
+.launch-banner .launch-ca.copied i{color:#3ddc84}
+.launch-banner .launch-devnet{padding:0;border:0;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.02em}
+.launch-banner .launch-play{color:var(--muted);font-weight:600;font-size:11px}
+.launch-banner .launch-play::before{content:'·';margin-right:8px;color:#5a5050}
+.launch-banner .launch-fund{padding:0 0 0 14px;border:0;border-left:1px solid #ffffff1f;border-radius:0;background:none}
+.launch-banner .launch-fund-label{color:var(--muted);font-weight:700}
+.launch-banner .launch-fund-bar{height:4px;box-shadow:none;background:#ffffff14}
+.launch-banner .launch-fund b{font-size:14px}
+@media(max-width:760px){.launch-banner .launch-ca{padding-left:0;border-left:0}.launch-banner .launch-fund{padding-left:10px}}
