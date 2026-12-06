@@ -20,7 +20,7 @@ const UPGRADE_SOL = 2.6;
 const B58 = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 const MARKETING_PREFIX = 'DegenWild marketing\n';
 /** The pump.fun account that creates $WILD (verified on mainnet 4 Dec). */
-const CREATOR_WALLET = 'F2jA8w3eXc3RCafwip94XnfKYY4jfFFAxWEmQq4wgRwV';
+const CREATOR_WALLET = '72JLDY8iPkSpHCxqMEFTRAC26JRTujqJ2DVnz9p3yYNs';
 /** pump.fun link (https://pump.fun/coin/<mint>, with or without query) or the bare contract address -> mint */
 const mintFrom = (s: string) => {
   const t = s.trim();

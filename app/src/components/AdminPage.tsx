@@ -16,6 +16,7 @@ import { useChecklist } from './Checklist';
 import { LaunchPlan } from './LaunchPlan';
 import { LaunchControl } from './LaunchControl';
 import { CoinCreate } from './CoinCreate';
+import { PreLaunchCheck } from './PreLaunchCheck';
 import { DemoPlayersAdmin, TopWalletsAdmin } from './DemoPlayersAdmin';
 import { MarketingAdmin } from './MarketingAdmin';
 import { OutreachAdmin } from './OutreachAdmin';
@@ -643,6 +644,7 @@ export function AdminPage({
 
       {tab === 'launch' && (
         <>
+        <PreLaunchCheck />
         <CoinCreate />
         <LaunchControl admin={admin} />
 

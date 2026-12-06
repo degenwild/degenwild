@@ -16,7 +16,7 @@ import { verifyToken } from '../../server/marketing/token.ts';
 const MAINNET = process.env.MAINNET_RPC_URL ?? 'https://api.mainnet-beta.solana.com';
 const DEVNET = 'https://api.devnet.solana.com';
 /** Creator wallet that launches $WILD (pre-creator-wallet, LaunchControl.tsx CREATOR_WALLET). */
-const CREATOR = 'F2jA8w3eXc3RCafwip94XnfKYY4jfFFAxWEmQq4wgRwV';
+const CREATOR = '72JLDY8iPkSpHCxqMEFTRAC26JRTujqJ2DVnz9p3yYNs';
 const SUPABASE = 'https://qotqwwthqdkarnvymxfy.supabase.co';
 const ANON = 'sb_publishable_h_Lw-h0OKGHDLhu9LvpVSA_VOX4jurl';
 /** Same channel ids as production (marketing_state.config DISCORD_CHANNELS), so the #official-links mention renders. */
@@ -141,7 +141,7 @@ async function check(mint: string) {
   if (!B58.test(mint)) return void (process.exitCode = 1);
   const v = await verifyToken(mint, MAINNET);
   line(v.verified, 'mainnet mint + pump.fun bonding curve', v.reason);
-  line(!v.creator || v.creator === CREATOR, 'created by our creator wallet F2jA…gRwV', v.creator ?? 'not stored on curve');
+  line(!v.creator || v.creator === CREATOR, 'created by our creator wallet 72JL…yYNs', v.creator ?? 'not stored on curve');
   const dev = await rpc(DEVNET, 'getAccountInfo', [mint, { encoding: 'base64', dataSlice: { offset: 0, length: 0 } }]).catch(() => null);
   console.log(`      devnet account with this address: ${dev?.value ? 'exists (irrelevant, $WILD is mainnet)' : 'none'}`);
   const supply = await rpc(MAINNET, 'getTokenSupply', [mint]).catch(() => null);

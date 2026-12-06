@@ -8,7 +8,7 @@ Prepared and rehearsed 5 Dec 2026 (see "Rehearsed" below).
 
 | What | Value |
 |---|---|
-| Creator wallet (must have created the coin) | `F2jA8w3eXc3RCafwip94XnfKYY4jfFFAxWEmQq4wgRwV` |
+| Creator wallet (must have created the coin) | `72JLDY8iPkSpHCxqMEFTRAC26JRTujqJ2DVnz9p3yYNs` |
 | Network | Solana **mainnet**, pump.fun program `6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P` |
 | Site | https://www.degenwild.app (arena stays devnet until the mainnet switch) |
 | X | https://x.com/DegenWild (posts go through Buffer) |
@@ -18,7 +18,7 @@ Prepared and rehearsed 5 Dec 2026 (see "Rehearsed" below).
 
 1. **Verify** (read-only, mainnet): `node app/scripts/launch/run.mjs check <CA>`.
    Must print `VERIFIED`: valid address, mint exists on mainnet, owned by SPL Token / Token-2022, a real pump.fun
-   BondingCurve account, creator = F2jA…gRwV, pump.fun page 200, no other coin saved.
+   BondingCurve account, creator = 72JL…yYNs, pump.fun page 200, no other coin saved.
    Any FAIL: stop everything, tell the owner exactly which check failed. Never publish an unverified address.
 2. **Already launched from #admin?** If `site_settings.wild_mint` = CA and `marketing_posts` has `launch:<CA>:%` rows,
    skip step 3 (the button did it).
@@ -36,7 +36,7 @@ Prepared and rehearsed 5 Dec 2026 (see "Rehearsed" below).
    - `marketing_posts` launch rows: `published` with external ids/urls within ~3 min (else read `last_error`)
    - site_settings: wild_mint = CA; live site banner shows LIVE + Buy + CA chip
    - `GET /api/holders?mint=<CA>`: 200, holders listed, no pool/curve account at #1
-   - `GET /api/creator-rewards`: creator = F2jA…gRwV, numbers returned
+   - `GET /api/creator-rewards`: creator = 72JL…yYNs, numbers returned
    - `https://pump.fun/coin/<CA>` 200; `https://www.degenwild.app/transparency/` shows the CA after deploy
    - curl all links in the posts (site, pump.fun, X, Discord invite)
 6. **Records**: NOTES.md (CA, time, creator), tick checklist tasks with evidence (launch-create, launch-apply,

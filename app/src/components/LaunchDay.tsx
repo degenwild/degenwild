@@ -55,7 +55,7 @@ const STOPS: Stop[] = [
     who: ['you', 'claude'],
     title: '$WILD LAUNCH',
     lines: [
-      '1 · Create $WILD on pump.fun (creator wallet F2jA…gRwV + dev buy)',
+      '1 · Create $WILD on pump.fun (creator wallet 72JL…yYNs + dev buy)',
       '2 · Tell Claude in chat: GO — THAT\'S OUR CA: <address>',
       '3 · Claude: verifies on mainnet, switches the site (LIVE + Buy + CA), posts CA + launch on Discord and X, updates transparency/FAQ/roadmap',
       '4 · You: pin the X launch post + the #official-links message',

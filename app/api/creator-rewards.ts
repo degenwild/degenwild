@@ -1,5 +1,7 @@
 // Vercel function: the $WILD creator-rewards tracker for #admin (mainnet, read-only, cached 60 s).
 //   GET /api/creator-rewards  -> { creator, bondingVaultSol, ammVaultSol, walletSol, at }
+//   GET /api/creator-rewards?prelaunch=1 -> { creator, walletSol, slot, rpc } for the planned creator wallet (fixed below),
+//   used by #admin → Pre-launch check before site_settings has a creator. Proves the server's mainnet RPC answers.
 // Unclaimed pump.fun creator fees sit in the creator vault PDA ["creator-vault", creator] of the pump program while
 // the coin is on the bonding curve, and in PumpSwap's creator vault (WSOL account of PDA ["creator_vault", creator])
 // after it graduates. Only the creator wallet saved in site_settings is served (no RPC abuse).
@@ -17,6 +19,7 @@ const PUMP_AMM = address('pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA');
 const WSOL = address('So11111111111111111111111111111111111111112');
 const TOKEN_PROGRAM = address('TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA');
 const ATA_PROGRAM = address('ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL');
+const PLANNED_CREATOR = address('72JLDY8iPkSpHCxqMEFTRAC26JRTujqJ2DVnz9p3yYNs');
 const SYSTEM_RENT = 890_880; // rent-exempt minimum of an empty system account, not claimable
 
 let cache: { at: number; body: object } | null = null;
@@ -30,7 +33,20 @@ async function rpc<T>(method: string, params: unknown[]): Promise<T> {
   return j.result as T;
 }
 
-export async function GET(): Promise<Response> {
+export async function GET(req?: Request): Promise<Response> {
+  if (req && new URL(req.url).searchParams.has('prelaunch')) {
+    try {
+      const [bal, slot] = await Promise.all([
+        rpc<{ value: number }>('getBalance', [PLANNED_CREATOR, { commitment: 'confirmed' }]),
+        rpc<number>('getSlot', [{ commitment: 'confirmed' }]),
+      ]);
+      const rpcKind = RPC.includes('api.mainnet-beta.solana.com') ? 'public' : 'private';
+      return reply(200, { creator: PLANNED_CREATOR, walletSol: bal.value / 1e9, slot, rpc: rpcKind });
+    } catch (e) {
+      console.error(e);
+      return reply(502, { error: 'Could not read mainnet right now.' });
+    }
+  }
   if (cache && Date.now() - cache.at < 60_000) return reply(200, cache.body);
   try {
     const s = await fetch(`${SUPABASE_URL}/rest/v1/site_settings?id=eq.1&select=creator_wallet`, { headers: { apikey: SUPABASE_KEY } });

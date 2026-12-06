@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { DISCORD_INVITE } from '../config';
 
 // Everything the pump.fun "Create coin" form asks for, ready to copy. Nothing here signs or sends anything.
-const CREATOR = 'F2jA8w3eXc3RCafwip94XnfKYY4jfFFAxWEmQq4wgRwV';
+const CREATOR = '72JLDY8iPkSpHCxqMEFTRAC26JRTujqJ2DVnz9p3yYNs';
 
 const FIELDS: { label: string; value: string; multi?: boolean }[] = [
   { label: 'Coin name', value: 'DEGEN WILD' },
