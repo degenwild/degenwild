@@ -44,7 +44,10 @@ export async function GET(req?: Request): Promise<Response> {
       return reply(200, { creator: PLANNED_CREATOR, walletSol: bal.value / 1e9, slot, rpc: rpcKind });
     } catch (e) {
       console.error(e);
-      return reply(502, { error: 'Could not read mainnet right now.' });
+      // Reason only, never the RPC URL (it may carry an API key).
+      const reason = String(e instanceof Error ? e.message : e).replace(/https?:\/\/\S+/g, '[rpc]').replace(/api-key=\S+/gi, '').slice(0, 160);
+      const rpcKind = RPC.includes('api.mainnet-beta.solana.com') ? 'public' : 'private';
+      return reply(502, { error: 'Could not read mainnet right now.', reason, rpc: rpcKind });
     }
   }
   if (cache && Date.now() - cache.at < 60_000) return reply(200, cache.body);

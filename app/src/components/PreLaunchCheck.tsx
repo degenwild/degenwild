@@ -16,7 +16,10 @@ const TICK_MAX_AGE_MS = 3 * 60_000;
 
 const json = async <T,>(url: string): Promise<T> => {
   const r = await fetch(url, { cache: 'no-store' });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  if (!r.ok) {
+    const b = (await r.json().catch(() => null)) as { error?: string; reason?: string; rpc?: string } | null;
+    throw new Error([`HTTP ${r.status}`, b?.error, b?.reason, b?.rpc && `${b.rpc} RPC`].filter(Boolean).join(' · '));
+  }
   return (await r.json()) as T;
 };
 const head = async (url: string) => (await fetch(url, { method: 'HEAD', cache: 'no-store' })).ok;
