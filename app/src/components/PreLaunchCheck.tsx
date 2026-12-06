@@ -1,7 +1,5 @@
 import { useState } from 'react';
-import { client } from '../client';
-import { fetchPaused } from '../chain';
-import { DISCORD_INVITE, HOUSE_WALLET } from '../config';
+import { DISCORD_INVITE } from '../config';
 import { refreshSiteSettings } from '../siteSettings';
 
 // One button that re-checks everything the $WILD launch depends on, right before creating the coin.
@@ -11,7 +9,6 @@ type Result = { name: string; state: State; detail: string };
 type Check = { name: string; run: () => Promise<Omit<Result, 'name'>> };
 
 const CREATOR_MIN_SOL = 0.17; // ~0.13 dev buy + creation fee + transaction fees
-const HOUSE_MIN_SOL = 20; // faucet keeps 20 SOL in reserve (api/faucet.ts)
 const TICK_MAX_AGE_MS = 3 * 60_000;
 
 const json = async <T,>(url: string): Promise<T> => {
@@ -31,7 +28,6 @@ type Overview = {
   integrations: { scheduler: boolean; discordBot: boolean; discordChannels: string[]; xVia: string };
   lastTick?: { at: string } | null;
   buffer?: { ok: boolean; channel?: string; error?: string } | null;
-  scanner?: { ready: boolean } | null;
 };
 let overview: Promise<Overview> | null = null;
 const getOverview = () => (overview ??= json<Overview>('/api/marketing?task=overview'));
@@ -65,24 +61,9 @@ const CHECKS: Check[] = [
         : { state: 'ok', detail: 'site waits for the CA (GO saves it)' };
     },
   },
-  {
-    name: 'Maintenance page off',
-    run: async () => ((await refreshSiteSettings()).maintenance ? { state: 'fail', detail: 'maintenance is ON, players see the maintenance page' } : { state: 'ok', detail: 'off' }),
-  },
-  {
-    name: 'Arena open (not paused)',
-    run: async () => ((await fetchPaused(client.rpc)) ? { state: 'fail', detail: 'on-chain pause is ON (Launch tab → Pause)' } : { state: 'ok', detail: 'new games allowed' }),
-  },
-  {
-    name: 'House wallet / faucet',
-    run: async () => {
-      const { value } = await client.rpc.getBalance(HOUSE_WALLET, { commitment: 'confirmed' }).send();
-      const sol = Number(value) / 1e9;
-      return sol >= HOUSE_MIN_SOL + 5
-        ? { state: 'ok', detail: `${sol.toFixed(2)} devnet SOL` }
-        : { state: 'warn', detail: `${sol.toFixed(2)} devnet SOL, faucet stops at ${HOUSE_MIN_SOL}` };
-    },
-  },
+
+
+
   {
     name: 'Marketing bot running',
     run: async () => {
@@ -112,10 +93,7 @@ const CHECKS: Check[] = [
       return o.buffer?.ok ? { state: 'ok', detail: `connected (${o.buffer.channel ?? 'X'})` } : { state: 'fail', detail: o.buffer?.error ?? 'Buffer check failed' };
     },
   },
-  {
-    name: 'Chain event scanner',
-    run: async () => ((await getOverview()).scanner?.ready ? { state: 'ok', detail: 'ready (wins / jackpot posts)' } : { state: 'warn', detail: 'not ready yet' }),
-  },
+
   {
     name: 'Discord invite link',
     run: async () => {

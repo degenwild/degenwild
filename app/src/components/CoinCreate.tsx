@@ -10,10 +10,7 @@ const FIELDS: { label: string; value: string; multi?: boolean }[] = [
   {
     label: 'Description',
     multi: true,
-    value:
-      'The community coin of DegenWild: PvP coinflips and jackpot rounds on Solana, settled on chain with ORAO VRF randomness and escrow. ' +
-      'Play free on devnet now at degenwild.app. Creator rewards from this coin pay for the move to mainnet. ' +
-      'Holders get perks (lower fees, wager races). No promises on price. Official links only at degenwild.app.',
+    value: 'DegenWild is the online PvP arena on Solana. Coinflip battles and jackpot rounds, provably fair and settled on-chain. Play at degenwild.app',
   },
   { label: 'Website', value: 'https://degenwild.app' },
   { label: 'X / Twitter', value: 'https://x.com/DegenWild' },
