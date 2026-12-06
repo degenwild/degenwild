@@ -24,8 +24,8 @@ Prepared and rehearsed 5 Dec 2026 (see "Rehearsed" below).
    skip step 3 (the button did it).
 3. **Site switch + launch pack** (approved by GO): `node app/scripts/launch/run.mjs sql <CA>` → run the SQL on Supabase
    (project `qotqwwthqdkarnvymxfy`). It saves wild_mint + creator_wallet (banner LIVE + Buy + full CA, $WILD
-   leaderboard, Mainnet fund bar, Discord `/ca`), and queues 6 approved bot posts:
-   - +5 min X: CA tweet + thread; Discord #announcements (@everyone)
+   leaderboard, Mainnet fund bar, Discord `/ca`), and queues 5 approved bot posts:
+   - +5 min Discord #announcements (@everyone). The X launch tweet is posted live BY THE OWNER (draft in chat, 6 Dec).
    - +24 h X day 1 · +48 h X safety PSA · +48.5 h Discord safety · +72 h X day 3
 3b. **Edit the owner's Discord messages, IMMEDIATELY (before the +5 min posts)**: #official-links (pump.fun link + CA)
    and #wild-info ("live on pump.fun" + link). The bot can't: they were posted by the owner's account "DegenWild".
@@ -48,16 +48,16 @@ Prepared and rehearsed 5 Dec 2026 (see "Rehearsed" below).
 ## Owner only (Claude can't)
 
 - Create the coin on pump.fun from the creator wallet (dev buy).
-- Pin the X launch post (the #official-links message is edited in place, no new pin needed).
+- Post + pin the X launch tweet (owner's own draft; the bot no longer tweets the launch).
 - Optional: put the CA in the X bio.
 
 ## Watch-outs
 
 - Claude Code's auto-mode safety check refused a production `site_settings` write on 5 Dec. If step 3's SQL is refused
   on launch night, do NOT work around it: the owner presses **#admin → Launch $WILD** (one Phantom signature does
-  the same: verify, save, queue the same 6 posts), and Claude continues from step 3b.
+  the same: verify, save, queue the same 5 posts), and Claude continues from step 3b.
 - If the browser edit in 3b fails, the owner pastes the texts from `discord-edits.md` by hand (Edit → select all → paste).
-- Never exercised in production before launch: a multi-part X thread via Buffer and an @everyone ping (needs the bot's "Mention Everyone" permission). Step 5 checks each one; a failed X
+- Never exercised in production before launch: an @everyone ping (needs the bot's "Mention Everyone" permission). Step 5 checks each one; a failed X
   thread is re-sent as single tweets, a failed Discord post means fixing the bot's channel permissions, then retry in #admin.
 - Posts still say "arena on devnet". If the mainnet switch happens soon after launch, cancel or rewrite queued posts
   that would then be wrong: #13 (X, jackpot, 20:00 UTC) and `launch:<CA>:x-day3` (+72 h).

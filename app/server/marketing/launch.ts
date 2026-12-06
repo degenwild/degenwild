@@ -38,38 +38,7 @@ Flip, spin, climb. See you in the arena.`,
         },
       ],
     },
-    {
-      delayMin: 5,
-      platform: 'x',
-      target: null,
-      category: 'token',
-      source: src,
-      dedupe_key: key('x-thread'),
-      parts: [
-        {
-          text: `$WILD is live.
-
-CA: ${mint}
-
-holder perks (from mainnet), hold 100K:
-- 2.5% fee (not 3.5%) + unique username
-- weekly SOL wager race
-
-holder leaderboard: degenwild.app
-arena on devnet (free play) for now.
-
-${pump}`,
-        },
-        {
-          text: `what is DegenWild?
-PvP coinflip + jackpot on Solana. player vs player, 50/50, winner takes the pot. live now on devnet with free play money.`,
-        },
-        {
-          text: `provably fair: every result comes from ORAO VRF. hit "Verify" on any game and your browser re-checks it on-chain. nobody, including us, can pick a winner.`,
-        },
-        { text: `jump in: degenwild.app` },
-      ],
-    },
+    // X launch tweet: the owner posts it live by hand (6 Dec); the bot only does the day 1-3 follow-ups.
     // ---- follow-ups: day 1-3 after launch (same click, spread out so nobody gets spammed) ----
     {
       delayMin: 60 * 24,

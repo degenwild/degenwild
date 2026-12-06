@@ -57,8 +57,8 @@ const STOPS: Stop[] = [
     lines: [
       '1 · Create $WILD on pump.fun (creator wallet 72JL…yYNs + dev buy)',
       '2 · Tell Claude in chat: GO — THAT\'S OUR CA: <address> (or the pump.fun link)',
-      '3 · Claude: verifies on mainnet, switches the site (LIVE + Buy + CA), edits your #official-links + #wild-info messages with the CA, queues X + #announcements (+5 min), updates transparency/FAQ/roadmap',
-      '4 · You: pin the X launch post',
+      '3 · Claude: verifies on mainnet, switches the site (LIVE + Buy + CA), edits your #official-links + #wild-info messages with the CA, queues #announcements (+5 min), updates transparency/FAQ/roadmap',
+      '4 · You: post + pin your X launch tweet (CA from Claude)',
       'Backup if Claude is unreachable: #admin → Launch $WILD (one Phantom signature does steps 3\'s site + posts)',
     ],
     tasks: ['launch-create', 'launch-apply', 'launch-tell-claude', 'launch-discord', 'launch-x'],
