@@ -2428,3 +2428,17 @@ img.coin-svg.coin-silver{box-shadow:0 1.5px 0 #9aa1ab,0 3px 0 #4e545c,0 4px 7px 
 .or-actions{display:flex;flex-wrap:wrap;gap:6px}
 .or-edit{display:grid;gap:8px}.or-edit label{display:grid;gap:4px;font:700 11px Inter,sans-serif;color:#a79b9b}
 .or-edit textarea,.or-edit input{padding:8px 10px;border-radius:8px;border:1px solid #3a292a;background:#0d0a0a;color:#fff;font:13px Inter,sans-serif}
+.cc-grid{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:14px}
+.cc-fields{display:grid;gap:10px}
+.cc-field{display:grid;gap:4px}
+.cc-label{font:700 11px Inter,sans-serif;letter-spacing:1px;text-transform:uppercase;color:#a79b9b}
+.cc-field small{color:#a79b9b;font:500 11px Inter,sans-serif}
+.cc textarea{flex:1;min-width:0;padding:8px 10px;border:1px solid #2a2526;border-radius:2px;background:#070707;color:#fff;font:500 12.5px Inter,sans-serif;resize:vertical}
+.cc .lc-row{align-items:flex-start}
+.cc-side{display:grid;gap:8px;align-content:start}
+.cc-coin{width:100%;aspect-ratio:1;border-radius:50%;border:1px solid #2a2526;object-fit:cover}
+.cc-dl{text-align:center;text-decoration:none}
+.cc-check ul{margin:6px 0 0;padding-left:16px;display:grid;gap:5px;color:#ddd;font:500 12px Inter,sans-serif}
+.cc-check code{color:#ff5a60}
+.cc-mini{padding:1px 6px;font-size:10.5px}
+@media(max-width:900px){.cc-grid{grid-template-columns:minmax(0,1fr)}.cc-coin{max-width:220px}}

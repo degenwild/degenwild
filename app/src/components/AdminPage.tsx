@@ -15,6 +15,7 @@ import { SquadsAdmin } from './SquadsAdmin';
 import { useChecklist } from './Checklist';
 import { LaunchPlan } from './LaunchPlan';
 import { LaunchControl } from './LaunchControl';
+import { CoinCreate } from './CoinCreate';
 import { DemoPlayersAdmin, TopWalletsAdmin } from './DemoPlayersAdmin';
 import { MarketingAdmin } from './MarketingAdmin';
 import { OutreachAdmin } from './OutreachAdmin';
@@ -642,6 +643,7 @@ export function AdminPage({
 
       {tab === 'launch' && (
         <>
+        <CoinCreate />
         <LaunchControl admin={admin} />
 
         {admin && <PauseAdmin admin={admin} run={run} />}
