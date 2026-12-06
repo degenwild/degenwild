@@ -39,7 +39,7 @@ export const PLATFORM_ADMIN = address('4VUJ1pCqT1TWQhKFSyDC7EP9HkEAUSGrcaBpYhCEf
 
 /** Devnet house wallet (faucet + house opponent). Shown as HOUSE_NAME instead of an address. */
 /** Official Discord invite (never expires). */
-export const DISCORD_INVITE = 'https://discord.gg/zuQjZGy5m';
+export const DISCORD_INVITE = 'https://discord.gg/Pc73Scwzv4';
 
 export const HOUSE_WALLET = address('CMSsRH5GeVceA6Ck3nhi63C8o6ZgJQR3mujypXHF7sqo');
 export const HOUSE_NAME = 'Degen Bot';

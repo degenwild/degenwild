@@ -42,7 +42,7 @@ const env = (): Env => ({
   autopublish: false,
   cluster: 'devnet',
   mainnetRpc: MAINNET,
-  discord: { token: 'dry', channels: CHANNELS, watch: [], invite: 'https://discord.gg/zuQjZGy5m' },
+  discord: { token: 'dry', channels: CHANNELS, watch: [], invite: 'https://discord.gg/Pc73Scwzv4' },
   staffRoles: [],
   buffer: { apiKey: 'dry', channelId: 'dry', organizationId: 'dry', draftOnly: false },
   events: { ...DEFAULT_EVENTS, cluster: 'devnet' },
