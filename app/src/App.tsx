@@ -93,12 +93,12 @@ function markNudged(a: string) {
 
 // ------------------------------------------------------------ toast
 
-type ToastMsg = { text: string; link?: string };
+type ToastMsg = { text: string; link?: string; bottom?: boolean };
 function useToast() {
   const [msg, setMsg] = useState<ToastMsg | null>(null);
   const timer = useRef<number | undefined>(undefined);
-  const show = useCallback((text: string, link?: string) => {
-    setMsg({ text, link });
+  const show = useCallback((text: string, link?: string, bottom?: boolean) => {
+    setMsg({ text, link, bottom });
     window.clearTimeout(timer.current);
     // Longer messages stay longer (about 60 ms per character, up to 15 s), so hints can be read.
     timer.current = window.setTimeout(() => setMsg(null), Math.min(15_000, Math.max(link ? 7000 : 4000, text.length * 60)));
@@ -262,7 +262,7 @@ export default function App() {
     } catch {
       /* storage blocked: show it anyway */
     }
-    toast.show(DEVNET_WALLET_HINT);
+    toast.show(DEVNET_WALLET_HINT, undefined, true);
   }, [me, isDemo]); // eslint-disable-line react-hooks/exhaustive-deps
   const signer = connected?.signer ?? demo?.kp ?? null;
   const solPrice = useSolPrice();
@@ -1280,7 +1280,7 @@ export default function App() {
       </main>
 
       {busySince !== null && !demo && <WalletWaitPill since={busySince} />}
-      <div ref={toastRef} popover="manual" className={`toast ${toast.msg ? 'show' : ''}`} role="status" aria-live="polite">
+      <div ref={toastRef} popover="manual" className={`toast ${toast.msg ? 'show' : ''} ${toast.msg?.bottom ? 'bottom' : ''}`} role="status" aria-live="polite">
         {toast.msg?.text}
         {toast.msg?.link && (
           <>

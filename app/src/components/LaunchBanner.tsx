@@ -55,7 +55,10 @@ const LOGO = `${import.meta.env.BASE_URL}pumpfun-logo.svg`;
 export function LaunchBanner() {
   const settings = useSiteSettings();
   const fund = useMainnetFund(!!settings.creator_wallet);
-  const WILD_PUMP_URL = pumpUrlOf(settings);
+  // Local dev only: ?previewmint=<mint> shows the LIVE banner with that coin (stripped from production builds).
+  const previewMint = import.meta.env.DEV ? new URLSearchParams(window.location.search).get('previewmint') : null;
+  const mint = previewMint || wildMintOf(settings);
+  const WILD_PUMP_URL = previewMint ? `https://pump.fun/coin/${previewMint}` : pumpUrlOf(settings);
   const have = fund ?? 0;
   const reached = have >= MAINNET_FUND_GOAL_SOL;
   const pct = Math.min(100, (have / MAINNET_FUND_GOAL_SOL) * 100);
@@ -66,21 +69,19 @@ export function LaunchBanner() {
         {WILD_PUMP_URL ? (
           <>
             <span className="launch-live-tag"><i /> LIVE</span>
-            <b>$WILD is live on pump.fun</b>
+            <a className="launch-buy" href={WILD_PUMP_URL} target="_blank" rel="noreferrer">
+              Buy $WILD on pump.fun
+              <img className="launch-logo" src={LOGO} alt="" width={22} height={22} />
+            </a>
+            <CopyCA mint={mint} />
           </>
         ) : (
           <>
             <span className="launch-live-tag soon">SOON</span>
             <b>$WILD launches soon on pump.fun</b>
+            <img className="launch-logo" src={LOGO} alt="pump.fun" width={22} height={22} />
           </>
         )}
-        <img className="launch-logo" src={LOGO} alt="pump.fun" width={22} height={22} />
-        {WILD_PUMP_URL && (
-          <a className="launch-cta" href={WILD_PUMP_URL} target="_blank" rel="noreferrer">
-            Buy on pump.fun ↗
-          </a>
-        )}
-        {WILD_PUMP_URL && <CopyCA mint={wildMintOf(settings)} />}
       </div>
       <span
         className="launch-note"
