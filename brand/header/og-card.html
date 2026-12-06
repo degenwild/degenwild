@@ -1,0 +1,50 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;1,800;1,900&display=block" rel="stylesheet">
+<style>
+  html,body{margin:0;background:#000}
+  .h{position:relative;width:1200px;height:630px;overflow:hidden;background:#050404;font-family:'Barlow Condensed',sans-serif}
+  /* glow behind the logo */
+  .glow{position:absolute;left:600px;top:300px;width:1100px;height:800px;transform:translate(-50%,-50%);
+    background:radial-gradient(ellipse at center,#5a0d12 0%,#2a0709 32%,#0c0505 60%,transparent 75%)}
+  /* faint diagonal hatch texture */
+  .hatch{position:absolute;inset:0;opacity:.07;background:repeating-linear-gradient(-58deg,#ff3038 0 1px,transparent 1px 14px)}
+  .vig{position:absolute;inset:0;background:radial-gradient(ellipse at 52% 50%,transparent 45%,#000 100%)}
+  /* red slash accents */
+  .slash{position:absolute;height:14px;background:#ff3038;transform:skewX(-58deg);box-shadow:0 0 30px #ff3038,0 0 80px #ff303866}
+  .s1{left:870px;top:150px;width:300px}
+  .s2{left:915px;top:178px;width:150px;height:6px;opacity:.7}
+  .s3{left:70px;top:380px;width:200px;height:8px;opacity:.55}
+  .s4{left:960px;top:520px;width:190px;height:6px;opacity:.5}
+  .logo{position:absolute;left:600px;top:265px;width:500px;transform:translate(-50%,-50%) rotate(-3deg);
+    filter:drop-shadow(0 0 40px #ff303880) drop-shadow(0 10px 30px #000)}
+  .tag{position:absolute;left:600px;top:440px;transform:translateX(-50%);white-space:nowrap;color:#fff;
+    font-weight:800;font-style:italic;font-size:40px;letter-spacing:16px;text-transform:uppercase;text-shadow:0 4px 24px #000}
+  .tag b{color:#ff3038;font-weight:900}
+  .spark{position:absolute;border-radius:50%;background:#ff6a2a;box-shadow:0 0 8px #ff3038,0 0 18px #ff7a1f}
+</style>
+</head>
+<body>
+<div class="h" id="h">
+  <div class="glow"></div>
+  <div class="hatch"></div>
+  <div class="slash s1"></div><div class="slash s2"></div><div class="slash s3"></div><div class="slash s4"></div>
+  <img class="logo" src="../../app/public/degenwild-logo-t.png" alt="">
+  <div class="tag">The Solana <b>PvP</b> Arena</div>
+  <div class="vig"></div>
+</div>
+<script>
+  // Deterministic sparks so re-renders look the same.
+  let seed = 7; const r = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const h = document.getElementById('h');
+  for (let i = 0; i < 80; i++) {
+    const s = document.createElement('div'); s.className = 'spark';
+    const z = 1.5 + r() * 3.5;
+    s.style.cssText = `left:${20 + r() * 1160}px;top:${20 + r() * 590}px;width:${z}px;height:${z}px;opacity:${0.25 + r() * 0.75}`;
+    h.appendChild(s);
+  }
+</script>
+</body>
+</html>
