@@ -13,30 +13,10 @@ export function launchPack(mint: string, opts: { xHandle?: string; channels?: Re
   const src = 'launch-pack';
   const key = (k: string) => `launch:${mint}:${k}`;
   return [
+    // #official-links and #wild-info are NOT posted by the bot: Claude edits the owner's existing messages there
+    // (pump.fun link + CA) right after GO, see brand/launch/GO.md. X + #announcements wait 5 min so the edit lands first.
     {
-      delayMin: 0,
-      platform: 'discord',
-      target: 'official-links',
-      category: 'token',
-      source: src,
-      dedupe_key: key('official-links'),
-      parts: [
-        {
-          text: `**Official DegenWild links**
-
-Site: ${SITE}
-X: ${x}
-$WILD on pump.fun: ${pump}
-
-**$WILD contract address**
-\`${mint}\`
-
-This is the only contract address. We never DM first, never run a presale, and never ask for your wallet's recovery words.`,
-        },
-      ],
-    },
-    {
-      delayMin: 1,
+      delayMin: 5,
       platform: 'discord',
       target: 'announcements',
       category: 'token',
@@ -50,7 +30,7 @@ Buy: ${pump}
 Contract address: ${links} is the only place we post it.
 Holder leaderboard, live: ${SITE}/#leaderboard
 
-**What holders get:** hold 100K $WILD and pay 2.5% instead of 3.5% when you win, plus a unique username. Hold 1M for the weekly SOL wager race. All start on mainnet.
+**What holders get:** hold 100K $WILD and pay 2.5% instead of 3.5% when you win, plus a unique username and entry to the weekly SOL wager race. All start on mainnet.
 
 **Devnet first:** the arena runs on devnet with free play money while we fund the move to mainnet. Jump in now and learn the arena before it counts.
 
@@ -59,25 +39,7 @@ Flip, spin, climb. See you in the arena.`,
       ],
     },
     {
-      delayMin: 2,
-      platform: 'discord',
-      target: 'wild-info',
-      category: 'token',
-      source: src,
-      dedupe_key: key('wild-info'),
-      parts: [
-        {
-          text: `**What is $WILD?**
-The DegenWild community token, live on pump.fun: ${pump}
-Contract address: ${links} only. Anything else is fake.
-
-**Do I need $WILD to play?** No. Anyone can play. $WILD gives holders perks on top: 2.5% fee instead of 3.5% on wins and a unique username with 100K $WILD, and the weekly SOL wager race with 1M. All start on mainnet.
-**Holder leaderboard:** ${SITE}/#leaderboard`,
-        },
-      ],
-    },
-    {
-      delayMin: 1,
+      delayMin: 5,
       platform: 'x',
       target: null,
       category: 'token',
@@ -89,9 +51,9 @@ Contract address: ${links} only. Anything else is fake.
 
 CA: ${mint}
 
-holder perks (from mainnet):
-- 100K: 2.5% fee (not 3.5%) + unique username
-- 1M: weekly SOL wager race
+holder perks (from mainnet), hold 100K:
+- 2.5% fee (not 3.5%) + unique username
+- weekly SOL wager race
 
 holder leaderboard: degenwild.app
 arena on devnet (free play) for now.
@@ -122,7 +84,7 @@ PvP coinflip + jackpot on Solana. player vs player, 50/50, winner takes the pot.
 
 holders are already showing up on the live leaderboard: ${SITE.replace('https://www.', '')}/#leaderboard
 
-hold 100K $WILD for 2.5% fees instead of 3.5% + a unique username. 1M gets you into the weekly SOL wager race (all on mainnet).
+hold 100K $WILD for 2.5% fees instead of 3.5%, a unique username and the weekly SOL wager race (all on mainnet).
 
 CA: ${mint}`,
         },

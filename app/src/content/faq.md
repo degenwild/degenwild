@@ -115,7 +115,7 @@ The DegenWild community token, launched on pump.fun. **Coinflip and jackpot are 
 ### What do $WILD holders get?
 - Your name on the top 100 holder leaderboard.
 - **From mainnet**: hold **100K $WILD** for a 2.5% fee on your wins instead of 3.5%, and a **unique username** (both 48 h after the mainnet switch).
-- **From mainnet**: entry to the weekly wager race (hold 1M $WILD).
+- **From mainnet**: entry to the weekly wager race (hold **100K $WILD**).
 - Later: rewards, holder badges and colours, coin skins, wheel patterns and votes on new features.
 
 ### Where is the official contract address?
@@ -124,7 +124,7 @@ Only on our official channels (our X account and the #official-links channel in 
 ## Wager race
 
 ### How does the wager race work?
-The **top 25 players by amount wagered** in each race split the prize pool: **20%, 12%, 10%**, then **4% each for 4th to 10th** and **2% each for 11th to 25th**. The **first race starts when DegenWild switches to mainnet** (real SOL); after that, races run weekly from Monday to Monday (00:00 UTC). You need to hold 1M $WILD when the race ends. The prize pool is **20 SOL per race**, in real SOL.
+The **top 25 players by amount wagered** in each race split the prize pool: **20%, 12%, 10%**, then **4% each for 4th to 10th** and **2% each for 11th to 25th**. The **first race starts when DegenWild switches to mainnet** (real SOL); after that, races run weekly from Monday to Monday (00:00 UTC). You need to hold 100K $WILD when the race ends. The prize pool is **20 SOL per race**, in real SOL.
 
 ### What counts toward the race?
 Every coinflip and jackpot you play, with three rules to keep it fair:

@@ -85,7 +85,7 @@ export function LaunchControl({ admin }: { admin: TransactionSigner | null }) {
       await refreshSiteSettings();
       if (j.result?.queued) setLaunched(j.result.queued);
       if (!r.ok && !j.result?.queued) throw new Error(j.error ?? `Error ${r.status}`);
-      setMsg({ ok: !!j.ok, text: j.ok ? '$WILD is live on the site. Launch posts are queued: #official-links first, then #announcements, #wild-info, X and #arena. Track them in Marketing.' : `Coin saved, but: ${j.error}` });
+      setMsg({ ok: !!j.ok, text: j.ok ? '$WILD is live on the site. Launch posts are queued (X + #announcements in 5 min). Now edit #official-links and #wild-info with the CA. Track them in Marketing.' : `Coin saved, but: ${j.error}` });
     } catch (e) {
       setMsg({ ok: false, text: e instanceof Error ? e.message : 'Launch failed.' });
     } finally {
@@ -144,7 +144,7 @@ export function LaunchControl({ admin }: { admin: TransactionSigner | null }) {
           {!mint ? (
             <>
               <p className="adm-muted">
-                Paste the pump.fun link the moment the coin exists. One signature: the server checks on mainnet that it is a real pump.fun coin made by your creator wallet, the site switches to LIVE + Buy, and the launch posts go out (CA in #official-links first, then #announcements, #wild-info, X, #arena).
+                Paste the pump.fun link the moment the coin exists. One signature: the server checks on mainnet that it is a real pump.fun coin made by your creator wallet, the site switches to LIVE + Buy + CA, and the bot's launch posts (X + #announcements) go out 5 minutes later. Your #official-links and #wild-info messages are edited by hand (Claude, or you: brand/launch/discord-edits.md) in those 5 minutes.
               </p>
               <div className="lc-row">
                 <input value={pumpInput} onChange={(e) => setPumpInput(e.target.value)} placeholder="https://pump.fun/coin/…" spellCheck={false} />

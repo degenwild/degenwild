@@ -106,10 +106,9 @@ async function rehearse(given?: string) {
   const good = await simulate(mint, creator);
   line(good.r.ok, 'launch action succeeds with the right creator', good.r.error ?? '');
   line(good.settings.wild_mint === mint && good.settings.creator_wallet === creator, 'coin saved to site settings (simulated)');
-  line(good.posts.length === 8, `launch pack queued: ${good.posts.length}/8 posts, all approved`, good.posts.filter((p) => p.status !== 'approved').map((p) => p.status).join(','));
+  line(good.posts.length === 6, `launch pack queued: ${good.posts.length}/6 posts, all approved`, good.posts.filter((p) => p.status !== 'approved').map((p) => p.status).join(','));
   show(good.posts);
-  const first = [...good.posts].sort((a, b) => a.scheduled_at.localeCompare(b.scheduled_at) || a.id - b.id)[0];
-  line(first?.target === 'official-links', 'CA lands in #official-links first');
+  line(!good.posts.some((p) => p.target === 'official-links' || p.target === 'wild-info') && good.posts.every((p) => Date.parse(p.scheduled_at) - Date.now() >= 4 * 60_000), 'no bot post in #official-links / #wild-info (Claude edits those), first post waits >= 4 min');
   const xParts = good.posts.filter((p) => p.platform === 'x').flatMap((p) => p.parts.map((x) => xLength(x.text)));
   line(xParts.every((n) => n <= 280), 'every X post part fits 280 (X counting)', xParts.join(', '));
   line(good.posts.filter((p) => p.platform === 'discord').every((p) => p.parts[0].text.length <= 2000), 'every Discord post fits 2000 chars');
@@ -130,7 +129,7 @@ async function rehearse(given?: string) {
   const once = await adminAction(d, { action: 'launch', mint, creator });
   await pause();
   const again = await adminAction(d, { action: 'launch', mint, creator });
-  line(twice.posts.length === 8 && again.ok, 'pressing launch twice queues nothing new', `${twice.posts.length} posts ${once.error ?? ''} ${again.error ?? ''}`.trim());
+  line(twice.posts.length === 6 && again.ok, 'pressing launch twice queues nothing new', `${twice.posts.length} posts ${once.error ?? ''} ${again.error ?? ''}`.trim());
   console.log(`\n${failures ? `${failures} FAILED` : 'ALL PASS'}`);
   process.exitCode = failures ? 1 : 0;
 }
