@@ -106,7 +106,7 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
   done: CRON_SECRET, SWEEP_TO and SWEEP_RESERVE_SOL are gone from Vercel.
 
 ## Launch minute (Wed 9 Dec 20:45 CET = 19:45 UTC)
-- [ ] {launch-create} Create $WILD on pump.fun from the creator wallet, with your dev buy.
+- [x] {launch-create} Create $WILD on pump.fun from the creator wallet, with your dev buy. ✓ Done 9 Dec 20:27 CET, CA 3n3TL9…pump, creator 72JL…yYNs (run.mjs check VERIFIED).
   mode: external
   check: Token creation is the owner's action. Verify: site_settings.wild_mint is set, the mint exists on Solana MAINNET (getAccountInfo, owner = SPL Token program) and pump.fun's bonding curve PDA ['bonding-curve', mint] (program 6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P) exists.
   was: 4. Launch minute|Create $WILD on pump.fun from the creator wallet, with your dev buy.
@@ -115,7 +115,7 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
   milestone
   why: $WILD is what funds the mainnet switch: creator rewards from trading pay for it.
   done: $WILD exists on pump.fun with your dev buy.
-- [ ] {launch-apply} Copy the contract address → paste it on this page under "Coin" with the creator wallet → Apply.
+- [x] {launch-apply} Copy the contract address → paste it on this page under "Coin" with the creator wallet → Apply. ✓ Done by Claude GO (site_settings.wild_mint + creator_wallet saved 19:28 UTC).
   mode: verify
   check: Public site_settings: wild_mint and creator_wallet both set and valid base58; /api/creator-rewards returns that creator.
   was: 4. Launch minute|Copy the contract address → paste it here under "Coin" with the creator wallet → Apply. Banner turns LIVE + Buy, $WILD leaderboard + rewards tracker switch on.
@@ -123,14 +123,14 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
   note: Done by Claude on "GO — THAT'S OUR CA: <address>" (app/scripts/launch, brand/launch/GO.md), or the #admin Launch $WILD button as backup. Banner turns LIVE + Buy + CA; $WILD leaderboard and the Mainnet fund bar switch on.
   why: The site only shows the Buy button, holder leaderboard and fund bar once it knows the coin.
   done: The banner shows LIVE + Buy, and the leaderboard and fund bar are on.
-- [ ] {launch-tell-claude} Send Claude the contract address: Claude verifies the mint, Buy link, leaderboard and fund tracker (Phase A).
+- [x] {launch-tell-claude} Send Claude the contract address: Claude verifies the mint, Buy link, leaderboard and fund tracker (Phase A). ✓ Done: owner sent the pump.fun link 9 Dec; GO run end to end.
   note: The one command: GO — THAT'S OUR CA: <address>. Claude runs brand/launch/GO.md end to end.
   mode: user
   check: Owner sends the contract address in the Claude session.
   after: launch-apply
   why: Claude can only verify the launch once it has the real contract address.
   done: Claude has the contract address and starts the Phase A checks.
-- [ ] {launch-discord} Discord: contract address in #official-links FIRST, then the launch post in #announcements.
+- [x] {launch-discord} Discord: contract address in #official-links FIRST, then the launch post in #announcements. ✓ Done: #official-links + #wild-info edited with CA/link; @everyone in #announcements posted 20:36 CET (by hand, bot was RPC-blocked; fixed in 0309f24).
   note: Queued by GO (launch pack, approved by your GO): #official-links first, then #announcements (@everyone) and #wild-info. Pinning stays manual.
   mode: external
   check: Publishing the official contract address is the owner's call. PASS only with evidence: a published marketing_posts row (discord) containing the verified mint, or a message link the owner provides.
@@ -138,7 +138,7 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
   after: launch-apply
   why: Posting the CA in #official-links first gives people one trusted source and beats fake CAs.
   done: The CA is in #official-links and the launch post is in #announcements.
-- [ ] {launch-x} X: launch post + thread, pin it.
+- [x] {launch-x} X: launch post + thread, pin it. ✓ Done: owner tweeted the launch with the CA (x.com/DegenWild/status/2130746541665030604).
   note: Queued by GO via Buffer: CA tweet + 3-part thread (fits 280 by X counting). Pinning stays manual.
   mode: external
   check: PASS only with evidence: a published marketing_posts row (x) or a post URL the owner provides. Never claim it from memory.
@@ -149,14 +149,14 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
 
 ## Phase A · Launch verification (first hour)
 > Nothing here is assumed: on 4 Dec 09:30 UTC $WILD was NOT launched yet (no mint saved, rewards tracker empty).
-- [ ] {a-token} $WILD exists on pump.fun; the mint address saved on this page matches the one you created.
+- [x] {a-token} $WILD exists on pump.fun; the mint address saved on this page matches the one you created. ✓ Verified: mint on mainnet, pump.fun bonding curve, creator 72JL…yYNs, saved mint matches.
   mode: verify
   check: Same as launch-create's check: saved mint == mainnet mint that has a pump.fun bonding curve.
   who: claude
   after: launch-tell-claude
   why: Everything else builds on the right coin; a wrong mint would send people to a fake.
   done: The saved mint matches the real $WILD on pump.fun.
-- [ ] {a-buy} Banner Buy button and pump.fun link open the right coin page.
+- [x] {a-buy} Banner Buy button and pump.fun link open the right coin page. ✓ Verified in browser: banner LIVE, Buy → pump.fun/coin/3n3TL9…pump, full CA shown.
   mode: verify
   check: Fetch the live site bundle / LaunchBanner: the Buy link must be https://pump.fun/coin/<saved mint> (pumpUrlOf in siteSettings.ts) and the saved mint must be the verified one; curl -sI that pump.fun URL.
   was: 5. First hour after launch|Check the site: banner Buy link opens the right coin; #leaderboard shows holders within a minute.
@@ -171,7 +171,7 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
   after: launch-apply
   why: This page drives the fund tracker; it has to read the coin correctly.
   done: Coin shows LIVE and the Ready for mainnet box shows unclaimed rewards.
-- [ ] {a-board} #leaderboard $WILD holders tab shows holders within a minute.
+- [x] {a-board} #leaderboard $WILD holders tab shows holders within a minute. ✓ Verified: /api/holders returns holders, bonding curve not listed.
   mode: verify
   check: GET https://www.degenwild.app/api/holders?mint=<saved mint>: returns a non-empty holder list.
   who: claude
@@ -211,7 +211,7 @@ Claude only sets [x] in this file with evidence (audited Fri 4 Dec 09:30 UTC). E
   after: pre-teaser-post
   why: The teaser only helps if people can actually watch it, mostly on phones.
   done: The teaser is live on Discord and X and plays on mobile.
-- [ ] {a-links} All public links checked: site, pump.fun, X, Discord invite, links in posts and #official-links.
+- [x] {a-links} All public links checked: site, pump.fun, X, Discord invite, links in posts and #official-links. ✓ Verified 200: site, pump.fun page, transparency (shows CA), X, discord.gg/Pc73Scwzv4.
   mode: joint
   check: curl every public link the project controls (site pages, /w/ share page, pump.fun page for the verified mint, Discord invite via the public invite API). Report each status. X links: owner confirms.
   who: both
