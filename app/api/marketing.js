@@ -119,16 +119,16 @@ The DegenWild community token, launched on pump.fun. **Coinflip and jackpot are 
 ### What do $WILD holders get?
 - Your name on the top 100 holder leaderboard.
 - **From mainnet**: hold **100K $WILD** for a 2.5% fee on your wins instead of 3.5%, and a **unique username** (both 48 h after the mainnet switch).
-- **From mainnet**: entry to the weekly wager race (hold 1M $WILD).
+- **From mainnet**: entry to the weekly wager race (hold **100K $WILD**).
 - Later: rewards, holder badges and colours, coin skins, wheel patterns and votes on new features.
 
 ### Where is the official contract address?
-Only on our official channels (our X account and the #official-links channel in our Discord). We'll never DM you first, never run a presale and never ask for your seed phrase.
+**3n3TL9qLnZgjTGwppzUjFLF4AT3jDBm57gngyoihpump** (Solana mainnet, on pump.fun). It's in the banner at the top of degenwild.app (tap to copy), in the #official-links channel in our Discord and on our X. Any other address is fake. We'll never DM you first, never run a presale and never ask for your seed phrase.
 
 ## Wager race
 
 ### How does the wager race work?
-The **top 25 players by amount wagered** in each race split the prize pool: **20%, 12%, 10%**, then **4% each for 4th to 10th** and **2% each for 11th to 25th**. The **first race starts when DegenWild switches to mainnet** (real SOL); after that, races run weekly from Monday to Monday (00:00 UTC). You need to hold 1M $WILD when the race ends. The prize pool is **20 SOL per race**, in real SOL.
+The **top 25 players by amount wagered** in each race split the prize pool: **20%, 12%, 10%**, then **4% each for 4th to 10th** and **2% each for 11th to 25th**. The **first race starts when DegenWild switches to mainnet** (real SOL); after that, races run weekly from Monday to Monday (00:00 UTC). You need to hold 100K $WILD when the race ends. The prize pool is **20 SOL per race**, in real SOL.
 
 ### What counts toward the race?
 Every coinflip and jackpot you play, with three rules to keep it fair:
@@ -2566,30 +2566,10 @@ function launchPack(mint, opts = {}) {
   const src = "launch-pack";
   const key = (k) => `launch:${mint}:${k}`;
   return [
+    // #official-links and #wild-info are NOT posted by the bot: Claude edits the owner's existing messages there
+    // (pump.fun link + CA) right after GO, see brand/launch/GO.md. X + #announcements wait 5 min so the edit lands first.
     {
-      delayMin: 0,
-      platform: "discord",
-      target: "official-links",
-      category: "token",
-      source: src,
-      dedupe_key: key("official-links"),
-      parts: [
-        {
-          text: `**Official DegenWild links**
-
-Site: ${SITE}
-X: ${x}
-$WILD on pump.fun: ${pump}
-
-**$WILD contract address**
-\`${mint}\`
-
-This is the only contract address. We never DM first, never run a presale, and never ask for your wallet's recovery words.`
-        }
-      ]
-    },
-    {
-      delayMin: 1,
+      delayMin: 5,
       platform: "discord",
       target: "announcements",
       category: "token",
@@ -2603,7 +2583,7 @@ Buy: ${pump}
 Contract address: ${links} is the only place we post it.
 Holder leaderboard, live: ${SITE}/#leaderboard
 
-**What holders get:** hold 100K $WILD and pay 2.5% instead of 3.5% when you win, plus a unique username. Hold 1M for the weekly SOL wager race. All start on mainnet.
+**What holders get:** hold 100K $WILD and pay 2.5% instead of 3.5% when you win, plus a unique username and entry to the weekly SOL wager race. All start on mainnet.
 
 **Devnet first:** the arena runs on devnet with free play money while we fund the move to mainnet. Jump in now and learn the arena before it counts.
 
@@ -2611,56 +2591,7 @@ Flip, spin, climb. See you in the arena.`
         }
       ]
     },
-    {
-      delayMin: 2,
-      platform: "discord",
-      target: "wild-info",
-      category: "token",
-      source: src,
-      dedupe_key: key("wild-info"),
-      parts: [
-        {
-          text: `**What is $WILD?**
-The DegenWild community token, live on pump.fun: ${pump}
-Contract address: ${links} only. Anything else is fake.
-
-**Do I need $WILD to play?** No. Anyone can play. $WILD gives holders perks on top: 2.5% fee instead of 3.5% on wins and a unique username with 100K $WILD, and the weekly SOL wager race with 1M. All start on mainnet.
-**Holder leaderboard:** ${SITE}/#leaderboard`
-        }
-      ]
-    },
-    {
-      delayMin: 1,
-      platform: "x",
-      target: null,
-      category: "token",
-      source: src,
-      dedupe_key: key("x-thread"),
-      parts: [
-        {
-          text: `$WILD is live.
-
-CA: ${mint}
-
-holder perks (from mainnet):
-- 100K: 2.5% fee (not 3.5%) + unique username
-- 1M: weekly SOL wager race
-
-holder leaderboard: degenwild.app
-arena on devnet (free play) for now.
-
-${pump}`
-        },
-        {
-          text: `what is DegenWild?
-PvP coinflip + jackpot on Solana. player vs player, 50/50, winner takes the pot. live now on devnet with free play money.`
-        },
-        {
-          text: `provably fair: every result comes from ORAO VRF. hit "Verify" on any game and your browser re-checks it on-chain. nobody, including us, can pick a winner.`
-        },
-        { text: `jump in: degenwild.app` }
-      ]
-    },
+    // X launch tweet: the owner posts it live by hand (6 Dec); the bot only does the day 1-3 follow-ups.
     // ---- follow-ups: day 1-3 after launch (same click, spread out so nobody gets spammed) ----
     {
       delayMin: 60 * 24,
@@ -2675,7 +2606,7 @@ PvP coinflip + jackpot on Solana. player vs player, 50/50, winner takes the pot.
 
 holders are already showing up on the live leaderboard: ${SITE.replace("https://www.", "")}/#leaderboard
 
-hold 100K $WILD for 2.5% fees instead of 3.5% + a unique username. 1M gets you into the weekly SOL wager race (all on mainnet).
+hold 100K $WILD for 2.5% fees instead of 3.5%, a unique username and the weekly SOL wager race (all on mainnet).
 
 CA: ${mint}`
         }
@@ -2836,7 +2767,7 @@ function envFromProcess(p = process.env) {
     mode,
     autopublish: p.MARKETING_AUTOPUBLISH === "true",
     cluster: p.MARKETING_CLUSTER === "mainnet" ? "mainnet" : "devnet",
-    mainnetRpc: p.HOLDERS_RPC_URL ?? (p.FAUCET_RPC_URL?.includes("devnet") ? p.FAUCET_RPC_URL.replace("devnet", "mainnet") : void 0) ?? "https://api.mainnet-beta.solana.com",
+    mainnetRpc: p.HOLDERS_RPC_URL ?? p.MAINNET_RPC_URL ?? (p.FAUCET_RPC_URL?.includes("devnet") ? p.FAUCET_RPC_URL.replace("devnet", "mainnet") : void 0) ?? "https://api.mainnet-beta.solana.com",
     discord: p.DISCORD_BOT_TOKEN ? { token: p.DISCORD_BOT_TOKEN, channels: json(p.DISCORD_CHANNELS, {}), watch: list(p.DISCORD_WATCH), publicKey: p.DISCORD_PUBLIC_KEY, invite: p.DISCORD_INVITE, appId: p.DISCORD_APP_ID } : null,
     staffRoles: list(p.DISCORD_STAFF_ROLES),
     buffer: p.BUFFER_API_KEY && p.BUFFER_X_CHANNEL_ID && p.BUFFER_ORG_ID ? { apiKey: p.BUFFER_API_KEY, channelId: p.BUFFER_X_CHANNEL_ID, organizationId: p.BUFFER_ORG_ID, draftOnly: p.BUFFER_DRAFT_ONLY === "true" } : null,

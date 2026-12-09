@@ -43,7 +43,7 @@ export function envFromProcess(p: Record<string, string | undefined> = process.e
     mode,
     autopublish: p.MARKETING_AUTOPUBLISH === 'true',
     cluster: p.MARKETING_CLUSTER === 'mainnet' ? 'mainnet' : 'devnet',
-    mainnetRpc: p.HOLDERS_RPC_URL ?? (p.FAUCET_RPC_URL?.includes('devnet') ? p.FAUCET_RPC_URL.replace('devnet', 'mainnet') : undefined) ?? 'https://api.mainnet-beta.solana.com',
+    mainnetRpc: p.HOLDERS_RPC_URL ?? p.MAINNET_RPC_URL ?? (p.FAUCET_RPC_URL?.includes('devnet') ? p.FAUCET_RPC_URL.replace('devnet', 'mainnet') : undefined) ?? 'https://api.mainnet-beta.solana.com',
     discord: p.DISCORD_BOT_TOKEN
       ? { token: p.DISCORD_BOT_TOKEN, channels: json(p.DISCORD_CHANNELS, {}), watch: list(p.DISCORD_WATCH), publicKey: p.DISCORD_PUBLIC_KEY, invite: p.DISCORD_INVITE, appId: p.DISCORD_APP_ID }
       : null,
