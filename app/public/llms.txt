@@ -1,6 +1,10 @@
 # DegenWild
 
-> Player-vs-player coinflip and jackpot on Solana. Stakes are held in on-chain program escrow, results come from ORAO VRF, and the program pays winners directly. Status on 2026-12-05: live on Solana DEVNET with free play money only; NOT deployed on mainnet; the $WILD token has NOT launched; no independent security audit.
+> Player-vs-player coinflip and jackpot on Solana. Stakes are held in on-chain program escrow, results come from ORAO VRF, and the program pays winners directly. Status on 2026-12-09: live on Solana DEVNET with free play money only; NOT deployed on mainnet; the $WILD token is live on pump.fun (Solana mainnet, contract address 3n3TL9qLnZgjTGwppzUjFLF4AT3jDBm57gngyoihpump); no independent security audit.
+
+## $WILD token (Solana mainnet)
+- Contract address: 3n3TL9qLnZgjTGwppzUjFLF4AT3jDBm57gngyoihpump (the only official one)
+- pump.fun: https://pump.fun/coin/3n3TL9qLnZgjTGwppzUjFLF4AT3jDBm57gngyoihpump
 
 ## Facts (devnet)
 - Program ID: 6Gv48CrXyPgqNtJsPgAW95ynm6CvbvjkB5x2p3ru2dYV (upgradeable; upgrade authority Ht9m7DSjPYhJ7DaMaYpiVyNbtWDYxUYRUF3pV2Tdr8xi, the vault of Squads v4 multisig 4qWagAapqX3SPzrvRxtQkpFXQyaQcKeEkSUfZiu1Ga7e: 2 of 2 signatures, both keys held by the founder)

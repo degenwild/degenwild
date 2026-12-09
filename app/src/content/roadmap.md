@@ -53,8 +53,8 @@ PvP coinflip with on-chain escrow, provably fair randomness, automatic payouts, 
 ### [LIVE] Jackpot on devnet
 One pot, one winner. Stake more for a bigger slice of the wheel; a provably fair draw picks the winner and the payout is automatic.
 
-### [BUILDING] $WILD token
-The DegenWild community token. Coinflip and jackpot stay in SOL; $WILD is how DegenWild rewards its players and holders, and the currency of its own game modes.
+### [LIVE] $WILD token
+The DegenWild community token, live on pump.fun. Coinflip and jackpot stay in SOL; $WILD is how DegenWild rewards its players and holders, and the currency of its own game modes.
 
 ### [PLANNED] Mainnet launch
 A full review and test pass of the program, a dedicated RPC and a hosted auto-payout bot before real SOL is at stake.

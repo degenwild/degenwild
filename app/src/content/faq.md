@@ -119,7 +119,7 @@ The DegenWild community token, launched on pump.fun. **Coinflip and jackpot are 
 - Later: rewards, holder badges and colours, coin skins, wheel patterns and votes on new features.
 
 ### Where is the official contract address?
-Only on our official channels (our X account and the #official-links channel in our Discord). We'll never DM you first, never run a presale and never ask for your seed phrase.
+**3n3TL9qLnZgjTGwppzUjFLF4AT3jDBm57gngyoihpump** (Solana mainnet, on pump.fun). It's in the banner at the top of degenwild.app (tap to copy), in the #official-links channel in our Discord and on our X. Any other address is fake. We'll never DM you first, never run a presale and never ask for your seed phrase.
 
 ## Wager race
 
