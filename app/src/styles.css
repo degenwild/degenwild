@@ -2486,3 +2486,9 @@ img.coin-svg.coin-silver{box-shadow:0 1.5px 0 #9aa1ab,0 3px 0 #4e545c,0 4px 7px 
 .launch-banner .launch-ca code{font-size:11.5px;letter-spacing:-.01em}
 .launch-banner .launch-main{gap:10px 14px}
 @media(max-width:1560px){.launch-banner.has-ca .launch-play{display:none}}
+/* live banner on desktop: always one line, so it can never flip between 1 and 2 rows and make the page jump (9 Dec stream) */
+@media(min-width:761px){
+  .launch-banner.has-ca{flex-wrap:nowrap}
+  .launch-banner.has-ca .launch-main{flex-wrap:nowrap;flex:none;white-space:nowrap}
+  .launch-banner.has-ca .launch-note{flex-wrap:nowrap;min-width:0;overflow:hidden;white-space:nowrap}
+}
